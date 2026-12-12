@@ -105,10 +105,13 @@ export function UnitChapter({
   );
 }
 
-/** Elegant index row for the rest of the collection. */
+/** Elegant index row for the rest of the collection. Disputed specs
+ *  (DISPUTED_SPECS — C12 bedrooms/beds, C14 beds) are shown «à confirmer»,
+ *  never asserted, matching Specs/Collection/ApartmentView. */
 export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; photo?: string; lang?: Lang }) {
   const t = dict(lang);
   const name = localizeUnitName(lang, unit.name);
+  const disputed = DISPUTED_SPECS[unit.slug] ?? [];
   return (
     <a className="index-row" href={localePath(lang, `/appartements/${unit.slug}`)}>
       <span className="thumb">{photo && <LuxImage src={photo} alt={name} sizes="220px" />}</span>
@@ -116,8 +119,13 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
         <h3>{name}</h3>
         <span className="meta">
           {unit.property_name} · {tpl(t.specs.upTo, { guests: guestsLabelLang(lang, unit.capacity) }).toLowerCase()}
-          {unit.bedrooms != null
-            ? ` · ${tpl(unit.bedrooms === 1 ? t.specs.bedroomOne : t.specs.bedroomMany, { n: unit.bedrooms })}`
+          {disputed.includes('bedrooms')
+            ? ` · ${lux(lang, 'bedrooms')} : ${lux(lang, 'toConfirm')}`
+            : unit.bedrooms != null
+              ? ` · ${tpl(unit.bedrooms === 1 ? t.specs.bedroomOne : t.specs.bedroomMany, { n: unit.bedrooms })}`
+              : ''}
+          {disputed.includes('beds')
+            ? ` · ${lux(lang, 'beds')} : ${lux(lang, 'toConfirm')}`
             : ''}
           {unit.size_m2 != null ? ` · ${unit.size_m2} m²` : ''}
           {unit.booking_rating != null

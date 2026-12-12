@@ -1,10 +1,14 @@
 'use client';
 
-// Premium gallery v2: editorial mosaic (1 large + 2 stacked + "view all"),
-// fullscreen lightbox with click/double-tap zoom, pinch zoom, drag pan,
-// keyboard navigation, focus trap + focus return, room captions and a
-// filmstrip. Real photos only; captions come from the documented room
-// classification (lib/editorial). Images via next/image with sizes.
+// Premium gallery v2 + Vision 3.0 transitions: editorial mosaic
+// (1 large + 2 stacked + "view all"), fullscreen lightbox with
+// click/double-tap zoom, pinch zoom, drag pan, keyboard navigation,
+// focus trap + focus return, room captions and a filmstrip. Photo
+// changes crossfade/scale in the navigation direction (v3- classes,
+// reduced-motion safe via the CSS lane); next/prev neighbours are
+// preloaded at lightbox size in both mosaic and lightbox. Real photos
+// only; captions come from the documented room classification
+// (lib/editorial). Images via next/image with sizes.
 import {
   useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent,
 } from 'react';
@@ -16,9 +20,12 @@ import { dict, localizeUnitName, tpl, type Lang } from '@/lib/i18n';
 export interface GalleryPhoto { url: string; alt: string; room?: OrderedPhoto['room'] }
 
 export default function Gallery({
-  photos, name, lang = 'fr',
-}: { photos: GalleryPhoto[]; name: string; lang?: Lang }) {
-  const [active, setActive] = useState(0);
+  photos, name, lang = 'fr', initialIndex = 0,
+}: { photos: GalleryPhoto[]; name: string; lang?: Lang; initialIndex?: number }) {
+  const [active, setActive] = useState(() =>
+    photos.length ? Math.min(Math.max(initialIndex, 0), photos.length - 1) : 0);
+  // Navigation direction for the v3 fade/scale transition classes.
+  const [dir, setDir] = useState<1 | -1>(1);
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [roomFilter, setRoomFilter] = useState<RoomKey | 'all'>('all');
@@ -36,10 +43,15 @@ export default function Gallery({
 
   const resetZoom = useCallback(() => { setZoom(1); setPan({ x: 0, y: 0 }); }, []);
   const go = useCallback((d: number) => {
+    setDir(d >= 0 ? 1 : -1);
     setActive((a) => (a + d + total) % total);
     resetZoom();
   }, [total, resetZoom]);
-  const goTo = useCallback((i: number) => { setActive(i); resetZoom(); }, [resetZoom]);
+  const goTo = useCallback((i: number) => {
+    setDir(i >= active ? 1 : -1);
+    setActive(i);
+    resetZoom();
+  }, [active, resetZoom]);
 
   const openAt = useCallback((i: number, trigger?: HTMLElement | null) => {
     returnFocusRef.current = trigger ?? (document.activeElement as HTMLElement | null);
@@ -89,7 +101,17 @@ export default function Gallery({
     ? caption
     : localizeUnitName(lang, displayName(current.alt || name));
   const counter = tpl(t.unit.galleryCounter, { n: active + 1, total });
-  const mosaicSide = [photos[1], photos[2]].filter(Boolean);
+  const mosaicSide = total > 1
+    ? [1, 2].slice(0, Math.min(2, total - 1)).map((off) => {
+        const idx = (active + off) % total;
+        return { photo: photos[idx], idx };
+      })
+    : [];
+  // Neighbours preloaded at lightbox size so opening / stepping is
+  // instant; deduped when total is 2 (next === prev).
+  const neighbourIdx = total > 1
+    ? Array.from(new Set([(active + 1) % total, (active - 1 + total) % total]))
+    : [];
 
   const roomsPresent = Array.from(
     new Set(photos.map((ph) => ph.room).filter(Boolean)),
@@ -162,7 +184,7 @@ export default function Gallery({
   };
 
   return (
-    <div className="gallery" role="group" aria-label={tpl(t.unit.galleryAria, { name })}>
+    <div className="gallery v3-gallery" role="group" aria-label={tpl(t.unit.galleryAria, { name })}>
       {roomsPresent.length > 1 && (
         <div className="room-tour">
           <span className="room-tour-label">{lux(lang, 'roomTour')}</span>
@@ -187,12 +209,22 @@ export default function Gallery({
           aria-label={`${t.unit.galleryOpen} — ${caption}`}
           onClick={(e) => openAt(active, e.currentTarget)}
         >
-          <LuxImage
-            src={current.url}
-            alt={alt}
-            sizes="(max-width: 960px) 100vw, 780px"
-            priority={active === 0}
-          />
+          <span
+            key={current.url}
+            className={`v3-mosaic-frame ${dir === 1 ? 'v3-enter-next' : 'v3-enter-prev'}`}
+          >
+            <LuxImage
+              src={current.url}
+              alt={alt}
+              sizes="(max-width: 960px) 100vw, 780px"
+              priority={active === 0}
+            />
+          </span>
+          {neighbourIdx.map((idx) => (
+            <span key={`preload-${photos[idx].url}`} className="lb-preload v3-preload" aria-hidden="true">
+              <LuxImage src={photos[idx].url} alt="" sizes="100vw" />
+            </span>
+          ))}
           <span className="mosaic-caption">{caption}</span>
           <span className="gallery-count" dir="ltr" aria-live="polite">{counter}</span>
           <span className="gallery-zoom" aria-hidden="true">
@@ -211,8 +243,7 @@ export default function Gallery({
         )}
         {mosaicSide.length > 0 && (
           <div className="mosaic-side">
-            {mosaicSide.map((photo, i) => {
-              const idx = i + 1;
+            {mosaicSide.map(({ photo, idx }, i) => {
               const cap = roomCaption(lang, photo.room ?? null, name);
               return (
                 <button
@@ -255,7 +286,7 @@ export default function Gallery({
       {open && (
         <div
           ref={dialogRef}
-          className="lightbox"
+          className="lightbox v3-lightbox"
           role="dialog"
           aria-modal="true"
           aria-label={tpl(t.unit.galleryAria, { name })}
@@ -269,14 +300,19 @@ export default function Gallery({
             onDoubleClick={toggleZoom}
           >
             <div
-              className="lb-imgwrap"
+              className="lb-imgwrap v3-lb-imgwrap"
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
             >
-              <LuxImage src={current.url} alt={alt} sizes="100vw" priority />
+              <div
+                key={current.url}
+                className={`v3-lb-frame ${dir === 1 ? 'v3-lb-enter-next' : 'v3-lb-enter-prev'}`}
+              >
+                <LuxImage src={current.url} alt={alt} sizes="100vw" priority />
+              </div>
               {/* preload neighbours so lightbox navigation is instant */}
-              {total > 1 && [photos[(active + 1) % total], photos[(active - 1 + total) % total]].map((ph) => (
-                <span key={ph.url} className="lb-preload" aria-hidden="true">
-                  <LuxImage src={ph.url} alt="" sizes="100vw" />
+              {neighbourIdx.map((idx) => (
+                <span key={`lb-preload-${photos[idx].url}`} className="lb-preload v3-preload" aria-hidden="true">
+                  <LuxImage src={photos[idx].url} alt="" sizes="100vw" />
                 </span>
               ))}
             </div>

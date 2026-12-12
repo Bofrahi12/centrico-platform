@@ -12,13 +12,13 @@ import TrackLink from '@/components/TrackLink';
 import SmartCta from '@/components/SmartCta';
 import {
   DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid,
-  UnitChapter, UnitIndexRow,
 } from '@/components/Sections';
+import Collection, { type CollectionUnit, type FacilityKey } from '@/components/Collection';
 import { getPhotosByUnit, getProperties, listUnits, toUnitCard, fullAddress, parseFacilities } from '@/components/server-data';
 import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, RATINGS } from '@/components/format';
 import { whatsappLink, whatsappLinkFor, whatsappNumber } from '@/lib/whatsapp';
 import {
-  buildingEditorial, lux, orderUnitPhotos, roomCaption,
+  DISPUTED_SPECS, buildingEditorial, lux, orderUnitPhotos, roomCaption, unitEditorial,
 } from '@/lib/editorial';
 import {
   bookingWhatsappMessageLang, dict, localePath, localizeFacility,
@@ -40,9 +40,59 @@ export function homeMetadata(lang: Lang): Metadata {
   });
 }
 
-/** Selected apartments: terrace (C4), large Bendiban (C17), patio
- *  pied-à-terre (C5), Idrissia family flat (C1) — diverse, documented. */
+/** Vision 3.0: editorial head of the «recommended» collection order —
+ *  terrace (C4), large Bendiban (C17), patio pied-à-terre (C5), Idrissia
+ *  family flat (C1); the remaining units follow in property/id order.
+ *  All 11 units render as editorial cards (components/Collection.tsx). */
 const SELECTED = ['centrico-4', 'centrico-17', 'centrico-5', 'centrico-1'];
+
+/** Vision 3.0 home strings (local — dict untouched by design). */
+const V3_HOME = {
+  fr: {
+    silenceEyebrow: 'Le manifeste',
+    silenceQuote: 'Le luxe, ici, n’est pas un décor. C’est le calme d’une adresse, la lumière d’une pièce, et le temps qui ralentit.',
+    silenceCaption: 'Terrasse / balcon — Centrico 14, Bendiban',
+    collectionEyebrow: 'La collection',
+  },
+  en: {
+    silenceEyebrow: 'The manifesto',
+    silenceQuote: 'Luxury, here, is not a décor. It is the calm of an address, the light in a room, and time slowing down.',
+    silenceCaption: 'Terrace / balcony — Centrico 14, Bendiban',
+    collectionEyebrow: 'The collection',
+  },
+  ar: {
+    silenceEyebrow: 'بيان البيت',
+    silenceQuote: 'الفخامة هنا ليست ديكورًا. إنها هدوء عنوان، وضوء غرفة، ووقت يتباطأ.',
+    silenceCaption: 'التراس / البالكون — سنتريكو 14، بندبان',
+    collectionEyebrow: 'المجموعة',
+  },
+} as const;
+
+/** Stored FR facility string → canonical filter key. «Terrasse (certains
+ *  appartements)» deliberately maps to nothing: it cannot be attributed to
+ *  a specific unit, so it must not become a filter. */
+function facilityKey(stored: string): FacilityKey | null {
+  if (/wi-?fi/i.test(stored)) return 'wifi';
+  if (/cuisine/i.test(stored)) return 'kitchen';
+  if (/clim/i.test(stored)) return 'ac';
+  if (/sécurité|securite/i.test(stored)) return 'security';
+  if (/surprise|romantique/i.test(stored)) return 'surprises';
+  return null;
+}
+
+/** Split a headline into word spans for the CSS line/word reveal. The h1
+ *  keeps an aria-label with the full text; spans are aria-hidden. */
+function HeroWords({ text, offset }: { text: string; offset: number }) {
+  return (
+    <>
+      {text.split(' ').map((word, i) => (
+        <span key={i} className="v3-word" style={{ '--v3-w': offset + i } as React.CSSProperties}>
+          <span className="v3-word-in">{word}</span>{' '}
+        </span>
+      ))}
+    </>
+  );
+}
 
 /** Home gallery: real photos across the collection, captioned by room. */
 const GALLERY_PICKS: { slug: string; file: number }[] = [
@@ -66,11 +116,53 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const waNumber = await whatsappNumber();
   const waSurprises = await whatsappLink(t.whatsapp.surprises);
   const bySlug = new Map(units.map((u) => [u.slug, u]));
-  const featured = SELECTED.map((s) => bySlug.get(s)).filter(Boolean) as typeof units;
-  const featuredSlugs = new Set(featured.map((u) => u.slug));
-  const rest = units.filter((u) => !featuredSlugs.has(u.slug));
   const coverOf = (u: (typeof units)[number]) =>
     orderUnitPhotos(u.slug, photos.get(u.id) ?? [])[0]?.url;
+  // Vision 3.0 collection props: plain serializable data, pre-localized.
+  // Recommended rank = SELECTED head, then property/id order (listUnits).
+  const rankOf = new Map<string, number>();
+  SELECTED.forEach((slug, i) => rankOf.set(slug, i));
+  units.forEach((u, i) => { if (!rankOf.has(u.slug)) rankOf.set(u.slug, SELECTED.length + i); });
+  const facilitiesOf = new Map(
+    properties.map((prop) => [
+      prop.slug,
+      parseFacilities(prop.facilities).map(facilityKey).filter(Boolean) as FacilityKey[],
+    ]),
+  );
+  const collectionUnits: CollectionUnit[] = units.map((u) => {
+    const card = toUnitCard(u);
+    const ed = buildingEditorial(u.property_slug ?? '');
+    const name = localizeUnitName(lang, card.name);
+    return {
+      slug: u.slug,
+      name,
+      buildingLabel: ed ? `${card.property_name} · ${ed.district[lang]}` : card.property_name,
+      propertySlug: card.property_slug,
+      href: p(`/appartements/${u.slug}`),
+      reserveHref: `${p('/reservation')}?unit=${encodeURIComponent(u.slug)}`,
+      cover: coverOf(u) ?? null,
+      coverAlt: name,
+      character: unitEditorial(u.slug)?.character[lang] ?? '',
+      accent: unitEditorial(u.slug)?.accent ?? null,
+      capacity: card.capacity,
+      bedrooms: card.bedrooms,
+      bedroomsDisputed: DISPUTED_SPECS[u.slug]?.includes('bedrooms') ?? false,
+      beds: card.beds,
+      bedsDisputed: DISPUTED_SPECS[u.slug]?.includes('beds') ?? false,
+      sizeM2: card.size_m2,
+      priceMad: card.base_price_mad,
+      bookingRating: card.booking_rating,
+      bookingReviews: card.booking_reviews,
+      airbnbRating: card.airbnb_rating,
+      airbnbReviews: card.airbnb_reviews,
+      facilities: facilitiesOf.get(card.property_slug) ?? [],
+      rank: rankOf.get(u.slug) ?? 99,
+    };
+  });
+  const collectionBuildings = properties.map((prop) => {
+    const ed = buildingEditorial(prop.slug);
+    return { slug: prop.slug, label: ed ? `${prop.name} · ${ed.district[lang]}` : prop.name };
+  });
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -127,7 +219,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       />
 
       {/* ---------- cinematic hero: real interior, no autoplay video ---------- */}
-      <section className="hero">
+      <section className="hero hero-v3">
         <Parallax className="hero-media" strength={30}>
           <LuxImage
             src="/media/units/centrico-16-1.jpg"
@@ -136,9 +228,18 @@ export default async function HomeView({ lang }: { lang: Lang }) {
             priority
           />
         </Parallax>
+        <div className="hero-arch" aria-hidden="true" />
         <div className="hero-in">
           <p className="eyebrow light">{t.home.heroEyebrow}</p>
-          <h1>{t.home.heroTitleA} <em>{t.home.heroTitleB}</em></h1>
+          <p className="hero-art" dir="ltr" aria-hidden="true">
+            <span className="hero-art-rule" />THE ART OF STAYING<span className="hero-art-rule" />
+          </p>
+          <h1 aria-label={`${t.home.heroTitleA} ${t.home.heroTitleB}`}>
+            <span aria-hidden="true">
+              <HeroWords text={t.home.heroTitleA} offset={0} />
+              <em><HeroWords text={t.home.heroTitleB} offset={t.home.heroTitleA.split(' ').length} /></em>
+            </span>
+          </h1>
           <p className="slogan" dir="ltr">Luxury fit into your stay</p>
           <p className="hero-sub">{t.home.heroSub}</p>
           <div className="hero-ctas">
@@ -173,7 +274,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section" id="maison">
         <div className="wrap intro-split">
           <Reveal variant="left">
-            <p className="eyebrow">{t.home.introEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">01</span>{t.home.introEyebrow}</p>
             <h2>{t.home.introTitleA} <em>{t.home.introTitleB}</em></h2>
             <p className="lead">{t.home.introLead}</p>
             <div className="stats-row">
@@ -203,7 +304,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section tint" id="etablissements">
         <div className="wrap">
           <div className="sec-head">
-            <p className="eyebrow">{t.home.propsEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">02</span>{t.home.propsEyebrow}</p>
             <h2>{t.home.propsTitleA} <em>{t.home.propsTitleB}</em></h2>
             <p className="lead">{t.home.propsLead}</p>
           </div>
@@ -254,30 +355,38 @@ export default async function HomeView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      {/* ---------- selected apartments + collection index ---------- */}
-      <section className="section" id="collection">
+      {/* ---------- silence / manifesto beat (Vision 3.0 hierarchy) ---------- */}
+      <section className="v3-silence" aria-label={V3_HOME[lang].silenceEyebrow}>
+        <Parallax className="v3-silence-media" strength={36}>
+          <LuxImage
+            src="/media/units/centrico-14-1.jpg"
+            alt={V3_HOME[lang].silenceCaption}
+            sizes="(max-width:700px) 170vw, 100vw"
+          />
+        </Parallax>
+        <div className="v3-silence-arch" aria-hidden="true" />
+        <div className="wrap v3-silence-in">
+          <Reveal variant="up">
+            <p className="eyebrow light v3-eyebrow v3-silence-eyebrow">{V3_HOME[lang].silenceEyebrow}</p>
+            <blockquote className="v3-silence-quote">{V3_HOME[lang].silenceQuote}</blockquote>
+            <p className="v3-silence-sign" dir="ltr">CENTRICO · THE ART OF STAYING</p>
+          </Reveal>
+        </div>
+        <span className="v3-silence-caption">{V3_HOME[lang].silenceCaption}</span>
+      </section>
+
+      {/* ---------- the collection: all 11 units, editorial cards ---------- */}
+      <section className="section v3-collection-section" id="collection">
         <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow">{lux(lang, 'selectedEyebrow')}</p>
+          <div className="sec-head v3-collection-head">
+            <p className="eyebrow v3-eyebrow">
+              <span className="v3-num" aria-hidden="true">03</span>
+              {V3_HOME[lang].collectionEyebrow} · {units.length}
+            </p>
             <h2>{t.home.collectionTitleA} <em>{t.home.collectionTitleB}</em></h2>
             <p className="lead">{t.home.collectionLead}</p>
           </div>
-          {featured.map((u, i) => (
-            <UnitChapter key={u.slug} unit={toUnitCard(u)} photo={coverOf(u)} index={i} lang={lang} />
-          ))}
-          {rest.length > 0 && (
-            <>
-              <div className="sec-head sec-head-sub">
-                <p className="eyebrow">{t.home.alsoEyebrow}</p>
-                <h2 className="h2-sub">{t.home.alsoTitle}</h2>
-              </div>
-              <div className="index-list">
-                {rest.map((u) => (
-                  <UnitIndexRow key={u.slug} unit={toUnitCard(u)} photo={coverOf(u)} lang={lang} />
-                ))}
-              </div>
-            </>
-          )}
+          <Collection units={collectionUnits} lang={lang} buildings={collectionBuildings} />
         </div>
       </section>
 
@@ -293,7 +402,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
                 lang={lang}
               />
               <div className="sur-in">
-                <p className="eyebrow light">{t.home.surprisesEyebrow}</p>
+                <p className="eyebrow light v3-eyebrow"><span className="v3-num" aria-hidden="true">04</span>{t.home.surprisesEyebrow}</p>
                 <h2>{t.home.surprisesTitleA} <em>{t.home.surprisesTitleB}</em></h2>
                 <p>{t.home.surprisesText}</p>
                 <div className="chip-row">
@@ -316,7 +425,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section" id="galerie">
         <div className="wrap">
           <div className="sec-head">
-            <p className="eyebrow">{lux(lang, 'galleryEyebrow')}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">05</span>{lux(lang, 'galleryEyebrow')}</p>
             <h2>{lux(lang, 'galleryTitleA')} <em>{lux(lang, 'galleryTitleB')}</em></h2>
             <p className="lead">{lux(lang, 'galleryLead')}</p>
           </div>
@@ -346,7 +455,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section tint" id="direct">
         <div className="wrap">
           <div className="sec-head">
-            <p className="eyebrow">{t.home.directEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">06</span>{t.home.directEyebrow}</p>
             <h2>{t.home.directTitleA} <em>{t.home.directTitleB}</em></h2>
             <p className="lead">{t.home.directLead}</p>
           </div>
@@ -358,7 +467,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section" id="services">
         <div className="wrap">
           <div className="sec-head">
-            <p className="eyebrow">{t.home.servicesEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">07</span>{t.home.servicesEyebrow}</p>
             <h2>{t.home.servicesTitleA} <em>{t.home.servicesTitleB}</em></h2>
           </div>
           <Reveal><FacilitiesGrid properties={properties} lang={lang} /></Reveal>
@@ -369,7 +478,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section dark" id="avis">
         <div className="wrap">
           <div className="sec-head">
-            <p className="eyebrow light">{t.home.ratingsEyebrow}</p>
+            <p className="eyebrow light v3-eyebrow"><span className="v3-num" aria-hidden="true">08</span>{t.home.ratingsEyebrow}</p>
             <h2>{t.home.ratingsTitleA} <em>{t.home.ratingsTitleB}</em></h2>
             <p className="lead">{t.home.ratingsLead}</p>
           </div>
@@ -381,7 +490,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section" id="localisation">
         <div className="wrap">
           <div className="sec-head">
-            <p className="eyebrow">{t.home.locationEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">09</span>{t.home.locationEyebrow}</p>
             <h2>{t.home.locationTitleA} <em>{t.home.locationTitleB}</em></h2>
             <p className="lead">{tpl(t.home.locationLead, { checkin: CHECKIN, checkout: CHECKOUT })}</p>
           </div>
@@ -407,7 +516,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section tint" id="faq">
         <div className="wrap faq-wrap">
           <div className="sec-head">
-            <p className="eyebrow">{t.home.faqEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">10</span>{t.home.faqEyebrow}</p>
             <h2>{t.home.faqTitleA} <em>{t.home.faqTitleB}</em></h2>
             <p className="lead">{t.home.faqLead}</p>
           </div>

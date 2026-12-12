@@ -1,0 +1,421 @@
+'use client';
+
+// Vision 3.0 — the Collection: all 11 units as large editorial cards with
+// honest client-side filters/sort (2026-12-12).
+//
+// DATA HONESTY (binding):
+// - Only units with a stored price (C1/C2/C4 today) show a figure, labelled
+//   indicative. Every other unit reads «selon les dates» — never a number.
+// - Price sort ranks ONLY priced units; unpriced units follow in
+//   recommended order and the UI says so explicitly (count computed live).
+// - Disputed specs (C12 bedrooms/beds, C14 beds — DISPUTED_SPECS) render
+//   «à confirmer» and are excluded from the bedroom filter (audit B1).
+// - Amenity filters use BUILDING-level facilities from the property record
+//   and are labelled as such; there are no per-unit amenities in the data,
+//   so none are claimed. «Terrasse (certains appartements)» is not a filter:
+//   it cannot be attributed to a specific unit.
+// - Ratings render only when sourced (Booking/Airbnb + review count when
+//   known); C2 has none and shows none.
+// Strings are local (no dict import) so this island does not pull all three
+// dictionaries into the client bundle. Props arrive pre-localized from the
+// server (HomeView) and are plain serializable data.
+import { useMemo, useState, type CSSProperties } from 'react';
+import LuxImage from './LuxImage';
+
+export type CollectionLang = 'fr' | 'ar' | 'en';
+export type FacilityKey = 'wifi' | 'kitchen' | 'ac' | 'security' | 'surprises';
+
+export interface CollectionUnit {
+  slug: string;
+  /** Localized display name, e.g. «Centrico 4 — Terrasse». */
+  name: string;
+  /** «CENTRICO 1 · Idrissia» (localized district). */
+  buildingLabel: string;
+  propertySlug: string;
+  href: string;
+  reserveHref: string;
+  cover: string | null;
+  coverAlt: string;
+  /** One-line documented character (editorial), may be empty. */
+  character: string;
+  accent: string | null;
+  capacity: number;
+  bedrooms: number | null;
+  bedroomsDisputed: boolean;
+  beds: number | null;
+  bedsDisputed: boolean;
+  sizeM2: number | null;
+  priceMad: number | null;
+  bookingRating: number | null;
+  bookingReviews: number | null;
+  airbnbRating: number | null;
+  airbnbReviews: number | null;
+  /** Building-level facility keys (property record), not unit amenities. */
+  facilities: FacilityKey[];
+  /** Editorial recommended rank (lower first). */
+  rank: number;
+}
+
+const STR = {
+  fr: {
+    filtersLabel: 'Filtrer la collection',
+    building: 'Adresse',
+    allBuildings: 'Toutes les adresses',
+    guests: 'Voyageurs',
+    anyGuests: 'Tous',
+    guestsPlus: '{n}+ voyageurs',
+    bedrooms: 'Chambres',
+    anyBedrooms: 'Toutes',
+    bedroomOne: '1 chambre',
+    bedroomMany: '{n} chambres',
+    amenities: 'Services de l’adresse',
+    amenitiesNote: 'Équipements au niveau de l’établissement, confirmés par l’administration selon l’appartement.',
+    facility: {
+      wifi: 'Wi-Fi haut débit', kitchen: 'Cuisine équipée', ac: 'Climatisation',
+      security: 'Sécurité 24h/24', surprises: 'Surprises romantiques',
+    } as Record<FacilityKey, string>,
+    sort: 'Trier',
+    sortRecommended: 'Recommandés',
+    sortGuests: 'Capacité (voyageurs)',
+    sortPrice: 'Tarif indicatif croissant',
+    priceSortNote: '{priced} appartements avec tarif indicatif d’abord ; les {unpriced} autres sont « selon les dates » (prix sur demande) et ne sont pas classés par prix.',
+    count: '{shown} / {total} appartements',
+    reset: 'Réinitialiser les filtres',
+    emptyTitle: 'Aucun appartement ne correspond à ces critères.',
+    emptyText: 'Élargissez vos filtres — ou écrivez-nous, nous vous orienterons vers l’adresse adaptée.',
+    upTo: 'Jusqu’à {n} voyageurs',
+    bedOne: '1 lit',
+    bedMany: '{n} lits',
+    bedroomsToConfirm: 'Chambres : à confirmer',
+    bedsToConfirm: 'Couchages : à confirmer',
+    toConfirmNote: 'Certaines caractéristiques sont en cours de confirmation par l’administration.',
+    fromPrice: 'dès {amount} MAD / nuit',
+    priceNote: 'tarif indicatif, selon les dates',
+    priceOnDates: 'Selon les dates',
+    priceConfirmedAdmin: 'tarif confirmé par l’administration',
+    reviews: '{n} avis',
+    discover: 'Découvrir',
+    request: 'Demander',
+  },
+  en: {
+    filtersLabel: 'Filter the collection',
+    building: 'Address',
+    allBuildings: 'All addresses',
+    guests: 'Guests',
+    anyGuests: 'Any',
+    guestsPlus: '{n}+ guests',
+    bedrooms: 'Bedrooms',
+    anyBedrooms: 'Any',
+    bedroomOne: '1 bedroom',
+    bedroomMany: '{n} bedrooms',
+    amenities: 'Services at the address',
+    amenitiesNote: 'Building-level facilities, confirmed by our team for each apartment.',
+    facility: {
+      wifi: 'High-speed Wi-Fi', kitchen: 'Fitted kitchen', ac: 'Air conditioning',
+      security: '24/7 security', surprises: 'Romantic surprises',
+    } as Record<FacilityKey, string>,
+    sort: 'Sort',
+    sortRecommended: 'Recommended',
+    sortGuests: 'Capacity (guests)',
+    sortPrice: 'Indicative rate, low to high',
+    priceSortNote: '{priced} apartments with an indicative rate first; the other {unpriced} are priced depending on dates (on request) and are not ranked by price.',
+    count: '{shown} / {total} apartments',
+    reset: 'Reset filters',
+    emptyTitle: 'No apartment matches these criteria.',
+    emptyText: 'Widen your filters — or write to us and we will point you to the right address.',
+    upTo: 'Sleeps up to {n} guests',
+    bedOne: '1 bed',
+    bedMany: '{n} beds',
+    bedroomsToConfirm: 'Bedrooms: to be confirmed',
+    bedsToConfirm: 'Beds: to be confirmed',
+    toConfirmNote: 'Some details are being confirmed by our team.',
+    fromPrice: 'from MAD {amount} / night',
+    priceNote: 'indicative rate, depending on dates',
+    priceOnDates: 'Depending on dates',
+    priceConfirmedAdmin: 'rate confirmed by our team',
+    reviews: '{n} reviews',
+    discover: 'Discover',
+    request: 'Request',
+  },
+  ar: {
+    filtersLabel: 'تصفية المجموعة',
+    building: 'العنوان',
+    allBuildings: 'كل العناوين',
+    guests: 'الضيوف',
+    anyGuests: 'الكل',
+    guestsPlus: '{n}+ ضيوف',
+    bedrooms: 'غرف النوم',
+    anyBedrooms: 'الكل',
+    bedroomOne: 'غرفة نوم واحدة',
+    bedroomMany: '{n} غرف نوم',
+    amenities: 'خدمات العنوان',
+    amenitiesNote: 'تجهيزات على مستوى المؤسسة، يؤكدها فريق الإدارة حسب كل شقة.',
+    facility: {
+      wifi: 'واي فاي عالي السرعة', kitchen: 'مطبخ مجهز', ac: 'تكييف الهواء',
+      security: 'أمن على مدار الساعة', surprises: 'مفاجآت رومانسية',
+    } as Record<FacilityKey, string>,
+    sort: 'الترتيب',
+    sortRecommended: 'الموصى بها',
+    sortGuests: 'السعة (الضيوف)',
+    sortPrice: 'السعر الاسترشادي تصاعديًا',
+    priceSortNote: '{priced} شقق بسعر استرشادي أولًا؛ والشقق الـ{unpriced} الأخرى أسعارها حسب التواريخ (عند الطلب) ولا تُرتَّب حسب السعر.',
+    count: '{shown} / {total} شقة',
+    reset: 'إعادة تعيين عوامل التصفية',
+    emptyTitle: 'لا توجد شقة تطابق هذه المعايير.',
+    emptyText: 'وسّعوا عوامل التصفية — أو راسلونا وسنرشدكم إلى العنوان المناسب.',
+    upTo: 'تتسع لما يصل إلى {n} ضيوف',
+    bedOne: 'سرير واحد',
+    bedMany: '{n} أسرّة',
+    bedroomsToConfirm: 'غرف النوم: قيد التأكيد',
+    bedsToConfirm: 'الأسرّة: قيد التأكيد',
+    toConfirmNote: 'بعض التفاصيل قيد التأكيد من فريق الإدارة.',
+    fromPrice: 'ابتداءً من {amount} درهم / ليلة',
+    priceNote: 'سعر استرشادي، حسب التواريخ',
+    priceOnDates: 'حسب التواريخ',
+    priceConfirmedAdmin: 'يؤكده فريق الإدارة',
+    reviews: '{n} تقييمًا',
+    discover: 'اكتشفوا',
+    request: 'اطلبوا',
+  },
+} as const;
+
+const FACILITY_ORDER: FacilityKey[] = ['wifi', 'kitchen', 'ac', 'security', 'surprises'];
+/** Asymmetric desktop rhythm (12-col spans); mobile collapses to one column. */
+const SPANS = [7, 5, 4, 4, 4, 5, 7, 4, 4, 4, 12];
+
+type SortKey = 'recommended' | 'guests' | 'price';
+
+const fill = (tpl: string, vars: Record<string, string | number>) =>
+  tpl.replace(/\{(\w+)\}/g, (_, k: string) => (vars[k] != null ? String(vars[k]) : `{${k}}`));
+
+export default function Collection({
+  units,
+  lang,
+  buildings,
+}: {
+  units: CollectionUnit[];
+  lang: CollectionLang;
+  /** Filter choices in display order: [{ slug, label }] (localized). */
+  buildings: { slug: string; label: string }[];
+}) {
+  const t = STR[lang];
+  const [building, setBuilding] = useState<string>('all');
+  const [guests, setGuests] = useState<number>(0);
+  const [bedrooms, setBedrooms] = useState<number>(0);
+  const [amenities, setAmenities] = useState<FacilityKey[]>([]);
+  const [sort, setSort] = useState<SortKey>('recommended');
+
+  const availableFacilities = useMemo(
+    () => FACILITY_ORDER.filter((k) => units.some((u) => u.facilities.includes(k))),
+    [units],
+  );
+  const pricedCount = units.filter((u) => u.priceMad != null).length;
+
+  const shown = useMemo(() => {
+    const filtered = units.filter((u) => {
+      if (building !== 'all' && u.propertySlug !== building) return false;
+      if (guests > 0 && u.capacity < guests) return false;
+      // Disputed bedroom counts never satisfy a bedroom filter (B1).
+      if (bedrooms > 0 && (u.bedroomsDisputed || u.bedrooms !== bedrooms)) return false;
+      if (amenities.some((k) => !u.facilities.includes(k))) return false;
+      return true;
+    });
+    const byRank = (a: CollectionUnit, b: CollectionUnit) => a.rank - b.rank;
+    if (sort === 'guests') {
+      return [...filtered].sort((a, b) => b.capacity - a.capacity || byRank(a, b));
+    }
+    if (sort === 'price') {
+      // Only priced units are ranked by price; unpriced follow, unranked.
+      const priced = filtered.filter((u) => u.priceMad != null)
+        .sort((a, b) => (a.priceMad ?? 0) - (b.priceMad ?? 0) || byRank(a, b));
+      const unpriced = filtered.filter((u) => u.priceMad == null).sort(byRank);
+      return [...priced, ...unpriced];
+    }
+    return [...filtered].sort(byRank);
+  }, [units, building, guests, bedrooms, amenities, sort]);
+
+  const filtersActive =
+    building !== 'all' || guests > 0 || bedrooms > 0 || amenities.length > 0 || sort !== 'recommended';
+  const reset = () => {
+    setBuilding('all'); setGuests(0); setBedrooms(0); setAmenities([]); setSort('recommended');
+  };
+  const toggleAmenity = (k: FacilityKey) =>
+    setAmenities((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+
+  const score = (n: number) => {
+    const s = String(n).replace('.', ',');
+    return lang === 'en' ? s.replace(',', '.') : s;
+  };
+  const amount = (n: number) =>
+    new Intl.NumberFormat(lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en-GB' : 'fr-FR').format(n);
+
+  const chip = (active: boolean, onClick: () => void, label: string) => (
+    <button
+      type="button"
+      className={`v3-chip${active ? ' active' : ''}`}
+      aria-pressed={active}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+
+  const signature = `${building}|${guests}|${bedrooms}|${amenities.join(',')}|${sort}`;
+
+  return (
+    <div className="v3-collection">
+      <div className="v3-filters" role="group" aria-label={t.filtersLabel}>
+        <div className="v3-filter-group">
+          <span className="v3-filter-label" id="v3-f-building">{t.building}</span>
+          <div className="v3-chip-row" role="group" aria-labelledby="v3-f-building">
+            {chip(building === 'all', () => setBuilding('all'), t.allBuildings)}
+            {buildings.map((b) => (
+              <span key={b.slug}>{chip(building === b.slug, () => setBuilding(b.slug), b.label)}</span>
+            ))}
+          </div>
+        </div>
+        <div className="v3-filter-group">
+          <span className="v3-filter-label" id="v3-f-guests">{t.guests}</span>
+          <div className="v3-chip-row" role="group" aria-labelledby="v3-f-guests">
+            {chip(guests === 0, () => setGuests(0), t.anyGuests)}
+            {[2, 3, 5].map((n) => (
+              <span key={n}>{chip(guests === n, () => setGuests(n), fill(t.guestsPlus, { n }))}</span>
+            ))}
+          </div>
+        </div>
+        <div className="v3-filter-group">
+          <span className="v3-filter-label" id="v3-f-bedrooms">{t.bedrooms}</span>
+          <div className="v3-chip-row" role="group" aria-labelledby="v3-f-bedrooms">
+            {chip(bedrooms === 0, () => setBedrooms(0), t.anyBedrooms)}
+            {chip(bedrooms === 1, () => setBedrooms(1), t.bedroomOne)}
+            {chip(bedrooms === 2, () => setBedrooms(2), fill(t.bedroomMany, { n: 2 }))}
+          </div>
+        </div>
+        {availableFacilities.length > 0 && (
+          <div className="v3-filter-group">
+            <span className="v3-filter-label" id="v3-f-amenities">{t.amenities}</span>
+            <div className="v3-chip-row" role="group" aria-labelledby="v3-f-amenities">
+              {availableFacilities.map((k) => (
+                <span key={k}>{chip(amenities.includes(k), () => toggleAmenity(k), t.facility[k])}</span>
+              ))}
+            </div>
+            <p className="v3-filter-note">{t.amenitiesNote}</p>
+          </div>
+        )}
+        <div className="v3-filter-group v3-sort-group">
+          <label className="v3-filter-label" htmlFor="v3-sort">{t.sort}</label>
+          <select
+            id="v3-sort"
+            className="v3-sort"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+          >
+            <option value="recommended">{t.sortRecommended}</option>
+            <option value="guests">{t.sortGuests}</option>
+            <option value="price">{t.sortPrice}</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="v3-collection-meta">
+        <p className="v3-count" aria-live="polite">
+          {fill(t.count, { shown: shown.length, total: units.length })}
+        </p>
+        {filtersActive && (
+          <button type="button" className="v3-reset" onClick={reset}>{t.reset}</button>
+        )}
+      </div>
+      {sort === 'price' && (
+        <p className="v3-price-note">
+          {fill(t.priceSortNote, { priced: pricedCount, unpriced: units.length - pricedCount })}
+        </p>
+      )}
+
+      {shown.length === 0 ? (
+        <div className="v3-empty">
+          <p className="v3-empty-title">{t.emptyTitle}</p>
+          <p>{t.emptyText}</p>
+          <button type="button" className="btn ghost small-btn" onClick={reset}>{t.reset}</button>
+        </div>
+      ) : (
+        <div className="v3-grid" key={signature}>
+          {shown.map((u, i) => {
+            const span = SPANS[i % SPANS.length];
+            const style = {
+              '--v3-span': span,
+              '--v3-i': i,
+              ...(u.accent ? { '--unit-accent': u.accent } : {}),
+            } as CSSProperties;
+            const hasRating = u.bookingRating != null || u.airbnbRating != null;
+            return (
+              <article key={u.slug} className={`v3-card v3-span-${span}`} style={style}>
+                <a className="v3-card-media" href={u.href} aria-label={`${t.discover} — ${u.name}`}>
+                  {u.cover && (
+                    <LuxImage
+                      src={u.cover}
+                      alt={u.coverAlt}
+                      sizes={span >= 12 ? '(max-width:700px) 100vw, 1240px' : span >= 7 ? '(max-width:700px) 100vw, 760px' : '(max-width:700px) 100vw, 560px'}
+                    />
+                  )}
+                  <span className="v3-card-shade" aria-hidden="true" />
+                  <span className="v3-card-building">{u.buildingLabel}</span>
+                  {hasRating && (
+                    <span className="v3-rating-pill">
+                      {u.bookingRating != null && (
+                        <span>
+                          <b dir="ltr">{score(u.bookingRating)}/10</b> Booking.com
+                          {u.bookingReviews != null && <> · {fill(t.reviews, { n: u.bookingReviews })}</>}
+                        </span>
+                      )}
+                      {u.airbnbRating != null && (
+                        <span>
+                          <b dir="ltr">{score(u.airbnbRating)}★</b> Airbnb
+                          {u.airbnbReviews != null && <> · {fill(t.reviews, { n: u.airbnbReviews })}</>}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                  <span className="v3-card-cta" aria-hidden="true">
+                    {t.discover} <span className="v3-arrow">→</span>
+                  </span>
+                </a>
+                <div className="v3-card-body">
+                  <h3><a href={u.href}>{u.name}</a></h3>
+                  {u.character && <p className="v3-card-character">{u.character}</p>}
+                  <ul className="v3-specs">
+                    <li>{fill(t.upTo, { n: u.capacity })}</li>
+                    {u.bedroomsDisputed ? (
+                      <li className="v3-to-confirm">{t.bedroomsToConfirm}</li>
+                    ) : u.bedrooms != null ? (
+                      <li>{u.bedrooms === 1 ? t.bedroomOne : fill(t.bedroomMany, { n: u.bedrooms })}</li>
+                    ) : null}
+                    {u.bedsDisputed ? (
+                      <li className="v3-to-confirm">{t.bedsToConfirm}</li>
+                    ) : u.beds != null ? (
+                      <li>{u.beds === 1 ? t.bedOne : fill(t.bedMany, { n: u.beds })}</li>
+                    ) : null}
+                    {u.sizeM2 != null && <li dir="ltr">{u.sizeM2} m²</li>}
+                  </ul>
+                  {(u.bedroomsDisputed || u.bedsDisputed) && (
+                    <p className="v3-card-note">{t.toConfirmNote}</p>
+                  )}
+                  <div className="v3-card-foot">
+                    <p className="v3-price">
+                      <span className="v3-price-amount">
+                        {u.priceMad != null ? fill(t.fromPrice, { amount: amount(u.priceMad) }) : t.priceOnDates}
+                      </span>
+                      <span className="v3-price-note">
+                        {u.priceMad != null ? t.priceNote : t.priceConfirmedAdmin}
+                      </span>
+                    </p>
+                    <a className="btn small-btn v3-request" href={u.reserveHref}>{t.request}</a>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

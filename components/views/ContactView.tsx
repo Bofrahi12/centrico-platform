@@ -8,7 +8,6 @@ import { MapCard } from '@/components/Sections';
 import { getProperties, listUnits } from '@/components/server-data';
 import LuxImage from '@/components/LuxImage';
 import { displayName } from '@/components/format';
-import { lux } from '@/lib/editorial';
 import {
   CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL,
   PHONE_MOBILE_DISPLAY, PHONE_MOBILE_TEL,
@@ -17,6 +16,31 @@ import { whatsappLink, whatsappLinkFor, whatsappNumber } from '@/lib/whatsapp';
 import {
   bookingWhatsappMessageLang, dict, localePath, localizeCity, pageMetadata, type Lang,
 } from '@/lib/i18n';
+
+/** Vision 3.0 local strings (dict untouched by this lane). */
+const V3 = {
+  fr: {
+    heroKicker: 'THE ART OF STAYING',
+    heroSurpriseCta: 'Préparer une surprise',
+    surprisesWhatsapp: 'Surprise via WhatsApp',
+    occasionAria: 'Préparer une surprise : {occasion}',
+  },
+  en: {
+    heroKicker: 'THE ART OF STAYING',
+    heroSurpriseCta: 'Prepare a surprise',
+    surprisesWhatsapp: 'Surprise via WhatsApp',
+    occasionAria: 'Prepare a surprise: {occasion}',
+  },
+  ar: {
+    heroKicker: 'THE ART OF STAYING',
+    heroSurpriseCta: 'هيئوا مفاجأة',
+    surprisesWhatsapp: 'مفاجأة عبر واتساب',
+    occasionAria: 'هيئوا مفاجأة: {occasion}',
+  },
+} as const;
+
+/** Stable ?occasion= slugs, aligned with dict surprisesChips order. */
+const OCCASION_SLUGS = ['anniversaire', 'romantique', 'sur-mesure'];
 
 export function contactMetadata(lang: Lang): Metadata {
   const t = dict(lang);
@@ -32,57 +56,94 @@ export function contactMetadata(lang: Lang): Metadata {
 
 export default async function ContactView({ lang }: { lang: Lang }) {
   const t = dict(lang);
+  const v3 = V3[lang];
   const properties = await getProperties();
   const units = (await listUnits()).map((u) => ({
     slug: u.slug, name: displayName(u.name), propertyName: u.property_name || '',
   }));
   const wa = await whatsappLink(bookingWhatsappMessageLang(lang, {}));
   const waNumber = await whatsappNumber();
+  const waSurprises = whatsappLinkFor(waNumber, t.whatsapp.surprises);
+  const contactPath = localePath(lang, '/contact');
+  const surpriseHref = `${contactPath}?subject=surprises#contact-form`;
+  const occasionHref = (i: number) =>
+    `${contactPath}?subject=surprises&occasion=${OCCASION_SLUGS[i] ?? 'romantique'}#contact-form`;
 
   return (
     <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath="/contact">
-      <section className="plain-head">
-        <div className="wrap">
-          <p className="eyebrow">{t.contact.eyebrow}</p>
-          <h1>{t.contact.titleA} <em>{t.contact.titleB}</em></h1>
-          <p className="lead">{t.contact.lead}</p>
+      {/* Emotional luxury hero band — real photo (poster-drone, the same
+          frame as the contact OG image), no stock/AI imagery. */}
+      <section className="plain-head v3-contact-hero">
+        <div className="v3-contact-hero-media" aria-hidden="true">
+          <LuxImage
+            src="/media/poster-drone.jpg"
+            alt=""
+            sizes="100vw"
+            priority
+            className="v3-contact-hero-img"
+          />
+          <span className="v3-contact-hero-shade" />
+        </div>
+        <div className="wrap v3-contact-hero-in">
+          <Reveal variant="text">
+            <p className="eyebrow v3-contact-hero-eyebrow">{t.contact.eyebrow}</p>
+          </Reveal>
+          <Reveal variant="text" delay={90}>
+            <h1 className="v3-contact-hero-title">{t.contact.titleA} <em>{t.contact.titleB}</em></h1>
+          </Reveal>
+          <Reveal delay={180}>
+            <p className="lead v3-contact-hero-lead">{t.contact.lead}</p>
+            <p className="v3-contact-hero-kicker" dir="ltr">{v3.heroKicker}</p>
+            <div className="v3-contact-hero-ctas">
+              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'contact_hero' }} className="btn wa v3-contact-hero-wa">
+                <WhatsAppIcon size={18} /> {t.contact.whatsappDirect}
+              </TrackLink>
+              <a
+                className="btn light v3-contact-hero-surprise"
+                href={surpriseHref}
+                data-v3-contact-subject="surprises"
+              >
+                {v3.heroSurpriseCta}
+              </a>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 44 }}>
-        <div className="wrap contact-grid">
+      <section className="section v3-contact-section" style={{ paddingTop: 44 }}>
+        <div className="wrap contact-grid v3-contact-grid">
           <Reveal>
-            <div className="contact-lines">
-              <div className="contact-line">
+            <div className="contact-lines v3-contact-lines">
+              <div className="contact-line v3-contact-line">
                 <span>WhatsApp</span>
                 <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'contact_page' }}>
                   <b dir="ltr">{PHONE_MOBILE_DISPLAY}</b>
                 </TrackLink>
               </div>
-              <div className="contact-line">
+              <div className="contact-line v3-contact-line">
                 <span>{t.contact.fixedLine}</span>
                 <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'contact_page' }}>
                   <b dir="ltr">{PHONE_FIXED_DISPLAY}</b>
                 </TrackLink>
               </div>
-              <div className="contact-line">
+              <div className="contact-line v3-contact-line">
                 <span>{t.contact.mobileLine}</span>
                 <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'contact_page' }}>
                   <b dir="ltr">{PHONE_MOBILE_DISPLAY}</b>
                 </TrackLink>
               </div>
               {properties.map((prop) => (
-                <div className="contact-line" key={prop.slug}>
+                <div className="contact-line v3-contact-line" key={prop.slug}>
                   <span>{prop.name}</span>
                   <b style={{ fontSize: 21 }}>{prop.address}, {localizeCity(lang, prop.city)}</b>
                 </div>
               ))}
-              <div className="contact-line">
+              <div className="contact-line v3-contact-line">
                 <span>{t.contact.hoursLine}</span>
                 <b style={{ fontSize: 21 }} dir="ltr">{CHECKIN} · {CHECKOUT}</b>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 28 }}>
+            <div className="v3-contact-ctas" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 28 }}>
               <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'contact_cta' }} className="btn wa">
                 <WhatsAppIcon size={18} /> {t.contact.whatsappDirect}
               </TrackLink>
@@ -90,31 +151,57 @@ export default async function ContactView({ lang }: { lang: Lang }) {
             </div>
             <p className="small" style={{ marginTop: 20 }}>{t.contact.practicalNote}</p>
           </Reveal>
-          <Reveal>
+          <Reveal variant="depth">
             <ContactForm whatsappNumber={waNumber} lang={lang} units={units} />
           </Reveal>
         </div>
       </section>
 
-      {/* romantic surprises — real photo, no invented packages/prices */}
-      <section className="section" id="surprises" style={{ paddingTop: 0 }}>
+      {/* Romantic surprises — real photo, no invented packages/prices.
+          Occasion chips are links that preselect subject + occasion in
+          the form above (query params; intercepted in place by
+          ContactForm when JS is on). */}
+      <section className="section v3-surprises-section" id="surprises" style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <Reveal variant="scale">
-            <div className="surprises contact-surprises">
-              <div className="lazy-video-poster">
+          <Reveal variant="image">
+            <div className="surprises contact-surprises v3-surprises-band">
+              <div className="lazy-video-poster v3-surprises-media">
                 <LuxImage src="/media/poster-romantic.jpg" alt={t.home.surprisesAlt} sizes="(max-width: 860px) 100vw, 1240px" />
               </div>
-              <div className="sur-in">
-                <p className="eyebrow light">{t.home.surprisesEyebrow}</p>
-                <h2>{t.home.surprisesTitleA} <em>{t.home.surprisesTitleB}</em></h2>
-                <p>{t.home.surprisesText}</p>
-                <div className="chip-row">
-                  {t.home.surprisesChips.map((chip) => (
-                    <span className="chip" key={chip}>{chip}</span>
+              <div className="sur-in v3-surprises-in">
+                <p className="eyebrow light v3-surprises-eyebrow">{t.home.surprisesEyebrow}</p>
+                <h2 className="v3-surprises-title">{t.home.surprisesTitleA} <em>{t.home.surprisesTitleB}</em></h2>
+                <p className="v3-surprises-text">{t.home.surprisesText}</p>
+                <div className="chip-row v3-surprise-chips">
+                  {t.home.surprisesChips.map((chip, i) => (
+                    <a
+                      className="chip v3-surprise-chip"
+                      key={chip}
+                      href={occasionHref(i)}
+                      data-v3-contact-subject="surprises"
+                      data-v3-occasion={OCCASION_SLUGS[i]}
+                      aria-label={v3.occasionAria.replace('{occasion}', chip)}
+                    >
+                      {chip}
+                    </a>
                   ))}
                 </div>
-                <div>
-                  <a className="btn light" href="#contact-form">{t.home.surprisesCta}</a>
+                <div className="v3-surprises-ctas">
+                  <a
+                    className="btn light v3-surprises-cta"
+                    href={surpriseHref}
+                    data-v3-contact-subject="surprises"
+                  >
+                    {t.home.surprisesCta}
+                  </a>
+                  <TrackLink
+                    href={waSurprises}
+                    event="whatsapp_click"
+                    eventParams={{ location: 'contact_surprises' }}
+                    className="btn wa v3-surprises-wa"
+                  >
+                    <WhatsAppIcon size={18} /> {v3.surprisesWhatsapp}
+                  </TrackLink>
                 </div>
               </div>
             </div>
@@ -122,7 +209,7 @@ export default async function ContactView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="section tint">
+      <section className="section tint v3-contact-maps">
         <div className="wrap">
           <div className="sec-head">
             <p className="eyebrow">{t.contact.addressesEyebrow}</p>

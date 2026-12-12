@@ -1,11 +1,34 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import TrackLink from './TrackLink';
+import Magnetic from './Magnetic';
 import { PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, PHONE_MOBILE_DISPLAY, PHONE_MOBILE_TEL, pushEvent } from './format';
 import {
   LANGS, LANG_COOKIE, LANG_LABELS, LANG_SHORT, dict, localePath, tpl, type Lang,
 } from '@/lib/i18n';
+
+/** Vision 3.0 local strings (dict untouched by this lane). */
+const V3 = {
+  fr: {
+    artOfStaying: 'THE ART OF STAYING',
+    menuTagline: 'Deux adresses, une même attention.',
+    footerBuildings: 'Nos établissements',
+    discoverBuilding: 'Découvrir',
+  },
+  en: {
+    artOfStaying: 'THE ART OF STAYING',
+    menuTagline: 'Two addresses, the same attention.',
+    footerBuildings: 'Our properties',
+    discoverBuilding: 'Discover',
+  },
+  ar: {
+    artOfStaying: 'THE ART OF STAYING',
+    menuTagline: 'عنوانان، وعناية واحدة.',
+    footerBuildings: 'منشآتنا',
+    discoverBuilding: 'اكتشفوا',
+  },
+} as const;
 
 export function WhatsAppIcon({ size = 22 }: { size?: number }) {
   return (
@@ -29,7 +52,7 @@ export function LanguageSwitcher({
     document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
   };
   return (
-    <nav className={`lang-switch ${className}`} aria-label={t.common.language}>
+    <nav className={`lang-switch v3-lang-switch ${className}`} aria-label={t.common.language}>
       {LANGS.map((l) => (
         <a
           key={l}
@@ -38,7 +61,7 @@ export function LanguageSwitcher({
           lang={l}
           aria-label={LANG_LABELS[l]}
           aria-current={l === lang ? 'true' : undefined}
-          className={l === lang ? 'active' : undefined}
+          className={l === lang ? 'active v3-lang-active' : 'v3-lang-link'}
           onClick={() => remember(l)}
         >
           {LANG_SHORT[l]}
@@ -56,6 +79,18 @@ interface Props {
   currentPath?: string;
 }
 
+/** Home sections that light up their nav entry while in view (Vision 3.0).
+ *  `maison`/`etablissements` map back to Accueil so the indicator never
+ *  points at a section the nav does not name. */
+const SECTION_TO_NAV: Record<string, string> = {
+  maison: 'home',
+  etablissements: 'home',
+  collection: 'apartments',
+  surprises: 'surprises',
+  galerie: 'apartments',
+  faq: 'home',
+};
+
 /** Customer-site chrome: header, footer, floating WhatsApp. Kept out of the
  *  root layout so admin pages stay clean. */
 export default function Chrome({
@@ -67,27 +102,78 @@ export default function Chrome({
   // search, the booking panel or the sticky mobile bar: it fades out
   // while any of those is on screen.
   const [waHidden, setWaHidden] = useState(false);
+  // Active home section (IntersectionObserver), null = route-based active.
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const t = dict(lang);
+  const v3 = V3[lang];
   const p = (path: string) => localePath(lang, path);
 
   const NAV = [
-    { href: p('/'), label: t.common.navHome, match: '/' },
-    { href: p('/proprietes/centrico-1'), label: 'Centrico 1', match: '/proprietes/centrico-1' },
-    { href: p('/proprietes/centrico-2'), label: 'Centrico 2', match: '/proprietes/centrico-2' },
-    { href: `${p('/')}#collection`, label: t.common.navApartments, match: '/appartements' },
-    { href: `${p('/')}#surprises`, label: t.common.navSurprises, match: '' },
-    { href: p('/contact'), label: t.common.navContact, match: '/contact' },
+    { key: 'home', href: p('/'), label: t.common.navHome, match: '/' },
+    { key: 'centrico-1', href: p('/proprietes/centrico-1'), label: 'Centrico 1', match: '/proprietes/centrico-1' },
+    { key: 'centrico-2', href: p('/proprietes/centrico-2'), label: 'Centrico 2', match: '/proprietes/centrico-2' },
+    { key: 'apartments', href: `${p('/')}#collection`, label: t.common.navApartments, match: '/appartements' },
+    { key: 'surprises', href: `${p('/')}#surprises`, label: t.common.navSurprises, match: '' },
+    { key: 'contact', href: p('/contact'), label: t.common.navContact, match: '/contact' },
   ];
-  const isActive = (match: string) =>
+  const routeActive = (match: string) =>
     match !== '' && (match === '/' ? currentPath === '/' : currentPath.startsWith(match));
+  // On home, the section in view wins over the route match (so Surprises
+  // and Appartements finally show an active state); elsewhere route wins.
+  const navState = (n: (typeof NAV)[number]): 'page' | 'location' | undefined => {
+    if (currentPath === '/' && activeSection) {
+      return activeSection === n.key ? 'location' : undefined;
+    }
+    return routeActive(n.match) ? 'page' : undefined;
+  };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+      // Reading-progress hairline under the header (presentational only,
+      // written straight to the DOM to avoid re-rendering on scroll).
+      const el = headerRef.current;
+      if (el) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        el.style.setProperty('--v3-scroll-progress', ratio.toFixed(4));
+      }
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
+
+  // Active-section indicator (home only). A narrow band across the middle
+  // of the viewport decides which section the guest is "in".
+  useEffect(() => {
+    if (currentPath !== '/') return;
+    const sections = Object.keys(SECTION_TO_NAV)
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0) return;
+    const inBand = new Set<string>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) inBand.add(e.target.id);
+          else inBand.delete(e.target.id);
+        });
+        // Last section in document order wins if two share the band.
+        const current = sections.map((s) => s.id).filter((id) => inBand.has(id)).pop();
+        setActiveSection(current ? SECTION_TO_NAV[current] : null);
+      },
+      { rootMargin: '-38% 0px -52% 0px', threshold: 0 },
+    );
+    sections.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [currentPath]);
 
   useEffect(() => {
     document.body.style.overflow = menu ? 'hidden' : '';
@@ -135,46 +221,92 @@ export default function Chrome({
     return () => io.disconnect();
   }, []);
 
+  const menuLinks = [
+    ...NAV.map((n) => ({ href: n.href, label: n.label, state: navState(n) })),
+    {
+      href: p('/reservation'),
+      label: t.common.reservation,
+      state: currentPath.startsWith('/reservation') ? ('page' as const) : undefined,
+    },
+  ];
+
   return (
     <>
-      <a className="skip-link" href="#contenu">{t.common.skipToContent}</a>
-      <header className={`site-header ${variant === 'solid' ? 'solid' : ''} ${scrolled ? 'scrolled' : ''}`}>
-        <div className="header-in">
-          <a href={p('/')} className="brand" aria-label={t.common.brandAria}>
+      <a className="skip-link v3-skip-link" href="#contenu">{t.common.skipToContent}</a>
+      <header
+        ref={headerRef}
+        className={`site-header v3-header v3-header-${variant} ${variant === 'solid' ? 'solid' : ''} ${scrolled ? 'scrolled v3-header-scrolled' : ''}`}
+      >
+        <div className="header-in v3-header-in">
+          <a href={p('/')} className="brand v3-brand" aria-label={t.common.brandAria}>
             <b dir="ltr">CENTRICO</b><span>{t.common.brandSub}</span>
           </a>
-          <nav className="main-nav" aria-label={t.common.navAria}>
-            {NAV.map((n) => (
-              <a key={n.href + n.label} href={n.href}
-                className={isActive(n.match) ? 'active' : undefined}
-                aria-current={isActive(n.match) ? 'page' : undefined}>
-                {n.label}
-              </a>
-            ))}
+          <nav className="main-nav v3-nav" aria-label={t.common.navAria}>
+            {NAV.map((n) => {
+              const state = navState(n);
+              return (
+                <a key={n.key} href={n.href}
+                  className={`v3-nav-link ${state ? 'active v3-nav-link-active' : ''}`}
+                  aria-current={state}>
+                  {n.label}
+                  <span className="v3-nav-indicator" aria-hidden="true" />
+                </a>
+              );
+            })}
           </nav>
-          <div className="header-cta">
+          <div className="header-cta v3-header-cta">
             <LanguageSwitcher lang={lang} currentPath={currentPath} />
-            <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'header' }} className="header-phone">
+            <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'header' }} className="header-phone v3-header-phone">
               <span dir="ltr">{PHONE_MOBILE_DISPLAY}</span>
             </TrackLink>
-            <a href={`${p('/')}#disponibilites`} className="btn small-btn light">{t.common.reserve}</a>
-            <button ref={burgerRef} className="burger" aria-label={t.common.openMenu} aria-expanded={menu} onClick={() => setMenu(true)}>
+            {/* Desktop path to the booking form itself (audit B14): the
+                Réserver button still goes to the availability search. */}
+            <a
+              href={p('/reservation')}
+              className={`v3-reservation-link ${currentPath.startsWith('/reservation') ? 'active v3-nav-link-active' : ''}`}
+              aria-current={currentPath.startsWith('/reservation') ? 'page' : undefined}
+            >
+              {t.common.reservation}
+            </a>
+            <Magnetic className="v3-header-magnetic">
+              <a href={`${p('/')}#disponibilites`} className="btn small-btn light v3-reserve-btn">{t.common.reserve}</a>
+            </Magnetic>
+            <button ref={burgerRef} className="burger v3-burger" aria-label={t.common.openMenu} aria-expanded={menu} onClick={() => setMenu(true)}>
               <i /><i /><i />
             </button>
           </div>
         </div>
+        <span className="v3-scroll-progress" aria-hidden="true" />
       </header>
 
       {menu && (
-        <div ref={menuRef} className="mobile-menu" role="dialog" aria-modal="true" aria-label={t.common.menu}>
-          <button className="menu-close" aria-label={t.common.closeMenu} onClick={() => setMenu(false)}>×</button>
-          {NAV.map((n) => (
-            <a key={n.href + n.label} className="mlink" href={n.href} onClick={() => setMenu(false)}>{n.label}</a>
-          ))}
-          <a className="mlink" href={p('/reservation')} onClick={() => setMenu(false)}>{t.common.reservation}</a>
-          <LanguageSwitcher lang={lang} currentPath={currentPath} className="in-menu" />
-          <div className="menu-foot">
-            <TrackLink href={whatsappHref} event="whatsapp_click" eventParams={{ location: 'mobile_menu' }} className="btn wa">
+        <div ref={menuRef} className="mobile-menu v3-mobile-menu" role="dialog" aria-modal="true" aria-label={t.common.menu}>
+          <button className="menu-close v3-menu-close" aria-label={t.common.closeMenu} onClick={() => setMenu(false)}>×</button>
+          <div className="v3-menu-brand" aria-hidden="true">
+            <b dir="ltr">CENTRICO</b>
+            <span dir="ltr">{v3.artOfStaying}</span>
+            <p>{v3.menuTagline}</p>
+          </div>
+          <nav className="v3-menu-nav" aria-label={t.common.navAria}>
+            {menuLinks.map((n, i) => (
+              <a
+                key={n.href + n.label}
+                className={`mlink v3-menu-link ${n.state ? 'active v3-menu-link-active' : ''}`}
+                style={{ '--v3-stagger': i } as CSSProperties}
+                href={n.href}
+                aria-current={n.state}
+                onClick={() => setMenu(false)}
+              >
+                <span className="v3-menu-link-label">{n.label}</span>
+                <span className="v3-menu-link-arrow" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </nav>
+          <div className="v3-menu-lang" style={{ '--v3-stagger': menuLinks.length } as CSSProperties}>
+            <LanguageSwitcher lang={lang} currentPath={currentPath} className="in-menu" />
+          </div>
+          <div className="menu-foot v3-menu-foot" style={{ '--v3-stagger': menuLinks.length + 1 } as CSSProperties}>
+            <TrackLink href={whatsappHref} event="whatsapp_click" eventParams={{ location: 'mobile_menu' }} className="btn wa v3-menu-wa">
               <WhatsAppIcon size={19} /> WhatsApp <span dir="ltr">{PHONE_MOBILE_DISPLAY}</span>
             </TrackLink>
             <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'mobile_menu' }} className="btn outline-light">
@@ -186,23 +318,35 @@ export default function Chrome({
 
       <main id="contenu">{children}</main>
 
-      <footer className="site-footer">
+      <footer className="site-footer v3-footer">
         <div className="wrap">
-          <div className="footer-grid">
-            <div className="footer-brand">
+          <div className="v3-footer-art" dir="ltr" aria-hidden="true">{v3.artOfStaying}</div>
+          <div className="footer-grid v3-footer-grid">
+            <div className="footer-brand v3-footer-brand">
               <b dir="ltr">CENTRICO</b>
-              <div className="slogan" dir="ltr">Luxury fit into your stay</div>
+              <div className="slogan v3-footer-tagline" dir="ltr">{v3.artOfStaying}</div>
               <p>{t.common.footerTagline}</p>
-              <LanguageSwitcher lang={lang} currentPath={currentPath} className="in-footer" />
-            </div>
-            <div>
-              <h3>{t.common.footerAddresses}</h3>
-              <div className="f-links">
-                <a href={p('/proprietes/centrico-1')}>CENTRICO 1 — Idrissia<br />Av Tarik Ibn Ziad N°64, {t.common.tangier}</a>
-                <a href={p('/proprietes/centrico-2')}>CENTRICO 2 — Bendiban<br />Rue Florencia Lt 74, {t.common.tangier}</a>
+              <div className="v3-footer-lang">
+                <span className="v3-footer-lang-label">{t.common.language}</span>
+                <LanguageSwitcher lang={lang} currentPath={currentPath} className="in-footer" />
               </div>
             </div>
-            <div>
+            <div className="v3-footer-col">
+              <h3>{v3.footerBuildings}</h3>
+              <div className="f-links v3-footer-buildings">
+                <a className="v3-footer-building" href={p('/proprietes/centrico-1')}>
+                  <span className="v3-footer-building-name">CENTRICO 1 — Idrissia</span>
+                  <span className="v3-footer-building-addr">Av Tarik Ibn Ziad N°64, {t.common.tangier}</span>
+                  <span className="v3-footer-building-cta">{v3.discoverBuilding} <span aria-hidden="true">→</span></span>
+                </a>
+                <a className="v3-footer-building" href={p('/proprietes/centrico-2')}>
+                  <span className="v3-footer-building-name">CENTRICO 2 — Bendiban</span>
+                  <span className="v3-footer-building-addr">Rue Florencia Lt 74, {t.common.tangier}</span>
+                  <span className="v3-footer-building-cta">{v3.discoverBuilding} <span aria-hidden="true">→</span></span>
+                </a>
+              </div>
+            </div>
+            <div className="v3-footer-col">
               <h3>{t.common.footerContact}</h3>
               <div className="f-links">
                 <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'footer' }}>{t.common.footerFixed} : <span dir="ltr">{PHONE_FIXED_DISPLAY}</span></TrackLink>
@@ -214,10 +358,12 @@ export default function Chrome({
                 </a>
               </div>
             </div>
-            <div>
+            <div className="v3-footer-col">
               <h3>{t.common.footerInfo}</h3>
               <div className="f-links">
                 <a href={p('/reservation')}>{t.common.footerRequest}</a>
+                <a href={`${p('/')}#collection`}>{t.common.navApartments}</a>
+                <a href={`${p('/')}#surprises`}>{t.common.navSurprises}</a>
                 <a href={`${p('/')}#faq`}>{t.common.footerFaq}</a>
                 <a href={p('/conditions')}>{t.common.footerConditions}</a>
                 <a href={p('/annulation')}>{t.common.footerCancellation}</a>
@@ -225,8 +371,9 @@ export default function Chrome({
               </div>
             </div>
           </div>
-          <div className="footer-bottom">
+          <div className="footer-bottom v3-footer-bottom">
             <span>{tpl(t.common.footerRights, { year: new Date().getFullYear() })}</span>
+            <span dir="ltr" className="v3-footer-art-small">{v3.artOfStaying}</span>
             <span>{t.common.footerHours}</span>
           </div>
         </div>
@@ -234,7 +381,7 @@ export default function Chrome({
 
       <a
         href={whatsappHref}
-        className={`wa-float ${waHidden ? 'wa-hidden' : ''}`}
+        className={`wa-float v3-wa-float ${waHidden ? 'wa-hidden v3-wa-hidden' : ''}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t.common.whatsappWrite}

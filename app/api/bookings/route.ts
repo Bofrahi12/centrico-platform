@@ -15,15 +15,57 @@ const Body = z.object({
   specialRequests: z.string().max(1000).optional().default(''),
   consent: z.boolean().optional().default(false),
 });
+
+type Lang = 'fr' | 'ar' | 'en';
+
+/** Localized public errors (consent / invalid form / rate limit). French
+ *  strings are the pre-existing copy, unchanged; AR/EN mirror them. */
+const ERRORS: Record<'rateLimited' | 'invalidForm' | 'consentRequired', Record<Lang, string>> = {
+  rateLimited: {
+    fr: 'Trop de demandes, réessayez plus tard',
+    en: 'Too many requests, please try again later',
+    ar: 'طلبات كثيرة جدًا، يرجى المحاولة مرة أخرى لاحقًا',
+  },
+  invalidForm: {
+    fr: 'Formulaire invalide',
+    en: 'Invalid form',
+    ar: 'النموذج غير صالح',
+  },
+  consentRequired: {
+    fr: 'Consentement requis pour traiter la demande.',
+    en: 'Consent is required to process this request.',
+    ar: 'الموافقة مطلوبة لمعالجة هذا الطلب.',
+  },
+};
+
+/** Language for error copy: the payload `lang` field when it names a
+ *  supported language, else the first supported Accept-Language tag
+ *  (ar-MA → ar, en-US → en…), else French (the historical default). */
+function errorLang(payload: unknown, req: Request): Lang {
+  const fromPayload = (payload as { lang?: unknown } | null)?.lang;
+  if (fromPayload === 'fr' || fromPayload === 'ar' || fromPayload === 'en') return fromPayload;
+  const accept = req.headers.get('accept-language') ?? '';
+  for (const part of accept.split(',')) {
+    const tag = part.trim().split(';')[0].toLowerCase().split('-')[0];
+    if (tag === 'fr' || tag === 'ar' || tag === 'en') return tag;
+  }
+  return 'fr';
+}
+
 export async function POST(req: Request) {
+  // Read the body once, up front, so even the 429 / invalid-form errors
+  // can honour the payload language. Rate limiting still runs before any
+  // validation or booking work, with the same limit and status codes.
+  const payload: unknown = await req.json().catch(() => null);
+  const lang = errorLang(payload, req);
   if (!rateLimit('booking:' + clientIp(req), 10, 3600_000))
-    return NextResponse.json({ error: 'Trop de demandes, réessayez plus tard' }, { status: 429 });
-  const parsed = Body.safeParse(await req.json().catch(() => null));
+    return NextResponse.json({ error: ERRORS.rateLimited[lang] }, { status: 429 });
+  const parsed = Body.safeParse(payload);
   if (!parsed.success)
-    return NextResponse.json({ error: 'Formulaire invalide', code: 'INVALID_FORM' }, { status: 400 });
+    return NextResponse.json({ error: ERRORS.invalidForm[lang], code: 'INVALID_FORM' }, { status: 400 });
   if (!parsed.data.consent)
     return NextResponse.json(
-      { error: 'Consentement requis pour traiter la demande.', code: 'CONSENT_REQUIRED' },
+      { error: ERRORS.consentRequired[lang], code: 'CONSENT_REQUIRED' },
       { status: 400 });
   const dateError = validateStayDates(parsed.data.checkIn, parsed.data.checkOut);
   if (dateError)
