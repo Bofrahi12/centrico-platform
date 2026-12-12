@@ -49,6 +49,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: stayDateMessage(dateError, parsed.data.lang), code: dateError }, { status: 400 });
   const { checkIn, checkOut, guests, propertySlug } = parsed.data;
+  void import('@/lib/stats').then((m) => m.recordEvent('availability_search', '', lang)).catch(() => {});
   const { getDb } = await import('@/lib/db');
   const photos = new Map<number, string>();
   for (const r of await getDb().prepare(

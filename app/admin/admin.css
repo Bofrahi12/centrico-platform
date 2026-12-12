@@ -117,3 +117,7 @@
 .adm-gallery img{width:150px;height:105px;object-fit:cover;border-radius:8px;border:1px solid #ddd2ba;display:block;background:#eee}
 .adm-gallery figcaption{font-size:11px;color:#6b6353;margin-top:4px;word-break:break-all}
 .adm-unread{font-weight:700}
+.adm-row-between{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.adm-lang{display:flex;gap:4px;margin-top:8px}
+.adm-lang button{background:transparent;border:1px solid #37322a;color:#ece5d8;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:11px}
+.adm-lang button.adm-lang-on{background:#b08d57;border-color:#b08d57;color:#1c1a17;font-weight:700}

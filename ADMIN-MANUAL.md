@@ -89,3 +89,27 @@ janvier. Détails : `DEPLOYMENT.md`.
 Les coordonnées clients et notes internes ne sont visibles que dans
 l'administration. Respectez la loi 09-08 / CNDP : ne conservez que le
 nécessaire, ne partagez pas.
+
+## Vision 5.0 additions (2026-12-12)
+
+- **Clients (CRM)** — every guest aggregated by phone number (all formats
+  merged): booking history, confirmed stays, nights, totals, money
+  recorded, communication journal. Edit preferences, internal notes
+  (never public), tags, language and a follow-up reminder date; due
+  follow-ups raise an alert in Notifications.
+- **Statistiques** — occupancy per apartment (past/next 30 days), average
+  nightly rate from priced confirmed stays, cancellation rate, average
+  stay/lead time, returning-guest rate, source mix, internal funnel
+  (searches → requests, WhatsApp/phone clicks). Visitors stay
+  "indisponibles" until a real GA4 ID is entered — nothing is estimated.
+- **Comptes administrateurs** (Paramètres, owner only) — create
+  Property Manager (full operations) or Réception (read + notifications)
+  accounts, deactivate, reset passwords (sessions revoked). The last
+  active owner cannot be removed.
+- **Messages WhatsApp à envoyer manuellement** (Notifications) —
+  pre-arrival and post-stay messages are prepared automatically but
+  never sent alone (no WhatsApp Business API): open the wa.me link,
+  send, then "Marquer envoyé". E-mail copies only leave when SMTP is
+  really configured; the journal always shows the true status.
+- **Navigation language** — FR/AR/EN toggle at the bottom of the sidebar
+  (nav labels; page bodies remain French for now).

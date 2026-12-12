@@ -78,6 +78,8 @@ export async function POST(req: Request) {
   try {
     const { lang: _lang, ...bookingInput } = parsed.data;
     const out = await createBookingRequest({ ...bookingInput, email: parsed.data.email || undefined, source: 'website' });
+    if (!out.duplicate)
+      void import('@/lib/stats').then((m) => m.recordEvent('booking_request', parsed.data.unitSlug, lang)).catch(() => {});
     // Deliver queued email if SMTP is configured; never blocks/fails the booking.
     void flushEmailQueue().catch(() => {});
     return NextResponse.json({

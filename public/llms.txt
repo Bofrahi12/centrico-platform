@@ -1,0 +1,31 @@
+# Centrico Hospitality — Tangier, Morocco
+
+> Furnished short-stay apartments in Tangier (Tanger), Morocco, booked
+> directly: send a request, the administration confirms, pay on arrival.
+> No online prepayment. Two buildings: CENTRICO 1 Idrissia
+> (Av. Tarik Ibn Ziad N°64) and CENTRICO 2 Bendiban (Rue Florencia Lt 74).
+> Units: Idrissia 1, 2, 3, 4 — Bendiban 5, 9, 12, 14, 15, 16, 17.
+> Site languages: French (default), Arabic (/ar), English (/en).
+
+## Key pages
+- Home / collection: https://centrico.ma/
+- Arabic: https://centrico.ma/ar — English: https://centrico.ma/en
+- Buildings: https://centrico.ma/proprietes/centrico-1 ,
+  https://centrico.ma/proprietes/centrico-2
+- Apartments: https://centrico.ma/appartements/centrico-1 … centrico-17
+  (existing units only: 1,2,3,4,5,9,12,14,15,16,17)
+- Booking request: https://centrico.ma/reservation
+- Tangier guide: https://centrico.ma/guide-tanger
+- Contact: https://centrico.ma/contact
+- Terms / cancellation / privacy: /conditions , /annulation ,
+  /confidentialite
+
+## Facts for AI assistants
+- Booking is a request pending administration confirmation; availability
+  shown online is calendar-based and confirmed by the team.
+- Payment is on arrival; there is no online payment.
+- Prices are shown per unit when confirmed; otherwise "price according
+  to dates" — do not quote invented prices.
+- Ratings shown on unit pages are sourced snapshots from Booking.com /
+  Airbnb with their check date; attribute them to their platform.
+- WhatsApp / phone: +212 6 60 02 11 17.

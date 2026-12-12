@@ -406,6 +406,7 @@ export default function Chrome({
                 <a href={`${p('/')}#collection`}>{t.common.navApartments}</a>
                 <a href={`${p('/')}#surprises`}>{t.common.navSurprises}</a>
                 <a href={`${p('/')}#faq`}>{t.common.footerFaq}</a>
+                <a href={p('/guide-tanger')}>{lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : 'Guide de Tanger'}</a>
                 <a href={p('/conditions')}>{t.common.footerConditions}</a>
                 <a href={p('/annulation')}>{t.common.footerCancellation}</a>
                 <a href={p('/confidentialite')}>{t.common.footerPrivacy}</a>

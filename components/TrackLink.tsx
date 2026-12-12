@@ -23,7 +23,15 @@ export default function TrackLink({ href, event, eventParams, className, childre
       className={className}
       aria-label={ariaLabel}
       {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      onClick={() => { if (event) pushEvent(event, eventParams); }}
+      onClick={() => {
+        if (!event) return;
+        pushEvent(event, eventParams);
+        // First-party funnel count (allowlisted server-side, no PII).
+        try {
+          navigator.sendBeacon?.('/api/events', new Blob(
+            [JSON.stringify({ event })], { type: 'application/json' }));
+        } catch { /* analytics never blocks the click */ }
+      }}
     >
       {children}
     </a>

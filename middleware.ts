@@ -6,8 +6,17 @@
 // working exactly as before.
 import { NextResponse, type NextRequest } from 'next/server';
 import { LANG_COOKIE, LANG_HEADER, stripLocale } from '@/lib/i18n';
+import { isSameOrigin } from '@/lib/security';
 
 export function middleware(req: NextRequest) {
+  // CSRF: cookie-authenticated admin mutations must be same-origin
+  // (defense in depth over SameSite=Lax). Public API untouched.
+  if (req.nextUrl.pathname.startsWith('/api/admin/') &&
+      !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
+      !isSameOrigin(req)) {
+    return NextResponse.json({ error: 'Origine non autorisée' }, { status: 403 });
+  }
+  if (req.nextUrl.pathname.startsWith('/api/')) return NextResponse.next();
   const { lang } = stripLocale(req.nextUrl.pathname);
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set(LANG_HEADER, lang);
@@ -32,5 +41,5 @@ export function middleware(req: NextRequest) {
 export const config = {
   // Public pages only: skip admin, API, Next internals, media and any file
   // with an extension (sitemap.xml, robots.txt, images…).
-  matcher: ['/((?!api|admin|_next|media|favicon.ico|.*\\..*).*)'],
+  matcher: ['/((?!admin|_next|media|favicon.ico|.*\\..*).*)'],
 };

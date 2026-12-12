@@ -15,6 +15,8 @@ interface CenterData {
   syncFailures: { id: number; unit_name: string | null; channel: string; status: string; message: string; created_at: string }[];
   arrivalsTomorrow: { reference: string; check_in: string; unit_name: string; full_name: string; phone: string }[];
   departuresTomorrow: { reference: string; check_out: string; unit_name: string; full_name: string }[];
+  whatsappQueue: { id: number; event: string; recipient: string; subject: string;
+    body: string; created_at: string; reference: string | null }[];
   email: { smtpConfigured: boolean; queued: number; loggedOnly: number; sent: number; failed: number };
 }
 
@@ -23,6 +25,8 @@ const EVENT_LABEL: Record<string, string> = {
   approved: 'Approuvée', rejected: 'Refusée', cancelled: 'Annulée',
   pending_expired: 'Demande expirée', checked_in: 'Check-in', checked_out: 'Check-out',
   completed: 'Terminée', upcoming_arrival: 'Arrivée demain',
+  pre_arrival: 'Message pré-arrivée', post_stay_review: 'Demande d’avis post-séjour',
+  follow_up_due: 'Relance client due',
   upcoming_departure: 'Départ demain', sync_failure: 'Échec de synchronisation', info: 'Info',
 };
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
@@ -45,6 +49,17 @@ export default function NotificationsPage() {
         method: 'PATCH',
         body: JSON.stringify(ids ? { ids } : { markAllRead: true }),
       });
+      await reload();
+    } catch (e: any) { setFormError(e.message); }
+    finally { setBusy(false); }
+  }
+  async function markManualSent(id: number) {
+    setBusy(true); setFormError('');
+    try {
+      await apiFetch('/api/admin/notifications', {
+        method: 'PATCH', body: JSON.stringify({ markManualSent: [id] }),
+      });
+      setMsg('Message marqué comme envoyé manuellement via WhatsApp.');
       await reload();
     } catch (e: any) { setFormError(e.message); }
     finally { setBusy(false); }
@@ -109,6 +124,33 @@ export default function NotificationsPage() {
               </ul>
             </section>
           )}
+
+
+          <section className="adm-card">
+            <h2>Messages WhatsApp à envoyer manuellement ({data.whatsappQueue.length})</h2>
+            <p className="adm-muted">Aucune API WhatsApp Business n’est connectée : ces messages
+              (pré-arrivée, demande d’avis…) sont <strong>préparés automatiquement mais jamais
+              envoyés seuls</strong>. Ouvrez le lien, envoyez, puis marquez « envoyé ».</p>
+            {data.whatsappQueue.length === 0 ? <p className="adm-empty">Aucun message en attente d’envoi manuel.</p> : (
+              <div className="adm-table-wrap"><table className="adm-table">
+                <thead><tr><th>Date</th><th>Type</th><th>Client</th><th>Message prêt</th><th>Actions</th></tr></thead>
+                <tbody>{data.whatsappQueue.map((n) => (
+                  <tr key={n.id}>
+                    <td className="adm-muted">{fmtDate(n.created_at)}</td>
+                    <td>{EVENT_LABEL[n.event] ?? n.event}</td>
+                    <td>{n.recipient}<div className="adm-muted adm-mono">{n.reference ?? ''}</div></td>
+                    <td><strong>{n.subject}</strong><div className="adm-muted">{n.body}</div></td>
+                    <td><div className="adm-actions">
+                      <a className="adm-btn adm-btn-bronze adm-btn-sm" target="_blank" rel="noopener noreferrer"
+                        href={`https://wa.me/${n.recipient.replace(/\D/g, '').replace(/^0/, '212')}?text=${encodeURIComponent(n.body)}`}>
+                        Ouvrir WhatsApp</a>
+                      <button className="adm-btn adm-btn-ghost adm-btn-sm" disabled={busy}
+                        onClick={() => markManualSent(n.id)}>Marquer envoyé</button>
+                    </div></td>
+                  </tr>))}
+                </tbody></table></div>
+            )}
+          </section>
 
           <section className="adm-card">
             <h2>Alertes</h2>

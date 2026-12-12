@@ -44,6 +44,14 @@ export async function GET() {
        FROM reservations r JOIN accommodation_units u ON u.id=r.unit_id
        JOIN guests g ON g.id=r.guest_id
        WHERE r.status IN ('CONFIRMED','CHECKED_IN') AND r.check_out = ? ORDER BY r.check_out`).all(tomorrow),
+    // Manual-send queue: guest WhatsApp messages prepared by automation,
+    // NOT sent (no WhatsApp Business API). Admin opens the wa.me link,
+    // sends, then marks sent — the log then honestly says who did it.
+    whatsappQueue: await db.prepare(
+      `SELECT n.id, n.event, n.recipient, n.subject, n.body, n.created_at, r.reference
+       FROM notification_logs n LEFT JOIN reservations r ON r.id = n.reservation_id
+       WHERE n.channel='whatsapp' AND n.status='logged_only'
+       ORDER BY n.id DESC LIMIT 50`).all(),
     email: {
       smtpConfigured: smtp.configured,
       queued: await count("SELECT COUNT(*) n FROM notification_logs WHERE channel='email' AND status='queued'"),
@@ -57,6 +65,7 @@ export async function GET() {
 const PatchBody = z.object({
   ids: z.array(z.number().int()).max(500).optional(),
   markAllRead: z.boolean().optional(),
+  markManualSent: z.array(z.number().int()).max(100).optional(),
 });
 export async function PATCH(req: Request) {
   let admin; try { admin = await requireAdmin(); }
@@ -75,8 +84,18 @@ export async function PATCH(req: Request) {
       "UPDATE notification_logs SET read_at = datetime('now') WHERE id = ? AND read_at IS NULL");
     for (const id of parsed.data.ids) changed += Number((await stmt.run(id)).changes);
   }
+  let manualSent = 0;
+  if (parsed.data.markManualSent?.length) {
+    const stmt = db.prepare(
+      `UPDATE notification_logs SET status='sent', detail=?
+       WHERE id = ? AND channel='whatsapp' AND status='logged_only'`);
+    for (const id of parsed.data.markManualSent)
+      manualSent += Number((await stmt.run(
+        `Envoyé manuellement via WhatsApp par ${admin.email} (lien wa.me).`, id)).changes);
+    await audit(admin.email, 'whatsapp_manual_sent', 'notification', '', String(manualSent));
+  }
   await audit(admin.email, 'notifications_mark_read', 'notification', '', String(changed));
-  return NextResponse.json({ ok: true, markedRead: changed });
+  return NextResponse.json({ ok: true, markedRead: changed, manualSent });
 }
 
 /** Flush queued SMTP email (only sends when SMTP is really configured). */

@@ -2,6 +2,7 @@ import ical from 'ical-generator';
 import { getDb, tx } from './db';
 import { findConflicts } from './booking';
 import { ensurePhase2Schema, notify } from './notify';
+import { validateIcalUrl } from './security';
 
 // iCal synchronization (Booking.com / Airbnb calendar export URLs entered by admin).
 // HONEST LIMITATIONS: iCal sync is delayed (platforms refresh every few hours),
@@ -50,7 +51,9 @@ export function unitChannelUrls(unit: any): UnitChannelUrl[] {
 async function syncChannel(unit: any, channel: string, url: string, fetchImpl: typeof fetch) {
   const db = getDb();
   try {
-    const res = await fetchImpl(url, { signal: AbortSignal.timeout(15000) });
+    const guard = validateIcalUrl(url);   // SSRF: https public hosts only
+    if (!guard.ok) throw new Error(guard.error);
+    const res = await fetchImpl(guard.url, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const events = parseIcal(await res.text());
     const conflicts: string[] = [];

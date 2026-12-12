@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import {
   ErrorBox, Field, Loading, PageHead, SuccessBox, apiFetch, useLoad,
 } from '@/components/admin/shared';
+import UsersSection from '@/components/admin/UsersSection';
 
 const KEYS = [
   'whatsapp_number', 'phone_display', 'phone_fixed', 'currency', 'timezone',
@@ -121,6 +122,7 @@ export default function SettingsPage() {
           </button>
         </form>
       )}
+      <UsersSection />
     </>
   );
 }

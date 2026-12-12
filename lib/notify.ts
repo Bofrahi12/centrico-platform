@@ -17,7 +17,8 @@ export { ensurePhase2Schema };
 export type NotificationEvent =
   | 'new_request' | 'whatsapp_inquiry_registered' | 'approved' | 'rejected'
   | 'cancelled' | 'pending_expired' | 'checked_in' | 'checked_out' | 'completed'
-  | 'upcoming_arrival' | 'upcoming_departure' | 'sync_failure' | 'info';
+  | 'upcoming_arrival' | 'upcoming_departure' | 'sync_failure' | 'info'
+  | 'pre_arrival' | 'post_stay_review' | 'follow_up_due';
 
 export async function smtpConfig(db: Db = getDb()) {
   const host = await getSetting('smtp_host', '', db);
@@ -88,6 +89,64 @@ export async function runNotificationSweep(db: Db = getDb(), today?: string): Pr
       body: `${r.full_name} part demain (${r.check_out}) — ${r.unit_name}. Check-out 08:00–12:00.` });
     if (out.inserted) created++;
   }
+  // --- Vision 5.0 guest-message queue -------------------------------------
+  // No WhatsApp Business API exists here: guest WhatsApp messages are
+  // QUEUED as logged_only with ready-to-send text; admin sends via the
+  // wa.me deep link in the notification center and marks them sent.
+  // Email copies queue only when SMTP is configured (notify() decides).
+  const guestMsg = async (r: any, event: NotificationEvent, dedupe: string,
+    subject: string, body: string) => {
+    const wa = await notify(db, { reservationId: r.id, channel: 'whatsapp',
+      recipient: r.phone, event, dedupeKey: dedupe + ':wa', subject, body });
+    if (wa.inserted) created++;
+    if (r.email) {
+      const em = await notify(db, { reservationId: r.id, channel: 'email',
+        recipient: r.email, event, dedupeKey: dedupe + ':email', subject, body });
+      if (em.inserted) created++;
+    }
+  };
+  // Pre-arrival (check-in tomorrow, confirmed): check-in instructions.
+  for (const r of await db.prepare(
+    `SELECT r.id, r.reference, r.check_in, r.check_out, u.name AS unit_name,
+            p.address, g.full_name, g.phone, g.email
+     FROM reservations r JOIN accommodation_units u ON u.id=r.unit_id
+     JOIN properties p ON p.id=u.property_id JOIN guests g ON g.id=r.guest_id
+     WHERE r.status='CONFIRMED' AND r.check_in = ?`).all(tomorrow) as any[]) {
+    await guestMsg(r, 'pre_arrival', `prearrival:${r.id}:${r.check_in}`,
+      `Votre arrivée demain — ${r.reference}`,
+      `Bonjour ${r.full_name}, votre séjour ${r.unit_name} (${r.address}, Tanger) commence demain ${r.check_in}. ` +
+      `Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00 le ${r.check_out}. ` +
+      `Paiement à l'arrivée, aucun prépaiement. Écrivez-nous sur WhatsApp (+212 6 60 02 11 17) à votre arrivée. Référence ${r.reference}.`);
+  }
+  // Post-stay review request (checked out / completed, checkout yesterday..today).
+  const yesterday = new Date(Date.parse(base + 'T00:00:00Z') - 86400_000).toISOString().slice(0, 10);
+  for (const r of await db.prepare(
+    `SELECT r.id, r.reference, r.check_out, u.name AS unit_name,
+            g.full_name, g.phone, g.email
+     FROM reservations r JOIN accommodation_units u ON u.id=r.unit_id
+     JOIN guests g ON g.id=r.guest_id
+     WHERE r.status IN ('CHECKED_OUT','COMPLETED')
+       AND r.check_out BETWEEN ? AND ?`).all(yesterday, base) as any[]) {
+    await guestMsg(r, 'post_stay_review', `poststay:${r.id}:${r.check_out}`,
+      `Merci pour votre séjour — ${r.reference}`,
+      `Bonjour ${r.full_name}, merci d'avoir séjourné à ${r.unit_name}. ` +
+      `Votre avis nous aide beaucoup : partagez-le sur la plateforme de votre réservation, ` +
+      `ou répondez simplement à ce message. Au plaisir de vous accueillir à nouveau à Tanger. — Centrico Hospitality`);
+  }
+  // CRM follow-up reminders due (admin alert, deduped per profile+date).
+  try {
+    const due = await db.prepare(
+      `SELECT phone_norm, display_name, follow_up_at, follow_up_note
+       FROM crm_profiles WHERE follow_up_at IS NOT NULL AND follow_up_at <= ?`)
+      .all(base) as any[];
+    for (const f of due) {
+      const out = await notify(db, { channel: 'admin_dashboard', recipient: 'admin',
+        event: 'follow_up_due', dedupeKey: `followup:${f.phone_norm}:${f.follow_up_at}`,
+        subject: `Relance client à faire — ${f.display_name || f.phone_norm}`,
+        body: `Relance prévue le ${f.follow_up_at}${f.follow_up_note ? ' : ' + f.follow_up_note : ''} (voir Clients).` });
+      if (out.inserted) created++;
+    }
+  } catch { /* crm_profiles absent on a pre-Vision5 DB: sweep stays silent */ }
   return created;
 }
 

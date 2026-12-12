@@ -246,3 +246,34 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL DEFAULT ''
 );
+
+-- Vision 5.0: lightweight CRM profile keyed by digit-normalized phone.
+-- Booking history itself stays in guests/reservations (source of truth);
+-- this table only holds admin-curated profile data. No marketing consent
+-- is implied by a booking — follow-ups are service messages only.
+CREATE TABLE IF NOT EXISTS crm_profiles (
+  phone_norm TEXT PRIMARY KEY,
+  display_name TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '',
+  language TEXT NOT NULL DEFAULT '',
+  preferences TEXT NOT NULL DEFAULT '',
+  internal_notes TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '',
+  follow_up_at TEXT,               -- YYYY-MM-DD reminder date
+  follow_up_note TEXT NOT NULL DEFAULT '',
+  updated_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Vision 5.0: internal conversion events (NO PII, no IP, no user agent).
+-- Visitor analytics still require a real GA4 ID; this only counts
+-- first-party funnel actions the server actually observed.
+CREATE TABLE IF NOT EXISTS analytics_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event TEXT NOT NULL,
+  unit_slug TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_events_event_date ON analytics_events(event, created_at);
