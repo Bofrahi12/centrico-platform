@@ -1,0 +1,279 @@
+'use client';
+
+// Premium gallery v2: editorial mosaic (1 large + 2 stacked + "view all"),
+// fullscreen lightbox with click/double-tap zoom, pinch zoom, drag pan,
+// keyboard navigation, focus trap + focus return, room captions and a
+// filmstrip. Real photos only; captions come from the documented room
+// classification (lib/editorial). Images via next/image with sizes.
+import {
+  useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent,
+} from 'react';
+import LuxImage from './LuxImage';
+import { displayName } from './format';
+import { lux, roomCaption, type OrderedPhoto } from '@/lib/editorial';
+import { dict, localizeUnitName, tpl, type Lang } from '@/lib/i18n';
+
+export interface GalleryPhoto { url: string; alt: string; room?: OrderedPhoto['room'] }
+
+export default function Gallery({
+  photos, name, lang = 'fr',
+}: { photos: GalleryPhoto[]; name: string; lang?: Lang }) {
+  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const t = dict(lang);
+  const total = photos.length;
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinchDist = useRef<number | null>(null);
+  const dragStart = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const swipeX = useRef<number | null>(null);
+
+  const resetZoom = useCallback(() => { setZoom(1); setPan({ x: 0, y: 0 }); }, []);
+  const go = useCallback((d: number) => {
+    setActive((a) => (a + d + total) % total);
+    resetZoom();
+  }, [total, resetZoom]);
+  const goTo = useCallback((i: number) => { setActive(i); resetZoom(); }, [resetZoom]);
+
+  const openAt = useCallback((i: number, trigger?: HTMLElement | null) => {
+    returnFocusRef.current = trigger ?? (document.activeElement as HTMLElement | null);
+    goTo(i);
+    setOpen(true);
+  }, [goTo]);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    resetZoom();
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    returnFocusRef.current?.focus?.();
+  }, [resetZoom]);
+
+  // Keyboard + focus trap + body lock while the lightbox is open.
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    dialog?.querySelector<HTMLElement>('.lb-close')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+      if (e.key === 'Tab' && dialog) {
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])'),
+        ).filter((el) => !el.hasAttribute('disabled'));
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [open, go, close]);
+
+  if (total === 0) return null;
+  const current = photos[Math.min(active, total - 1)];
+  const caption = roomCaption(lang, current.room ?? null, name);
+  const alt = current.room
+    ? caption
+    : localizeUnitName(lang, displayName(current.alt || name));
+  const counter = tpl(t.unit.galleryCounter, { n: active + 1, total });
+  const mosaicSide = [photos[1], photos[2]].filter(Boolean);
+
+  const toggleZoom = () => {
+    if (zoom > 1) resetZoom();
+    else setZoom(2);
+  };
+
+  const onPointerDown = (e: RPointerEvent) => {
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2) {
+      const [a, b] = Array.from(pointers.current.values());
+      pinchDist.current = Math.hypot(a.x - b.x, a.y - b.y);
+    } else if (zoom > 1) {
+      dragStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
+    } else {
+      swipeX.current = e.clientX;
+    }
+  };
+  const onPointerMove = (e: RPointerEvent) => {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2 && pinchDist.current) {
+      const [a, b] = Array.from(pointers.current.values());
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      setZoom((z) => Math.min(3.5, Math.max(1, z * (d / pinchDist.current!))));
+      pinchDist.current = d;
+    } else if (dragStart.current) {
+      setPan({
+        x: dragStart.current.panX + (e.clientX - dragStart.current.x),
+        y: dragStart.current.panY + (e.clientY - dragStart.current.y),
+      });
+    }
+  };
+  const onPointerUp = (e: RPointerEvent) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinchDist.current = null;
+    if (dragStart.current) { dragStart.current = null; return; }
+    if (swipeX.current != null && zoom === 1) {
+      const dx = e.clientX - swipeX.current;
+      if (Math.abs(dx) > 56) go(dx < 0 ? 1 : -1);
+    }
+    swipeX.current = null;
+  };
+
+  const requestFullscreen = () => {
+    const el = dialogRef.current;
+    if (el && document.fullscreenEnabled && !document.fullscreenElement) {
+      void el.requestFullscreen().catch(() => undefined);
+    }
+  };
+
+  return (
+    <div className="gallery" role="group" aria-label={tpl(t.unit.galleryAria, { name })}>
+      <div className="mosaic">
+        <button
+          type="button"
+          className="mosaic-main"
+          aria-label={`${t.unit.galleryOpen} — ${caption}`}
+          onClick={(e) => openAt(active, e.currentTarget)}
+        >
+          <LuxImage
+            src={current.url}
+            alt={alt}
+            sizes="(max-width: 960px) 100vw, 780px"
+            priority={active === 0}
+          />
+          <span className="mosaic-caption">{caption}</span>
+          <span className="gallery-count" dir="ltr">{counter}</span>
+          <span className="gallery-zoom" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
+            </svg>
+          </span>
+        </button>
+        {mosaicSide.length > 0 && (
+          <div className="mosaic-side">
+            {mosaicSide.map((photo, i) => {
+              const idx = i + 1;
+              const cap = roomCaption(lang, photo.room ?? null, name);
+              return (
+                <button
+                  key={`${photo.url}-${idx}`}
+                  type="button"
+                  className="mosaic-cell"
+                  aria-label={`${t.unit.galleryOpen} — ${cap}`}
+                  onClick={(e) => openAt(idx, e.currentTarget)}
+                >
+                  <LuxImage src={photo.url} alt={cap} sizes="(max-width: 960px) 50vw, 380px" />
+                  <span className="mosaic-caption small-cap">{cap}</span>
+                  {i === mosaicSide.length - 1 && total > 3 && (
+                    <span className="mosaic-more">{lux(lang, 'viewAllPhotos')} · {total}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {total > 1 && (
+        <div className="thumbs" role="list" aria-label={tpl(t.unit.galleryAria, { name })}>
+          {photos.map((photo, i) => (
+            <button
+              key={`${photo.url}-${i}`}
+              type="button"
+              role="listitem"
+              className={i === active ? 'active' : ''}
+              aria-label={`${tpl(t.unit.galleryPhotoAria, { n: i + 1, name })} — ${roomCaption(lang, photo.room ?? null, name)}`}
+              aria-pressed={i === active}
+              onClick={() => goTo(i)}
+            >
+              <LuxImage src={photo.url} alt="" sizes="160px" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {open && (
+        <div
+          ref={dialogRef}
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={tpl(t.unit.galleryAria, { name })}
+        >
+          <div
+            className={`lb-stage ${zoom > 1 ? 'zoomed' : ''}`}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onDoubleClick={toggleZoom}
+          >
+            <div
+              className="lb-imgwrap"
+              style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
+            >
+              <LuxImage src={current.url} alt={alt} sizes="100vw" priority />
+            </div>
+          </div>
+
+          <div className="lb-top">
+            <span className="lb-caption">{caption}</span>
+            <span className="lb-count" dir="ltr">{counter}</span>
+            <div className="lb-tools">
+              <button
+                type="button" className="lb-tool"
+                aria-label={zoom > 1 ? lux(lang, 'zoomOut') : lux(lang, 'zoomIn')}
+                onClick={toggleZoom}
+              >
+                {zoom > 1 ? '−' : '+'}
+              </button>
+              <button
+                type="button" className="lb-tool"
+                aria-label={lux(lang, 'fullscreen')}
+                onClick={requestFullscreen}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                </svg>
+              </button>
+              <button type="button" className="lb-close" aria-label={t.unit.galleryClose} onClick={close}>×</button>
+            </div>
+          </div>
+
+          {total > 1 && (
+            <>
+              <button type="button" className="lb-nav prev" aria-label={t.unit.galleryPrev} onClick={() => go(-1)}>‹</button>
+              <button type="button" className="lb-nav next" aria-label={t.unit.galleryNext} onClick={() => go(1)}>›</button>
+              <div className="lb-filmstrip">
+                {photos.map((photo, i) => (
+                  <button
+                    key={`${photo.url}-${i}`}
+                    type="button"
+                    className={i === active ? 'active' : ''}
+                    aria-label={tpl(t.unit.galleryPhotoAria, { n: i + 1, name })}
+                    aria-pressed={i === active}
+                    onClick={() => goTo(i)}
+                  >
+                    <LuxImage src={photo.url} alt="" sizes="96px" />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

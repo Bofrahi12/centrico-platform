@@ -1,0 +1,33 @@
+import type { MetadataRoute } from 'next';
+import { getProperties, listUnits } from '@/components/server-data';
+import { LANGS, languageAlternates, localeUrl } from '@/lib/i18n';
+
+export const dynamic = 'force-dynamic';
+
+/** Every public page in FR (unprefixed) + AR (/ar) + EN (/en), each entry
+ *  carrying its hreflang alternates. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const pages: { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }[] = [
+    { path: '/', changeFrequency: 'weekly', priority: 1 },
+    { path: '/contact', changeFrequency: 'monthly', priority: 0.7 },
+    { path: '/conditions', changeFrequency: 'yearly', priority: 0.3 },
+    { path: '/annulation', changeFrequency: 'yearly', priority: 0.3 },
+    { path: '/confidentialite', changeFrequency: 'yearly', priority: 0.3 },
+    ...(await getProperties()).map((p) => ({
+      path: `/proprietes/${p.slug}`, changeFrequency: 'weekly' as const, priority: 0.9,
+    })),
+    ...(await listUnits()).map((u) => ({
+      path: `/appartements/${u.slug}`, changeFrequency: 'weekly' as const, priority: 0.8,
+    })),
+  ];
+  return pages.flatMap((page) =>
+    LANGS.map((lang) => ({
+      url: localeUrl(lang, page.path),
+      lastModified: now,
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+      alternates: { languages: languageAlternates(page.path) },
+    })),
+  );
+}

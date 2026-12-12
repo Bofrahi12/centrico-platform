@@ -1,0 +1,251 @@
+// Seed: verified facts only. All 11 units are PROVISIONAL (verified=0),
+// prices indicative (price_verified=0) until the administrator confirms them.
+// ensureSeeded() is idempotent and runs on server boot (instrumentation.ts)
+// so a fresh/ephemeral staging database comes up populated. It never creates
+// an admin user — first admin is created via /admin/setup (first run only)
+// or scripts/seed.ts with ADMIN_EMAIL/ADMIN_PASSWORD env vars.
+import { randomBytes } from 'node:crypto';
+import { setSetting, tx, type Db } from './db';
+import { ensurePhase2Schema } from './notify';
+
+// ---------------------------------------------------------------------------
+// Listings audit 2026-12-11 (docs/LISTINGS-AUDIT-2026-12-11.md, read-only
+// audit of Centrico's public Booking.com/Airbnb listings). Corrections:
+//   Idrissia (property centrico-1) = units 1, 2, 3, 4 ONLY
+//   Bendiban (property centrico-2) = units 5, 9, 12, 14, 15, 16, 17
+// (previous DB assignment was wrong for 2/5/12/15/17), plus capacity /
+// bedrooms / beds / surface and public rating snapshots per unit.
+// Everything stays verified=0 / «à vérifier»: source is public listings,
+// management confirmation is still required. applyAuditFixes() is idempotent
+// and only touches unverified rows, so admin-verified data is never clobbered
+// and existing bookings/admin accounts are untouched.
+// ---------------------------------------------------------------------------
+export interface AuditUnit {
+  slug: string; propertySlug: 'centrico-1' | 'centrico-2';
+  capacity: number; bedrooms: number; beds: number; bathrooms: number; sizeM2: number | null;
+  bookingRating: number | null; bookingReviews: number | null;
+  airbnbRating: number | null; airbnbReviews: number | null;
+  airbnbListingId: string | null; bookingRef: string | null;
+  floor: number | null; terrace: boolean;
+  note: string;
+}
+const SRC = 'Audit annonces publiques 2026-12-11 — à confirmer par l’administration.';
+export const AUDIT_UNITS: AuditUnit[] = [
+  { slug: 'centrico-1', propertySlug: 'centrico-1', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 70,
+    bookingRating: 9.1, bookingReviews: 43, airbnbRating: 4.97, airbnbReviews: 98,
+    airbnbListingId: '1030220269655303619', bookingRef: null, note: `Idrissia, 2e étage. ${SRC}`, floor: 2, terrace: false, },
+  { slug: 'centrico-2', propertySlug: 'centrico-1', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 70,
+    bookingRating: null, bookingReviews: null, airbnbRating: null, airbnbReviews: null,
+    airbnbListingId: null, bookingRef: null,
+    floor: 3, terrace: false,
+    note: `Idrissia, 3e étage (était classé Bendiban). Identité double sur Booking (page individuelle Idrissia + page groupée Bendiban) ; annonce Airbnb non confirmée le 2026-12-11. ${SRC}` },
+  { slug: 'centrico-3', propertySlug: 'centrico-1', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 70,
+    bookingRating: 8.8, bookingReviews: 68, airbnbRating: 4.94, airbnbReviews: 109,
+    airbnbListingId: '821472724532405067', bookingRef: null,
+    floor: 4, terrace: false,
+    note: `Idrissia, 4e étage (escaliers, pas d’ascenseur signalé). Note Booking en baisse (9,3 → 8,8). ${SRC}` },
+  { slug: 'centrico-4', propertySlug: 'centrico-1', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 70,
+    bookingRating: 9.5, bookingReviews: 44, airbnbRating: 4.93, airbnbReviews: 106,
+    airbnbListingId: '871619374408040223', bookingRef: null,
+    floor: 5, terrace: true,
+    note: `Idrissia, 5e étage, terrasse. ${SRC}` },
+  { slug: 'centrico-5', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: 50,
+    bookingRating: 9.2, bookingReviews: 24, airbnbRating: 4.94, airbnbReviews: 16,
+    airbnbListingId: '1303694838290505055', bookingRef: null,
+    floor: 2, terrace: false,
+    note: `Bendiban, 2e étage (était classé Idrissia). ${SRC}` },
+  { slug: 'centrico-9', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
+    bookingRating: null, bookingReviews: null, airbnbRating: 4.8, airbnbReviews: 15,
+    airbnbListingId: '1589380787070976491', bookingRef: null,
+    floor: 2, terrace: false,
+    note: `Bendiban, 2e étage. Sur Booking, l’ancien slug centrico-9 affiche aujourd’hui le n°14 (renumérotation) — correspondance à confirmer avant tout iCal. ${SRC}` },
+  { slug: 'centrico-12', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 1, bathrooms: 1, sizeM2: null,
+    bookingRating: null, bookingReviews: null, airbnbRating: 4.94, airbnbReviews: 51,
+    airbnbListingId: '1274098224862567787', bookingRef: null,
+    floor: null, terrace: false,
+    note: `Bendiban (était classé Idrissia). CONFLIT à confirmer : Airbnb = 1 chambre / 1 lit ; ancienne page Booking = 2 chambres. Version Airbnb retenue. Slug Booking centrico-12 affiche aujourd’hui le n°17. ${SRC}` },
+  { slug: 'centrico-14', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
+    bookingRating: null, bookingReviews: null, airbnbRating: 4.93, airbnbReviews: 30,
+    airbnbListingId: '1285649449462996365', bookingRef: 'BG.501238',
+    floor: null, terrace: false,
+    note: `Bendiban. Lits : 2 (Airbnb) / 3 (Booking) — valeur prudente 2, à confirmer. Animaux «acceptés» sur cette annonce seulement. Réf. partenaire observée BG.501238 (non vérifiée). ${SRC}` },
+  { slug: 'centrico-15', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 3, bathrooms: 1, sizeM2: 40,
+    bookingRating: 9.7, bookingReviews: null, airbnbRating: 4.82, airbnbReviews: 22,
+    airbnbListingId: '1306692174033122560', bookingRef: 'BG.537289',
+    floor: 2, terrace: false,
+    note: `Bendiban, 2e étage (était classé Idrissia). Départ affiché 00:00 sur Booking (erreur à corriger par l’administration). Réf. partenaire observée BG.537289 (non vérifiée). ${SRC}` },
+  { slug: 'centrico-16', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
+    bookingRating: 9.4, bookingReviews: null, airbnbRating: 4.94, airbnbReviews: 17,
+    airbnbListingId: '1315921820051083140', bookingRef: null,
+    floor: 2, terrace: false,
+    note: `Bendiban, 2e étage. Note Booking vue via partenaire (donnée la plus ancienne de l’audit). ${SRC}` },
+  { slug: 'centrico-17', propertySlug: 'centrico-2', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 65,
+    bookingRating: 9.8, bookingReviews: 4, airbnbRating: 4.8, airbnbReviews: 25,
+    airbnbListingId: '1313221951507494549', bookingRef: null,
+    floor: 2, terrace: false,
+    note: `Bendiban, 2e étage (était classé Idrissia). ${SRC}` },
+];
+
+// Real per-unit photos (user order 2026-12-11): downloaded from Centrico's
+// OWN public listings — Airbnb listing pages (8 photos each, JSON-LD order,
+// cover first; C15/C16 cover reordered to the living-room shot) and, for
+// Centrico 2 (no confirmed Airbnb listing), its Booking-partner page on
+// gites.fr (12 of 26 photos; one shows the «CENTRICO 2» door). Contact
+// sheets visually verified: consistent interiors per unit (one shared
+// building-exterior duplicate later deduped — see UNIT_PHOTO_FILES). Files: public/media/units/<slug>-<n>.jpg (optimized JPEG).
+// Photo numbers wired per unit (cover = first). The Idrissia building-
+// exterior shot was byte-identical in three galleries (centrico-1-3 =
+// centrico-3-3 = centrico-4-7, same MD5 — MASTER V2 audit D10): kept only
+// in centrico-1's gallery, removed from centrico-3 (was #3) and centrico-4
+// (was #7), and those two duplicate files deleted from public/media/units.
+// Counts: C1=8, C2=12, C3=7, C4=7, others=8 → 90 wired photos (was 92).
+export const UNIT_PHOTO_FILES: Record<string, number[]> = {
+  'centrico-1': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-2': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  'centrico-3': [1, 2, 4, 5, 6, 7, 8],
+  'centrico-4': [1, 2, 3, 4, 5, 6, 8],
+  'centrico-5': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-9': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-12': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-14': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-15': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-16': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-17': [1, 2, 3, 4, 5, 6, 7, 8],
+};
+export const UNIT_PHOTO_COUNTS: Record<string, number> = Object.fromEntries(
+  Object.entries(UNIT_PHOTO_FILES).map(([slug, files]) => [slug, files.length]));
+
+/** Point unit_photos at the real listing photos. Idempotent; never clobbers
+ *  admin-uploaded photos (data_base64) or an already-applied set. */
+export async function applyUnitPhotos(db: Db): Promise<void> {
+  for (const [slug, files] of Object.entries(UNIT_PHOTO_FILES)) {
+    const unit = await db.prepare('SELECT id, name FROM accommodation_units WHERE slug = ?')
+      .get(slug) as { id: number; name: string } | undefined;
+    if (!unit) continue;
+    const existing = await db.prepare(
+      'SELECT url, data_base64 FROM unit_photos WHERE unit_id = ? ORDER BY sort_order, id')
+      .all(unit.id) as any[];
+    if (existing.some((p) => p.data_base64)) continue; // admin uploads win
+    const wanted = files.map((n) => `/media/units/${slug}-${n}.jpg`);
+    if (existing.length === wanted.length && existing.every((p, i) => p.url === wanted[i])) continue;
+    await db.prepare('DELETE FROM unit_photos WHERE unit_id = ?').run(unit.id);
+    const ins = db.prepare('INSERT INTO unit_photos(unit_id,url,alt,sort_order) VALUES(?,?,?,?)');
+    for (let i = 0; i < wanted.length; i++)
+      await ins.run(unit.id, wanted[i],
+        `${unit.name.replace(' (à vérifier)', '')} — photo réelle de l’appartement`, i);
+  }
+}
+
+/** Apply audit corrections to unverified unit rows. Idempotent. */
+export async function applyAuditFixes(db: Db): Promise<void> {
+  const props = await db.prepare('SELECT id, slug FROM properties').all() as any[];
+  const propId = new Map(props.map((p) => [p.slug, p.id]));
+  if (!propId.has('centrico-1') || !propId.has('centrico-2')) return;
+  for (const u of AUDIT_UNITS) {
+    await db.prepare(`UPDATE accommodation_units SET
+        property_id = ?, capacity = ?, bedrooms = ?, beds = ?,
+        bathrooms = COALESCE(bathrooms, ?),
+        size_m2 = COALESCE(?, size_m2),
+        booking_rating = ?, booking_reviews = ?,
+        airbnb_rating = ?, airbnb_reviews = ?,
+        airbnb_listing_id = ?, booking_ref = ?,
+        ratings_checked_at = '2026-12-11', audit_note = ?,
+        floor = ?, has_terrace = ?,
+        updated_at = datetime('now')
+      WHERE slug = ? AND verified = 0`)
+      .run(propId.get(u.propertySlug), u.capacity, u.bedrooms, u.beds, u.bathrooms, u.sizeM2,
+        u.bookingRating, u.bookingReviews, u.airbnbRating, u.airbnbReviews,
+        u.airbnbListingId, u.bookingRef, u.note, u.floor, u.terrace ? 1 : 0, u.slug);
+  }
+  // Units 7 and 10 are live on Airbnb (audit) but their building is unknown:
+  // NOT added to inventory (no invented building) — surfaced for management.
+  await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('detected_units_pending',?)")
+    .run('Centrico 7 et Centrico 10 détectés en ligne sur Airbnb (audit 2026-12-11), bâtiment inconnu — en attente de confirmation de l’administration avant ajout à l’inventaire. Numéros 6/8/11/13 également mentionnés par des sources tierces.');
+}
+
+export async function ensureSeeded(): Promise<void> {
+  await ensurePhase2Schema();
+  const token = () => randomBytes(16).toString('hex');
+  // One locked transaction: concurrent first-boots cannot double-seed
+  // (advisory lock on Postgres, serialized IMMEDIATE tx on SQLite).
+  await tx(async (db) => {
+  // Idempotent Phase 2 defaults (also applied to pre-existing databases).
+  await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('pending_hold_hours','24')").run();
+  await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('smtp_port','587')").run();
+
+  const existing = await db.prepare('SELECT COUNT(*) AS n FROM properties').get() as { n: number };
+  if (existing.n === 0) {
+    const p1 = await db.prepare(`INSERT INTO properties(slug,name,address,city,postal_code,description,facilities,photo,verified)
+      VALUES(?,?,?,?,?,?,?,?,1)`).run(
+      'centrico-1', 'CENTRICO 1', 'Av Tarik Ibn Ziad N°64, Idrissia', 'Tanger', '90000',
+      'Appart-hôtel de luxe au cœur de Tanger, quartier Idrissia. Appartements spacieux et lumineux, décorés avec soin, à quelques minutes de la plage et de la médina.',
+      JSON.stringify(['Wi-Fi haut débit', 'Cuisine équipée', 'Climatisation', 'Sécurité 24h/24', 'Surprises romantiques sur demande']),
+      '/media/DSpymrjjEJn-s1.jpg');
+    const p2 = await db.prepare(`INSERT INTO properties(slug,name,address,city,postal_code,description,facilities,photo,verified)
+      VALUES(?,?,?,?,?,?,?,?,1)`).run(
+      'centrico-2', 'CENTRICO 2', 'Rue Florencia Lt 74, Bendiban', 'Tanger', '90000',
+      'Résidence moderne dans le quartier Bendiban, appartements confort et luxe au centre de Tanger.',
+      JSON.stringify(['Wi-Fi haut débit', 'Cuisine équipée', 'Climatisation', 'Terrasse (certains appartements)']),
+      '/media/DTEXS4cjNRn-s1.jpg');
+    const P1 = Number(p1.lastInsertRowid), P2 = Number(p2.lastInsertRowid);
+
+    // [slug, name, property, capacity, bedrooms, beds, bathrooms, size, price|null, photo]
+    // Assignment/specs corrected by the 2026-12-11 listings audit (public
+    // Booking/Airbnb listings): Idrissia = 1,2,3,4 ; Bendiban = 5,9,12,14,
+    // 15,16,17. Still PROVISIONAL (verified=0) until management confirms.
+    // Only C1/C2/C4 carry indicative prices (685/629/679 MAD,
+    // price_verified=0); the other 8 have NO price («selon les dates»).
+    // Units 7/10 detected live on Airbnb, building unknown → not seeded
+    // (see settings.detected_units_pending + docs/LISTINGS-AUDIT-2026-12-11.md).
+    const units: any[] = [
+      ['centrico-1', 'Centrico 1 — Confort & Luxe au Centre', P1, 5, 2, 4, 1, 70, 685, '/media/DSpymrjjEJn-s3.jpg'],
+      ['centrico-2', 'Centrico 2 — Confort & Luxe au Centre', P1, 5, 2, 4, 1, 70, 629, '/media/DTEXS4cjNRn-s2.jpg'],
+      ['centrico-3', 'Centrico 3 — Idrissia', P1, 5, 2, 4, 1, 70, null, '/media/DTV9fHaDhpH-s1.jpg'],
+      ['centrico-4', 'Centrico 4 — Terrasse', P1, 5, 2, 4, 1, 70, 679, '/media/DTV9fHaDhpH-s2.jpg'],
+      ['centrico-5', 'Centrico 5 (à vérifier)', P2, 3, 1, 2, 1, 50, null, '/media/DGWd4mpsM5U-s1.jpg'],
+      ['centrico-9', 'Centrico 9 (à vérifier)', P2, 3, 1, 2, 1, null, null, '/media/DTV9fHaDhpH-s3.jpg'],
+      ['centrico-12', 'Centrico 12 (à vérifier)', P2, 3, 1, 1, 1, null, null, '/media/ig-p1-s3-living.jpg'],
+      ['centrico-14', 'Centrico 14 (à vérifier)', P2, 3, 1, 2, 1, null, null, '/media/ig-p1-s1-kitchen.jpg'],
+      ['centrico-15', 'Centrico 15 (à vérifier)', P2, 3, 1, 3, 1, 40, null, '/media/booking-507937677-dining.jpg'],
+      ['centrico-16', 'Centrico 16 (à vérifier)', P2, 3, 1, 2, 1, null, null, '/media/DSpymrjjEJn-s4.jpg'],
+      ['centrico-17', 'Centrico 17 (à vérifier)', P2, 5, 2, 4, 1, 65, null, '/media/poster-bedroom.jpg'],
+    ];
+    const insUnit = db.prepare(`INSERT INTO accommodation_units
+      (property_id,slug,name,description,capacity,bedrooms,beds,bathrooms,size_m2,base_price_mad,
+       price_verified,min_stay,verified,ical_export_token)
+      VALUES(?,?,?,?,?,?,?,?,?,?,0,1,0,?)`);
+    const insPhoto = db.prepare('INSERT INTO unit_photos(unit_id,url,alt,sort_order) VALUES(?,?,?,0)');
+    for (const [slug, name, prop, cap, br, beds, ba, size, price, photo] of units) {
+      const r = await insUnit.run(prop, slug, name,
+        'Appartement de luxe à Tanger — photos réelles. Informations à confirmer par l\'administration.',
+        cap, br, beds, ba, size, price, token());
+      await insPhoto.run(Number(r.lastInsertRowid), photo, name);
+    }
+
+    const amenities = ['Wi-Fi', 'Cuisine équipée', 'Climatisation', 'TV', 'Machine à laver', 'Terrasse', 'Vue ville'];
+    const insAm = db.prepare('INSERT OR IGNORE INTO amenities(name) VALUES(?)');
+    for (const a of amenities) await insAm.run(a);
+
+    await db.prepare(`INSERT INTO external_channels(name,sync_method,status) VALUES
+      ('booking_com','ical','not_configured'),('airbnb','ical','not_configured')`).run();
+
+    await setSetting('whatsapp_number', '+212660021117', db);
+    await setSetting('phone_display', '+212 6 60 02 11 17', db);
+    await setSetting('phone_fixed', '0539434740', db);
+    await setSetting('currency', 'MAD', db);
+    await setSetting('timezone', 'Africa/Casablanca', db);
+    await setSetting('checkin_window', '14:00–23:00', db);
+    await setSetting('checkout_window', '08:00–12:00', db);
+    await setSetting('cancellation_policy', 'À confirmer par l\'administration.', db);
+    await setSetting('ga4_id', 'G-XXXXXXXXXX', db);
+    await setSetting('google_ads_id', 'AW-XXXXXXXXXX', db);
+    console.log('Seeded 2 properties, 11 provisional units (verified=0).');
+  } else {
+    console.log('Database already seeded, skipping.');
+  }
+  // Audit 2026-12-11 corrections: fresh DBs get ratings/IDs/notes, existing
+  // DBs get assignment/specs fixed in place (unverified rows only).
+  await applyAuditFixes(db);
+  await applyUnitPhotos(db);
+  }, { lockKey: 727_274 });
+}

@@ -1,0 +1,36 @@
+// Public-site language routing (admin/API untouched).
+// FR is unprefixed, AR = /ar/…, EN = /en/…. This middleware only stamps the
+// language onto the request so the root layout renders <html lang dir>
+// correctly on the server, and persists the visitor's choice in a cookie.
+// It never redirects: an explicit URL always wins, so existing FR URLs keep
+// working exactly as before.
+import { NextResponse, type NextRequest } from 'next/server';
+import { LANG_COOKIE, LANG_HEADER, stripLocale } from '@/lib/i18n';
+
+export function middleware(req: NextRequest) {
+  const { lang } = stripLocale(req.nextUrl.pathname);
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set(LANG_HEADER, lang);
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  // Staging (onrender.com etc.) must not be indexed while canonicals point
+  // to centrico.ma (still a placeholder). Once the real domain serves the
+  // platform, the header disappears automatically — no code change needed.
+  const host = (req.headers.get('host') || req.nextUrl.host || '')
+    .toLowerCase().split(':')[0];
+  if (host !== 'centrico.ma' && host !== 'www.centrico.ma')
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (req.cookies.get(LANG_COOKIE)?.value !== lang) {
+    res.cookies.set(LANG_COOKIE, lang, {
+      path: '/',
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: 'lax',
+    });
+  }
+  return res;
+}
+
+export const config = {
+  // Public pages only: skip admin, API, Next internals, media and any file
+  // with an extension (sitemap.xml, robots.txt, images…).
+  matcher: ['/((?!api|admin|_next|media|favicon.ico|.*\\..*).*)'],
+};

@@ -1,0 +1,71 @@
+import type { Metadata } from 'next';
+import { Cormorant_Garamond, IBM_Plex_Sans_Arabic, Manrope } from 'next/font/google';
+import { headers } from 'next/headers';
+import type { ReactNode } from 'react';
+import {
+  LANG_HEADER, dict, dirOf, htmlLang, isLang, ogLocale, type Lang,
+} from '@/lib/i18n';
+import './globals.css';
+
+const display = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const sans = Manrope({
+  subsets: ['latin'],
+  weight: ['400', '600', '700', '800'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+// Arabic (MSA) typeface: IBM Plex Sans Arabic, self-hosted by next/font at
+// build time. Fallback stack lives in globals.css (--font-arabic-stack).
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '600', '700'],
+  variable: '--font-arabic',
+  display: 'swap',
+});
+
+async function currentLang(): Promise<Lang> {
+  const h = await headers();
+  const v = h.get(LANG_HEADER);
+  return isLang(v) ? v : 'fr';
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await currentLang();
+  const t = dict(lang);
+  return {
+    metadataBase: new URL('https://centrico.ma'),
+    title: {
+      default: t.meta.siteTitle,
+      template: t.meta.titleTemplate,
+    },
+    description: t.meta.siteDescription,
+    openGraph: {
+      type: 'website',
+      locale: ogLocale(lang),
+      siteName: 'Centrico Hospitality',
+      images: [{ url: '/media/units/centrico-16-1.jpg', alt: t.meta.ogAlt }],
+    },
+    robots: { index: true, follow: true },
+  };
+}
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const lang = await currentLang();
+  return (
+    <html
+      lang={htmlLang(lang)}
+      dir={dirOf(lang)}
+      className={`${display.variable} ${sans.variable} ${arabic.variable}`}
+    >
+      <body>{children}</body>
+    </html>
+  );
+}

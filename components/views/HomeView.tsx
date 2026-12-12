@@ -1,0 +1,427 @@
+// Home page view, rendered in FR (/) , AR (/ar) and EN (/en).
+// Luxury redesign 2026-12-11: cinematic real-photo hero (no autoplay
+// video), docked availability search, two distinct building chapters,
+// selected apartments, real-photo gallery, click-to-play surprises film.
+import type { Metadata } from 'next';
+import Chrome, { WhatsAppIcon } from '@/components/Chrome';
+import AvailabilitySearch from '@/components/AvailabilitySearch';
+import LazyVideo from '@/components/LazyVideo';
+import LuxImage from '@/components/LuxImage';
+import Reveal, { Parallax } from '@/components/Reveal';
+import TrackLink from '@/components/TrackLink';
+import {
+  DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid,
+  UnitChapter, UnitIndexRow,
+} from '@/components/Sections';
+import { getPhotosByUnit, getProperties, listUnits, toUnitCard, fullAddress, parseFacilities } from '@/components/server-data';
+import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, RATINGS } from '@/components/format';
+import { whatsappLink, whatsappLinkFor, whatsappNumber } from '@/lib/whatsapp';
+import {
+  buildingEditorial, lux, orderUnitPhotos, roomCaption,
+} from '@/lib/editorial';
+import {
+  bookingWhatsappMessageLang, dict, localePath, localizeFacility,
+  localizePropertyDescription, localizeUnitName, pageMetadata, scoreLabel, tpl, type Lang,
+} from '@/lib/i18n';
+
+export function homeMetadata(lang: Lang): Metadata {
+  const t = dict(lang);
+  return pageMetadata({
+    lang,
+    path: '/',
+    title: t.home.metaTitle,
+    description: t.home.metaDescription,
+    ogTitle: t.home.ogTitle,
+    ogDescription: t.home.ogDescription,
+    image: '/media/units/centrico-16-1.jpg',
+    imageAlt: t.home.heroAlt,
+    keywords: t.home.keywords,
+  });
+}
+
+/** Selected apartments: terrace (C4), large Bendiban (C17), patio
+ *  pied-à-terre (C5), Idrissia family flat (C1) — diverse, documented. */
+const SELECTED = ['centrico-4', 'centrico-17', 'centrico-5', 'centrico-1'];
+
+/** Home gallery: real photos across the collection, captioned by room. */
+const GALLERY_PICKS: { slug: string; file: number }[] = [
+  { slug: 'centrico-4', file: 2 },
+  { slug: 'centrico-16', file: 1 },
+  { slug: 'centrico-5', file: 2 },
+  { slug: 'centrico-17', file: 2 },
+  { slug: 'centrico-1', file: 1 },
+  { slug: 'centrico-9', file: 1 },
+  { slug: 'centrico-12', file: 1 },
+  { slug: 'centrico-15', file: 1 },
+];
+
+export default async function HomeView({ lang }: { lang: Lang }) {
+  const t = dict(lang);
+  const p = (path: string) => localePath(lang, path);
+  const properties = await getProperties();
+  const units = await listUnits();
+  const photos = await getPhotosByUnit();
+  const wa = await whatsappLink(bookingWhatsappMessageLang(lang, {}));
+  const waNumber = await whatsappNumber();
+  const waSurprises = await whatsappLink(t.whatsapp.surprises);
+  const bySlug = new Map(units.map((u) => [u.slug, u]));
+  const featured = SELECTED.map((s) => bySlug.get(s)).filter(Boolean) as typeof units;
+  const featuredSlugs = new Set(featured.map((u) => u.slug));
+  const rest = units.filter((u) => !featuredSlugs.has(u.slug));
+  const coverOf = (u: (typeof units)[number]) =>
+    orderUnitPhotos(u.slug, photos.get(u.id) ?? [])[0]?.url;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'LodgingBusiness',
+    name: 'Centrico Hospitality',
+    slogan: 'Luxury fit into your stay',
+    url: 'https://centrico.ma/',
+    telephone: '+212660021117',
+    image: 'https://centrico.ma/media/units/centrico-16-1.jpg',
+    checkinTime: '14:00',
+    checkoutTime: '12:00',
+    currenciesAccepted: 'MAD',
+    amenityFeature: Array.from(new Set(properties.flatMap((prop) => parseFacilities(prop.facilities))))
+      .map((name) => ({ '@type': 'LocationFeatureSpecification', name: localizeFacility(lang, name) })),
+    department: properties.map((prop) => ({
+      '@type': 'LodgingBusiness',
+      name: prop.name,
+      telephone: '+212660021117',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: prop.address,
+        addressLocality: prop.city,
+        postalCode: prop.postal_code || undefined,
+        addressCountry: 'MA',
+      },
+    })),
+    address: properties[0]
+      ? {
+          '@type': 'PostalAddress',
+          streetAddress: properties[0].address,
+          addressLocality: properties[0].city,
+          postalCode: properties[0].postal_code || undefined,
+          addressCountry: 'MA',
+        }
+      : undefined,
+  };
+
+  return (
+    <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath="/">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: t.home.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a },
+            })),
+          }),
+        }}
+      />
+
+      {/* ---------- cinematic hero: real interior, no autoplay video ---------- */}
+      <section className="hero">
+        <Parallax className="hero-media" strength={30}>
+          <LuxImage
+            src="/media/units/centrico-16-1.jpg"
+            alt={t.home.heroAlt}
+            sizes="(max-width:700px) 170vw, 100vw"
+            priority
+          />
+        </Parallax>
+        <div className="hero-in">
+          <p className="eyebrow light">{t.home.heroEyebrow}</p>
+          <h1>{t.home.heroTitleA} <em>{t.home.heroTitleB}</em></h1>
+          <p className="slogan" dir="ltr">Luxury fit into your stay</p>
+          <p className="hero-sub">{t.home.heroSub}</p>
+          <div className="hero-ctas">
+            <a className="btn light" href="#collection">{lux(lang, 'exploreApartments')}</a>
+            <a className="btn outline-light" href="#maison">{lux(lang, 'discoverCentrico')}</a>
+          </div>
+          <p className="hero-proof" aria-label={t.home.ratingsAria}>
+            {RATINGS.map((r, i) => (
+              <span key={i} className="hero-proof-item">
+                <b dir="ltr">{scoreLabel(lang, r.score)}{r.scale}</b> {r.source}
+                <span className="hero-proof-count"> · {tpl(t.ratings.count, { n: r.count.replace(/\D/g, '') })}</span>
+              </span>
+            ))}
+            <span className="hero-proof-date">{lux(lang, 'heroProofDate')}</span>
+          </p>
+        </div>
+        <div className="hero-search">
+          <AvailabilitySearch lang={lang} />
+        </div>
+      </section>
+
+      {/* ---------- brand intro ---------- */}
+      <section className="section" id="maison">
+        <div className="wrap intro-split">
+          <Reveal variant="left">
+            <p className="eyebrow">{t.home.introEyebrow}</p>
+            <h2>{t.home.introTitleA} <em>{t.home.introTitleB}</em></h2>
+            <p className="lead">{t.home.introLead}</p>
+            <div className="stats-row">
+              <div className="stat"><b>{properties.length}</b><span>{t.home.statAddresses}</span></div>
+              <div className="stat"><b>{units.length}</b><span>{t.home.statApartments}</span></div>
+              <div className="stat"><b dir="ltr">{scoreLabel(lang, '9,1')}/10</b><span>{t.home.statBooking}</span></div>
+            </div>
+          </Reveal>
+          <Reveal variant="clip">
+            <div className="intro-collage">
+              <div className="img-frame collage-main">
+                <LuxImage src="/media/units/centrico-4-1.jpg" alt={t.home.introAlt} sizes="(max-width: 860px) 100vw, 560px" />
+              </div>
+              <div className="img-frame collage-inset">
+                <LuxImage
+                  src="/media/units/centrico-5-5.jpg"
+                  alt={roomCaption(lang, 'terrace', localizeUnitName(lang, 'Centrico 5'))}
+                  sizes="(max-width: 860px) 46vw, 300px"
+                />
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---------- two distinct buildings ---------- */}
+      <section className="section tint" id="etablissements">
+        <div className="wrap">
+          <div className="sec-head">
+            <p className="eyebrow">{t.home.propsEyebrow}</p>
+            <h2>{t.home.propsTitleA} <em>{t.home.propsTitleB}</em></h2>
+            <p className="lead">{t.home.propsLead}</p>
+          </div>
+          <div className="props">
+            {properties.map((prop, i) => {
+              const ed = buildingEditorial(prop.slug);
+              const propUnits = units.filter((u) => u.property_slug === prop.slug);
+              const maxGuests = Math.max(0, ...propUnits.map((u) => u.capacity));
+              return (
+                <Reveal key={prop.slug} variant={i === 0 ? 'left' : 'right'} delay={i * 120}>
+                  <article
+                    className="prop-card"
+                    style={ed ? ({ '--unit-accent': ed.accent } as React.CSSProperties) : undefined}
+                  >
+                    <LuxImage
+                      src={ed?.cardPhoto ?? prop.photo ?? ''}
+                      alt={tpl(t.home.propAlt, { name: prop.name, address: prop.address })}
+                      sizes="(max-width: 860px) 100vw, 640px"
+                    />
+                    <div className="prop-in">
+                      <span className="addr">
+                        {ed ? `${ed.district[lang]} · ` : ''}{prop.address} · {t.common.tangier}
+                      </span>
+                      <h3>{prop.name}</h3>
+                      {ed && <p className="prop-character">{ed.character[lang]}</p>}
+                      <p>{localizePropertyDescription(lang, prop.slug, prop.description)}</p>
+                      <p className="prop-meta">
+                        {tpl(lux(lang, 'apartmentsCount'), { n: propUnits.length })}
+                        {maxGuests > 0 && <> · {tpl(lux(lang, 'upToGuests'), { n: maxGuests })}</>}
+                        {' · '}{lux(lang, 'realPhotos')}
+                      </p>
+                      <div className="row">
+                        <a className="btn light small-btn" href={p(`/proprietes/${prop.slug}`)}>{t.common.discover}</a>
+                        <TrackLink
+                          href={whatsappLinkFor(waNumber, bookingWhatsappMessageLang(lang, { propertyName: prop.name }))}
+                          event="whatsapp_click" eventParams={{ location: 'property_card', property: prop.slug }}
+                          className="btn outline-light small-btn"
+                        >
+                          <WhatsAppIcon size={16} /> WhatsApp
+                        </TrackLink>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- selected apartments + collection index ---------- */}
+      <section className="section" id="collection">
+        <div className="wrap">
+          <div className="sec-head">
+            <p className="eyebrow">{lux(lang, 'selectedEyebrow')}</p>
+            <h2>{t.home.collectionTitleA} <em>{t.home.collectionTitleB}</em></h2>
+            <p className="lead">{t.home.collectionLead}</p>
+          </div>
+          {featured.map((u, i) => (
+            <UnitChapter key={u.slug} unit={toUnitCard(u)} photo={coverOf(u)} index={i} lang={lang} />
+          ))}
+          {rest.length > 0 && (
+            <>
+              <div className="sec-head sec-head-sub">
+                <p className="eyebrow">{t.home.alsoEyebrow}</p>
+                <h2 className="h2-sub">{t.home.alsoTitle}</h2>
+              </div>
+              <div className="index-list">
+                {rest.map((u) => (
+                  <UnitIndexRow key={u.slug} unit={toUnitCard(u)} photo={coverOf(u)} lang={lang} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* ---------- experience: surprises film (click-to-play) ---------- */}
+      <section className="section tint" id="surprises">
+        <div className="wrap">
+          <Reveal variant="scale">
+            <div className="surprises">
+              <LazyVideo
+                src="/media/surprises.mp4"
+                poster="/media/poster-romantic.jpg"
+                alt={t.home.surprisesAlt}
+                lang={lang}
+              />
+              <div className="sur-in">
+                <p className="eyebrow light">{t.home.surprisesEyebrow}</p>
+                <h2>{t.home.surprisesTitleA} <em>{t.home.surprisesTitleB}</em></h2>
+                <p>{t.home.surprisesText}</p>
+                <div className="chip-row">
+                  {t.home.surprisesChips.map((chip) => (
+                    <span className="chip" key={chip}>{chip}</span>
+                  ))}
+                </div>
+                <div>
+                  <TrackLink href={waSurprises} event="whatsapp_click" eventParams={{ location: 'surprises' }} className="btn light">
+                    <WhatsAppIcon size={18} /> {t.home.surprisesCta}
+                  </TrackLink>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---------- large visual gallery (real, captioned) ---------- */}
+      <section className="section" id="galerie">
+        <div className="wrap">
+          <div className="sec-head">
+            <p className="eyebrow">{lux(lang, 'galleryEyebrow')}</p>
+            <h2>{lux(lang, 'galleryTitleA')} <em>{lux(lang, 'galleryTitleB')}</em></h2>
+            <p className="lead">{lux(lang, 'galleryLead')}</p>
+          </div>
+          <div className="home-gallery">
+            {GALLERY_PICKS.map((pick, i) => {
+              const unit = bySlug.get(pick.slug);
+              if (!unit) return null;
+              const ordered = orderUnitPhotos(pick.slug, photos.get(unit.id) ?? []);
+              const photo = ordered.find((ph) => ph.url.endsWith(`-${pick.file}.jpg`)) ?? ordered[0];
+              if (!photo) return null;
+              const unitName = localizeUnitName(lang, toUnitCard(unit).name);
+              const caption = roomCaption(lang, photo.room, unitName);
+              return (
+                <Reveal key={`${pick.slug}-${pick.file}`} variant="clip" delay={(i % 4) * 90} className={`hg-cell hg-${i}`}>
+                  <a href={p(`/appartements/${pick.slug}`)} aria-label={caption}>
+                    <LuxImage src={photo.url} alt={caption} sizes="(max-width: 700px) 50vw, 420px" />
+                    <span className="hg-caption">{caption}</span>
+                  </a>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- direct booking benefits ---------- */}
+      <section className="section tint" id="direct">
+        <div className="wrap">
+          <div className="sec-head">
+            <p className="eyebrow">{t.home.directEyebrow}</p>
+            <h2>{t.home.directTitleA} <em>{t.home.directTitleB}</em></h2>
+            <p className="lead">{t.home.directLead}</p>
+          </div>
+          <DirectBooking lang={lang} />
+        </div>
+      </section>
+
+      {/* ---------- amenities / services (verified facilities only) ---------- */}
+      <section className="section" id="services">
+        <div className="wrap">
+          <div className="sec-head">
+            <p className="eyebrow">{t.home.servicesEyebrow}</p>
+            <h2>{t.home.servicesTitleA} <em>{t.home.servicesTitleB}</em></h2>
+          </div>
+          <Reveal><FacilitiesGrid properties={properties} lang={lang} /></Reveal>
+        </div>
+      </section>
+
+      {/* ---------- sourced ratings ---------- */}
+      <section className="section dark" id="avis">
+        <div className="wrap">
+          <div className="sec-head">
+            <p className="eyebrow light">{t.home.ratingsEyebrow}</p>
+            <h2>{t.home.ratingsTitleA} <em>{t.home.ratingsTitleB}</em></h2>
+            <p className="lead">{t.home.ratingsLead}</p>
+          </div>
+          <RatingsGrid lang={lang} />
+        </div>
+      </section>
+
+      {/* ---------- location ---------- */}
+      <section className="section" id="localisation">
+        <div className="wrap">
+          <div className="sec-head">
+            <p className="eyebrow">{t.home.locationEyebrow}</p>
+            <h2>{t.home.locationTitleA} <em>{t.home.locationTitleB}</em></h2>
+            <p className="lead">{tpl(t.home.locationLead, { checkin: CHECKIN, checkout: CHECKOUT })}</p>
+          </div>
+          <DistanceChips lang={lang} />
+          <div className="maps">
+            {properties.map((prop) => (
+              <Reveal key={prop.slug}>
+                <MapCard
+                  property={prop}
+                  lang={lang}
+                  whatsappHref={whatsappLinkFor(waNumber, bookingWhatsappMessageLang(lang, { propertyName: prop.name }))}
+                />
+              </Reveal>
+            ))}
+          </div>
+          <p className="small map-addresses">
+            {properties.map((prop) => fullAddress(prop)).join('  ·  ')}
+          </p>
+        </div>
+      </section>
+
+      {/* ---------- FAQ ---------- */}
+      <section className="section tint" id="faq">
+        <div className="wrap faq-wrap">
+          <div className="sec-head">
+            <p className="eyebrow">{t.home.faqEyebrow}</p>
+            <h2>{t.home.faqTitleA} <em>{t.home.faqTitleB}</em></h2>
+            <p className="lead">{t.home.faqLead}</p>
+          </div>
+          <FaqSection lang={lang} />
+        </div>
+      </section>
+
+      {/* ---------- booking CTA ---------- */}
+      <section className="section cta-section">
+        <div className="cta-band wrap">
+          <p className="eyebrow center">{t.home.ctaEyebrow}</p>
+          <h2>{t.home.ctaTitleA} <em>{t.home.ctaTitleB}</em></h2>
+          <p className="lead cta-lead">{t.home.ctaLead}</p>
+          <div className="row">
+            <a className="btn" href="#disponibilites">{t.common.checkAvailability}</a>
+            <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'cta_band' }} className="btn wa">
+              <WhatsAppIcon size={18} /> WhatsApp
+            </TrackLink>
+            <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'cta_band' }} className="btn ghost">
+              <span dir="ltr">{PHONE_FIXED_DISPLAY}</span>
+            </TrackLink>
+          </div>
+        </div>
+      </section>
+    </Chrome>
+  );
+}

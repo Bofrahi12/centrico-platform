@@ -1,0 +1,248 @@
+-- CENTRICO HOSPITALITY platform schema (SQLite local; Postgres-compatible types).
+-- Canonical model: prisma/schema.prisma. Dates stored as ISO text (YYYY-MM-DD for stay dates,
+-- full ISO timestamps for created_at etc.). Business timezone: Africa/Casablanca.
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS properties (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  address TEXT NOT NULL,
+  city TEXT NOT NULL DEFAULT 'Tanger',
+  postal_code TEXT,
+  description TEXT NOT NULL DEFAULT '',
+  facilities TEXT NOT NULL DEFAULT '[]',          -- JSON array of strings
+  photo TEXT,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
+  verified INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS accommodation_units (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  property_id INTEGER NOT NULL REFERENCES properties(id) ON DELETE CASCADE,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  capacity INTEGER NOT NULL DEFAULT 2 CHECK (capacity > 0),
+  bedrooms INTEGER,
+  beds INTEGER,
+  bathrooms INTEGER,
+  size_m2 INTEGER,
+  base_price_mad INTEGER,                          -- NULL = no verified price («Selon les dates»)
+  price_verified INTEGER NOT NULL DEFAULT 0,
+  min_stay INTEGER NOT NULL DEFAULT 1 CHECK (min_stay >= 1),
+  cleaning_fee_mad INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
+  verified INTEGER NOT NULL DEFAULT 0,             -- 0 = provisional, awaiting admin review
+  ical_import_url TEXT,                            -- legacy generic iCal import URL
+  ical_booking_url TEXT,                           -- Booking.com iCal export URL (admin-entered; NULL = not connected)
+  ical_airbnb_url TEXT,                            -- Airbnb iCal export URL (admin-entered; NULL = not connected)
+  ical_export_token TEXT NOT NULL UNIQUE,
+  audit_note TEXT,                                 -- audit 2026-12-11 source/conflict notes (admin-only)
+  booking_rating REAL, booking_reviews INTEGER,    -- public rating snapshot, audit 2026-12-11
+  airbnb_rating REAL, airbnb_reviews INTEGER,
+  airbnb_listing_id TEXT,                          -- public Airbnb listing ID (iCal mapping prep)
+  booking_ref TEXT,                                -- observed partner ref (BG.*), unverified
+  ratings_checked_at TEXT,
+  floor INTEGER, has_terrace INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS unit_photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  unit_id INTEGER NOT NULL REFERENCES accommodation_units(id) ON DELETE CASCADE,
+  url TEXT NOT NULL,                               -- '/media/...' or '/api/photos/<id>' for uploads
+  alt TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  data_base64 TEXT,                                -- uploaded photo bytes (base64), survives with the DB
+  mime_type TEXT,
+  size_bytes INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS amenities (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS unit_amenities (
+  unit_id INTEGER NOT NULL REFERENCES accommodation_units(id) ON DELETE CASCADE,
+  amenity_id INTEGER NOT NULL REFERENCES amenities(id) ON DELETE CASCADE,
+  PRIMARY KEY (unit_id, amenity_id)
+);
+
+CREATE TABLE IF NOT EXISTS guests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  full_name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  email TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS reservations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reference TEXT NOT NULL UNIQUE,                  -- CTR-XXXXXX
+  unit_id INTEGER NOT NULL REFERENCES accommodation_units(id),
+  guest_id INTEGER NOT NULL REFERENCES guests(id),
+  check_in TEXT NOT NULL,                          -- YYYY-MM-DD
+  check_out TEXT NOT NULL,                         -- YYYY-MM-DD (exclusive)
+  adults INTEGER NOT NULL DEFAULT 1 CHECK (adults >= 1),
+  children INTEGER NOT NULL DEFAULT 0 CHECK (children >= 0),
+  nights INTEGER NOT NULL CHECK (nights >= 1),
+  total_mad INTEGER,                               -- NULL when price unverified (admin quotes)
+  -- Stored statuses: legacy names kept as aliases (PENDING_ADMIN_CONFIRMATION/ADMIN_REVIEW
+  -- = Pending, CONFIRMED = Approved) + Phase 2 CHECKED_IN/CHECKED_OUT/COMPLETED/EXPIRED.
+  status TEXT NOT NULL DEFAULT 'PENDING_ADMIN_CONFIRMATION'
+    CHECK (status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','CONFIRMED','REJECTED','CANCELLED',
+                      'CHECKED_IN','CHECKED_OUT','COMPLETED','EXPIRED')),
+  source TEXT NOT NULL DEFAULT 'website'
+    CHECK (source IN ('website','whatsapp','walk_in','booking_com','airbnb','other')),
+  special_requests TEXT NOT NULL DEFAULT '',
+  internal_notes TEXT NOT NULL DEFAULT '',         -- admin-only, NEVER exposed publicly
+  payment_status TEXT NOT NULL DEFAULT 'unpaid'    -- derived from payments, stored
+    CHECK (payment_status IN ('unpaid','partially_paid','paid_at_arrival','refunded')),
+  hold_expires_at TEXT,                            -- optional temporary hold (pending only)
+  checked_in_at TEXT,
+  checked_out_at TEXT,
+  completed_at TEXT,
+  cancelled_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  CHECK (check_out > check_in)
+);
+CREATE INDEX IF NOT EXISTS idx_res_unit_dates ON reservations(unit_id, check_in, check_out);
+CREATE INDEX IF NOT EXISTS idx_res_status ON reservations(status);
+
+CREATE TABLE IF NOT EXISTS reservation_status_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+  from_status TEXT,
+  to_status TEXT NOT NULL,
+  actor TEXT NOT NULL DEFAULT 'system',
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS availability_blocks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  unit_id INTEGER NOT NULL REFERENCES accommodation_units(id) ON DELETE CASCADE,
+  start_date TEXT NOT NULL,
+  end_date TEXT NOT NULL,                          -- exclusive
+  reason TEXT NOT NULL DEFAULT 'blocked' CHECK (reason IN ('blocked','maintenance','external','manual_emergency')),
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  CHECK (end_date > start_date)
+);
+
+CREATE TABLE IF NOT EXISTS seasonal_prices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  unit_id INTEGER NOT NULL REFERENCES accommodation_units(id) ON DELETE CASCADE,
+  label TEXT NOT NULL DEFAULT '',
+  start_date TEXT NOT NULL,
+  end_date TEXT NOT NULL,                          -- inclusive
+  nightly_price_mad INTEGER NOT NULL CHECK (nightly_price_mad >= 0),
+  weekend_price_mad INTEGER,
+  min_stay INTEGER,
+  discount_percent INTEGER NOT NULL DEFAULT 0 CHECK (discount_percent BETWEEN 0 AND 90),
+  CHECK (end_date >= start_date)
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+  amount_mad INTEGER NOT NULL,                     -- refunds stored NEGATIVE
+  kind TEXT NOT NULL DEFAULT 'due' CHECK (kind IN ('due','payment','refund')),
+  method TEXT NOT NULL DEFAULT 'cash_at_arrival'
+    CHECK (method IN ('cash','card','transfer','other',
+                      'cash_at_arrival','card_at_arrival','bank_transfer','online_future')),
+  status TEXT NOT NULL DEFAULT 'due_at_arrival'
+    CHECK (status IN ('due_at_arrival','paid','partially_paid','refunded','waived')),
+  recorded_by TEXT,
+  note TEXT NOT NULL DEFAULT '',
+  payment_date TEXT,                               -- YYYY-MM-DD the money moved
+  paid_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS external_channels (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE CHECK (name IN ('booking_com','airbnb','other')),
+  sync_method TEXT NOT NULL DEFAULT 'ical' CHECK (sync_method IN ('ical','channel_manager','api')),
+  status TEXT NOT NULL DEFAULT 'not_configured'
+);
+
+CREATE TABLE IF NOT EXISTS external_reservations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  unit_id INTEGER NOT NULL REFERENCES accommodation_units(id) ON DELETE CASCADE,
+  channel TEXT NOT NULL,
+  external_uid TEXT NOT NULL,
+  check_in TEXT NOT NULL,
+  check_out TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  imported_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (unit_id, channel, external_uid)
+);
+
+CREATE TABLE IF NOT EXISTS sync_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  unit_id INTEGER REFERENCES accommodation_units(id) ON DELETE SET NULL,
+  channel TEXT NOT NULL DEFAULT '',
+  direction TEXT NOT NULL DEFAULT 'import' CHECK (direction IN ('import','export')),
+  status TEXT NOT NULL CHECK (status IN ('success','failed','conflict')),
+  imported_count INTEGER NOT NULL DEFAULT 0,
+  message TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,                     -- bcrypt
+  role TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('owner','admin','staff')),
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  id TEXT PRIMARY KEY,                             -- random token (hashed at rest)
+  admin_id INTEGER NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS admin_audit_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  admin_email TEXT NOT NULL DEFAULT '',
+  action TEXT NOT NULL,
+  entity TEXT NOT NULL DEFAULT '',
+  entity_id TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS notification_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reservation_id INTEGER REFERENCES reservations(id) ON DELETE SET NULL,
+  channel TEXT NOT NULL CHECK (channel IN ('email','whatsapp','admin_dashboard')),
+  event TEXT NOT NULL DEFAULT 'info',
+  recipient TEXT NOT NULL DEFAULT '',
+  subject TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'logged_only'       -- logged_only != sent; queued = SMTP pending
+    CHECK (status IN ('logged_only','queued','sent','failed')),
+  detail TEXT NOT NULL DEFAULT '',
+  dedupe_key TEXT,
+  read_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_notif_dedupe
+  ON notification_logs(dedupe_key) WHERE dedupe_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_notif_unread ON notification_logs(channel, read_at, created_at);
+CREATE INDEX IF NOT EXISTS idx_payments_res ON payments(reservation_id, kind);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL DEFAULT ''
+);

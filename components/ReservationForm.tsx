@@ -1,0 +1,312 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { displayName, pushEvent } from './format';
+import LuxImage from './LuxImage';
+import {
+  dict, formatDateLang, formatMadLang, guestsLabelLang, localePath,
+  localizeUnitName, nightsLabelLang, tpl, type Lang,
+} from '@/lib/i18n';
+
+export interface ResaUnit {
+  slug: string; name: string; propertyName: string; capacity: number;
+  basePriceMad: number | null; photo: string | null;
+}
+
+interface Props {
+  units: ResaUnit[];
+  initial: { unit: string; checkIn: string; checkOut: string; guests: number };
+  lang?: Lang;
+}
+
+interface QuoteState {
+  status: 'idle' | 'loading' | 'available' | 'unavailable' | 'unknown';
+  nights: number | null;
+  totalMad: number | null;
+  message?: string;
+}
+
+function iso(d: Date): string { return d.toISOString().slice(0, 10); }
+const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+/** Booking-request form → POST /api/bookings. A request is PENDING admin
+ *  confirmation; this UI never claims a confirmed reservation. */
+export default function ReservationForm({ units, initial, lang = 'fr' }: Props) {
+  const t = dict(lang);
+  const p = (path: string) => localePath(lang, path);
+  const router = useRouter();
+  const [unitSlug, setUnitSlug] = useState(
+    units.some((u) => u.slug === initial.unit) ? initial.unit : (units[0]?.slug ?? ''),
+  );
+  const [checkIn, setCheckIn] = useState(isDate(initial.checkIn) ? initial.checkIn : '');
+  const [checkOut, setCheckOut] = useState(isDate(initial.checkOut) ? initial.checkOut : '');
+  const [adults, setAdults] = useState(Math.max(1, Math.min(initial.guests || 2, 10)));
+  const [children, setChildren] = useState(0);
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [specialRequests, setSpecialRequests] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [quote, setQuote] = useState<QuoteState>({ status: 'idle', nights: null, totalMad: null });
+
+  const unit = useMemo(() => units.find((u) => u.slug === unitSlug), [units, unitSlug]);
+  const guests = adults + children;
+  const today = iso(new Date());
+
+  useEffect(() => {
+    if (checkIn && checkOut) return;
+    const now = new Date();
+    const inD = new Date(now); inD.setDate(inD.getDate() + 7);
+    const outD = new Date(now); outD.setDate(outD.getDate() + 9);
+    if (!checkIn) setCheckIn(iso(inD));
+    if (!checkOut) setCheckOut(iso(outD));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const refreshQuote = useCallback(async () => {
+    if (!unitSlug || !isDate(checkIn) || !isDate(checkOut) || checkOut <= checkIn) {
+      setQuote({ status: 'idle', nights: null, totalMad: null });
+      return;
+    }
+    setQuote((q) => ({ ...q, status: 'loading' }));
+    try {
+      const res = await fetch('/api/availability', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checkIn, checkOut, guests: Math.max(1, guests), lang }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.results) {
+        setQuote({ status: 'unknown', nights: null, totalMad: null });
+        return;
+      }
+      const mine = (data.results as {
+        unit: { slug: string }; available: boolean;
+        quote: { nights: number; totalMad: number | null; minStay: number };
+      }[]).find((r) => r.unit.slug === unitSlug);
+      if (!mine) {
+        setQuote({
+          status: 'unavailable', nights: null, totalMad: null,
+          message: unit
+            ? tpl(t.reservation.capacityMax, { guests: guestsLabelLang(lang, unit.capacity) })
+            : undefined,
+        });
+        return;
+      }
+      setQuote({
+        status: mine.available ? 'available' : 'unavailable',
+        nights: mine.quote.nights,
+        totalMad: mine.quote.totalMad,
+        message: mine.available
+          ? undefined
+          : mine.quote.nights < mine.quote.minStay
+            ? tpl(t.reservation.minStay, { nights: nightsLabelLang(lang, mine.quote.minStay) })
+            : t.reservation.unavailableDates,
+      });
+    } catch {
+      setQuote({ status: 'unknown', nights: null, totalMad: null });
+    }
+  }, [unitSlug, checkIn, checkOut, guests, unit, lang, t]);
+
+  useEffect(() => {
+    const timer = setTimeout(refreshQuote, 350);
+    return () => clearTimeout(timer);
+  }, [refreshQuote]);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+    if (!unitSlug) { setError(t.reservation.errApartment); return; }
+    if (!isDate(checkIn) || !isDate(checkOut) || checkOut <= checkIn) {
+      setError(t.reservation.errDates); return;
+    }
+    if (fullName.trim().length < 2) { setError(t.reservation.errName); return; }
+    if (phone.trim().length < 6) { setError(t.reservation.errPhone); return; }
+    if (!consent) { setError(t.reservation.errConsent); return; }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          unitSlug, checkIn, checkOut, adults, children, lang,
+          fullName: fullName.trim(), phone: phone.trim(),
+          ...(email.trim() ? { email: email.trim() } : {}),
+          specialRequests: specialRequests.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if ((res.status === 201 || res.status === 200) && data?.reference) {
+        pushEvent('booking_request', {
+          unit: unitSlug, check_in: checkIn, check_out: checkOut,
+          guests, nights: data.quote?.nights ?? quote.nights,
+          total_mad: data.quote?.totalMad ?? quote.totalMad,
+          reference: data.reference,
+        });
+        const qs = new URLSearchParams({
+          ref: data.reference, unit: unitSlug, checkIn, checkOut,
+          guests: String(guests),
+          ...(data.quote?.nights ? { nights: String(data.quote.nights) } : {}),
+          ...(data.quote?.totalMad != null ? { total: String(data.quote.totalMad) } : {}),
+        });
+        router.push(`${p('/reservation/confirmation')}?${qs.toString()}`);
+        return;
+      }
+      // Never surface raw conflict details (they may cite other references).
+      // API error strings are FR (admin language); show localized generics.
+      if (res.status === 400 && data?.error && ['PAST_CHECKIN','INVALID_RANGE','STAY_TOO_LONG','INVALID_DATE'].includes(data.code)) {
+        setError(data.error); // server message already localized via lang
+      } else if (res.status === 409 && data?.code === 'UNAVAILABLE') {
+        setError(t.reservation.errUnavailable);
+      } else if (res.status === 429) {
+        setError(t.reservation.errRate);
+      } else {
+        setError(t.reservation.errSend);
+      }
+      refreshQuote();
+    } catch {
+      setError(t.reservation.errConn);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const unitDisplayName = unit ? localizeUnitName(lang, displayName(unit.name)) : '';
+
+  return (
+    <div className="resa-grid">
+      <form className="resa-card" onSubmit={onSubmit} aria-label={t.reservation.formAria}>
+        <div>
+          <p className="eyebrow">{t.reservation.formEyebrow}</p>
+          <h2 style={{ marginTop: 12 }}>{t.reservation.formTitle}</h2>
+          <p className="small" style={{ marginTop: 8 }}>
+            {t.reservation.formIntroA} <strong>{t.reservation.formIntroStrong}</strong>
+            {t.reservation.formIntroB}
+          </p>
+        </div>
+
+        <div className="form-grid">
+          <div className="field full">
+            <label htmlFor="r-unit">{t.reservation.apartment}</label>
+            <select id="r-unit" value={unitSlug} onChange={(e) => setUnitSlug(e.target.value)} required>
+              {units.map((u) => (
+                <option key={u.slug} value={u.slug}>
+                  {tpl(t.reservation.apartmentOption, {
+                    name: localizeUnitName(lang, displayName(u.name)),
+                    property: u.propertyName,
+                    guests: guestsLabelLang(lang, u.capacity),
+                  })}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="r-in">{t.reservation.checkIn}</label>
+            <input id="r-in" type="date" required min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="r-out">{t.reservation.checkOut}</label>
+            <input id="r-out" type="date" required min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="r-adults">{t.reservation.adults}</label>
+            <select id="r-adults" value={adults} onChange={(e) => setAdults(Number(e.target.value))}>
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="r-children">{t.reservation.children}</label>
+            <select id="r-children" value={children} onChange={(e) => setChildren(Number(e.target.value))}>
+              {Array.from({ length: 11 }, (_, i) => i).map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="r-name">{t.reservation.fullName}</label>
+            <input id="r-name" type="text" required autoComplete="name" placeholder={t.reservation.fullNamePlaceholder}
+              value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="r-phone">{t.reservation.phone}</label>
+            <input id="r-phone" type="tel" required autoComplete="tel" placeholder="+212 6 …" dir="ltr"
+              value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </div>
+          <div className="field full">
+            <label htmlFor="r-email">{t.reservation.email}</label>
+            <input id="r-email" type="email" autoComplete="email" placeholder={t.reservation.emailPlaceholder} dir="ltr"
+              value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className="field full">
+            <label htmlFor="r-notes">{t.reservation.notes}</label>
+            <textarea id="r-notes" maxLength={1000}
+              placeholder={t.reservation.notesPlaceholder}
+              value={specialRequests} onChange={(e) => setSpecialRequests(e.target.value)} />
+          </div>
+        </div>
+
+        <label className="consent">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <span>
+            {t.reservation.consentA}{' '}
+            <a href={p('/confidentialite')} target="_blank" rel="noopener">{t.reservation.consentPrivacy}</a>{' '}
+            {t.reservation.consentAnd}{' '}
+            <a href={p('/conditions')} target="_blank" rel="noopener">{t.reservation.consentConditions}</a>.
+          </span>
+        </label>
+
+        {error && <div className="form-error" role="alert">{error}</div>}
+        {quote.status === 'unavailable' && quote.message && !error && (
+          <div className="form-error" role="alert">{quote.message} {t.reservation.modifyDates}</div>
+        )}
+
+        <button type="submit" className="btn" disabled={submitting} style={{ width: '100%' }}>
+          {submitting ? t.reservation.submitting : t.reservation.submit}
+        </button>
+        <p className="small" style={{ textAlign: 'center' }}>{t.reservation.submitNote}</p>
+      </form>
+
+      <aside className="summary-card" aria-label={t.reservation.summaryAria}>
+        {unit?.photo && (
+          <div className="sum-img"><LuxImage src={unit.photo} alt={unitDisplayName} sizes="(max-width: 960px) 100vw, 420px" /></div>
+        )}
+        <div>
+          <p className="eyebrow light">{t.reservation.summaryEyebrow}</p>
+          <h2 style={{ marginTop: 10 }}>{unit ? unitDisplayName : t.reservation.summaryChoose}</h2>
+          {unit && (
+            <p className="small" style={{ color: 'rgba(247,242,233,.7)' }}>
+              {tpl(t.reservation.summaryPropertyCity, { property: unit.propertyName })}
+            </p>
+          )}
+        </div>
+        <div className="sum-row"><span>{t.reservation.sumCheckIn}</span><strong>{checkIn ? formatDateLang(lang, checkIn) : '—'}</strong></div>
+        <div className="sum-row"><span>{t.reservation.sumCheckOut}</span><strong>{checkOut ? formatDateLang(lang, checkOut) : '—'}</strong></div>
+        <div className="sum-row"><span>{t.reservation.sumGuests}</span><strong>{guestsLabelLang(lang, guests)}</strong></div>
+        <div className="sum-row">
+          <span>{t.reservation.sumDuration}</span>
+          <strong>{quote.nights != null ? nightsLabelLang(lang, quote.nights) : '—'}</strong>
+        </div>
+        <div className="sum-row">
+          <span>{t.reservation.sumAvailability}</span>
+          <strong>
+            {quote.status === 'loading' && t.reservation.availChecking}
+            {quote.status === 'available' && t.reservation.availYes}
+            {quote.status === 'unavailable' && t.reservation.availNo}
+            {(quote.status === 'idle' || quote.status === 'unknown') && t.reservation.availUnknown}
+          </strong>
+        </div>
+        <div className="sum-total">
+          <span>{t.reservation.sumTotal}</span>
+          <b>{quote.totalMad != null ? formatMadLang(lang, quote.totalMad) : t.common.priceOnDates}</b>
+        </div>
+        <p className="small" style={{ color: 'rgba(247,242,233,.65)' }}>
+          {quote.totalMad != null
+            ? tpl(t.reservation.sumNoteIndicative, { note: t.common.priceNote })
+            : t.reservation.sumNoteOnDates}
+        </p>
+      </aside>
+    </div>
+  );
+}

@@ -1,0 +1,161 @@
+// Canonical data model. Local runtime uses db/schema.sql + node:sqlite because
+// Prisma engine binaries cannot download in this environment (see AUDIT.md).
+// Production: switch provider to postgresql, set DATABASE_URL, `prisma migrate deploy`.
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "sqlite"; url = env("DATABASE_URL") }
+
+model Property {
+  id Int @id @default(autoincrement())
+  slug String @unique
+  name String
+  address String
+  city String @default("Tanger")
+  postalCode String? @map("postal_code")
+  description String @default("")
+  facilities String @default("[]")
+  photo String?
+  status String @default("active")
+  verified Boolean @default(false)
+  units AccommodationUnit[]
+  @@map("properties")
+}
+model AccommodationUnit {
+  id Int @id @default(autoincrement())
+  propertyId Int @map("property_id")
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  slug String @unique
+  name String
+  description String @default("")
+  capacity Int @default(2)
+  bedrooms Int? beds Int? bathrooms Int? sizeM2 Int? @map("size_m2")
+  basePriceMad Int? @map("base_price_mad")
+  priceVerified Boolean @default(false) @map("price_verified")
+  minStay Int @default(1) @map("min_stay")
+  cleaningFeeMad Int @default(0) @map("cleaning_fee_mad")
+  status String @default("active")
+  verified Boolean @default(false)
+  icalImportUrl String? @map("ical_import_url")
+  icalBookingUrl String? @map("ical_booking_url")
+  icalAirbnbUrl String? @map("ical_airbnb_url")
+  icalExportToken String @unique @map("ical_export_token")
+  auditNote String? @map("audit_note") // audit 2026-12-11 notes (admin-only)
+  bookingRating Float? @map("booking_rating") bookingReviews Int? @map("booking_reviews")
+  airbnbRating Float? @map("airbnb_rating") airbnbReviews Int? @map("airbnb_reviews")
+  airbnbListingId String? @map("airbnb_listing_id") // public Airbnb ID (iCal mapping prep)
+  bookingRef String? @map("booking_ref") // observed partner ref (BG.*), unverified
+  ratingsCheckedAt String? @map("ratings_checked_at")
+  floor Int? hasTerrace Boolean @default(false) @map("has_terrace")
+  photos UnitPhoto[] reservations Reservation[]
+  blocks AvailabilityBlock[] seasonalPrices SeasonalPrice[]
+  externalReservations ExternalReservation[]
+  @@map("accommodation_units")
+}
+model UnitPhoto {
+  id Int @id @default(autoincrement())
+  unitId Int @map("unit_id")
+  unit AccommodationUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  url String alt String @default("") sortOrder Int @default(0) @map("sort_order")
+  dataBase64 String? @map("data_base64") mimeType String? @map("mime_type") sizeBytes Int? @map("size_bytes")
+  @@map("unit_photos")
+}
+model Amenity { id Int @id @default(autoincrement()) name String @unique @@map("amenities") }
+model Guest {
+  id Int @id @default(autoincrement()) fullName String @map("full_name")
+  phone String email String? reservations Reservation[] @@map("guests")
+}
+model Reservation {
+  id Int @id @default(autoincrement())
+  reference String @unique
+  unitId Int @map("unit_id")
+  unit AccommodationUnit @relation(fields: [unitId], references: [id])
+  guestId Int @map("guest_id")
+  guest Guest @relation(fields: [guestId], references: [id])
+  checkIn String @map("check_in") checkOut String @map("check_out")
+  adults Int @default(1) children Int @default(0) nights Int
+  totalMad Int? @map("total_mad")
+  // PENDING_ADMIN_CONFIRMATION|ADMIN_REVIEW=Pending, CONFIRMED=Approved, REJECTED,
+  // CANCELLED, CHECKED_IN, CHECKED_OUT, COMPLETED, EXPIRED (auto-released pending)
+  status String @default("PENDING_ADMIN_CONFIRMATION")
+  source String @default("website")
+  specialRequests String @default("") @map("special_requests")
+  internalNotes String @default("") @map("internal_notes") // admin-only, never public
+  paymentStatus String @default("unpaid") @map("payment_status") // unpaid|partially_paid|paid_at_arrival|refunded
+  holdExpiresAt String? @map("hold_expires_at")
+  checkedInAt String? @map("checked_in_at") checkedOutAt String? @map("checked_out_at")
+  completedAt String? @map("completed_at") cancelledAt String? @map("cancelled_at")
+  history ReservationStatusHistory[] payments Payment[]
+  @@index([unitId, checkIn, checkOut]) @@map("reservations")
+}
+model ReservationStatusHistory {
+  id Int @id @default(autoincrement())
+  reservationId Int @map("reservation_id")
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  fromStatus String? @map("from_status") toStatus String @map("to_status")
+  actor String @default("system") note String @default("")
+  @@map("reservation_status_history")
+}
+model AvailabilityBlock {
+  id Int @id @default(autoincrement())
+  unitId Int @map("unit_id")
+  unit AccommodationUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  startDate String @map("start_date") endDate String @map("end_date")
+  reason String @default("blocked") note String @default("")
+  @@map("availability_blocks")
+}
+model SeasonalPrice {
+  id Int @id @default(autoincrement())
+  unitId Int @map("unit_id")
+  unit AccommodationUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  label String @default("") startDate String @map("start_date") endDate String @map("end_date")
+  nightlyPriceMad Int @map("nightly_price_mad") weekendPriceMad Int? @map("weekend_price_mad")
+  minStay Int? @map("min_stay") discountPercent Int @default(0) @map("discount_percent")
+  @@map("seasonal_prices")
+}
+model Payment {
+  id Int @id @default(autoincrement())
+  reservationId Int @map("reservation_id")
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  amountMad Int @map("amount_mad") // refunds negative
+  kind String @default("due") // due|payment|refund
+  method String @default("cash_at_arrival") // cash|card|transfer|other (+legacy)
+  status String @default("due_at_arrival") recordedBy String? @map("recorded_by")
+  note String @default("") paymentDate String? @map("payment_date") paidAt String? @map("paid_at")
+  @@map("payments")
+}
+model ExternalChannel {
+  id Int @id @default(autoincrement()) name String @unique
+  syncMethod String @default("ical") @map("sync_method") status String @default("not_configured")
+  @@map("external_channels")
+}
+model ExternalReservation {
+  id Int @id @default(autoincrement())
+  unitId Int @map("unit_id")
+  unit AccommodationUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  channel String externalUid String @map("external_uid")
+  checkIn String @map("check_in") checkOut String @map("check_out") summary String @default("")
+  @@unique([unitId, channel, externalUid]) @@map("external_reservations")
+}
+model SyncLog {
+  id Int @id @default(autoincrement()) unitId Int? @map("unit_id")
+  channel String @default("") direction String @default("import") status String
+  importedCount Int @default(0) @map("imported_count") message String @default("")
+  @@map("sync_logs")
+}
+model AdminUser {
+  id Int @id @default(autoincrement()) email String @unique
+  passwordHash String @map("password_hash") role String @default("admin") active Boolean @default(true)
+  @@map("admin_users")
+}
+model AdminAuditLog {
+  id Int @id @default(autoincrement()) adminEmail String @default("") @map("admin_email")
+  action String entity String @default("") entityId String @default("") @map("entity_id") detail String @default("")
+  @@map("admin_audit_logs")
+}
+model NotificationLog {
+  id Int @id @default(autoincrement()) reservationId Int? @map("reservation_id")
+  channel String event String @default("info") recipient String @default("") subject String @default("")
+  body String @default("") status String @default("logged_only") // logged_only|queued|sent|failed
+  detail String @default("") dedupeKey String? @unique @map("dedupe_key") readAt String? @map("read_at")
+  @@map("notification_logs")
+}
+model Setting { key String @id value String @default("") @@map("settings") }
