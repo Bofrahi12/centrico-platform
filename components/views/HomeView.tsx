@@ -14,6 +14,8 @@ import {
   DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid,
 } from '@/components/Sections';
 import Collection, { type CollectionUnit, type FacilityKey } from '@/components/Collection';
+import { Counter, HeroSlideshow } from '@/components/Motion';
+import Marquee from '@/components/Marquee';
 import { getPhotosByUnit, getProperties, listUnits, toUnitCard, fullAddress, parseFacilities } from '@/components/server-data';
 import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, RATINGS } from '@/components/format';
 import { whatsappLink, whatsappLinkFor, whatsappNumber } from '@/lib/whatsapp';
@@ -53,18 +55,21 @@ const V3_HOME = {
     silenceQuote: 'Le luxe, ici, n’est pas un décor. C’est le calme d’une adresse, la lumière d’une pièce, et le temps qui ralentit.',
     silenceCaption: 'Terrasse / balcon — Centrico 14, Bendiban',
     collectionEyebrow: 'La collection',
+    heroSlides: 'Photos réelles de nos appartements',
   },
   en: {
     silenceEyebrow: 'The manifesto',
     silenceQuote: 'Luxury, here, is not a décor. It is the calm of an address, the light in a room, and time slowing down.',
     silenceCaption: 'Terrace / balcony — Centrico 14, Bendiban',
     collectionEyebrow: 'The collection',
+    heroSlides: 'Real photos of our apartments',
   },
   ar: {
     silenceEyebrow: 'بيان البيت',
     silenceQuote: 'الفخامة هنا ليست ديكورًا. إنها هدوء عنوان، وضوء غرفة، ووقت يتباطأ.',
     silenceCaption: 'التراس / البالكون — سنتريكو 14، بندبان',
     collectionEyebrow: 'المجموعة',
+    heroSlides: 'صور حقيقية لشققنا',
   },
 } as const;
 
@@ -221,11 +226,15 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- cinematic hero: real interior, no autoplay video ---------- */}
       <section className="hero hero-v3">
         <Parallax className="hero-media" strength={30}>
-          <LuxImage
-            src="/media/units/centrico-16-1.jpg"
-            alt={t.home.heroAlt}
-            sizes="(max-width:700px) 170vw, 100vw"
-            priority
+          <HeroSlideshow
+            label={V3_HOME[lang].heroSlides}
+            slides={[
+              { src: '/media/units/centrico-16-1.jpg', caption: roomCaption(lang, 'living', localizeUnitName(lang, 'Centrico 16')) },
+              { src: '/media/units/centrico-14-1.jpg', caption: roomCaption(lang, 'terrace', localizeUnitName(lang, 'Centrico 14')) },
+              { src: '/media/units/centrico-4-1.jpg', caption: roomCaption(lang, 'living', localizeUnitName(lang, 'Centrico 4')) },
+              { src: '/media/units/centrico-17-2.jpg', caption: roomCaption(lang, 'terrace', localizeUnitName(lang, 'Centrico 17')) },
+              { src: '/media/units/centrico-5-2.jpg', caption: roomCaption(lang, 'living', localizeUnitName(lang, 'Centrico 5')) },
+            ]}
           />
         </Parallax>
         <div className="hero-arch" aria-hidden="true" />
@@ -270,6 +279,8 @@ export default async function HomeView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+      <Marquee items={['CENTRICO HOSPITALITY', 'THE ART OF STAYING', ...properties.map((prop) => prop.name.toUpperCase()), lux(lang, 'tangierMorocco').toUpperCase()]} />
+
       {/* ---------- brand intro ---------- */}
       <section className="section" id="maison">
         <div className="wrap intro-split">
@@ -278,9 +289,9 @@ export default async function HomeView({ lang }: { lang: Lang }) {
             <h2>{t.home.introTitleA} <em>{t.home.introTitleB}</em></h2>
             <p className="lead">{t.home.introLead}</p>
             <div className="stats-row">
-              <div className="stat"><b>{properties.length}</b><span>{t.home.statAddresses}</span></div>
-              <div className="stat"><b>{units.length}</b><span>{t.home.statApartments}</span></div>
-              <div className="stat"><b dir="ltr">{scoreLabel(lang, '9,1')}/10</b><span>{t.home.statBooking} · Centrico 1</span></div>
+              <div className="stat"><Counter value={properties.length} /><span>{t.home.statAddresses}</span></div>
+              <div className="stat"><Counter value={units.length} /><span>{t.home.statApartments}</span></div>
+              <div className="stat"><Counter value={9.1} decimals={1} suffix="/10" separator={lang === 'en' ? '.' : ','} /><span>{t.home.statBooking} · Centrico 1</span></div>
             </div>
           </Reveal>
           <Reveal variant="clip">
@@ -303,7 +314,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- two distinct buildings ---------- */}
       <section className="section tint" id="etablissements">
         <div className="wrap">
-          <div className="sec-head">
+          <div className="sec-head mx-io">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">02</span>{t.home.propsEyebrow}</p>
             <h2>{t.home.propsTitleA} <em>{t.home.propsTitleB}</em></h2>
             <p className="lead">{t.home.propsLead}</p>
@@ -378,7 +389,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- the collection: all 11 units, editorial cards ---------- */}
       <section className="section v3-collection-section" id="collection">
         <div className="wrap">
-          <div className="sec-head v3-collection-head">
+          <div className="sec-head mx-io v3-collection-head">
             <p className="eyebrow v3-eyebrow">
               <span className="v3-num" aria-hidden="true">03</span>
               {V3_HOME[lang].collectionEyebrow} · {units.length}
@@ -424,7 +435,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- large visual gallery (real, captioned) ---------- */}
       <section className="section" id="galerie">
         <div className="wrap">
-          <div className="sec-head">
+          <div className="sec-head mx-io">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">05</span>{lux(lang, 'galleryEyebrow')}</p>
             <h2>{lux(lang, 'galleryTitleA')} <em>{lux(lang, 'galleryTitleB')}</em></h2>
             <p className="lead">{lux(lang, 'galleryLead')}</p>
@@ -454,7 +465,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- direct booking benefits ---------- */}
       <section className="section tint" id="direct">
         <div className="wrap">
-          <div className="sec-head">
+          <div className="sec-head mx-io">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">06</span>{t.home.directEyebrow}</p>
             <h2>{t.home.directTitleA} <em>{t.home.directTitleB}</em></h2>
             <p className="lead">{t.home.directLead}</p>
@@ -466,7 +477,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- amenities / services (verified facilities only) ---------- */}
       <section className="section" id="services">
         <div className="wrap">
-          <div className="sec-head">
+          <div className="sec-head mx-io">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">07</span>{t.home.servicesEyebrow}</p>
             <h2>{t.home.servicesTitleA} <em>{t.home.servicesTitleB}</em></h2>
           </div>
@@ -477,7 +488,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- sourced ratings ---------- */}
       <section className="section dark" id="avis">
         <div className="wrap">
-          <div className="sec-head">
+          <div className="sec-head mx-io">
             <p className="eyebrow light v3-eyebrow"><span className="v3-num" aria-hidden="true">08</span>{t.home.ratingsEyebrow}</p>
             <h2>{t.home.ratingsTitleA} <em>{t.home.ratingsTitleB}</em></h2>
             <p className="lead">{t.home.ratingsLead}</p>
@@ -489,7 +500,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- location ---------- */}
       <section className="section" id="localisation">
         <div className="wrap">
-          <div className="sec-head">
+          <div className="sec-head mx-io">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">09</span>{t.home.locationEyebrow}</p>
             <h2>{t.home.locationTitleA} <em>{t.home.locationTitleB}</em></h2>
             <p className="lead">{tpl(t.home.locationLead, { checkin: CHECKIN, checkout: CHECKOUT })}</p>
@@ -515,7 +526,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- FAQ ---------- */}
       <section className="section tint" id="faq">
         <div className="wrap faq-wrap">
-          <div className="sec-head">
+          <div className="sec-head mx-io">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">10</span>{t.home.faqEyebrow}</p>
             <h2>{t.home.faqTitleA} <em>{t.home.faqTitleB}</em></h2>
             <p className="lead">{t.home.faqLead}</p>
@@ -526,7 +537,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
 
       {/* ---------- booking CTA ---------- */}
       <section className="section cta-section">
-        <div className="cta-band wrap">
+        <div className="cta-band wrap mx-io">
           <p className="eyebrow center">{t.home.ctaEyebrow}</p>
           <h2>{t.home.ctaTitleA} <em>{t.home.ctaTitleB}</em></h2>
           <p className="lead cta-lead">{t.home.ctaLead}</p>

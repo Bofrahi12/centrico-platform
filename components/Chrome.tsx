@@ -175,6 +175,40 @@ export default function Chrome({
     return () => io.disconnect();
   }, [currentPath]);
 
+
+  // Visible-motion pass: one observer reveals every .mx-io element
+  // (section heads, cards, rows, footer) as it enters the viewport.
+  // Hidden state only exists under html.mx-on (added here), so no-JS
+  // and reduced-motion always see full content. MutationObserver
+  // picks up dynamically mounted .mx-io (collection filter changes).
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.classList.add('mx-on');
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('mx-in'); io.unobserve(e.target); }
+      }),
+      { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
+    );
+    const watch = () => document
+      .querySelectorAll('.mx-io:not(.mx-in)')
+      .forEach((el) => io.observe(el));
+    watch();
+    const mo = new MutationObserver(watch);
+    mo.observe(document.body, { childList: true, subtree: true });
+    // Safety: never leave in-viewport content hidden.
+    const fallback = window.setTimeout(() => {
+      document.querySelectorAll('.mx-io:not(.mx-in)').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('mx-in');
+      });
+    }, 3000);
+    return () => {
+      io.disconnect(); mo.disconnect(); window.clearTimeout(fallback);
+      document.documentElement.classList.remove('mx-on');
+    };
+  }, [currentPath]);
+
   useEffect(() => {
     document.body.style.overflow = menu ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
@@ -320,8 +354,8 @@ export default function Chrome({
 
       <footer className="site-footer v3-footer">
         <div className="wrap">
-          <div className="v3-footer-art" dir="ltr" aria-hidden="true">{v3.artOfStaying}</div>
-          <div className="footer-grid v3-footer-grid">
+          <div className="v3-footer-art mx-io" dir="ltr" aria-hidden="true">{v3.artOfStaying}</div>
+          <div className="footer-grid v3-footer-grid mx-io">
             <div className="footer-brand v3-footer-brand">
               <b dir="ltr">CENTRICO</b>
               <div className="slogan v3-footer-tagline" dir="ltr">{v3.artOfStaying}</div>
@@ -371,7 +405,7 @@ export default function Chrome({
               </div>
             </div>
           </div>
-          <div className="footer-bottom v3-footer-bottom">
+          <div className="footer-bottom v3-footer-bottom mx-io">
             <span>{tpl(t.common.footerRights, { year: new Date().getFullYear() })}</span>
             <span dir="ltr" className="v3-footer-art-small">{v3.artOfStaying}</span>
             <span>{t.common.footerHours}</span>

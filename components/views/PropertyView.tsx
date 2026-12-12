@@ -18,6 +18,7 @@ import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import AvailabilitySearch from '@/components/AvailabilitySearch';
 import SmartCta from '@/components/SmartCta';
+import Marquee from '@/components/Marquee';
 import { FacilitiesGrid, MapCard, UnitChapter, UnitIndexRow } from '@/components/Sections';
 import {
   getPhotosByUnit, getProperties, getPropertyBySlug, listUnits, toUnitCard, parseFacilities,
@@ -302,6 +303,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
           </div>
           <span className="v3-hero-caption">{heroCaption}</span>
         </section>
+        <Marquee items={[property.name.toUpperCase(), ed ? ed.district[lang].toUpperCase() : lux(lang, 'tangierMorocco').toUpperCase(), 'THE ART OF STAYING', 'CENTRICO HOSPITALITY']} />
 
         {/* address + practical, facilities shown once */}
         <section className="section v3-building-intro">
@@ -337,14 +339,14 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
         {proofRows.length > 0 && (
           <section className="section tint v3-proof-section">
             <div className="wrap">
-              <div className="sec-head">
+              <div className="sec-head mx-io">
                 <p className="eyebrow"><span className="v3-section-num" aria-hidden="true">02</span>{V3.proofEyebrow[lang]}</p>
                 <h2>{V3.proofTitleA[lang]} <em>{V3.proofTitleB[lang]}</em></h2>
                 <p className="lead">{V3.proofLead[lang]}</p>
               </div>
               <ul className="v3-proof-list">
                 {proofRows.map(({ unit, name, ratings }) => (
-                  <li key={unit.slug} className="v3-proof-row">
+                  <li key={unit.slug} className="v3-proof-row mx-io">
                     <a className="v3-proof-unit" href={p(`/appartements/${unit.slug}`)}>{name}</a>
                     {ratings.length > 0 ? (
                       <span className="v3-proof-ratings">
@@ -369,7 +371,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
         {galleryPicks.length > 0 && (
           <section className="section building-gallery-section v3-building-gallery">
             <div className="wrap">
-              <div className="sec-head">
+              <div className="sec-head mx-io">
                 <p className="eyebrow"><span className="v3-section-num" aria-hidden="true">03</span>{lux(lang, 'galleryEyebrow')}</p>
                 <h2>{lux(lang, 'buildingGalleryTitle')}</h2>
                 <p className="lead">{lux(lang, 'buildingGalleryLead')}</p>
@@ -395,7 +397,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
         {/* units of this building only, editorial order */}
         <section className="section tint v3-units-section" id="appartements">
           <div className="wrap">
-            <div className="sec-head">
+            <div className="sec-head mx-io">
               <p className="eyebrow"><span className="v3-section-num" aria-hidden="true">04</span>{t.property.apartmentsEyebrow}</p>
               <h2>{t.property.stayAtA} <em>{property.name}</em></h2>
               <p className="lead">
@@ -426,7 +428,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
         {/* practical + location */}
         <section className="section v3-facilities-section">
           <div className="wrap">
-            <div className="sec-head">
+            <div className="sec-head mx-io">
               <p className="eyebrow"><span className="v3-section-num" aria-hidden="true">05</span>{t.property.practicalEyebrow}</p>
               <h2>{t.property.practicalTitleA} <em>{t.property.practicalTitleB}</em></h2>
             </div>
@@ -436,7 +438,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
 
         <section className="section tint v3-location-section">
           <div className="wrap">
-            <div className="sec-head">
+            <div className="sec-head mx-io">
               <p className="eyebrow"><span className="v3-section-num" aria-hidden="true">06</span>{t.property.locationEyebrow}</p>
               <h2>{t.property.findUsA} <em>{t.property.findUsB}</em></h2>
             </div>

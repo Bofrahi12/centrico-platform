@@ -348,7 +348,7 @@ export default function Collection({
             } as CSSProperties;
             const hasRating = u.bookingRating != null || u.airbnbRating != null;
             return (
-              <article key={u.slug} className={`v3-card v3-span-${span}`} style={style}>
+              <article key={u.slug} className={`v3-card v3-span-${span} mx-io`} style={style}>
                 <a className="v3-card-media" href={u.href} aria-label={`${t.discover} — ${u.name}`}>
                   {u.cover && (
                     <LuxImage

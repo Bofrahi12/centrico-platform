@@ -113,7 +113,7 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
   const name = localizeUnitName(lang, unit.name);
   const disputed = DISPUTED_SPECS[unit.slug] ?? [];
   return (
-    <a className="index-row" href={localePath(lang, `/appartements/${unit.slug}`)}>
+    <a className="index-row mx-io" href={localePath(lang, `/appartements/${unit.slug}`)}>
       <span className="thumb">{photo && <LuxImage src={photo} alt={name} sizes="220px" />}</span>
       <span>
         <h3>{name}</h3>
@@ -189,7 +189,7 @@ export function FacilitiesGrid({ properties, lang = 'fr' }: { properties: Proper
     <>
     <div className="fac-grid">
       {facilities.map(({ name: f, owners }) => (
-        <div className="fac" key={f}>
+        <div className="fac mx-io" key={f}>
           <span className="ic">{facilityIcon(f)}</span>
           <h3>{localizeFacility(lang, f)}</h3>
           {properties.length > 1 && owners.length < properties.length && (
@@ -198,7 +198,7 @@ export function FacilitiesGrid({ properties, lang = 'fr' }: { properties: Proper
         </div>
       ))}
       {t.sections.practical.map((item) => (
-        <div className="fac" key={item.title}>
+        <div className="fac mx-io" key={item.title}>
           <span className="ic">{FAC_ICON}</span>
           <h3>{item.title}</h3>
           <p>{tpl(item.text, { checkin: CHECKIN, checkout: CHECKOUT })}</p>
@@ -216,7 +216,7 @@ export function RatingsGrid({ lang = 'fr' }: { lang?: Lang }) {
   return (
     <div className="ratings">
       {RATINGS.map((r, i) => (
-        <Reveal key={`${r.source}-${i}`}>
+        <Reveal key={`${r.source}-${i}`} delay={i * 120}>
           <div className="rating">
             <span className="src">{r.source}</span>
             <span className="score">{scoreLabel(lang, r.score)}<small> {r.scale}</small></span>
@@ -273,7 +273,7 @@ export function DirectBooking({ lang = 'fr' }: { lang?: Lang }) {
     <>
       <div className="direct-grid">
         {t.home.directItems.map((item, i) => (
-          <Reveal key={item.title}>
+          <Reveal key={item.title} delay={(i % 3) * 120}>
             <div className="direct-card">
               <span className="ic">{DIRECT_ICONS[i % DIRECT_ICONS.length]}</span>
               <h3>{item.title}</h3>
@@ -286,7 +286,7 @@ export function DirectBooking({ lang = 'fr' }: { lang?: Lang }) {
         <h3 className="how-title">{t.home.stepsTitle}</h3>
         <ol className="steps">
           {t.home.steps.map((step, i) => (
-            <li className="step" key={step.title}>
+            <li className="step mx-io" key={step.title}>
               <b dir="ltr">{String(i + 1).padStart(2, '0')}</b>
               <strong>{step.title}</strong>
               <p>{step.text}</p>
@@ -304,7 +304,7 @@ export function FaqSection({ lang = 'fr' }: { lang?: Lang }) {
   return (
     <div className="faq-list">
       {t.home.faqs.map((faq) => (
-        <details className="faq-item" key={faq.q}>
+        <details className="faq-item mx-io" key={faq.q}>
           <summary>
             <span>{faq.q}</span>
             <span className="faq-plus" aria-hidden="true">+</span>

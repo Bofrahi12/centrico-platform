@@ -30,6 +30,12 @@ export default function Gallery({
   const [zoom, setZoom] = useState(1);
   const [roomFilter, setRoomFilter] = useState<RoomKey | 'all'>('all');
   const thumbsRef = useRef<HTMLDivElement>(null);
+  // Visible-motion pass: mosaic auto-advance (paused by hover/focus,
+  // lightbox, hidden tab, reduced-motion, and for 20s after any
+  // manual navigation so the guest always wins).
+  const lastInteract = useRef(0);
+  const hoverRef = useRef(false);
+  const [autoCycle, setAutoCycle] = useState(0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const t = dict(lang);
   const total = photos.length;
@@ -43,11 +49,13 @@ export default function Gallery({
 
   const resetZoom = useCallback(() => { setZoom(1); setPan({ x: 0, y: 0 }); }, []);
   const go = useCallback((d: number) => {
+    lastInteract.current = Date.now();
     setDir(d >= 0 ? 1 : -1);
     setActive((a) => (a + d + total) % total);
     resetZoom();
   }, [total, resetZoom]);
   const goTo = useCallback((i: number) => {
+    lastInteract.current = Date.now();
     setDir(i >= active ? 1 : -1);
     setActive(i);
     resetZoom();
@@ -134,6 +142,19 @@ export default function Gallery({
       ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   }, [active]);
 
+  useEffect(() => {
+    if (total < 2 || open) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'visible' || hoverRef.current) return;
+      if (Date.now() - lastInteract.current < 20000) return;
+      setDir(1);
+      setActive((a) => (a + 1) % total);
+      setAutoCycle((c) => c + 1);
+    }, 5500);
+    return () => window.clearInterval(id);
+  }, [total, open, autoCycle]);
+
   const toggleZoom = () => {
     if (zoom > 1) resetZoom();
     else setZoom(2);
@@ -184,7 +205,15 @@ export default function Gallery({
   };
 
   return (
-    <div className="gallery v3-gallery" role="group" aria-label={tpl(t.unit.galleryAria, { name })}>
+    <div
+      className="gallery v3-gallery"
+      role="group"
+      aria-label={tpl(t.unit.galleryAria, { name })}
+      onMouseEnter={() => { hoverRef.current = true; }}
+      onMouseLeave={() => { hoverRef.current = false; }}
+      onFocus={() => { hoverRef.current = true; }}
+      onBlur={() => { hoverRef.current = false; }}
+    >
       {roomsPresent.length > 1 && (
         <div className="room-tour">
           <span className="room-tour-label">{lux(lang, 'roomTour')}</span>
@@ -227,6 +256,11 @@ export default function Gallery({
           ))}
           <span className="mosaic-caption">{caption}</span>
           <span className="gallery-count" dir="ltr" aria-live="polite">{counter}</span>
+          {total > 1 && (
+            <span className="mx-gallery-progress" aria-hidden="true">
+              <span key={`${active}-${autoCycle}`} className="mx-gallery-fill" />
+            </span>
+          )}
           <span className="gallery-zoom" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />

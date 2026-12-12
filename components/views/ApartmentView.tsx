@@ -19,6 +19,7 @@ import LuxImage from '@/components/LuxImage';
 import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import UnitBookingPanel from '@/components/UnitBookingPanel';
+import Marquee from '@/components/Marquee';
 import { MapCard, UnitIndexRow, facilityIcon } from '@/components/Sections';
 import {
   getPhotosByUnit, getPropertyBySlug, getUnitPhotos, listUnits, toUnitCard, parseFacilities,
@@ -327,6 +328,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
           </div>
           {cover && <span className="v3-hero-caption">{roomCaption(lang, cover.room, name)}</span>}
         </section>
+        <Marquee items={[name.toUpperCase(), (unit.property_name ?? '').toUpperCase(), 'THE ART OF STAYING', lux(lang, 'tangierMorocco').toUpperCase()]} />
 
         <section className="section unit-main">
           <div className="wrap detail-grid">
@@ -336,7 +338,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               <Gallery photos={photos} name={name} lang={lang} initialIndex={photos.length > 3 ? 1 : 0} />
 
               {/* story — documented strengths only */}
-              <div className="unit-story v3-unit-story">
+              <Reveal variant="up"><div className="unit-story v3-unit-story">
                 <p className="eyebrow"><span className="v3-chapter-num" aria-hidden="true">{nextNum()}</span>{lux(lang, 'storyEyebrow')}</p>
                 <h2>{t.unit.about}</h2>
                 <p className="lead story-lead">{ed ? ed.story[lang] : description}</p>
@@ -356,16 +358,16 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                     <span className="v3-signature-bestfor">{lux(lang, 'bestForLabel')} — {ed.bestFor[lang]}</span>
                   </p>
                 )}
-              </div>
+              </div></Reveal>
 
               {/* room-chapter tour — documented rooms/photos only */}
               {roomChapters.length > 1 && (
-                <div className="unit-block v3-rooms">
+                <div className="unit-block mx-io v3-rooms">
                   <p className="eyebrow"><span className="v3-chapter-num" aria-hidden="true">{nextNum()}</span>{V3.roomsEyebrow[lang]}</p>
                   <h3 className="v3-rooms-title">{V3.roomsTitle[lang]}</h3>
                   <ol className="v3-room-chapters">
                     {roomChapters.map(({ room, photo }, i) => (
-                      <li key={room} className={`v3-room-chapter${i % 2 === 1 ? ' v3-room-flip' : ''}`}>
+                      <li key={room} className={`v3-room-chapter mx-io${i % 2 === 1 ? ' v3-room-flip' : ''}`}>
                         <span className="v3-room-media">
                           <LuxImage
                             src={photo.url}
@@ -387,12 +389,12 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
 
               {/* details grid — the single home of specs; unknowns and
                   disputed specs stay «à confirmer», visibly marked */}
-              <div className="unit-details v3-unit-details">
+              <div className="unit-details v3-unit-details mx-io">
                 <h3 className="eyebrow v3-block-title"><span className="v3-chapter-num" aria-hidden="true">{nextNum()}</span>{lux(lang, 'detailsTitle')}</h3>
                 <dl className="details-grid v3-details-grid">
                   {detailRows.map((row) => (
                     <div
-                      className={`detail-cell${row.value === toConfirm ? ' v3-detail-confirm' : ''}`}
+                      className={`detail-cell mx-io${row.value === toConfirm ? ' v3-detail-confirm' : ''}`}
                       key={row.label}
                     >
                       <dt>{row.label}</dt>
@@ -405,7 +407,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
 
               {/* honest next step for «selon les dates» units and C2 */}
               {(isUnpriced || isC2) && (
-                <div className="unit-block v3-dates-cta">
+                <div className="unit-block mx-io v3-dates-cta">
                   <h3 className="eyebrow v3-block-title"><span className="v3-chapter-num" aria-hidden="true">{nextNum()}</span>{isC2 ? V3.c2Title[lang] : V3.datesTitle[lang]}</h3>
                   <p>{tpl((isC2 ? V3.c2Text : V3.datesText)[lang], { name })}</p>
                   <TrackLink
@@ -420,7 +422,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               )}
 
               {facilities.length > 0 && (
-                <div className="unit-block v3-unit-facilities">
+                <div className="unit-block mx-io v3-unit-facilities">
                   <h3 className="eyebrow v3-block-title"><span className="v3-chapter-num" aria-hidden="true">{nextNum()}</span>{t.unit.facilitiesTitle}</h3>
                   <ul className="facility-chips v3-facility-chips">
                     {facilities
@@ -438,11 +440,11 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               )}
 
               {hasRatings && (
-                <div className="unit-block v3-unit-ratings-block">
+                <div className="unit-block mx-io v3-unit-ratings-block">
                   <h3 className="eyebrow v3-block-title"><span className="v3-chapter-num" aria-hidden="true">{nextNum()}</span>{t.unit.ratingsTitle}</h3>
                   <div className="unit-ratings v3-unit-ratings">
                     {unit.booking_rating != null && (
-                      <div className="unit-rating-card v3-rating-card">
+                      <div className="unit-rating-card v3-rating-card mx-io">
                         <span className="src">Booking.com</span>
                         <span className="score" dir="ltr">
                           {scoreLabel(lang, String(unit.booking_rating).replace('.', ','))}<small>/10</small>
@@ -454,7 +456,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                       </div>
                     )}
                     {unit.airbnb_rating != null && (
-                      <div className="unit-rating-card v3-rating-card">
+                      <div className="unit-rating-card v3-rating-card mx-io">
                         <span className="src">Airbnb</span>
                         <span className="score" dir="ltr">
                           {scoreLabel(lang, String(unit.airbnb_rating).replace('.', ','))}<small>★</small>
@@ -470,7 +472,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                 </div>
               )}
 
-              <div className="unit-block prose v3-good-to-know">
+              <div className="unit-block mx-io prose v3-good-to-know">
                 <h3 className="eyebrow v3-block-title"><span className="v3-chapter-num" aria-hidden="true">{nextNum()}</span>{t.unit.goodToKnow}</h3>
                 <ul className="v3-accent-list">
                   <li>{tpl(t.unit.gkCheckInOut, { checkin: CHECKIN, checkout: CHECKOUT })}</li>
@@ -515,7 +517,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
         {property && (
           <section className="section tint v3-unit-location">
             <div className="wrap">
-              <div className="sec-head">
+              <div className="sec-head mx-io">
                 <p className="eyebrow">{t.unit.locationEyebrow}</p>
                 <h2>{property.name}, <em>{localizeCity(lang, property.city)}</em></h2>
               </div>
@@ -528,7 +530,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
 
         <section className="section v3-related-section">
           <div className="wrap">
-            <div className="sec-head">
+            <div className="sec-head mx-io">
               <p className="eyebrow">{t.unit.collectionEyebrow}</p>
               <h2>{t.unit.othersTitleA} <em>{t.unit.othersTitleB}</em></h2>
             </div>

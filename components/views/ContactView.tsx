@@ -211,7 +211,7 @@ export default async function ContactView({ lang }: { lang: Lang }) {
 
       <section className="section tint v3-contact-maps">
         <div className="wrap">
-          <div className="sec-head">
+          <div className="sec-head mx-io">
             <p className="eyebrow">{t.contact.addressesEyebrow}</p>
             <h2>{t.contact.findUsA} <em>{t.contact.findUsB}</em></h2>
           </div>
