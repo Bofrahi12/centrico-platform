@@ -5,7 +5,7 @@
 // thumb-zone placement with safe-area padding. Desktop: CSS-hidden.
 import { useEffect, useState } from 'react';
 import { WhatsAppIcon } from './Chrome';
-import { pushEvent } from './format';
+import { trackFirstPartyEvent } from './format';
 import { dict, localePath, type Lang } from '@/lib/i18n';
 
 export default function SmartCta({
@@ -59,7 +59,7 @@ export default function SmartCta({
         target="_blank"
         rel="noopener noreferrer"
         tabIndex={shown && !blocked ? 0 : -1}
-        onClick={() => pushEvent('whatsapp_click', { location: `smart_cta_${location}` })}
+        onClick={() => trackFirstPartyEvent('whatsapp_click', { location: `smart_cta_${location}`, lang })}
       >
         <WhatsAppIcon size={17} /> WhatsApp
       </a>

@@ -26,6 +26,7 @@ export function reservationMetadata(lang: Lang): Metadata {
     lang,
     path: '/reservation',
     title: t.reservation.metaTitle,
+    absoluteTitle: true,
     description: t.reservation.metaDescription,
     index: false,
   });

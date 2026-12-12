@@ -1,3 +1,4 @@
+import { sanitizeAttribution } from './attribution';
 import { randomBytes } from 'node:crypto';
 import { getDb, getSetting, tx, type Db } from './db';
 import { ensurePhase2Schema, notify, type NotificationEvent } from './notify';
@@ -276,6 +277,8 @@ export interface BookingRequestInput {
   source?: 'website' | 'whatsapp' | 'walk_in';
   /** Guest ticked the privacy/conditions consent box (website form). */
   consent?: boolean;
+  /** First-touch acquisition attribution (sanitized server-side). */
+  attribution?: unknown;
 }
 
 export const CONSENT_POLICY_VERSION = '2026-12-12';
@@ -368,15 +371,20 @@ export async function createBookingRequest(input: BookingRequestInput) {
     const reference = await newReference(db);
     const holdHours = await pendingHoldHours(db);
     const holdExpires = new Date(Date.now() + holdHours * 3600_000).toISOString();
+    const attribution = sanitizeAttribution(input.attribution);
     const res = await db.prepare(
       `INSERT INTO reservations(reference, unit_id, guest_id, check_in, check_out, adults, children,
-        nights, total_mad, status, source, special_requests, hold_expires_at, consent_at, consent_version)
-       VALUES(?,?,?,?,?,?,?,?,?,'PENDING_ADMIN_CONFIRMATION',?,?,?,?,?)`
+        nights, total_mad, status, source, special_requests, hold_expires_at, consent_at, consent_version,
+        attribution_channel, attribution_source, attribution_medium, attribution_campaign,
+        attribution_landing_path, attribution_referrer_host)
+       VALUES(?,?,?,?,?,?,?,?,?,'PENDING_ADMIN_CONFIRMATION',?,?,?,?,?,?,?,?,?,?,?)`
     ).run(reference, unit.id, Number(guest.lastInsertRowid), input.checkIn, input.checkOut,
       input.adults, input.children, quote.nights, quote.totalMad,
       input.source || 'website', input.specialRequests || '', holdExpires,
       input.consent ? new Date().toISOString() : null,
-      input.consent ? CONSENT_POLICY_VERSION : null);
+      input.consent ? CONSENT_POLICY_VERSION : null,
+      attribution.channel, attribution.source, attribution.medium, attribution.campaign,
+      attribution.landingPath, attribution.referrerHost);
     const reservationId = Number(res.lastInsertRowid);
     await db.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,NULL,?,?,?)')
       .run(reservationId, 'PENDING_ADMIN_CONFIRMATION', 'customer', 'Demande reçue via ' + (input.source || 'website'));

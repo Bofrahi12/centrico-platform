@@ -1,0 +1,135 @@
+// SEO Addendum 2026-12-12 tests: keyword mapping invariants,
+// attribution classification/sanitization, About-page honesty, and
+// organic funnel plumbing on a temp DB (event → booking → stats).
+import { execSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+process.env.DATABASE_PATH = join(mkdtempSync(join(tmpdir(), 'centrico-seo-')), 'test.db');
+
+let pass = 0, fail = 0;
+function check(name: string, cond: boolean, detail = '') {
+  if (cond) { pass++; console.log(`PASS  ${name}`); }
+  else { fail++; console.log(`FAIL  ${name} ${detail}`); }
+}
+
+async function main() {
+  const { UNIT_KEYWORDS, PAGE_KEYWORDS } = await import('../lib/seo-keywords');
+  const A = await import('../lib/attribution');
+  const { ABOUT_CENTRICO } = await import('../lib/i18n/about');
+
+  // Keyword mapping: 11 units, correct buildings, unique primaries.
+  check('keywords: 11 units mapped', UNIT_KEYWORDS.length === 11);
+  const idrissia = UNIT_KEYWORDS.filter((u) => u.propertySlug === 'centrico-1').map((u) => u.slug);
+  const bendiban = UNIT_KEYWORDS.filter((u) => u.propertySlug === 'centrico-2').map((u) => u.slug);
+  check('keywords: Idrissia = 1,2,3,4', JSON.stringify(idrissia) ===
+    JSON.stringify(['centrico-1', 'centrico-2', 'centrico-3', 'centrico-4']));
+  check('keywords: Bendiban = 5,9,12,14,15,16,17', JSON.stringify(bendiban) ===
+    JSON.stringify(['centrico-5', 'centrico-9', 'centrico-12', 'centrico-14',
+      'centrico-15', 'centrico-16', 'centrico-17']));
+  for (const lang of ['fr', 'en', 'ar'] as const) {
+    const primaries = UNIT_KEYWORDS.map((u) => u.primary[lang].toLowerCase());
+    check(`keywords ${lang}: unit primaries unique`,
+      new Set(primaries).size === primaries.length);
+    const pagePrimaries = PAGE_KEYWORDS.map((p) => p.primary[lang].toLowerCase());
+    check(`keywords ${lang}: page primaries unique, no unit collision`,
+      new Set(pagePrimaries).size === pagePrimaries.length &&
+      pagePrimaries.every((p) => !primaries.includes(p)));
+  }
+  const c12 = UNIT_KEYWORDS.find((u) => u.slug === 'centrico-12')!;
+  check('keywords: C12 disputed bedrooms/beds never claimed',
+    !/chambre|bedroom|غرفة/.test(c12.primary.fr + c12.primary.en + c12.primary.ar) &&
+    /disputed/.test(c12.missingFacts));
+  const c2 = UNIT_KEYWORDS.find((u) => u.slug === 'centrico-2')!;
+  check('keywords: C2 surface dispute recorded, not claimed',
+    !/m²/.test(c2.primary.fr) && /disputed/.test(c2.missingFacts));
+  check('keywords: homepage/building primaries match brief',
+    PAGE_KEYWORDS[0].primary.fr.includes('appartements meublés') &&
+    PAGE_KEYWORDS[1].primary.fr === 'appartement meublé Idrissia Tanger' &&
+    PAGE_KEYWORDS[2].primary.fr === 'appartement meublé Bendiban Tanger');
+
+  // Attribution classification.
+  check('attribution: google referrer → organic',
+    A.classifyAttribution({ referrerHost: 'www.google.com', landingPath: '/' }).channel === 'organic');
+  check('attribution: bing referrer → organic/bing',
+    A.classifyAttribution({ referrerHost: 'bing.com' }).source === 'bing');
+  check('attribution: GBP UTM organic kept',
+    A.classifyAttribution({ utmSource: 'google', utmMedium: 'organic', utmCampaign: 'gbp-centrico-1' })
+      .campaign === 'gbp-centrico-1');
+  check('attribution: cpc → paid, never organic',
+    A.classifyAttribution({ utmSource: 'google', utmMedium: 'cpc' }).channel === 'paid');
+  check('attribution: instagram referrer → social',
+    A.classifyAttribution({ referrerHost: 'l.instagram.com' }).channel === 'social');
+  check('attribution: no evidence → direct',
+    A.classifyAttribution({ landingPath: '/contact' }).channel === 'direct');
+  check('attribution: landing query stripped',
+    A.classifyAttribution({ landingPath: '/appartements/centrico-4?utm_source=x' })
+      .landingPath === '/appartements/centrico-4');
+
+  // Sanitization: bare organic claim downgraded; PII-shaped junk dropped.
+  check('sanitize: bare organic claim → unknown',
+    A.sanitizeAttribution({ channel: 'organic' }).channel === 'unknown');
+  check('sanitize: organic with search referrer kept',
+    A.sanitizeAttribution({ channel: 'organic', referrerHost: 'google.co.ma' }).channel === 'organic');
+  const dirty = A.sanitizeAttribution({
+    channel: 'organic', source: 'google', medium: 'organic',
+    landingPath: '/x?email=a@b.com', referrerHost: 'https://evil.example/path',
+  });
+  check('sanitize: query + full referrer URL never stored',
+    dirty.landingPath === '/x' && dirty.referrerHost === null);
+
+  // About page: trilingual, factual, links both buildings + booking.
+  for (const lang of ['fr', 'en', 'ar'] as const) {
+    const doc = ABOUT_CENTRICO[lang];
+    const text = JSON.stringify(doc);
+    check(`about ${lang}: meta + both buildings + booking + no invented price/rating`,
+      doc.metaTitle.includes('CENTRICO') && doc.metaDescription.length > 60 &&
+      text.includes('/proprietes/centrico-1') && text.includes('/proprietes/centrico-2') &&
+      text.includes('/reservation') && text.includes('11') &&
+      !/\d+\s*(MAD|DH|€|\$)/.test(text) && !/aggregateRating/.test(text));
+  }
+
+  // Source invariants: staging noindex untouched, sitemap has about.
+  const middleware = readFileSync('middleware.ts', 'utf8');
+  check('staging: noindex header still enforced', /noindex/.test(middleware));
+  const sitemap = readFileSync('app/sitemap.ts', 'utf8');
+  check('sitemap: /a-propos in, /reservation out',
+    sitemap.includes("'/a-propos'") && !sitemap.includes("path: '/reservation'"));
+  const format = readFileSync('components/format.tsx', 'utf8');
+  check('ratings: undated Google snapshot removed from display data',
+    !format.includes("'4,8'") && !format.includes('28 avis'));
+
+  // Organic funnel plumbing on temp DB.
+  execSync('npx tsx scripts/seed.ts', { stdio: 'pipe', env: process.env });
+  const S = await import('../lib/stats');
+  const B = await import('../lib/booking');
+  const organic = A.classifyAttribution({
+    referrerHost: 'www.google.com', landingPath: '/appartements/centrico-4',
+  });
+  check('funnel: organic unit_view + whatsapp_click recorded',
+    await S.recordEvent('unit_view', 'centrico-4', 'fr', undefined, { attribution: organic }) &&
+    await S.recordEvent('whatsapp_click', 'centrico-4', 'fr', undefined,
+      { location: 'unit_panel', attribution: organic }));
+  const day = (offset: number) =>
+    new Date(Date.now() + offset * 86400_000).toISOString().slice(0, 10);
+  const booking = await B.createBookingRequest({
+    unitSlug: 'centrico-4', checkIn: day(30), checkOut: day(32),
+    adults: 2, children: 0, fullName: 'Test Organic', phone: '+212600000001',
+    consent: true, attribution: organic,
+  });
+  check('funnel: booking created pending (never auto-confirmed)',
+    booking.status === 'PENDING_ADMIN_CONFIRMATION' && !booking.duplicate);
+  const stats = await S.businessStats();
+  check('stats: organic unit view + whatsapp click counted separately',
+    stats.organic.unitViews === 1 && stats.organic.whatsappClicks === 1);
+  check('stats: organic request attributed, not yet confirmed/revenue',
+    stats.organic.attributedRequests === 1 && stats.organic.confirmedBookings === 0 &&
+    stats.organic.recordedRevenueMad === 0);
+  check('stats: whatsapp click is not a booking',
+    stats.totals.requests === 1 && stats.totals.confirmed === 0);
+
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+}
+main().catch((e) => { console.error(e); process.exit(1); });

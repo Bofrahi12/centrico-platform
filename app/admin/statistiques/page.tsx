@@ -16,6 +16,13 @@ interface Stats {
     adrMad: number | null; pricedStays: number }[];
   bySource: Record<string, number>; byStatus: Record<string, number>;
   funnel30d: Record<string, number | string | null>;
+  organic?: {
+    landingViews: number; buildingViews: number; unitViews: number; guideViews: number;
+    availabilitySearches: number; formStarts: number; bookingRequests: number;
+    whatsappClicks: number; phoneClicks: number; attributedRequests: number;
+    confirmedBookings: number; requestToConfirmedPercent: number | null;
+    pricedConfirmedTotalMad: number; recordedRevenueMad: number; note: string;
+  };
   visitors: null;
 }
 const pct = (n: number | null) => (n === null ? '—' : `${n} %`);
@@ -88,6 +95,33 @@ export default function StatistiquesPage() {
               <p className="adm-muted">{String(data.funnel30d.note ?? '')}</p>
             </section>
           </div>
+
+          {data.organic ? (
+            <section className="adm-card">
+              <h2>Acquisition organique (recherche)</h2>
+              <p className="adm-muted">Canal first-touch des 30 derniers jours pour les événements ;
+                demandes/confirmations/revenus organiques en cumul. Un clic WhatsApp est un signal
+                d’intention — jamais compté comme réservation.</p>
+              <div className="adm-table-wrap"><table className="adm-table">
+                <tbody>
+                  <tr><td>Vues page d’accueil (organique)</td><td>{data.organic.landingViews}</td></tr>
+                  <tr><td>Vues bâtiments (organique)</td><td>{data.organic.buildingViews}</td></tr>
+                  <tr><td>Vues appartements (organique)</td><td>{data.organic.unitViews}</td></tr>
+                  <tr><td>Vues guides (organique)</td><td>{data.organic.guideViews}</td></tr>
+                  <tr><td>Recherches de disponibilité (organique)</td><td>{data.organic.availabilitySearches}</td></tr>
+                  <tr><td>Débuts de formulaire (organique)</td><td>{data.organic.formStarts}</td></tr>
+                  <tr><td>Demandes envoyées (organique, 30 j)</td><td>{data.organic.bookingRequests}</td></tr>
+                  <tr><td>Clics WhatsApp (organique — intention, pas réservation)</td><td>{data.organic.whatsappClicks}</td></tr>
+                  <tr><td>Clics téléphone (organique)</td><td>{data.organic.phoneClicks}</td></tr>
+                  <tr><td>Demandes attribuées organique (cumul)</td><td>{data.organic.attributedRequests}</td></tr>
+                  <tr><td>Réservations confirmées organiques (cumul)</td><td>{data.organic.confirmedBookings}</td></tr>
+                  <tr><td>Conversion demande → confirmée (organique)</td><td>{pct(data.organic.requestToConfirmedPercent)}</td></tr>
+                  <tr><td>Valeur des séjours confirmés organiques tarifés</td><td>{fmtMad(data.organic.pricedConfirmedTotalMad)}</td></tr>
+                  <tr><td>Revenus encaissés organiques (enregistrés)</td><td>{fmtMad(data.organic.recordedRevenueMad)}</td></tr>
+                </tbody></table></div>
+              <p className="adm-muted">{data.organic.note}</p>
+            </section>
+          ) : null}
         </>
       ) : null}
     </>

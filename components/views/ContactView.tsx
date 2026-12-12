@@ -50,6 +50,7 @@ export function contactMetadata(lang: Lang): Metadata {
     lang,
     path: '/contact',
     title: t.contact.metaTitle,
+    absoluteTitle: true,
     description: t.contact.metaDescription,
     image: '/media/poster-drone.jpg',
     imageAlt: t.meta.ogAlt,

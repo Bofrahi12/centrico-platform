@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }[] = [
     { path: '/', changeFrequency: 'weekly', priority: 1 },
     { path: '/contact', changeFrequency: 'monthly', priority: 0.7 },
+    { path: '/a-propos', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/guide-tanger', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/guide-idrissia-bendiban', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/conditions', changeFrequency: 'yearly', priority: 0.3 },

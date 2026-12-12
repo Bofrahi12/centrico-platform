@@ -6,9 +6,9 @@ import type { Lang } from './index';
 // source we do not hold. Links go to real pages of this site.
 export const GUIDE_TANGER: Record<Lang, PolicyDoc> = {
   fr: {
-    metaTitle: 'Guide de Tanger — séjour en appartement meublé',
+    metaTitle: 'Guide de Tanger : séjour en appartement meublé | CENTRICO',
     metaDescription:
-      'Découvrir Tanger depuis un appartement meublé en location courte durée : médina, kasbah, corniche, cap Spartel, grottes d’Hercule et conseils de séjour par Centrico Hospitality.',
+      'Découvrir Tanger depuis un appartement meublé : médina, kasbah, corniche, cap Spartel, grottes d’Hercule et conseils de séjour CENTRICO.',
     eyebrow: 'Guide local',
     titleA: 'Tanger,',
     titleB: 'à votre rythme',
@@ -34,7 +34,7 @@ export const GUIDE_TANGER: Record<Lang, PolicyDoc> = {
     ],
   },
   en: {
-    metaTitle: 'Tangier guide — staying in a furnished apartment',
+    metaTitle: 'Tangier Guide: Furnished Apartment Stay | CENTRICO',
     metaDescription:
       'Discover Tangier from a furnished short-stay apartment: medina, kasbah, corniche, Cap Spartel, Hercules Caves and stay tips by Centrico Hospitality.',
     eyebrow: 'Local guide',
@@ -62,7 +62,7 @@ export const GUIDE_TANGER: Record<Lang, PolicyDoc> = {
     ],
   },
   ar: {
-    metaTitle: 'دليل طنجة — الإقامة في شقة مفروشة',
+    metaTitle: 'دليل طنجة: الإقامة في شقة مفروشة | CENTRICO',
     metaDescription:
       'اكتشف طنجة من شقة مفروشة للإيجار قصير المدة: المدينة القديمة، القصبة، الكورنيش، رأس سبارطيل، مغارة هرقل ونصائح للإقامة من Centrico Hospitality.',
     eyebrow: 'دليل محلي',

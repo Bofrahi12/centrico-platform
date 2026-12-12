@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { displayName, pushEvent } from './format';
+import { displayName, getAttribution, pushEvent, trackFirstPartyEvent } from './format';
 import LuxImage from './LuxImage';
 import {
   dict, formatDateLang, formatMadLang, guestsLabelLang, localePath,
@@ -64,12 +64,7 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
   const onFormStart = () => {
     if (formStarted.current) return;
     formStarted.current = true;
-    pushEvent('booking_form_start', { unit: unitSlug, lang });
-    try {
-      navigator.sendBeacon?.('/api/events', new Blob(
-        [JSON.stringify({ event: 'booking_form_start', unitSlug, lang })],
-        { type: 'application/json' }));
-    } catch { /* analytics never blocks the form */ }
+    trackFirstPartyEvent('booking_form_start', { unit: unitSlug, lang });
   };
 
   const unit = useMemo(() => units.find((u) => u.slug === unitSlug), [units, unitSlug]);
@@ -104,7 +99,7 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
       const res = await fetch('/api/availability', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkIn, checkOut, guests: Math.max(1, guests), lang }),
+        body: JSON.stringify({ checkIn, checkOut, guests: Math.max(1, guests), lang, track: false }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.results) {
@@ -170,6 +165,7 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
           ...(email.trim() ? { email: email.trim() } : {}),
           specialRequests: specialRequests.trim(),
           consent,
+          attribution: getAttribution(),
         }),
       });
       const data = await res.json().catch(() => null);
@@ -178,7 +174,6 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
           unit: unitSlug, check_in: checkIn, check_out: checkOut,
           guests, nights: data.quote?.nights ?? quote.nights,
           total_mad: data.quote?.totalMad ?? quote.totalMad,
-          reference: data.reference,
         });
         const qs = new URLSearchParams({
           ref: data.reference, unit: unitSlug, checkIn, checkOut,

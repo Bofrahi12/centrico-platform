@@ -21,7 +21,7 @@ import SmartCta from '@/components/SmartCta';
 import Marquee from '@/components/Marquee';
 import { DistanceChips, FacilitiesGrid, FaqList, MapCard, UnitChapter, UnitIndexRow } from '@/components/Sections';
 import PageView from '@/components/PageView';
-import { buildingFaqs, breadcrumbLd, faqLd, postalAddress, SITE } from '@/lib/seo';
+import { buildingFaqs, breadcrumbLd, faqLd, ORG_ID, postalAddress, SITE } from '@/lib/seo';
 import {
   getPhotosByUnit, getProperties, getPropertyBySlug, listUnits, toUnitCard, parseFacilities,
 } from '@/components/server-data';
@@ -150,22 +150,33 @@ export async function propertyMetadata(lang: Lang, slug: string): Promise<Metada
   const description = localizePropertyDescription(lang, prop.slug, prop.description);
   const ed = buildingEditorial(prop.slug);
   const treatment = TREATMENT[prop.slug];
-  const district = ed?.district[lang];
+  const district = ed?.district[lang] ?? '';
+  const units = (await listUnits()).filter((u) => u.property_slug === prop.slug);
+  const maxGuests = Math.max(0, ...units.map((u) => u.capacity));
+  // Booking-intent local snippet (SEO addendum): primary keyword is
+  // «appartement meublé {district} Tanger» per building; description
+  // carries real inventory, address and the direct-booking terms.
+  // The stored marketing description (with its undocumented
+  // «quelques minutes de la plage» proximity claim) is no longer used
+  // as the meta description.
   const seoTitle = lang === 'ar'
-    ? `${prop.name} ${district ?? ''} — شقق فندقية في طنجة | Centrico Hospitality`
+    ? `${prop.name} — شقة مفروشة في ${district}، طنجة | CENTRICO`
     : lang === 'en'
-      ? `${prop.name} ${district ?? ''} — Aparthotel in Tangier | Centrico Hospitality`
-      : `${prop.name} ${district ?? ''} — Apparthôtel à Tanger | Centrico Hospitality`;
+      ? `${prop.name} — Furnished apartment in ${district}, Tangier | CENTRICO`
+      : `${prop.name} — Appartement meublé à ${district}, Tanger | CENTRICO`;
+  const seoDescription = lang === 'ar'
+    ? `${units.length} شقق مفروشة في ${district} بطنجة (${prop.address})، حتى ${maxGuests} ضيوف. تحققوا من التوفر واطلبوا مباشرة — الدفع عند الوصول.`
+    : lang === 'en'
+      ? `${units.length} furnished apartments in ${district}, Tangier (${prop.address}), up to ${maxGuests} guests. Check dates and book direct — payment on arrival.`
+      : `${units.length} appartements meublés à ${district}, Tanger (${prop.address}), jusqu’à ${maxGuests} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`;
   return pageMetadata({
     lang,
     path: `/proprietes/${prop.slug}`,
     title: seoTitle.replace(/\s+/g, ' '),
     absoluteTitle: true,
-    description: tpl(t.property.metaDescription, {
-      description, address: prop.address, city: localizeCity(lang, prop.city),
-    }),
-    ogTitle: `${prop.name} | Centrico Hospitality ${t.common.tangier}`,
-    ogDescription: description,
+    description: seoDescription,
+    ogTitle: seoTitle.replace(/\s+/g, ' '),
+    ogDescription: seoDescription,
     // OG uses the same de-duplicated hero as the page itself.
     image: treatment?.heroPhoto ?? ed?.heroPhoto ?? prop.photo,
     imageAlt: prop.name,
@@ -255,7 +266,8 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     '@id': `${SITE}/proprietes/${property.slug}#lodging`,
     name: property.name,
     url: `https://centrico.ma${p(`/proprietes/${property.slug}`)}`,
-    telephone: '+212660021117',
+    telephone: ['+212660021117', '+212539434740'],
+    parentOrganization: { '@id': ORG_ID },
     image: heroPhoto ? `https://centrico.ma${heroPhoto}` : undefined,
     checkinTime: '14:00',
     checkoutTime: '12:00',

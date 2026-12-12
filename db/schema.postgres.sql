@@ -113,6 +113,12 @@ CREATE TABLE IF NOT EXISTS reservations (
   checked_out_at TEXT,
   completed_at TEXT,
   cancelled_at TEXT,
+  attribution_channel TEXT NOT NULL DEFAULT 'unknown',
+  attribution_source TEXT,
+  attribution_medium TEXT,
+  attribution_campaign TEXT,
+  attribution_landing_path TEXT,
+  attribution_referrer_host TEXT,
   created_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS'),
   updated_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS'),
   CHECK (check_out > check_in)
@@ -272,6 +278,14 @@ CREATE TABLE IF NOT EXISTS analytics_events (
   event TEXT NOT NULL,
   unit_slug TEXT NOT NULL DEFAULT '',
   lang TEXT NOT NULL DEFAULT '',
+  location TEXT NOT NULL DEFAULT '',
+  channel TEXT NOT NULL DEFAULT 'unknown',
+  source TEXT,
+  medium TEXT,
+  campaign TEXT,
+  landing_path TEXT,
+  referrer_host TEXT,
   created_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS')
 );
 CREATE INDEX IF NOT EXISTS idx_events_event_date ON analytics_events(event, created_at);
+CREATE INDEX IF NOT EXISTS idx_events_channel_date ON analytics_events(channel, created_at);

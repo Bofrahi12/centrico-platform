@@ -7,6 +7,18 @@ const Body = z.object({
   checkIn: z.string(), checkOut: z.string(),
   guests: z.number().int().min(1).max(30), propertySlug: z.string().optional(),
   lang: z.enum(['fr', 'ar', 'en']).optional(),
+  // Explicit searches are counted; silent quote refreshes send
+  // track:false so the funnel is not inflated by debounced calls.
+  track: z.boolean().optional(),
+  unitSlug: z.string().max(80).optional(),
+  attribution: z.object({
+    channel: z.string().max(20).optional(),
+    source: z.string().max(120).nullable().optional(),
+    medium: z.string().max(120).nullable().optional(),
+    campaign: z.string().max(120).nullable().optional(),
+    landingPath: z.string().max(220).nullable().optional(),
+    referrerHost: z.string().max(160).nullable().optional(),
+  }).strict().optional(),
 });
 
 type Lang = 'fr' | 'ar' | 'en';
@@ -49,7 +61,11 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: stayDateMessage(dateError, parsed.data.lang), code: dateError }, { status: 400 });
   const { checkIn, checkOut, guests, propertySlug } = parsed.data;
-  void import('@/lib/stats').then((m) => m.recordEvent('availability_search', '', lang)).catch(() => {});
+  if (parsed.data.track !== false) {
+    void import('@/lib/stats').then((m) => m.recordEvent(
+      'availability_search', parsed.data.unitSlug ?? '', lang, undefined,
+      { attribution: parsed.data.attribution })).catch(() => {});
+  }
   const { getDb } = await import('@/lib/db');
   const photos = new Map<number, string>();
   for (const r of await getDb().prepare(

@@ -11,7 +11,7 @@ import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import SmartCta from '@/components/SmartCta';
 import PageView from '@/components/PageView';
-import { organizationLd, websiteLd, SITE } from '@/lib/seo';
+import { organizationLd, websiteLd, ORG_ID, SITE } from '@/lib/seo';
 import {
   DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid,
 } from '@/components/Sections';
@@ -35,6 +35,7 @@ export function homeMetadata(lang: Lang): Metadata {
     lang,
     path: '/',
     title: t.home.metaTitle,
+    absoluteTitle: true,
     description: t.home.metaDescription,
     ogTitle: t.home.ogTitle,
     ogDescription: t.home.ogDescription,
@@ -181,10 +182,12 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LodgingBusiness',
+    '@id': `${SITE}/#lodging`,
     name: 'Centrico Hospitality',
+    parentOrganization: { '@id': ORG_ID },
     slogan: 'Luxury fit into your stay',
     url: 'https://centrico.ma/',
-    telephone: '+212660021117',
+    telephone: ['+212660021117', '+212539434740'],
     image: 'https://centrico.ma/media/units/centrico-16-1.jpg',
     checkinTime: '14:00',
     checkoutTime: '12:00',
@@ -194,7 +197,8 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       '@id': `${SITE}/proprietes/${prop.slug}#lodging`,
       name: prop.name,
       url: `${SITE}${p(`/proprietes/${prop.slug}`)}`,
-      telephone: '+212660021117',
+      telephone: ['+212660021117', '+212539434740'],
+      parentOrganization: { '@id': ORG_ID },
       amenityFeature: parseFacilities(prop.facilities)
         .map((name) => ({ '@type': 'LocationFeatureSpecification', name: localizeFacility(lang, name) })),
       address: {

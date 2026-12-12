@@ -18,6 +18,14 @@ const Body = z.object({
   email: z.string().email().max(160).optional().or(z.literal('')),
   specialRequests: z.string().max(1000).optional().default(''),
   consent: z.boolean().optional().default(false),
+  attribution: z.object({
+    channel: z.string().max(20).optional(),
+    source: z.string().max(120).nullable().optional(),
+    medium: z.string().max(120).nullable().optional(),
+    campaign: z.string().max(120).nullable().optional(),
+    landingPath: z.string().max(220).nullable().optional(),
+    referrerHost: z.string().max(160).nullable().optional(),
+  }).strict().optional(),
 });
 
 type Lang = 'fr' | 'ar' | 'en';
@@ -79,7 +87,9 @@ export async function POST(req: Request) {
     const { lang: _lang, ...bookingInput } = parsed.data;
     const out = await createBookingRequest({ ...bookingInput, email: parsed.data.email || undefined, source: 'website' });
     if (!out.duplicate)
-      void import('@/lib/stats').then((m) => m.recordEvent('booking_request', parsed.data.unitSlug, lang)).catch(() => {});
+      void import('@/lib/stats').then((m) => m.recordEvent(
+        'booking_request', parsed.data.unitSlug, lang, undefined,
+        { attribution: parsed.data.attribution })).catch(() => {});
     // Deliver queued email if SMTP is configured; never blocks/fails the booking.
     void flushEmailQueue().catch(() => {});
     return NextResponse.json({

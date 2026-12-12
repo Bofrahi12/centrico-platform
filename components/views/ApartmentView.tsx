@@ -23,6 +23,7 @@ import Marquee from '@/components/Marquee';
 import { DistanceChips, FaqList, MapCard, UnitIndexRow, facilityIcon } from '@/components/Sections';
 import PageView from '@/components/PageView';
 import { breadcrumbLd, faqLd, postalAddress, unitFaqs, SITE } from '@/lib/seo';
+import { unitKeyword } from '@/lib/seo-keywords';
 import {
   getPhotosByUnit, getPropertyBySlug, getUnitPhotos, listUnits, toUnitCard, parseFacilities,
 } from '@/components/server-data';
@@ -172,19 +173,34 @@ export async function apartmentMetadata(lang: Lang, slug: string): Promise<Metad
   const shortName = lang === 'ar'
     ? name.replace(/^سنتريكو (\d+).*$/, 'سنتريكو $1')
     : name.replace(/^(Centrico \d+).*$/, '$1');
-  const seoTitle = lang === 'ar'
-    ? `${shortName} — شقة مفروشة في ${district ?? 'طنجة'}، طنجة | Centrico`
-    : lang === 'en'
-      ? `${shortName} — Furnished apartment in ${district ?? 'Tangier'}, Tangier | Centrico`
-      : `${shortName} — Appartement meublé à ${district ?? 'Tanger'}, Tanger | Centrico`;
+  // One primary keyword per unit from verified characteristics
+  // (lib/seo-keywords); fallback keeps the previous generic pattern
+  // for any future unit without a mapped profile.
+  const kw = unitKeyword(unit.slug);
+  const cap = unit.capacity;
+  const seoTitle = kw
+    ? `${shortName} — ${kw.primary[lang].replace(/^./, (c) => c.toUpperCase())} | CENTRICO`
+    : lang === 'ar'
+      ? `${shortName} — شقة مفروشة في ${district ?? 'طنجة'}، طنجة | CENTRICO`
+      : lang === 'en'
+        ? `${shortName} — Furnished apartment in ${district ?? 'Tangier'}, Tangier | CENTRICO`
+        : `${shortName} — Appartement meublé à ${district ?? 'Tanger'}, Tanger | CENTRICO`;
+  const seoDescription = kw
+    ? lang === 'ar'
+      ? `${shortName}: ${kw.differentiator.ar} في ${district ?? 'طنجة'}، طنجة، حتى ${cap} ضيوف. تحققوا من التوفر واطلبوا مباشرة — الدفع عند الوصول.`
+      : lang === 'en'
+        ? `${shortName}: ${kw.differentiator.en} in ${district ?? 'Tangier'}, Tangier, up to ${cap} guests. Check dates and book direct — payment on arrival.`
+        : `${shortName} : ${kw.differentiator.fr} à ${district ?? 'Tanger'}, Tanger, jusqu’à ${cap} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`
+    : tpl(t.unit.metaDescription, { description, property: unit.property_name || '' });
   return pageMetadata({
     lang,
     path: `/appartements/${unit.slug}`,
     title: seoTitle,
     absoluteTitle: true,
-    description: tpl(t.unit.metaDescription, { description, property: unit.property_name || '' }),
-    ogTitle: `${name} | Centrico Hospitality ${t.common.tangier}`,
-    ogDescription: description,
+    description: seoDescription,
+    ogTitle: seoTitle,
+    ogDescription: seoDescription,
+    keywords: kw ? [kw.primary[lang], ...kw.secondary[lang]] : undefined,
     image: photos[0]?.url,
     imageAlt: photos[0] ? roomCaption(lang, photos[0].room, name) : name,
   });
@@ -276,7 +292,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
             '@id': `${SITE}/proprietes/${property.slug}#lodging`,
             name: property.name,
             url: `${SITE}${p(`/proprietes/${property.slug}`)}`,
-            telephone: '+212660021117',
+            telephone: ['+212660021117', '+212539434740'],
             checkinTime: '14:00',
             checkoutTime: '12:00',
           },

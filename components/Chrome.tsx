@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import TrackLink from './TrackLink';
 import Magnetic from './Magnetic';
-import { PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, PHONE_MOBILE_DISPLAY, PHONE_MOBILE_TEL, pushEvent } from './format';
+import { PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, PHONE_MOBILE_DISPLAY, PHONE_MOBILE_TEL, trackFirstPartyEvent } from './format';
 import {
   LANGS, LANG_COOKIE, LANG_LABELS, LANG_SHORT, dict, localePath, tpl, type Lang,
 } from '@/lib/i18n';
@@ -406,6 +406,7 @@ export default function Chrome({
                 <a href={`${p('/')}#collection`}>{t.common.navApartments}</a>
                 <a href={`${p('/')}#surprises`}>{t.common.navSurprises}</a>
                 <a href={`${p('/')}#faq`}>{t.common.footerFaq}</a>
+                <a href={p('/a-propos')}>{lang === 'ar' ? 'حول سنتريكو' : lang === 'en' ? 'About CENTRICO' : 'À propos de CENTRICO'}</a>
                 <a href={p('/guide-tanger')}>{lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : 'Guide de Tanger'}</a>
                 <a href={p('/guide-idrissia-bendiban')}>{lang === 'ar' ? 'الإدريسية أم بندبان؟' : lang === 'en' ? 'Idrissia or Bendiban?' : 'Idrissia ou Bendiban ?'}</a>
                 <a href={p('/conditions')}>{t.common.footerConditions}</a>
@@ -430,7 +431,7 @@ export default function Chrome({
         aria-label={t.common.whatsappWrite}
         aria-hidden={waHidden}
         tabIndex={waHidden ? -1 : 0}
-        onClick={() => pushEvent('whatsapp_click', { location: 'floating_button' })}
+        onClick={() => trackFirstPartyEvent('whatsapp_click', { location: 'floating_button', lang })}
       >
         <WhatsAppIcon size={24} /><span>WhatsApp</span>
       </a>

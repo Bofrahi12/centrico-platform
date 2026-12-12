@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { pushEvent } from './format';
+import { trackFirstPartyEvent } from './format';
 
 interface Props {
   href: string;
@@ -25,12 +25,9 @@ export default function TrackLink({ href, event, eventParams, className, childre
       {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       onClick={() => {
         if (!event) return;
-        pushEvent(event, eventParams);
-        // First-party funnel count (allowlisted server-side, no PII).
-        try {
-          navigator.sendBeacon?.('/api/events', new Blob(
-            [JSON.stringify({ event })], { type: 'application/json' }));
-        } catch { /* analytics never blocks the click */ }
+        // dataLayer + first-party funnel count with sanitized
+        // first-touch attribution (allowlisted server-side, no PII).
+        trackFirstPartyEvent(event, eventParams);
       }}
     >
       {children}

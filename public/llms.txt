@@ -23,6 +23,7 @@
 - Booking request: https://centrico.ma/reservation
 - Tangier guide: https://centrico.ma/guide-tanger
 - Idrissia vs Bendiban guide: https://centrico.ma/guide-idrissia-bendiban
+- About CENTRICO: https://centrico.ma/a-propos (FR) · /ar/a-propos · /en/a-propos
 - Contact: https://centrico.ma/contact
 - Terms / cancellation / privacy: /conditions , /annulation ,
   /confidentialite

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { displayName } from './format';
+import { displayName, getAttribution } from './format';
 import {
   dict, formatDateLang, formatMadLang, guestsLabelLang, localePath,
   localizeUnitName, nightsLabelLang, tpl, type Lang,
@@ -66,7 +66,7 @@ export default function AvailabilitySearch({
       const res = await fetch('/api/availability', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkIn, checkOut, guests, lang, ...(propertySlug ? { propertySlug } : {}) }),
+        body: JSON.stringify({ checkIn, checkOut, guests, lang, track: true, attribution: getAttribution(), ...(propertySlug ? { propertySlug } : {}) }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.results) {

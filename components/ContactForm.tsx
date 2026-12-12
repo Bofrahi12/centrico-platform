@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { pushEvent } from './format';
+import { trackFirstPartyEvent } from './format';
 import { WhatsAppIcon } from './Chrome';
 import { dict, formatDateLang, tpl, type Lang } from '@/lib/i18n';
 import { lux } from '@/lib/editorial';
@@ -193,7 +193,7 @@ export default function ContactForm({
       ...(date ? [`${lux(lang, 'preferredDate')}: ${formatDateLang(lang, date)}`] : []),
       message.trim(),
     ].join('\n');
-    pushEvent('whatsapp_click', { location: 'contact_form', subject });
+    trackFirstPartyEvent('whatsapp_click', { location: 'contact_form', subject });
     window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }
 

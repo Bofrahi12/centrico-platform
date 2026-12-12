@@ -34,7 +34,13 @@ export function organizationLd(lang: Lang) {
     url: `${SITE}${localePath(lang, '/') === '/' ? '/' : localePath(lang, '/')}`,
     logo: `${SITE}/apple-icon.png`,
     image: `${SITE}/media/units/centrico-16-1.jpg`,
-    telephone: PHONE_E164,
+    description: lang === 'ar'
+      ? 'سنتريكو للضيافة: 11 شقة مفروشة للإقامة القصيرة في طنجة، في الإدريسية وبندبان. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.'
+      : lang === 'en'
+        ? 'CENTRICO Hospitality: 11 furnished short-stay apartments in Tangier, in Idrissia and Bendiban. Direct booking, team confirmation, payment on arrival.'
+        : 'CENTRICO Hospitality : 11 appartements meublés en location courte durée à Tanger, à Idrissia et Bendiban. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+    telephone: [PHONE_E164, FIXED_E164],
+    areaServed: { '@type': 'City', name: 'Tangier' },
     contactPoint: [
       { '@type': 'ContactPoint', telephone: PHONE_E164, contactType: 'reservations', availableLanguage: ['fr', 'ar', 'en'] },
       { '@type': 'ContactPoint', telephone: FIXED_E164, contactType: 'customer service', availableLanguage: ['fr', 'ar', 'en'] },

@@ -16,13 +16,24 @@ const GUIDE_IMAGES: Record<string, string> = {
 
 export function policyMetadata(lang: Lang, path: string, doc: PolicyDoc): Metadata {
   const isGuide = path.startsWith('/guide');
+  const isAbout = path === '/a-propos';
+  // Absolute titles everywhere: guide/about titles already carry the
+  // brand; policy titles get a short brand suffix. No template pile-up.
+  const title = isGuide || isAbout ? doc.metaTitle : `${doc.metaTitle} | CENTRICO`;
   return pageMetadata({
     lang,
     path,
-    title: doc.metaTitle,
+    title,
+    absoluteTitle: true,
     description: doc.metaDescription,
-    ...(isGuide
-      ? { ogType: 'article' as const, image: GUIDE_IMAGES[path], imageAlt: doc.metaTitle }
+    ogTitle: title,
+    ogDescription: doc.metaDescription,
+    ...(isGuide || isAbout
+      ? {
+          ogType: 'article' as const,
+          image: GUIDE_IMAGES[path] ?? '/media/units/centrico-16-1.jpg',
+          imageAlt: doc.metaTitle,
+        }
       : {}),
   });
 }
@@ -64,10 +75,12 @@ export default function PolicyView({
   lang, path, doc,
 }: { lang: Lang; path: string; doc: PolicyDoc }) {
   const isGuide = path.startsWith('/guide');
+  const isAbout = path === '/a-propos';
   const url = `${SITE}${localePath(lang, path)}`;
   return (
     <>
       {isGuide && <PageView event="guide_view" lang={lang} />}
+      {isAbout && <PageView event="about_view" lang={lang} />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -77,6 +90,23 @@ export default function PolicyView({
           ], lang)),
         }}
       />
+      {isAbout && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'AboutPage',
+              name: doc.metaTitle,
+              description: doc.metaDescription,
+              inLanguage: lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en' : 'fr-MA',
+              url,
+              mainEntity: { '@id': ORG_ID },
+              about: { '@id': ORG_ID },
+            }),
+          }}
+        />
+      )}
       {isGuide && (
         <script
           type="application/ld+json"

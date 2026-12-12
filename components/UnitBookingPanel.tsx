@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { pushEvent } from './format';
+import { getAttribution, trackFirstPartyEvent } from './format';
 import { WhatsAppIcon } from './Chrome';
 import {
   bookingWhatsappMessageLang, dict, formatDateLang, formatMadLang, guestsLabelLang,
@@ -98,7 +98,7 @@ export default function UnitBookingPanel({
       const res = await fetch('/api/availability', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkIn, checkOut, guests, lang }),
+        body: JSON.stringify({ checkIn, checkOut, guests, lang, track: true, unitSlug, attribution: getAttribution() }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.results) {
@@ -200,7 +200,7 @@ export default function UnitBookingPanel({
         className="btn wa"
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => pushEvent('whatsapp_click', { location: 'unit_panel', unit: unitSlug })}
+        onClick={() => trackFirstPartyEvent('whatsapp_click', { location: 'unit_panel', unit: unitSlug, lang })}
       >
         <WhatsAppIcon size={18} /> {t.unit.panelWhatsapp}
       </a>
@@ -217,7 +217,7 @@ export default function UnitBookingPanel({
       <a className="btn small-btn" href={reserveHref}>{t.unit.stickyReserve}</a>
       <a href={waHref} className="btn wa small-btn" target="_blank" rel="noopener noreferrer"
         aria-label="WhatsApp"
-        onClick={() => pushEvent('whatsapp_click', { location: 'sticky_bar', unit: unitSlug })}>
+        onClick={() => trackFirstPartyEvent('whatsapp_click', { location: 'sticky_bar', unit: unitSlug, lang })}>
         <WhatsAppIcon size={17} />
       </a>
     </div>

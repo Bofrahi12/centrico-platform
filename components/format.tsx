@@ -1,4 +1,8 @@
 // Pure helpers shared by server + client components (no DB access here).
+import {
+  attributionParams, classifyAttribution, sanitizeAttribution,
+  type Attribution,
+} from '@/lib/attribution';
 
 export const PHONE_FIXED_DISPLAY = '05 39 43 47 40';
 export const PHONE_FIXED_TEL = 'tel:+212539434740';
@@ -56,20 +60,98 @@ export function mapLinkUrl(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
-/** Ads/analytics events. IDs in settings are placeholders — we only push to
- *  dataLayer; no gtag is loaded until real IDs are configured. */
+const ATTRIBUTION_KEY = 'centrico-attribution-v1';
+
+/** First-touch acquisition for this browser session. Stored only in
+ *  sessionStorage (cleared with the tab/session); a later explicit
+ *  campaign/search landing replaces a plain direct first touch. */
+export function captureAttribution(): Attribution {
+  const direct: Attribution = {
+    channel: 'direct', source: null, medium: null, campaign: null,
+    landingPath: typeof window === 'undefined' ? null : window.location.pathname,
+    referrerHost: null,
+  };
+  if (typeof window === 'undefined') return direct;
+  let stored: Attribution | null = null;
+  try {
+    const raw = window.sessionStorage.getItem(ATTRIBUTION_KEY);
+    if (raw) stored = sanitizeAttribution(JSON.parse(raw));
+  } catch { stored = null; }
+
+  const params = new URLSearchParams(window.location.search);
+  let referrerHost: string | null = null;
+  try {
+    if (document.referrer) {
+      const host = new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, '');
+      if (host && host !== window.location.hostname.toLowerCase().replace(/^www\./, '')) {
+        referrerHost = host;
+      }
+    }
+  } catch { referrerHost = null; }
+
+  const current = classifyAttribution({
+    utmSource: params.get('utm_source'),
+    utmMedium: params.get('utm_medium'),
+    utmCampaign: params.get('utm_campaign'),
+    landingPath: window.location.pathname,
+    referrerHost,
+  });
+  const chosen = stored && !(stored.channel === 'direct' && current.channel !== 'direct')
+    ? stored
+    : current;
+  try { window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(chosen)); } catch { /* private mode */ }
+  return chosen;
+}
+
+export function getAttribution(): Attribution {
+  return captureAttribution();
+}
+
+/** Ads/analytics events. Every event carries the sanitized first-touch
+ *  attribution so a future real GA4 property can segment organic /
+ *  paid / social without any personal data. No gtag is loaded until a
+ *  real measurement ID is configured (see components/Analytics). */
 export function pushEvent(event: string, params: Record<string, unknown> = {}): void {
   if (typeof window === 'undefined') return;
   const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
   w.dataLayer = w.dataLayer || [];
-  w.dataLayer.push({ event, ...params });
+  w.dataLayer.push({ event, ...attributionParams(captureAttribution()), ...params });
 }
 
-// Sourced rating snapshots, each attributed to its listing (second
-// audit A9/A10). Google has no documented check date — never stamped.
+/** dataLayer + first-party beacon (aggregate internal metrics).
+ *  Used for intent signals such as WhatsApp/phone clicks — a click is
+ *  never reported as a booking. */
+export function trackFirstPartyEvent(
+  event: string,
+  params: Record<string, unknown> = {},
+): void {
+  if (typeof window === 'undefined') return;
+  pushEvent(event, params);
+  const attribution = captureAttribution();
+  const payload = JSON.stringify({
+    event,
+    unitSlug: typeof params.unit === 'string' ? params.unit : undefined,
+    lang: typeof params.lang === 'string' ? params.lang : undefined,
+    location: typeof params.location === 'string' ? params.location : undefined,
+    attribution,
+  });
+  try {
+    if (!navigator.sendBeacon?.('/api/events', new Blob([payload], { type: 'application/json' }))) {
+      void fetch('/api/events', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: payload, keepalive: true,
+      }).catch(() => undefined);
+    }
+  } catch { /* analytics must never break navigation */ }
+}
+
+// Sourced rating snapshots, each attributed to its listing and checked
+// 11/12/2026 (second audit A9/A10). The undated, unattributed Google
+// rating snapshot was removed in the SEO addendum: it could not be
+// tied to a building or a check date, so it is not published.
 export const RATINGS = [
   { source: 'Booking.com', score: '9,1', scale: '/10', count: '43 avis', unit: 'Centrico 1', checked: true, note: 'Note des voyageurs sur Booking.com.' },
-  { source: 'Google', score: '4,8', scale: '/5', count: '28 avis', unit: '', checked: false, note: 'Note moyenne des avis Google.' },
+  { source: 'Booking.com', score: '9,5', scale: '/10', count: '44 avis', unit: 'Centrico 4', checked: true, note: 'Note des voyageurs sur Booking.com.' },
   { source: 'Airbnb', score: '4,97', scale: '★', count: '98 avis', unit: 'Centrico 1', checked: true, note: 'Note d’une annonce Centrico sur Airbnb.' },
   { source: 'Airbnb', score: '4,94', scale: '★', count: '109 avis', unit: 'Centrico 3', checked: true, note: 'Note d’une autre annonce Centrico sur Airbnb.' },
 ] as const;

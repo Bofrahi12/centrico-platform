@@ -1,5 +1,6 @@
 import { getDb, type Db } from './db';
 import { normalizePhone } from './booking';
+import { sanitizeAttribution, type Attribution } from './attribution';
 
 // BI from ACTUAL records only (Vision 5.0). Every number traces to
 // reservations / payments / analytics_events rows. Visitor counts are
@@ -11,13 +12,26 @@ export const EVENT_ALLOWLIST = [
   'phone_click', 'unit_view', 'guide_view',
   // Organic Growth V1.0 funnel: landing/building views + form start.
   'landing_view', 'building_view', 'booking_form_start',
+  // SEO addendum: About/entity page view.
+  'about_view',
 ] as const;
 
+export interface RecordEventOptions {
+  location?: string;
+  attribution?: unknown;
+}
+
 export async function recordEvent(event: string, unitSlug = '', lang = '',
-  db: Db = getDb()): Promise<boolean> {
+  db: Db = getDb(), options: RecordEventOptions = {}): Promise<boolean> {
   if (!(EVENT_ALLOWLIST as readonly string[]).includes(event)) return false;
-  await db.prepare('INSERT INTO analytics_events(event, unit_slug, lang) VALUES(?,?,?)')
-    .run(event, String(unitSlug).slice(0, 80), String(lang).slice(0, 5));
+  const a: Attribution = sanitizeAttribution(options.attribution);
+  const location = String(options.location ?? '').replace(/[^a-z0-9_\-]/gi, '').slice(0, 60);
+  await db.prepare(
+    `INSERT INTO analytics_events
+       (event, unit_slug, lang, location, channel, source, medium, campaign, landing_path, referrer_host)
+     VALUES(?,?,?,?,?,?,?,?,?,?)`)
+    .run(event, String(unitSlug).slice(0, 80), String(lang).slice(0, 5), location,
+      a.channel, a.source, a.medium, a.campaign, a.landingPath, a.referrerHost);
   return true;
 }
 
@@ -44,6 +58,15 @@ export async function businessStats(db: Db = getDb(), today?: string) {
   const events = await db.prepare(
     `SELECT event, COUNT(*) AS n FROM analytics_events
      WHERE created_at >= datetime('now','-30 days') GROUP BY event`).all() as any[];
+  const channelEvents = await db.prepare(
+    `SELECT channel, event, COUNT(*) AS n FROM analytics_events
+     WHERE created_at >= datetime('now','-30 days')
+     GROUP BY channel, event`).all() as any[];
+  const organicPayments = await db.prepare(
+    `SELECT COALESCE(SUM(p.amount_mad),0) AS net
+     FROM payments p JOIN reservations r ON r.id = p.reservation_id
+     WHERE p.kind IN ('payment','refund')
+       AND r.attribution_channel = 'organic'`).get() as any;
 
   const confirmed = res.filter((r) => CONFIRMED.includes(r.status));
   const decided = res.filter((r) => [...CONFIRMED, 'CANCELLED'].includes(r.status));
@@ -92,6 +115,24 @@ export async function businessStats(db: Db = getDb(), today?: string) {
   const searches = eventCounts.availability_search ?? 0;
   const requests = eventCounts.booking_request ?? 0;
 
+  // Organic acquisition (SEO addendum): first-touch channel stored on
+  // events + reservations. WhatsApp clicks are intent signals only and
+  // are reported separately — never as bookings or revenue.
+  const byChannel30d: Record<string, Record<string, number>> = {};
+  for (const row of channelEvents) {
+    const ch = String(row.channel || 'unknown');
+    byChannel30d[ch] = byChannel30d[ch] ?? {};
+    byChannel30d[ch][String(row.event)] = Number(row.n);
+  }
+  const organicEvents = byChannel30d.organic ?? {};
+  const organicRes = res.filter((r) => r.attribution_channel === 'organic');
+  const organicConfirmed = organicRes.filter((r) => CONFIRMED.includes(r.status));
+  const byAttributionChannel: Record<string, number> = {};
+  for (const r of res) {
+    const ch = String(r.attribution_channel || 'unknown');
+    byAttributionChannel[ch] = (byAttributionChannel[ch] ?? 0) + 1;
+  }
+
   return {
     generatedAt: new Date().toISOString(),
     today: day,
@@ -118,7 +159,31 @@ export async function businessStats(db: Db = getDb(), today?: string) {
       returningRatePercent: guestsWithStay
         ? Math.round((returningGuests / guestsWithStay) * 1000) / 10 : null,
     },
-    perUnit, bySource, byStatus,
+    perUnit, bySource, byStatus, byAttributionChannel,
+    organic: {
+      windowDays: 30,
+      landingViews: organicEvents.landing_view ?? 0,
+      buildingViews: organicEvents.building_view ?? 0,
+      unitViews: organicEvents.unit_view ?? 0,
+      guideViews: organicEvents.guide_view ?? 0,
+      availabilitySearches: organicEvents.availability_search ?? 0,
+      formStarts: organicEvents.booking_form_start ?? 0,
+      bookingRequests: organicEvents.booking_request ?? 0,
+      whatsappClicks: organicEvents.whatsapp_click ?? 0,
+      phoneClicks: organicEvents.phone_click ?? 0,
+      // All-time reservation attribution (requests may predate the window).
+      attributedRequests: organicRes.length,
+      confirmedBookings: organicConfirmed.length,
+      requestToConfirmedPercent: organicRes.length
+        ? Math.round((organicConfirmed.length / organicRes.length) * 1000) / 10 : null,
+      pricedConfirmedTotalMad: organicConfirmed.filter((r) => r.total_mad != null)
+        .reduce((sum, r) => sum + r.total_mad, 0),
+      recordedRevenueMad: Number(organicPayments.net) || 0,
+      note: 'Canal first-touch (UTM/référent moteur de recherche). ' +
+        'Un clic WhatsApp est un signal d’intention, pas une réservation. ' +
+        'Trafic organique total : indisponible sans GA4/Search Console réels.',
+    },
+    eventsByChannel30d: byChannel30d,
     funnel30d: {
       ...eventCounts,
       searchToRequestPercent: searches

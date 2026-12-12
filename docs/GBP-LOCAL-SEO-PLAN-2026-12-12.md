@@ -55,3 +55,54 @@ undated) in site copy suggests a profile may exist — verify, never assume.
   that are real and relevant. No citation farms, no bought listings.
 - Track GBP calls / direction requests / website clicks weekly against
   confirmed direct bookings (KPI), not vanity reach.
+
+## 7. Eligibility evidence check (SEO Addendum, 2026-12-12)
+
+Public-evidence audit only — no profile was created, claimed or edited.
+
+- Google's eligibility guidance requires in-person customer contact
+  during stated hours; rental properties such as holiday homes and
+  vacant apartments are not eligible, while a staffed sales/rental
+  office is. The apartments themselves therefore never get profiles;
+  a staffed building reception with signage can.
+  Source: https://support.google.com/business/answer/13763036
+- **Idrissia: an existing Google entity is likely.** Web search found a
+  Google Hotels entity "Hôtel Centrico 1" at N°64 Av. Tariq Ibn Ziad,
+  Tangier 90000 with the Centrico mobile number. Ownership/manager
+  access is NOT VERIFIED, and no rating/count was visible, so the old
+  undated Google rating snapshot stays unpublished. Its amenity list
+  reportedly mentions parking, contradicting the site (no on-site
+  parking) — management must correct it after claiming. Action:
+  claim and audit the existing entity; never create a duplicate.
+- **Bendiban: NOT VERIFIED.** No equivalent Google entity surfaced in
+  search (absence is not proof of absence). OTA presence is strong but
+  naming varies ("Centrico 2 BENDIBANE", "Centrico 2 Hospitality -
+  Luxury & Comfort in the Center"). Some OTA pages claim 24h
+  reception, free parking and 5 stars — all contradict the site and
+  must not be used as eligibility evidence.
+- **Postal code unresolved for both buildings:** site/schema use
+  90000; records also show 90060 (Idrissia in internal records,
+  Bendiban on at least one OTA with a variant address). Resolve only
+  from a management document, then correct everywhere at once.
+
+### Decision gate — questions for management first
+1. Is there a staffed reception / in-person presence at each building,
+   and during which hours?
+2. Exterior signage with the business name at each address?
+3. Legal / signage name exactly as displayed?
+4. Postal-code document for each address?
+5. Parking truth at each building (site says none on site)?
+6. Who owns the existing Google account/entity for Idrissia?
+
+### Outcomes
+- Both buildings staffed → two profiles, each linking to its building
+  page with UTM after centrico.ma launches.
+- One staffed location only → one profile there; the other building
+  relies on its landing page + OTA presence.
+- No in-person presence → no GBP for the apartments (suspension
+  risk); consider Google Vacation Rentals via a connectivity partner
+  instead. Never create fake profiles.
+- Before any creation: search Maps for duplicates/wrong pins at both
+  addresses, claim the Idrissia entity, prepare verification proof
+  (registration/licence, utility bill or lease per address, signage /
+  entrance / reception photos, staffed-presence video).

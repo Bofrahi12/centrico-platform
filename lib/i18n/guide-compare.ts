@@ -7,9 +7,9 @@ import type { Lang } from './index';
 // landmarks, prices, ratings or neighbourhood claims.
 export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   fr: {
-    metaTitle: 'Idrissia ou Bendiban ? Choisir son appartement à Tanger',
+    metaTitle: 'Idrissia ou Bendiban ? Appartement à Tanger | CENTRICO',
     metaDescription:
-      'CENTRICO 1 Idrissia (4 grands deux-chambres, 5 voyageurs) ou CENTRICO 2 Bendiban (7 appartements, pieds-à-terre et grand format) : adresses, capacités et réservation directe à Tanger, paiement à l’arrivée.',
+      'Idrissia (4 deux-chambres, 5 voyageurs) ou Bendiban (7 appartements) ? Adresses, capacités et réservation directe à Tanger, paiement à l’arrivée.',
     eyebrow: 'Guide local',
     titleA: 'Idrissia ou Bendiban,',
     titleB: 'quel appartement choisir ?',
@@ -38,9 +38,9 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
     ],
   },
   en: {
-    metaTitle: 'Idrissia or Bendiban? Choosing your Tangier apartment',
+    metaTitle: 'Idrissia or Bendiban? Tangier Apartment | CENTRICO',
     metaDescription:
-      'CENTRICO 1 Idrissia (4 generous two-bedrooms, 5 guests) or CENTRICO 2 Bendiban (7 apartments, pieds-à-terre and a large format): addresses, capacities and direct booking in Tangier, payment on arrival.',
+      'Idrissia (4 two-bedrooms, 5 guests) or Bendiban (7 apartments)? Addresses, capacities and direct booking in Tangier, payment on arrival.',
     eyebrow: 'Local guide',
     titleA: 'Idrissia or Bendiban,',
     titleB: 'which apartment to choose?',
@@ -69,9 +69,9 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
     ],
   },
   ar: {
-    metaTitle: 'الإدريسية أم بندبان؟ اختيار شقتك في طنجة',
+    metaTitle: 'الإدريسية أم بندبان؟ شقة في طنجة | CENTRICO',
     metaDescription:
-      'سنتريكو 1 الإدريسية (4 شقق واسعة بغرفتين، 5 ضيوف) أم سنتريكو 2 بندبان (7 شقق، شقق صغيرة وصيغة كبيرة): العناوين والطاقة الاستيعابية والحجز المباشر في طنجة، والدفع عند الوصول.',
+      'الإدريسية (4 شقق بغرفتين، 5 ضيوف) أم بندبان (7 شقق)؟ العناوين والطاقة الاستيعابية والحجز المباشر في طنجة، والدفع عند الوصول.',
     eyebrow: 'دليل محلي',
     titleA: 'الإدريسية أم بندبان،',
     titleB: 'أي شقة تختارون؟',
