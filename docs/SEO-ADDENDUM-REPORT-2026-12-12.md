@@ -247,13 +247,25 @@ are **not** field Core Web Vitals. Field CWV: **NOT VERIFIED**
 values (C4 LCP 3.5 s, C12 LCP 2.1 s after the WebP fix) remain the
 comparable baseline.
 
-First deploy attempt exposed a migration-order bug (channel index
-created before the column on a pre-existing analytics_events table);
-fixed with a legacy-table regression test and redeployed. Live
-verification after deploy: see coordinator report (home,
-buildings, all 11 units, guides, about, contact, sitemap, robots,
-llms, staging noindex, canonicals/hreflang, availability API,
-admin 401, setup closed).
+Deploys: `3e9bd16` (addendum) exposed a migration-order bug — the
+channel index was created before the column existed on the
+pre-existing analytics_events table (both in the boot schema files
+and the Vision5 DDL). The stuck deploy was cancelled via the Render
+API, fixed in `5df6e90` + `5caef1c` with a legacy-table regression
+test; the old instance kept serving throughout (no downtime).
+Remote-tree scan after push: 756 files, only blocked-name hit is the
+pre-existing `.env.example` (no secrets).
+
+Live verification (2026-12-12 ~19:30, commit `5caef1c`): 66/66 pages
+200 (home/buildings/all 11 units/guides/about/contact/policies/
+reservation × FR/AR/EN), staging `noindex, nofollow` on all 66,
+0 duplicate titles/descriptions, 1 H1/page, canonicals on
+centrico.ma, 4 hreflang/page, schema types as §6, 0 images without
+alt, response times 0.50–2.16 s. Sitemap 63 URLs incl. /a-propos;
+robots.txt + llms.txt 200. Availability API 200 with attribution
+payload; /api/events records organic about_view (`ok:true`) and
+rejects junk (`ok:false`); admin stats unauthenticated 401; admin
+setup closed (`{"needed":false}`) — admin account untouched.
 
 ## 9. Remaining issues (management / launch blockers)
 
