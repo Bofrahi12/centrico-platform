@@ -11,7 +11,7 @@ import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import SmartCta from '@/components/SmartCta';
 import PageView from '@/components/PageView';
-import { organizationLd, websiteLd, ORG_ID, SITE } from '@/lib/seo';
+import { organizationLd, websiteLd, ORG_ID, SITE, jsonLdScript } from '@/lib/seo';
 import {
   DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid,
 } from '@/components/Sections';
@@ -150,7 +150,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       href: p(`/appartements/${u.slug}`),
       reserveHref: `${p('/reservation')}?unit=${encodeURIComponent(u.slug)}`,
       cover: coverOf(u) ?? null,
-      coverAlt: name,
+      coverAlt: ed ? `${name} — ${ed.district[lang]}, ${t.common.tangier}` : name,
       character: unitEditorial(u.slug)?.character[lang] ?? '',
       accent: unitEditorial(u.slug)?.accent ?? null,
       capacity: card.capacity,
@@ -199,12 +199,15 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       url: `${SITE}${p(`/proprietes/${prop.slug}`)}`,
       telephone: ['+212660021117', '+212539434740'],
       parentOrganization: { '@id': ORG_ID },
+      // Filtered like the building page: unattested security, on-request
+      // surprises and per-unit terraces are not building amenities.
       amenityFeature: parseFacilities(prop.facilities)
+        .filter((name) => !/sécurité|securite|surprise|terrasse|balcon/i.test(name))
         .map((name) => ({ '@type': 'LocationFeatureSpecification', name: localizeFacility(lang, name) })),
       address: {
         '@type': 'PostalAddress',
         streetAddress: prop.address,
-        addressLocality: prop.city,
+        addressLocality: lang === 'en' ? 'Tangier' : lang === 'ar' ? 'طنجة' : prop.city,
         postalCode: prop.postal_code || undefined,
         addressCountry: 'MA',
       },
@@ -213,7 +216,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       ? {
           '@type': 'PostalAddress',
           streetAddress: properties[0].address,
-          addressLocality: properties[0].city,
+          addressLocality: lang === 'en' ? 'Tangier' : lang === 'ar' ? 'طنجة' : properties[0].city,
           postalCode: properties[0].postal_code || undefined,
           addressCountry: 'MA',
         }
@@ -223,13 +226,13 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   return (
     <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath="/">
       <PageView event="landing_view" lang={lang} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd(lang)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd(lang)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationLd(lang)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteLd(lang)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLdScript({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
             mainEntity: t.home.faqs.map((f) => ({

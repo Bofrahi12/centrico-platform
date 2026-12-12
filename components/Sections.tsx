@@ -65,7 +65,7 @@ export function UnitChapter({
     <Reveal variant={index % 2 === 1 ? 'right' : 'left'}>
       <article className={`chapter ${index % 2 === 1 ? 'flip' : ''}`} style={unitEditorial(unit.slug) ? ({ '--unit-accent': unitEditorial(unit.slug)!.accent } as React.CSSProperties) : undefined}>
         <a className="chapter-media" href={p(`/appartements/${unit.slug}`)} aria-label={tpl(t.sections.discoverAria, { name })}>
-          {photo && <LuxImage src={photo} alt={name} sizes="220px" />}
+          {photo && <LuxImage src={photo} alt={`${name} — ${unit.property_name}, ${t.common.tangier}`} sizes="220px" />}
           {(unit.booking_rating != null || unit.airbnb_rating != null) && (
             <span className="chapter-rating">
               {unit.booking_rating != null && (
@@ -114,7 +114,7 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
   const disputed = DISPUTED_SPECS[unit.slug] ?? [];
   return (
     <a className="index-row mx-io" href={localePath(lang, `/appartements/${unit.slug}`)}>
-      <span className="thumb">{photo && <LuxImage src={photo} alt={name} sizes="220px" />}</span>
+      <span className="thumb">{photo && <LuxImage src={photo} alt={`${name} — ${unit.property_name}, ${t.common.tangier}`} sizes="220px" />}</span>
       <span>
         <h3>{name}</h3>
         <span className="meta">

@@ -17,6 +17,18 @@ export function middleware(req: NextRequest) {
     return NextResponse.json({ error: 'Origine non autorisée' }, { status: 403 });
   }
   if (req.nextUrl.pathname.startsWith('/api/')) return NextResponse.next();
+  // Canonical host at launch: www.centrico.ma -> centrico.ma (path+query
+  // preserved). Canonical tags already point to the apex; this makes the
+  // duplicate host unreachable instead of merely canonicalised.
+  const reqHost = (req.headers.get('host') || req.nextUrl.host || '')
+    .toLowerCase().split(':')[0];
+  if (reqHost === 'www.centrico.ma') {
+    const url = req.nextUrl.clone();
+    url.protocol = 'https:';
+    url.host = 'centrico.ma';
+    url.port = '';
+    return NextResponse.redirect(url, 308);
+  }
   const { lang } = stripLocale(req.nextUrl.pathname);
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set(LANG_HEADER, lang);

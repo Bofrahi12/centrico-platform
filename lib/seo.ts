@@ -11,14 +11,26 @@ export const WEBSITE_ID = `${SITE}/#website`;
 export const PHONE_E164 = '+212660021117';
 export const FIXED_E164 = '+212539434740';
 
+/** Serialize JSON-LD safely for inline <script>: escape <, >, & so
+ *  admin-editable DB strings can never break out of the script tag. */
+export function jsonLdScript(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
 export interface PostalInput {
-  address: string; city: string; postalCode?: string | null;
+  address: string; city: string; postalCode?: string | null; lang?: Lang;
 }
 export function postalAddress(p: PostalInput) {
+  const locality = p.city === 'Tanger'
+    ? (p.lang === 'en' ? 'Tangier' : p.lang === 'ar' ? 'طنجة' : 'Tanger')
+    : p.city;
   return {
     '@type': 'PostalAddress',
     streetAddress: p.address,
-    addressLocality: p.city,
+    addressLocality: locality,
     ...(p.postalCode ? { postalCode: p.postalCode } : {}),
     addressCountry: 'MA',
   };
@@ -97,59 +109,61 @@ export interface UnitFaqInput {
 }
 /** Unit-unique FAQs built only from that unit's verified fields. */
 export function unitFaqs(lang: Lang, u: UnitFaqInput): Faq[] {
+  // Short name in questions («Centrico 1», not the full display suffix).
+  const shortName = u.name.replace(/\s+—\s+.*$/, '');
   const L = {
-    capQ: tri(`Combien de voyageurs ${u.name} peut-il accueillir ?`,
-      `How many guests can ${u.name} host?`,
-      `كم عدد الضيوف الذين يمكن أن تستقبلهم ${u.name}؟`),
+    capQ: tri(`Combien de voyageurs ${shortName} peut-il accueillir ?`,
+      `How many guests can ${shortName} host?`,
+      `كم عدد الضيوف الذين يمكن أن تستقبلهم ${shortName}؟`),
     capA: tri(
-      `${u.name} accueille jusqu’à ${u.capacity} voyageurs${u.bedrooms != null && !u.bedroomsDisputed ? `, avec ${u.bedrooms} chambre${u.bedrooms > 1 ? 's' : ''}` : ''}. La capacité exacte est vérifiée par notre administration lors de la confirmation.`,
-      `${u.name} hosts up to ${u.capacity} guests${u.bedrooms != null && !u.bedroomsDisputed ? `, with ${u.bedrooms} bedroom${u.bedrooms > 1 ? 's' : ''}` : ''}. Exact capacity is checked by our team when confirming.`,
-      `تستقبل ${u.name} ما يصل إلى ${u.capacity} ضيوف${u.bedrooms != null && !u.bedroomsDisputed ? `، مع ${u.bedrooms} غرفة نوم` : ''}. تتحقق الإدارة من الطاقة الاستيعابية الدقيقة عند التأكيد.`),
-    whereQ: tri(`Où se trouve ${u.name} à Tanger ?`,
-      `Where is ${u.name} in Tangier?`,
-      `أين تقع ${u.name} في طنجة؟`),
+      `${shortName} accueille jusqu’à ${u.capacity} voyageurs${u.bedrooms != null && !u.bedroomsDisputed ? `, avec ${u.bedrooms} chambre${u.bedrooms > 1 ? 's' : ''}` : ''}. La capacité exacte est vérifiée par notre administration lors de la confirmation.`,
+      `${shortName} hosts up to ${u.capacity} guests${u.bedrooms != null && !u.bedroomsDisputed ? `, with ${u.bedrooms} bedroom${u.bedrooms > 1 ? 's' : ''}` : ''}. Exact capacity is checked by our team when confirming.`,
+      `تستقبل ${shortName} ما يصل إلى ${u.capacity} ضيوف${u.bedrooms != null && !u.bedroomsDisputed ? `، مع ${u.bedrooms} غرفة نوم` : ''}. تتحقق الإدارة من الطاقة الاستيعابية الدقيقة عند التأكيد.`),
+    whereQ: tri(`Où se trouve ${shortName} à Tanger ?`,
+      `Where is ${shortName} in Tangier?`,
+      `أين تقع ${shortName} في طنجة؟`),
     whereA: tri(
-      `${u.name} se trouve à ${u.propertyName}, ${u.address}, ${u.city}. L’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km (distances approximatives).`,
-      `${u.name} is at ${u.propertyName}, ${u.address}, ${u.city}. Tangier airport is about 11 km away and Tangier beach about 2.5 km (approximate distances).`,
-      `تقع ${u.name} في ${u.propertyName}، ${u.address}، ${u.city}. يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم (مسافات تقريبية).`),
-    bookQ: tri(`Comment réserver ${u.name} en direct, et quand paie-t-on ?`,
-      `How do I book ${u.name} direct, and when do I pay?`,
-      `كيف أحجز ${u.name} مباشرة، ومتى أدفع؟`),
+      `${shortName} se trouve à ${u.propertyName}, ${u.address}, ${u.city}. L’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km (distances approximatives).`,
+      `${shortName} is at ${u.propertyName}, ${u.address}, ${u.city}. Tangier airport is about 11 km away and Tangier beach about 2.5 km (approximate distances).`,
+      `تقع ${shortName} في ${u.propertyName}، ${u.address}، ${u.city}. يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم (مسافات تقريبية).`),
+    bookQ: tri(`Comment réserver ${shortName} en direct, et quand paie-t-on ?`,
+      `How do I book ${shortName} direct, and when do I pay?`,
+      `كيف أحجز ${shortName} مباشرة، ومتى أدفع؟`),
     bookA: tri(
       `Envoyez une demande de réservation directe ou écrivez-nous sur WhatsApp : notre administration vérifie la disponibilité et confirme personnellement. Aucun prépaiement en ligne — vous payez à l’arrivée. Arrivée 14:00–23:00, départ 08:00–12:00.`,
       `Send a direct booking request or message us on WhatsApp: our team checks availability and confirms personally. No online prepayment — you pay on arrival. Check-in 14:00–23:00, check-out 08:00–12:00.`,
       `أرسلوا طلب حجز مباشر أو راسلونا عبر واتساب: تتحقق الإدارة من التوفر وتؤكد شخصيًا. لا دفع مسبق عبر الإنترنت — تدفعون عند الوصول. الوصول 14:00–23:00 والمغادرة 08:00–12:00.`),
-    priceQ: tri(`Quel est le prix de ${u.name} ?`,
-      `What is the price of ${u.name}?`,
-      `ما هو سعر ${u.name}؟`),
+    priceQ: tri(`Quel est le prix de ${shortName} ?`,
+      `What is the price of ${shortName}?`,
+      `ما هو سعر ${shortName}؟`),
     priceA: u.priceMad != null
-      ? tri(`À titre indicatif, ${u.name} est proposé dès ${u.priceMad} MAD par nuit selon les dates. Le prix définitif est confirmé par notre administration avant votre arrivée.`,
-          `Indicatively, ${u.name} starts from MAD ${u.priceMad} per night depending on dates. The final price is confirmed by our team before arrival.`,
-          `على سبيل الإرشاد، تُعرض ${u.name} ابتداءً من ${u.priceMad} درهم لليلة حسب التواريخ. تؤكد الإدارة السعر النهائي قبل وصولكم.`)
-      : tri(`Le prix de ${u.name} dépend des dates : demandez-nous vos dates sur WhatsApp ou via le formulaire, notre administration vous confirme le tarif exact. Aucun prépaiement en ligne.`,
-          `The price of ${u.name} depends on your dates: send us your dates on WhatsApp or via the form and our team confirms the exact rate. No online prepayment.`,
-          `يعتمد سعر ${u.name} على التواريخ: أرسلوا تواريخكم عبر واتساب أو النموذج وتؤكد الإدارة السعر الدقيق. لا دفع مسبق عبر الإنترنت.`),
-    parkQ: tri(`Y a-t-il un parking pour ${u.name} ?`,
-      `Is there parking at ${u.name}?`,
-      `هل يوجد موقف سيارات لدى ${u.name}؟`),
+      ? tri(`À titre indicatif, ${shortName} est proposé dès ${u.priceMad} MAD par nuit selon les dates. Le prix définitif est confirmé par notre administration avant votre arrivée.`,
+          `Indicatively, ${shortName} starts from MAD ${u.priceMad} per night depending on dates. The final price is confirmed by our team before arrival.`,
+          `على سبيل الإرشاد، تُعرض ${shortName} ابتداءً من ${u.priceMad} درهم لليلة حسب التواريخ. تؤكد الإدارة السعر النهائي قبل وصولكم.`)
+      : tri(`Le prix de ${shortName} dépend des dates : demandez-nous vos dates sur WhatsApp ou via le formulaire, notre administration vous confirme le tarif exact. Aucun prépaiement en ligne.`,
+          `The price of ${shortName} depends on your dates: send us your dates on WhatsApp or via the form and our team confirms the exact rate. No online prepayment.`,
+          `يعتمد سعر ${shortName} على التواريخ: أرسلوا تواريخكم عبر واتساب أو النموذج وتؤكد الإدارة السعر الدقيق. لا دفع مسبق عبر الإنترنت.`),
+    parkQ: tri(`Y a-t-il un parking pour ${shortName} ?`,
+      `Is there parking at ${shortName}?`,
+      `هل يوجد موقف سيارات لدى ${shortName}؟`),
     parkA: tri(
       `Il n’y a pas de parking sur place à ${u.propertyName}. Écrivez-nous avant votre arrivée, nous vous guiderons vers les options à proximité.`,
       `There is no on-site parking at ${u.propertyName}. Message us before arrival and we will guide you to nearby options.`,
       `لا يوجد موقف سيارات في عين المكان لدى ${u.propertyName}. راسلونا قبل الوصول وسنرشدكم إلى الخيارات القريبة.`),
-    terrQ: tri(`${u.name} a-t-il une terrasse ou un balcon ?`,
-      `Does ${u.name} have a terrace or balcony?`,
-      `هل لدى ${u.name} تراس أو بالكون؟`),
+    terrQ: tri(`${shortName} a-t-il une terrasse ou un balcon ?`,
+      `Does ${shortName} have a terrace or balcony?`,
+      `هل لدى ${shortName} تراس أو بالكون؟`),
     terrA: u.hasTerrace
-      ? tri(`Oui, ${u.name} dispose d’une terrasse, visible sur ses photos réelles.`,
-          `Yes, ${u.name} has a terrace, shown in its real photos.`,
-          `نعم، لدى ${u.name} تراس يظهر في صورها الحقيقية.`)
+      ? tri(`Oui, ${shortName} dispose d’une terrasse, visible sur ses photos réelles.`,
+          `Yes, ${shortName} has a terrace, shown in its real photos.`,
+          `نعم، لدى ${shortName} تراس يظهر في صورها الحقيقية.`)
       : u.balconyToConfirm
-        ? tri(`Les photos de ${u.name} montrent un balcon ou une terrasse ; sa confirmation exacte est en cours auprès de notre administration — demandez-nous sur WhatsApp pour vos dates.`,
-            `${u.name}’s photos show a balcony or terrace; exact confirmation is pending with our team — ask us on WhatsApp for your dates.`,
-            `تُظهر صور ${u.name} بالكونًا أو تراسًا؛ التأكيد الدقيق قيد الإنجاز لدى الإدارة — اسألونا عبر واتساب عن تواريخكم.`)
-        : tri(`Aucune terrasse confirmée pour ${u.name} : référez-vous à ses photos réelles et demandez-nous sur WhatsApp si le dehors compte pour votre séjour.`,
-            `No confirmed terrace for ${u.name}: check its real photos and ask us on WhatsApp if outdoor space matters for your stay.`,
-            `لا يوجد تراس مؤكد لدى ${u.name}: راجعوا صورها الحقيقية واسألونا عبر واتساب إذا كانت المساحة الخارجية مهمة لإقامتكم.`),
+        ? tri(`Les photos de ${shortName} montrent un balcon ou une terrasse ; sa confirmation exacte est en cours auprès de notre administration — demandez-nous sur WhatsApp pour vos dates.`,
+            `${shortName}’s photos show a balcony or terrace; exact confirmation is pending with our team — ask us on WhatsApp for your dates.`,
+            `تُظهر صور ${shortName} بالكونًا أو تراسًا؛ التأكيد الدقيق قيد الإنجاز لدى الإدارة — اسألونا عبر واتساب عن تواريخكم.`)
+        : tri(`Aucune terrasse confirmée pour ${shortName} : référez-vous à ses photos réelles et demandez-nous sur WhatsApp si le dehors compte pour votre séjour.`,
+            `No confirmed terrace for ${shortName}: check its real photos and ask us on WhatsApp if outdoor space matters for your stay.`,
+            `لا يوجد تراس مؤكد لدى ${shortName}: راجعوا صورها الحقيقية واسألونا عبر واتساب إذا كانت المساحة الخارجية مهمة لإقامتكم.`),
   };
   return [
     { q: L.capQ[lang], a: L.capA[lang] },
@@ -187,8 +201,8 @@ export function buildingFaqs(lang: Lang, b: BuildingFaqInput): Faq[] {
       `What is the difference between ${b.name} (${b.district}) and ${b.otherName} (${b.otherDistrict})?`,
       `ما الفرق بين ${b.name} (${b.district}) و${b.otherName} (${b.otherDistrict})؟`),
     diffA: tri(
-      `CENTRICO 1, à Idrissia, réunit quatre grands appartements de deux chambres pour cinq voyageurs, dont l’appartement-terrasse du cinquième étage. CENTRICO 2, à Bendiban, décline sept appartements : surtout des pieds-à-terre d’une chambre pour trois voyageurs, plus un grand deux-chambres de 65 m². Dans les deux cas : réservation directe, confirmation par l’administration, paiement à l’arrivée.`,
-      `CENTRICO 1, in Idrissia, brings together four generous two-bedroom apartments for five guests, including the fifth-floor terrace apartment. CENTRICO 2, in Bendiban, offers seven apartments: mostly one-bedroom pieds-à-terre for three guests, plus one large 65 m² two-bedroom. Either way: direct booking, team confirmation, payment on arrival.`,
+      `CENTRICO 1, à Idrissia, réunit quatre grands appartements de deux chambres pour cinq voyageurs, dont l’appartement-terrasse du cinquième étage. CENTRICO 2, à Bendiban, propose sept appartements : surtout des pieds-à-terre d’une chambre pour trois voyageurs, plus un grand deux-chambres de 65 m². Dans les deux cas : réservation directe, confirmation par l’administration, paiement à l’arrivée.`,
+      `CENTRICO 1, in Idrissia, brings together four generous two-bedroom apartments for five guests, including the fifth-floor terrace apartment. CENTRICO 2, in Bendiban, offers seven apartments: mostly one-bedroom apartments for three guests, plus one large 65 m² two-bedroom. Either way: direct booking, team confirmation, payment on arrival.`,
       `تجمع سنتريكو 1، في الإدريسية، أربع شقق واسعة بغرفتي نوم لخمسة ضيوف، منها شقة التراس في الطابق الخامس. وتقدم سنتريكو 2، في بندبان، سبع شقق: أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف، إضافة إلى شقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا. وفي الحالتين: حجز مباشر، تأكيد من الإدارة، دفع عند الوصول.`),
     bookQ: tri(`Comment réserver à ${b.name} en direct ?`,
       `How do I book at ${b.name} direct?`,

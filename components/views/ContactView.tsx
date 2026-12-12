@@ -6,7 +6,7 @@ import Reveal from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import { MapCard } from '@/components/Sections';
 import PageView from '@/components/PageView';
-import { breadcrumbLd, organizationLd, SITE } from '@/lib/seo';
+import { breadcrumbLd, organizationLd, SITE, jsonLdScript } from '@/lib/seo';
 import { getProperties, listUnits } from '@/components/server-data';
 import LuxImage from '@/components/LuxImage';
 import { displayName } from '@/components/format';
@@ -75,13 +75,13 @@ export default async function ContactView({ lang }: { lang: Lang }) {
   return (
     <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath="/contact">
       <PageView event="landing_view" lang={lang} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd(lang)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationLd(lang)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript({
         '@context': 'https://schema.org', '@type': 'ContactPage',
         name: t.contact.metaTitle, url: `${SITE}${contactPath}`,
         about: { '@id': `${SITE}/#organization` },
       }) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd([
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbLd([
         { name: t.common.navHome, path: '/' }, { name: t.common.navContact, path: '/contact' },
       ], lang)) }} />
       {/* Emotional luxury hero band — real photo (poster-drone, the same
@@ -148,7 +148,9 @@ export default async function ContactView({ lang }: { lang: Lang }) {
               {properties.map((prop) => (
                 <div className="contact-line v3-contact-line" key={prop.slug}>
                   <span>{prop.name}</span>
-                  <b style={{ fontSize: 21 }}>{prop.address}, {localizeCity(lang, prop.city)}</b>
+                  <a href={localePath(lang, `/proprietes/${prop.slug}`)}>
+                    <b style={{ fontSize: 21 }}>{prop.address}, {localizeCity(lang, prop.city)}</b>
+                  </a>
                 </div>
               ))}
               <div className="contact-line v3-contact-line">

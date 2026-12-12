@@ -172,7 +172,7 @@ export default function AvailabilitySearch({
               <article key={r.unit.slug} className={`result ${r.available ? '' : 'unavailable'}`}>
                 <a className="r-thumb" href={p(`/appartements/${r.unit.slug}`)} aria-hidden="true" tabIndex={-1}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/media/units/${r.unit.slug}-1.jpg`} alt="" loading="lazy"
+                  <img src={`/media/units/${r.unit.slug}-1-480.webp`} alt={localizeUnitName(lang, displayName(r.unit.name))} loading="lazy"
                     onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = 'none'; }} />
                 </a>
                 <div className="r-main">

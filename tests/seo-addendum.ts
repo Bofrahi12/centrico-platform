@@ -100,6 +100,43 @@ async function main() {
   check('ratings: undated Google snapshot removed from display data',
     !format.includes("'4,8'") && !format.includes('28 avis'));
 
+  // Late audit-lane fixes: truth copy, GA4 forwarding, admin/robots,
+  // JSON-LD escaping, short FAQ names.
+  const seo = await import('../lib/seo');
+  check('jsonld: script-breaking characters escaped',
+    !seo.jsonLdScript({ x: '</script><b>&' }).includes('</script>') &&
+    seo.jsonLdScript({ x: '</script>' }).includes('\\u003c'));
+  const faqs = seo.unitFaqs('fr', {
+    name: 'Centrico 1 — Confort & Luxe au Centre', propertyName: 'CENTRICO 1',
+    address: 'Av Tarik Ibn Ziad N°64, Idrissia', city: 'Tanger', capacity: 5,
+    bedrooms: 2, bedroomsDisputed: false, hasTerrace: false,
+    balconyToConfirm: false, priceMad: 685,
+  });
+  check('faq: short unit name, no display suffix in questions',
+    faqs.every((f) => !f.q.includes('Confort & Luxe')) &&
+    faqs[0].q.includes('Centrico 1'));
+  const dictSrc = readFileSync('lib/i18n/dict.ts', 'utf8');
+  const seedSrc = readFileSync('lib/seed.ts', 'utf8');
+  check('truth: security claim + slogan-in-meta removed',
+    !dictSrc.includes('accueil, sécurité') &&
+    !dictSrc.includes('a warm welcome, security') &&
+    !dictSrc.includes('استقبال وأمن') &&
+    !/siteDescription:[^}]*Luxury fit into your stay/.test(dictSrc));
+  check('truth: seeded descriptions carry no proximity claim',
+    seedSrc.includes('DESCRIPTION_FIXES') &&
+    !seedSrc.includes("VALUES(?,?,?,?,?,?,?,?,1)`).run(\n      'centrico-1', 'CENTRICO 1', 'Av Tarik Ibn Ziad N°64, Idrissia', 'Tanger', '90000',\n      'Appart-hôtel de luxe au cœur"));
+  const formatSrc = readFileSync('components/format.tsx', 'utf8');
+  check('ga4: pushEvent forwards via gtag event call',
+    formatSrc.includes("w.gtag('event', event, payload)"));
+  const adminLayout = readFileSync('app/admin/layout.tsx', 'utf8');
+  check('admin: meta noindex,nofollow', /robots: \{ index: false, follow: false \}/.test(adminLayout));
+  const robotsSrc = readFileSync('app/robots.ts', 'utf8');
+  check('robots: confirmation crawlable for meta noindex, admin/api disallowed',
+    !robotsSrc.includes("'/reservation/confirmation'") &&
+    robotsSrc.includes("'/admin'") && robotsSrc.includes("'/api/'"));
+  const middlewareSrc = readFileSync('middleware.ts', 'utf8');
+  check('host: www redirects to apex', middlewareSrc.includes("reqHost === 'www.centrico.ma'"));
+
   // Organic funnel plumbing on temp DB.
   execSync('npx tsx scripts/seed.ts', { stdio: 'pipe', env: process.env });
   const S = await import('../lib/stats');

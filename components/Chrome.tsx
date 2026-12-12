@@ -119,8 +119,8 @@ export default function Chrome({
 
   const NAV = [
     { key: 'home', href: p('/'), label: t.common.navHome, match: '/' },
-    { key: 'centrico-1', href: p('/proprietes/centrico-1'), label: 'Centrico 1', match: '/proprietes/centrico-1' },
-    { key: 'centrico-2', href: p('/proprietes/centrico-2'), label: 'Centrico 2', match: '/proprietes/centrico-2' },
+    { key: 'centrico-1', href: p('/proprietes/centrico-1'), label: lang === 'ar' ? 'سنتريكو 1 · الإدريسية' : 'Centrico 1 · Idrissia', match: '/proprietes/centrico-1' },
+    { key: 'centrico-2', href: p('/proprietes/centrico-2'), label: lang === 'ar' ? 'سنتريكو 2 · بندبان' : 'Centrico 2 · Bendiban', match: '/proprietes/centrico-2' },
     { key: 'apartments', href: `${p('/')}#collection`, label: t.common.navApartments, match: '/appartements' },
     { key: 'surprises', href: `${p('/')}#surprises`, label: t.common.navSurprises, match: '' },
     { key: 'contact', href: p('/contact'), label: t.common.navContact, match: '/contact' },
@@ -310,7 +310,14 @@ export default function Chrome({
               {t.common.reservation}
             </a>
             <Magnetic className="v3-header-magnetic">
-              <a href={`${p('/')}#disponibilites`} className="btn small-btn light v3-reserve-btn">{t.common.reserve}</a>
+              {/* On a unit page, Réserver keeps that unit (reservation
+                  form prefilled) instead of dropping to home search. */}
+              <a
+                href={currentPath.startsWith('/appartements/')
+                  ? `${p('/reservation')}?unit=${encodeURIComponent(currentPath.split('/')[2] || '')}`
+                  : `${p('/')}#disponibilites`}
+                className="btn small-btn light v3-reserve-btn"
+              >{t.common.reserve}</a>
             </Magnetic>
             <button ref={burgerRef} className="burger v3-burger" aria-label={t.common.openMenu} aria-expanded={menu} onClick={() => setMenu(true)}>
               <i /><i /><i />

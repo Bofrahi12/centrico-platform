@@ -1,11 +1,11 @@
 import type { MetadataRoute } from 'next';
 
+// Confirmation pages are deliberately NOT disallowed: they carry meta
+// noindex,nofollow, which crawlers can only honour if they may fetch
+// the page (disallow + noindex can still index a leaked URL by itself).
 const DISALLOW = [
   '/admin',
   '/api/',
-  '/reservation/confirmation',
-  '/ar/reservation/confirmation',
-  '/en/reservation/confirmation',
 ];
 
 // Staging stays noindex via the X-Robots-Tag header (middleware) until

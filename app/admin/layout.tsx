@@ -1,9 +1,17 @@
+import type { Metadata } from 'next';
 import { ReactNode } from 'react';
 import { currentAdmin } from '@/lib/auth';
 import Sidebar from '@/components/admin/Sidebar';
 import './admin.css';
 
 export const dynamic = 'force-dynamic';
+
+// Admin must never be indexed (staging or centrico.ma): robots.txt
+// disallow alone can still leave URL-only index entries.
+export const metadata: Metadata = {
+  title: 'Administration — CENTRICO',
+  robots: { index: false, follow: false },
+};
 
 /**
  * The login page lives under /admin too, so this layout cannot hard-redirect

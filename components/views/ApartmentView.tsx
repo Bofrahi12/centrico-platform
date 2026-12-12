@@ -22,7 +22,7 @@ import UnitBookingPanel from '@/components/UnitBookingPanel';
 import Marquee from '@/components/Marquee';
 import { DistanceChips, FaqList, MapCard, UnitIndexRow, facilityIcon } from '@/components/Sections';
 import PageView from '@/components/PageView';
-import { breadcrumbLd, faqLd, postalAddress, unitFaqs, SITE } from '@/lib/seo';
+import { breadcrumbLd, faqLd, postalAddress, unitFaqs, SITE, jsonLdScript } from '@/lib/seo';
 import { unitKeyword } from '@/lib/seo-keywords';
 import {
   getPhotosByUnit, getPropertyBySlug, getUnitPhotos, listUnits, toUnitCard, parseFacilities,
@@ -285,7 +285,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     ...(property
       ? {
           address: postalAddress({
-            address: property.address, city: property.city, postalCode: property.postal_code,
+            address: property.address, city: property.city, postalCode: property.postal_code, lang,
           }),
           containedInPlace: {
             '@type': 'LodgingBusiness',
@@ -331,9 +331,9 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
   return (
     <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/appartements/${slug}`}>
       <PageView event="unit_view" unitSlug={unit.slug} lang={lang} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(faqs)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(crumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqLd(faqs)) }} />
       <div
         className={`unit-page ${variant} v3-unit-page ${character} v3-booking-accent`}
         style={ed ? ({ '--unit-accent': ed.accent } as React.CSSProperties) : undefined}

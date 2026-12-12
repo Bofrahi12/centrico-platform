@@ -4,9 +4,9 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import PolicyPage from '@/components/PolicyPage';
 import PageView from '@/components/PageView';
-import { breadcrumbLd, ORG_ID, SITE } from '@/lib/seo';
+import { breadcrumbLd, organizationLd, ORG_ID, SITE, jsonLdScript } from '@/lib/seo';
 import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_MOBILE_DISPLAY } from '@/components/format';
-import { localePath, pageMetadata, tpl, type Lang } from '@/lib/i18n';
+import { dict, localePath, pageMetadata, tpl, type Lang } from '@/lib/i18n';
 import type { PolicyBlock, PolicyDoc } from '@/lib/i18n/policy';
 
 const GUIDE_IMAGES: Record<string, string> = {
@@ -74,6 +74,7 @@ function Block({ lang, block }: { lang: Lang; block: PolicyBlock }) {
 export default function PolicyView({
   lang, path, doc,
 }: { lang: Lang; path: string; doc: PolicyDoc }) {
+  const t = dict(lang);
   const isGuide = path.startsWith('/guide');
   const isAbout = path === '/a-propos';
   const url = `${SITE}${localePath(lang, path)}`;
@@ -84,8 +85,8 @@ export default function PolicyView({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbLd([
-            { name: 'Centrico Hospitality', path: '/' },
+          __html: jsonLdScript(breadcrumbLd([
+            { name: t.common.navHome, path: '/' },
             { name: doc.metaTitle, path },
           ], lang)),
         }}
@@ -94,7 +95,7 @@ export default function PolicyView({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLdScript({
               '@context': 'https://schema.org',
               '@type': 'AboutPage',
               name: doc.metaTitle,
@@ -111,7 +112,7 @@ export default function PolicyView({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLdScript({
               '@context': 'https://schema.org',
               '@type': 'Article',
               headline: doc.metaTitle,
@@ -120,9 +121,20 @@ export default function PolicyView({
               mainEntityOfPage: url,
               image: GUIDE_IMAGES[path] ? `${SITE}${GUIDE_IMAGES[path]}` : undefined,
               author: { '@id': ORG_ID },
-              publisher: { '@id': ORG_ID },
+              publisher: {
+                '@type': 'Organization',
+                '@id': ORG_ID,
+                name: 'Centrico Hospitality',
+                logo: { '@type': 'ImageObject', url: `${SITE}/apple-icon.png` },
+              },
             }),
           }}
+        />
+      )}
+      {(isGuide || isAbout) && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationLd(lang)) }}
         />
       )}
     <PolicyPage
@@ -133,6 +145,16 @@ export default function PolicyView({
       intro={doc.intro}
     >
       {doc.blocks.map((block, i) => <Block key={i} lang={lang} block={block} />)}
+      {(isGuide || isAbout) && (
+        <p className="note" style={{ marginTop: 32 }}>
+          <a href={`${localePath(lang, '/')}#disponibilites`}>{t.common.checkAvailability}</a>
+          {' · '}
+          <a href={localePath(lang, '/reservation')}>{t.common.footerRequest}</a>
+          {' · '}
+          <a href={localePath(lang, '/contact')}>{t.common.navContact}</a>
+          {' — '}{t.common.payAtArrival}.
+        </p>
+      )}
     </PolicyPage>
     </>
   );

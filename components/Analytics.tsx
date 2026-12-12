@@ -4,8 +4,9 @@
 // admin settings hold a real measurement ID (placeholder G-XXXXXXXXXX
 // renders nothing — no script, no banner, no network call). Even then,
 // gtag loads only after explicit consent (cookie centrico-consent=granted);
-// declining stores the refusal and loads nothing. Events already pushed
-// to dataLayer by pushEvent() are forwarded by gtag once loaded.
+// declining stores the refusal and loads nothing. pushEvent() forwards
+// custom events via gtag('event', …) once loaded (plain dataLayer
+// objects alone would be ignored by gtag.js).
 import { useEffect, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 

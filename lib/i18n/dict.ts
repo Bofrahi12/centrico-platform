@@ -7,7 +7,7 @@ const fr = {
     siteTitle: 'Centrico Hospitality — Apparthôtel de luxe à Tanger',
     titleTemplate: '%s | Centrico Hospitality Tanger',
     siteDescription:
-      'Centrico Hospitality, appart-hôtel de luxe à Tanger (Idrissia & Bendiban). Réservez en direct, paiement à l’arrivée. Luxury fit into your stay.',
+      'Centrico Hospitality, appart-hôtel de luxe à Tanger (Idrissia & Bendiban). Réservez en direct, paiement à l’arrivée.',
     ogAlt: 'Centrico Hospitality — Tanger',
   },
   common: {
@@ -145,7 +145,7 @@ const fr = {
     introTitleA: 'Un appart-hôtel pensé comme',
     introTitleB: 'une adresse privée',
     introLead:
-      'À Tanger, Centrico Hospitality réunit le confort d’un appartement — cuisine équipée, espace pour vivre et recevoir — et le service d’un hôtel : accueil, sécurité et attentions sur demande, dont nos surprises romantiques.',
+      'À Tanger, Centrico Hospitality réunit le confort d’un appartement — cuisine équipée, espace pour vivre et recevoir — et le service d’un hôtel : accueil, confirmation personnelle et attentions sur demande, dont nos surprises romantiques.',
     statAddresses: 'Adresses à Tanger',
     statApartments: 'Appartements',
     statBooking: 'Booking.com · 43 avis',
@@ -467,7 +467,7 @@ const en: Dict = {
     siteTitle: 'Centrico Hospitality — Luxury Aparthotel in Tangier',
     titleTemplate: '%s | Centrico Hospitality Tangier',
     siteDescription:
-      'Centrico Hospitality, a luxury aparthotel in Tangier (Idrissia & Bendiban). Book direct, pay on arrival. Luxury fit into your stay.',
+      'Centrico Hospitality, a luxury aparthotel in Tangier (Idrissia & Bendiban). Book direct, pay on arrival.',
     ogAlt: 'Centrico Hospitality — Tangier',
   },
   common: {
@@ -604,7 +604,7 @@ const en: Dict = {
     introTitleA: 'An aparthotel designed like',
     introTitleB: 'a private address',
     introLead:
-      'In Tangier, Centrico Hospitality brings together the comfort of an apartment — a fitted kitchen, room to live and to host — with the service of a hotel: a warm welcome, security, and thoughtful touches on request, including our romantic surprises.',
+      'In Tangier, Centrico Hospitality brings together the comfort of an apartment — a fitted kitchen, room to live and to host — with the service of a hotel: a warm welcome, personal confirmation, and thoughtful touches on request, including our romantic surprises.',
     statAddresses: 'Addresses in Tangier',
     statApartments: 'Apartments',
     statBooking: 'Booking.com · 43 reviews',
@@ -912,7 +912,7 @@ const ar: Dict = {
     siteTitle: 'سنتريكو للضيافة — شقق فندقية فاخرة في طنجة',
     titleTemplate: '%s | سنتريكو للضيافة — طنجة',
     siteDescription:
-      'سنتريكو للضيافة، شقق فندقية فاخرة في طنجة (الإدريسية وبندبان). احجزوا مباشرة وادفعوا عند الوصول. Luxury fit into your stay.',
+      'سنتريكو للضيافة، شقق فندقية فاخرة في طنجة (الإدريسية وبندبان). احجزوا مباشرة وادفعوا عند الوصول.',
     ogAlt: 'سنتريكو للضيافة — طنجة',
   },
   common: {
@@ -923,7 +923,7 @@ const ar: Dict = {
     navHome: 'الرئيسية',
     navApartments: 'الشقق',
     navSurprises: 'المفاجآت',
-    navContact: 'اتصلوا بنا',
+    navContact: 'تواصلوا معنا',
     reserve: 'احجزوا',
     reservation: 'الحجز',
     openMenu: 'افتحوا القائمة',
@@ -949,8 +949,8 @@ const ar: Dict = {
     priceOnRequestShort: 'عند الطلب',
     footerTagline:
       'شقق فندقية فاخرة في طنجة. احجزوا مباشرة: يؤكد فريق الإدارة طلبكم، وتدفعون عند الوصول.',
-    footerAddresses: 'عنوانانا',
-    footerContact: 'اتصلوا بنا',
+    footerAddresses: 'عناويننا',
+    footerContact: 'تواصلوا معنا',
     footerInfo: 'معلومات',
     footerFixed: 'الهاتف الثابت',
     footerMobile: 'الهاتف المحمول',
@@ -1049,7 +1049,7 @@ const ar: Dict = {
     introTitleA: 'شقق فندقية صُممت كأنها',
     introTitleB: 'عنوان خاص',
     introLead:
-      'في طنجة، تجمع سنتريكو للضيافة بين راحة الشقة — مطبخ مجهز ومساحة للعيش واستقبال الأحبة — وخدمة الفندق: استقبال وأمن ولمسات مدروسة عند الطلب، ومنها مفاجآتنا الرومانسية.',
+      'في طنجة، تجمع سنتريكو للضيافة بين راحة الشقة — مطبخ مجهز ومساحة للعيش واستقبال الأحبة — وخدمة الفندق: استقبال وتأكيد شخصي ولمسات مدروسة عند الطلب، ومنها مفاجآتنا الرومانسية.',
     statAddresses: 'عنوانان في طنجة',
     statApartments: 'شقة',
     statBooking: 'Booking.com · 43 تقييمًا',
@@ -1307,7 +1307,7 @@ const ar: Dict = {
     metaTitle: 'الاتصال بسنتريكو في طنجة | واتساب والعناوين',
     metaDescription:
       'اتصلوا بسنتريكو للضيافة في طنجة: واتساب ‎+212 6 60 02 11 17‎، الهاتف الثابت ‎05 39 43 47 40‎. سنتريكو 1 الإدريسية وسنتريكو 2 بندبان.',
-    eyebrow: 'اتصلوا بنا',
+    eyebrow: 'تواصلوا معنا',
     titleA: 'لنتحدث عن',
     titleB: 'إقامتكم',
     lead:
@@ -1317,7 +1317,7 @@ const ar: Dict = {
     hoursLine: 'الوصول / المغادرة',
     whatsappDirect: 'واتساب مباشرة',
     practicalNote: 'لا يوجد موقف سيارات في عين المكان. الحيوانات الأليفة عند الطلب (قيد التأكيد). دفع ثمن الإقامة عند الوصول.',
-    addressesEyebrow: 'عنوانانا',
+    addressesEyebrow: 'عناويننا',
     findUsA: 'جدونا',
     findUsB: 'هنا',
     formAria: 'راسلونا عبر واتساب',

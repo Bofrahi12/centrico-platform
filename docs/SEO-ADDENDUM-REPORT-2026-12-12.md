@@ -233,7 +233,7 @@ staging noindex on all 66, 0 broken internal targets (66 checked),
 171 chars.
 
 Suites (all green): `npm test` 19/19 · `test:phase2` 63/63 ·
-`test:vision5` 17/17 · `test:organic` 19/19 · new `test:seo` 34/34
+`test:vision5` 17/17 · `test:organic` 19/19 · new `test:seo` 42/42 (incl. late-lane checks, §10)
 (keyword invariants, attribution classify/sanitize, About honesty,
 organic funnel event→booking→stats, WhatsApp click ≠ booking) ·
 `tsc --noEmit` clean · production build OK (home First Load 145 kB).
@@ -290,3 +290,59 @@ setup closed (`{"needed":false}`) — admin account untouched.
    (upgrade ~$6/mo or Neon migration).
 8. Commercial terms/deposit with Centrico still unconfirmed; nothing
    collected. User phone verdict on design still final.
+
+
+## 10. Late audit-lane fixes (same day, after first live verification)
+
+The metadata/content and technical/tracking audit lanes reported after
+the first deploy; their verified findings were fixed in a second pass
+(backup `~/workspace/backups/centrico-pre-seo-late-audit-fixes-2026-12-12.tar.gz`):
+
+- **Truth copy:** the undocumented «quelques minutes de la plage et de
+  la médina» / "centre" claims were still in the stored property
+  descriptions (visible on home/building pages and in building schema),
+  not only metadata — replaced in seed + EN/AR localization, with an
+  exact-string truth fix for the existing production DB (admin edits
+  untouched). Home intro «sécurité/security/أمن» claim removed (it
+  contradicted the unattested-security stripping); English slogan
+  removed from meta descriptions; home LodgingBusiness `amenityFeature`
+  now filtered like the building page (security/surprises/per-unit
+  terrace are not building amenities).
+- **GA4 forwarding:** `pushEvent()` only pushed plain `{event: …}`
+  dataLayer objects, which gtag.js ignores (GTM behaviour) — it now
+  also calls `gtag('event', …)` once GA4 is loaded after consent.
+  Before consent nothing is sent, by design. GA4 itself remains
+  **BLOCKED** (no property/access); DebugView validation is still
+  **NOT VERIFIED** until a real ID exists.
+- **Indexation hygiene:** admin layout now carries meta
+  `noindex,nofollow` (robots disallow alone can leave URL-only index
+  entries); confirmation pages are no longer robots-disallowed so
+  crawlers can read their meta noindex; `www.centrico.ma` 308-redirects
+  to the apex in middleware for launch.
+- **Schema:** all JSON-LD is serialized through an escaping helper
+  (`<`, `>`, `&` → unicode escapes) so admin-editable strings cannot
+  break out of the script tag; guide/about pages emit the Organization
+  node so Article/AboutPage `@id` references resolve on-page; Article
+  publisher carries name+logo; breadcrumb home label localized;
+  `addressLocality` localized (Tanger/Tangier/طنجة); building schema
+  name carries the district.
+- **Cannibalisation/CTA:** nav labels disambiguated
+  («Centrico 1 · Idrissia» / «Centrico 2 · Bendiban», AR equivalents);
+  building H1 carries the district; header Réserver on a unit page
+  keeps that unit (prefilled reservation form); contact addresses link
+  to their building pages; guide/about pages end with a
+  availability/booking/contact CTA line; guide «nos appartements»
+  links target `/#collection`.
+- **Language quality:** Arabic guide harmonised to plural formal
+  address (site-wide register) and Bendiban spelling «بندبان»;
+  AR nav/footer/eyebrow «تواصلوا معنا» (WhatsApp-first, not call-first);
+  EN «pieds-à-terre» removed from FAQ/guide copy; unit FAQ questions
+  use the short unit name.
+- **Images:** collection/chapter/index cover alt now carries
+  unit + building + city; availability-search thumbnails use the
+  pre-generated WebP variant with a meaningful alt instead of raw JPG
+  with empty alt.
+
+Suites after this pass: `npm test` 19/19 · `test:phase2` 63/63 ·
+`test:vision5` 17/17 · `test:organic` 19/19 · `test:seo` 42/42 ·
+`tsc --noEmit` clean · production build OK (home First Load 145 kB).

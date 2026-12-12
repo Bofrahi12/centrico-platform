@@ -93,9 +93,9 @@ async function main() {
     sitemap.includes('/guide-idrissia-bendiban') &&
     !sitemap.includes("path: '/reservation'") && !sitemap.includes('lastModified: now'));
   const robots = readFileSync('app/robots.ts', 'utf8');
-  check('robots: AI crawlers allowed, admin/api/confirmation disallowed',
+  check('robots: AI crawlers allowed, admin/api disallowed, confirmation meta-noindex crawlable',
     robots.includes('GPTBot') && robots.includes('PerplexityBot') &&
-    robots.includes("'/admin'") && robots.includes('centrico.ma/sitemap.xml'));
+    robots.includes("'/admin'") && !robots.includes("'/reservation/confirmation'") && robots.includes('centrico.ma/sitemap.xml'));
   const llms = readFileSync('public/llms.txt', 'utf8');
   check('llms: compare guide + confirmed/needs-confirmation split',
     llms.includes('guide-idrissia-bendiban') &&

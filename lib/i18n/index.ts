@@ -175,12 +175,12 @@ export function scoreLabel(lang: Lang, scoreFr: string): string {
 
 const PROPERTY_DESCRIPTIONS: Record<string, Partial<Record<Lang, string>>> = {
   'centrico-1': {
-    en: 'Luxury aparthotel in the heart of Tangier, in the Idrissia neighbourhood. Spacious, light-filled apartments, decorated with care, a few minutes from the beach and the medina.',
-    ar: 'شقق فندقية فاخرة في قلب طنجة، بحي الإدريسية. شقق واسعة ومشرقة، مهيأة بعناية، على بعد دقائق من الشاطئ والمدينة القديمة.',
+    en: 'Aparthotel in Idrissia, Tangier: four furnished two-bedroom apartments, each for up to five guests. Direct booking, team confirmation, payment on arrival.',
+    ar: 'شقق فندقية في الإدريسية بطنجة: أربع شقق مفروشة بغرفتي نوم، كل منها لما يصل إلى خمسة ضيوف. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
   },
   'centrico-2': {
-    en: 'Modern residence in the Bendiban neighbourhood — comfortable, luxurious apartments in the centre of Tangier.',
-    ar: 'إقامة عصرية في حي بندبان، شقق مريحة وفاخرة في وسط طنجة.',
+    en: 'Aparthotel in Bendiban, Tangier: seven furnished apartments, mostly one-bedroom for three guests, plus one large family two-bedroom. Direct booking, team confirmation, payment on arrival.',
+    ar: 'شقق فندقية في بندبان بطنجة: سبع شقق مفروشة، أغلبها بغرفة واحدة لثلاثة ضيوف، إضافة إلى شقة عائلية كبيرة بغرفتين. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
   },
 };
 

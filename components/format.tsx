@@ -113,9 +113,17 @@ export function getAttribution(): Attribution {
  *  real measurement ID is configured (see components/Analytics). */
 export function pushEvent(event: string, params: Record<string, unknown> = {}): void {
   if (typeof window === 'undefined') return;
-  const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+  const w = window as unknown as {
+    dataLayer?: Record<string, unknown>[];
+    gtag?: (...args: unknown[]) => void;
+  };
+  const payload = { ...attributionParams(captureAttribution()), ...params };
   w.dataLayer = w.dataLayer || [];
-  w.dataLayer.push({ event, ...attributionParams(captureAttribution()), ...params });
+  w.dataLayer.push({ event, ...payload });
+  // gtag.js does NOT process plain {event: …} dataLayer objects (that is
+  // GTM behaviour): forward explicitly once GA4 is loaded post-consent.
+  // Before consent there is no gtag, so nothing is sent — by design.
+  if (typeof w.gtag === 'function') w.gtag('event', event, payload);
 }
 
 /** dataLayer + first-party beacon (aggregate internal metrics).

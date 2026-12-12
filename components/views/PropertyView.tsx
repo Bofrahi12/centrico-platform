@@ -21,7 +21,7 @@ import SmartCta from '@/components/SmartCta';
 import Marquee from '@/components/Marquee';
 import { DistanceChips, FacilitiesGrid, FaqList, MapCard, UnitChapter, UnitIndexRow } from '@/components/Sections';
 import PageView from '@/components/PageView';
-import { buildingFaqs, breadcrumbLd, faqLd, ORG_ID, postalAddress, SITE } from '@/lib/seo';
+import { buildingFaqs, breadcrumbLd, faqLd, ORG_ID, postalAddress, SITE, jsonLdScript } from '@/lib/seo';
 import {
   getPhotosByUnit, getProperties, getPropertyBySlug, listUnits, toUnitCard, parseFacilities,
 } from '@/components/server-data';
@@ -264,7 +264,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     '@context': 'https://schema.org',
     '@type': 'LodgingBusiness',
     '@id': `${SITE}/proprietes/${property.slug}#lodging`,
-    name: property.name,
+    name: ed ? `${property.name} — ${ed.district[lang]}` : property.name,
     url: `https://centrico.ma${p(`/proprietes/${property.slug}`)}`,
     telephone: ['+212660021117', '+212539434740'],
     parentOrganization: { '@id': ORG_ID },
@@ -274,12 +274,12 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     currenciesAccepted: 'MAD',
     description,
     amenityFeature: facilities
-      .filter((name) => !/sécurité|securite|surprise/i.test(name))
+      .filter((name) => !/sécurité|securite|surprise|terrasse|balcon/i.test(name))
       .map((name) => ({
         '@type': 'LocationFeatureSpecification', name: localizeFacility(lang, name),
       })),
     address: postalAddress({
-      address: property.address, city: property.city, postalCode: property.postal_code,
+      address: property.address, city: property.city, postalCode: property.postal_code, lang,
     }),
     containsPlace: units.map((u) => ({
       '@type': 'Apartment',
@@ -296,9 +296,9 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
   return (
     <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/proprietes/${slug}`}>
       <PageView event="building_view" unitSlug={slug} lang={lang} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(faqs)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(crumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqLd(faqs)) }} />
       <div
         className={`building building-${slug} v3-building ${treatment?.rootClass ?? ''}`}
         style={ed ? ({ '--unit-accent': ed.accent } as React.CSSProperties) : undefined}
@@ -320,7 +320,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
             <p className="eyebrow light v3-accent-eyebrow">
               {ed ? `${ed.district[lang]} · ` : ''}{tpl(t.property.heroEyebrow, { address: property.address, city })}
             </p>
-            <h1>{property.name}</h1>
+            <h1>{ed ? `${property.name} — ${ed.district[lang]}` : property.name}</h1>
             {ed && <p className="ph-character v3-accent-rule">{ed.character[lang]}</p>}
             <p className="ph-sub">{ed ? ed.intro[lang] : description}</p>
             <p className="ph-meta v3-hero-meta">
