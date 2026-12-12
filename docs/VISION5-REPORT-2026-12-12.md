@@ -1,7 +1,9 @@
 # CENTRICO VISION 5.0 — Report (2026-12-12)
 
 Live: https://centrico-platform.onrender.com · Repo: `Bofrahi12/centrico-platform`
-(main, curated push + secrets scan) · Backup before work:
+(main, curated push + secrets scan) · Deployed commit: **b87c644**
+(this report's live-verification section landed in a follow-up docs
+commit) · Backup before work:
 `~/workspace/backups/centrico-pre-vision5-2026-12-12.tar.gz`.
 Quality target framed as 50,000–80,000+ MAD equivalent scope — not a
 valuation claim. Nothing invented; no fake integrations/reviews;
@@ -111,6 +113,14 @@ Changed: `lib/db.ts` (additive tables), `lib/notify.ts` (sweep),
 (HSTS), notifications API+page (manual queue), Sidebar (nav+i18n),
 parametres (users), TrackLink + availability/bookings (events),
 sitemap, Chrome footer, db schemas, package.json, ADMIN-MANUAL.
+
+## Live verification (after deploy, 2026-12-12 ~04:40 UTC)
+Home/AR/EN, guide FR/AR/EN, reservation, contact, llms.txt, sitemap
+all 200; all 11 unit pages 200; WebP image 200; availability API sane
+(2 nights, indicative quote labelled unverified); events endpoint 200;
+admin clients/stats/users APIs 401 unauthenticated; setup closed
+(`{"needed":false}`); CSP + HSTS + `X-Robots-Tag: noindex` present.
+Postgres boot migration therefore applied cleanly on the live DB.
 
 ## Remaining blockers (honest)
 Domain centrico.ma + access; iCal URLs + physical-unit map; real
