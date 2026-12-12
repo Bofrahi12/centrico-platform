@@ -290,4 +290,5 @@ CREATE TABLE IF NOT EXISTS analytics_events (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_events_event_date ON analytics_events(event, created_at);
-CREATE INDEX IF NOT EXISTS idx_events_channel_date ON analytics_events(channel, created_at);
+-- idx_events_channel_date is created by the boot migration AFTER the
+-- attribution columns exist (a pre-existing table lacks them here).
