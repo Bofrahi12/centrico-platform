@@ -10,6 +10,8 @@ import LuxImage from '@/components/LuxImage';
 import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import SmartCta from '@/components/SmartCta';
+import PageView from '@/components/PageView';
+import { organizationLd, websiteLd, SITE } from '@/lib/seo';
 import {
   DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid,
 } from '@/components/Sections';
@@ -189,7 +191,9 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     currenciesAccepted: 'MAD',
     department: properties.map((prop) => ({
       '@type': 'LodgingBusiness',
+      '@id': `${SITE}/proprietes/${prop.slug}#lodging`,
       name: prop.name,
+      url: `${SITE}${p(`/proprietes/${prop.slug}`)}`,
       telephone: '+212660021117',
       amenityFeature: parseFacilities(prop.facilities)
         .map((name) => ({ '@type': 'LocationFeatureSpecification', name: localizeFacility(lang, name) })),
@@ -214,6 +218,9 @@ export default async function HomeView({ lang }: { lang: Lang }) {
 
   return (
     <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath="/">
+      <PageView event="landing_view" lang={lang} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd(lang)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd(lang)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script
         type="application/ld+json"
@@ -526,6 +533,15 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           </div>
           <p className="small map-addresses">
             {properties.map((prop) => fullAddress(prop)).join('  ·  ')}
+          </p>
+          <p className="small">
+            <a href={p('/guide-idrissia-bendiban')}>
+              {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : 'Idrissia ou Bendiban ? Choisir son appartement'}
+            </a>
+            {' · '}
+            <a href={p('/guide-tanger')}>
+              {lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : 'Guide de Tanger'}
+            </a>
           </p>
         </div>
       </section>

@@ -9,12 +9,12 @@
 // availability/booking APIs (dataLayer pushes make no network calls).
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "media-src 'self'",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com",
   "frame-src https://maps.google.com https://www.google.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",

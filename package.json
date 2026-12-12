@@ -12,7 +12,8 @@
     "backup": "bash scripts/backup.sh",
     "test:pg": "tsx tests/phase2-pg.ts",
     "test:phase2": "tsx tests/phase2-backend.ts",
-    "test:vision5": "tsx tests/vision5.ts"
+    "test:vision5": "tsx tests/vision5.ts",
+    "test:organic": "tsx tests/organic.ts"
   },
   "keywords": [],
   "author": "",

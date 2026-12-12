@@ -19,7 +19,9 @@ import TrackLink from '@/components/TrackLink';
 import AvailabilitySearch from '@/components/AvailabilitySearch';
 import SmartCta from '@/components/SmartCta';
 import Marquee from '@/components/Marquee';
-import { FacilitiesGrid, MapCard, UnitChapter, UnitIndexRow } from '@/components/Sections';
+import { DistanceChips, FacilitiesGrid, FaqList, MapCard, UnitChapter, UnitIndexRow } from '@/components/Sections';
+import PageView from '@/components/PageView';
+import { buildingFaqs, breadcrumbLd, faqLd, postalAddress, SITE } from '@/lib/seo';
 import {
   getPhotosByUnit, getProperties, getPropertyBySlug, listUnits, toUnitCard, parseFacilities,
 } from '@/components/server-data';
@@ -148,10 +150,17 @@ export async function propertyMetadata(lang: Lang, slug: string): Promise<Metada
   const description = localizePropertyDescription(lang, prop.slug, prop.description);
   const ed = buildingEditorial(prop.slug);
   const treatment = TREATMENT[prop.slug];
+  const district = ed?.district[lang];
+  const seoTitle = lang === 'ar'
+    ? `${prop.name} ${district ?? ''} — شقق فندقية في طنجة | Centrico Hospitality`
+    : lang === 'en'
+      ? `${prop.name} ${district ?? ''} — Aparthotel in Tangier | Centrico Hospitality`
+      : `${prop.name} ${district ?? ''} — Apparthôtel à Tanger | Centrico Hospitality`;
   return pageMetadata({
     lang,
     path: `/proprietes/${prop.slug}`,
-    title: tpl(t.property.metaTitle, { name: prop.name, address: prop.address }),
+    title: seoTitle.replace(/\s+/g, ' '),
+    absoluteTitle: true,
     description: tpl(t.property.metaDescription, {
       description, address: prop.address, city: localizeCity(lang, prop.city),
     }),
@@ -230,9 +239,20 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     ? roomCaption(lang, treatment.introRoom, localizeUnitName(lang, treatment.introUnit))
     : tpl(t.property.heroAlt, { name: property.name, address: property.address });
 
+  const faqs = buildingFaqs(lang, {
+    name: property.name,
+    district: ed?.district[lang] ?? property.address,
+    address: property.address,
+    city,
+    unitNames: units.map((u) => localizeUnitName(lang, toUnitCard(u).name)),
+    maxGuests,
+    otherName: other?.name ?? '',
+    otherDistrict: otherEd?.district[lang] ?? '',
+  });
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LodgingBusiness',
+    '@id': `${SITE}/proprietes/${property.slug}#lodging`,
     name: property.name,
     url: `https://centrico.ma${p(`/proprietes/${property.slug}`)}`,
     telephone: '+212660021117',
@@ -241,30 +261,32 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     checkoutTime: '12:00',
     currenciesAccepted: 'MAD',
     description,
-    amenityFeature: facilities.map((name) => ({
-      '@type': 'LocationFeatureSpecification', name: localizeFacility(lang, name),
+    amenityFeature: facilities
+      .filter((name) => !/sécurité|securite|surprise/i.test(name))
+      .map((name) => ({
+        '@type': 'LocationFeatureSpecification', name: localizeFacility(lang, name),
+      })),
+    address: postalAddress({
+      address: property.address, city: property.city, postalCode: property.postal_code,
+    }),
+    containsPlace: units.map((u) => ({
+      '@type': 'Apartment',
+      '@id': `${SITE}/appartements/${u.slug}#apartment`,
+      name: localizeUnitName(lang, toUnitCard(u).name),
+      url: `${SITE}${p(`/appartements/${u.slug}`)}`,
     })),
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: property.address,
-      addressLocality: property.city,
-      postalCode: property.postal_code || undefined,
-      addressCountry: 'MA',
-    },
   };
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: t.common.navHome, item: `https://centrico.ma${p('/')}` },
-      { '@type': 'ListItem', position: 2, name: property.name, item: `https://centrico.ma${p(`/proprietes/${property.slug}`)}` },
-    ],
-  };
+  const crumbs = breadcrumbLd([
+    { name: t.common.navHome, path: '/' },
+    { name: property.name, path: `/proprietes/${property.slug}` },
+  ], lang);
 
   return (
     <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/proprietes/${slug}`}>
+      <PageView event="building_view" unitSlug={slug} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(faqs)) }} />
       <div
         className={`building building-${slug} v3-building ${treatment?.rootClass ?? ''}`}
         style={ed ? ({ '--unit-accent': ed.accent } as React.CSSProperties) : undefined}
@@ -436,12 +458,28 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
           </div>
         </section>
 
+        <section className="section v3-building-faq" id="faq">
+          <div className="wrap faq-wrap">
+            <div className="sec-head mx-io">
+              <p className="eyebrow">{t.home.faqEyebrow}</p>
+              <h2>{property.name} — <em>{ed?.district[lang] ?? city}</em></h2>
+            </div>
+            <FaqList faqs={faqs} />
+            <p className="small" style={{ marginTop: 18 }}>
+              <a href={p('/guide-idrissia-bendiban')}>
+                {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : 'Idrissia ou Bendiban ? Choisir son appartement'}
+              </a>
+            </p>
+          </div>
+        </section>
+
         <section className="section tint v3-location-section">
           <div className="wrap">
             <div className="sec-head mx-io">
               <p className="eyebrow"><span className="v3-section-num" aria-hidden="true">06</span>{t.property.locationEyebrow}</p>
               <h2>{t.property.findUsA} <em>{t.property.findUsB}</em></h2>
             </div>
+            <DistanceChips lang={lang} />
             <div className="maps maps-single">
               <Reveal><MapCard property={property} whatsappHref={wa} lang={lang} /></Reveal>
             </div>

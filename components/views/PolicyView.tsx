@@ -3,16 +3,27 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import PolicyPage from '@/components/PolicyPage';
+import PageView from '@/components/PageView';
+import { breadcrumbLd, ORG_ID, SITE } from '@/lib/seo';
 import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_MOBILE_DISPLAY } from '@/components/format';
 import { localePath, pageMetadata, tpl, type Lang } from '@/lib/i18n';
 import type { PolicyBlock, PolicyDoc } from '@/lib/i18n/policy';
 
+const GUIDE_IMAGES: Record<string, string> = {
+  '/guide-tanger': '/media/units/centrico-16-1.jpg',
+  '/guide-idrissia-bendiban': '/media/units/centrico-4-2.jpg',
+};
+
 export function policyMetadata(lang: Lang, path: string, doc: PolicyDoc): Metadata {
+  const isGuide = path.startsWith('/guide');
   return pageMetadata({
     lang,
     path,
     title: doc.metaTitle,
     description: doc.metaDescription,
+    ...(isGuide
+      ? { ogType: 'article' as const, image: GUIDE_IMAGES[path], imageAlt: doc.metaTitle }
+      : {}),
   });
 }
 
@@ -52,7 +63,38 @@ function Block({ lang, block }: { lang: Lang; block: PolicyBlock }) {
 export default function PolicyView({
   lang, path, doc,
 }: { lang: Lang; path: string; doc: PolicyDoc }) {
+  const isGuide = path.startsWith('/guide');
+  const url = `${SITE}${localePath(lang, path)}`;
   return (
+    <>
+      {isGuide && <PageView event="guide_view" lang={lang} />}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbLd([
+            { name: 'Centrico Hospitality', path: '/' },
+            { name: doc.metaTitle, path },
+          ], lang)),
+        }}
+      />
+      {isGuide && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: doc.metaTitle,
+              description: doc.metaDescription,
+              inLanguage: lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en' : 'fr-MA',
+              mainEntityOfPage: url,
+              image: GUIDE_IMAGES[path] ? `${SITE}${GUIDE_IMAGES[path]}` : undefined,
+              author: { '@id': ORG_ID },
+              publisher: { '@id': ORG_ID },
+            }),
+          }}
+        />
+      )}
     <PolicyPage
       lang={lang}
       currentPath={path}
@@ -62,5 +104,6 @@ export default function PolicyView({
     >
       {doc.blocks.map((block, i) => <Block key={i} lang={lang} block={block} />)}
     </PolicyPage>
+    </>
   );
 }

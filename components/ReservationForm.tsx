@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { displayName, pushEvent } from './format';
 import LuxImage from './LuxImage';
@@ -60,6 +60,17 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [quote, setQuote] = useState<QuoteState>({ status: 'idle', nights: null, totalMad: null });
+  const formStarted = useRef(false);
+  const onFormStart = () => {
+    if (formStarted.current) return;
+    formStarted.current = true;
+    pushEvent('booking_form_start', { unit: unitSlug, lang });
+    try {
+      navigator.sendBeacon?.('/api/events', new Blob(
+        [JSON.stringify({ event: 'booking_form_start', unitSlug, lang })],
+        { type: 'application/json' }));
+    } catch { /* analytics never blocks the form */ }
+  };
 
   const unit = useMemo(() => units.find((u) => u.slug === unitSlug), [units, unitSlug]);
   const capacity = Math.max(1, unit?.capacity ?? 10);
@@ -209,7 +220,7 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
 
   return (
     <div className="resa-grid">
-      <form className="resa-card" onSubmit={onSubmit} aria-label={t.reservation.formAria}>
+      <form className="resa-card" onSubmit={onSubmit} onFocus={onFormStart} aria-label={t.reservation.formAria}>
         <div>
           <p className="eyebrow">{t.reservation.formEyebrow}</p>
           <h2 style={{ marginTop: 12 }}>{t.reservation.formTitle}</h2>

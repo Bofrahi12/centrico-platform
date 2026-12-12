@@ -6,6 +6,8 @@ import {
   LANG_HEADER, dict, dirOf, htmlLang, isLang, ogLocale, type Lang,
 } from '@/lib/i18n';
 import './globals.css';
+import Analytics from '@/components/Analytics';
+import { getSetting } from '@/lib/db';
 
 const display = Cormorant_Garamond({
   subsets: ['latin'],
@@ -81,13 +83,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const lang = await currentLang();
+  // GA4 ready-to-connect: placeholder IDs (G-XXXXXXXXXX) load nothing.
+  let gaId = '';
+  try {
+    const v = (await getSetting('ga4_id', '')).trim();
+    if (/^G-[A-Z0-9]{6,}$/.test(v) && !/^G-X+$/.test(v)) gaId = v;
+  } catch { gaId = ''; }
   return (
     <html
       lang={htmlLang(lang)}
       dir={dirOf(lang)}
       className={`${display.variable} ${displayItalic.variable} ${sans.variable} ${arabic.variable}`}
     >
-      <body>{children}</body>
+      <body>{children}{gaId && <Analytics gaId={gaId} lang={lang} />}</body>
     </html>
   );
 }

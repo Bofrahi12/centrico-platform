@@ -7,11 +7,11 @@ export const dynamic = 'force-dynamic';
 /** Every public page in FR (unprefixed) + AR (/ar) + EN (/en), each entry
  *  carrying its hreflang alternates. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const pages: { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }[] = [
     { path: '/', changeFrequency: 'weekly', priority: 1 },
     { path: '/contact', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/guide-tanger', changeFrequency: 'monthly', priority: 0.7 },
+    { path: '/guide-idrissia-bendiban', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/conditions', changeFrequency: 'yearly', priority: 0.3 },
     { path: '/annulation', changeFrequency: 'yearly', priority: 0.3 },
     { path: '/confidentialite', changeFrequency: 'yearly', priority: 0.3 },
@@ -25,7 +25,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return pages.flatMap((page) =>
     LANGS.map((lang) => ({
       url: localeUrl(lang, page.path),
-      lastModified: now,
+      // No lastModified: content dates are not tracked per page, and a
+      // fabricated 'now' on every crawl would be a false freshness signal.
       changeFrequency: page.changeFrequency,
       priority: page.priority,
       alternates: { languages: languageAlternates(page.path) },

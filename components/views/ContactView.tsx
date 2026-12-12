@@ -5,6 +5,8 @@ import ContactForm from '@/components/ContactForm';
 import Reveal from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import { MapCard } from '@/components/Sections';
+import PageView from '@/components/PageView';
+import { breadcrumbLd, organizationLd, SITE } from '@/lib/seo';
 import { getProperties, listUnits } from '@/components/server-data';
 import LuxImage from '@/components/LuxImage';
 import { displayName } from '@/components/format';
@@ -71,6 +73,16 @@ export default async function ContactView({ lang }: { lang: Lang }) {
 
   return (
     <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath="/contact">
+      <PageView event="landing_view" lang={lang} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd(lang)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        '@context': 'https://schema.org', '@type': 'ContactPage',
+        name: t.contact.metaTitle, url: `${SITE}${contactPath}`,
+        about: { '@id': `${SITE}/#organization` },
+      }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd([
+        { name: t.common.navHome, path: '/' }, { name: t.common.navContact, path: '/contact' },
+      ], lang)) }} />
       {/* Emotional luxury hero band — real photo (poster-drone, the same
           frame as the contact OG image), no stock/AI imagery. */}
       <section className="plain-head v3-contact-hero">

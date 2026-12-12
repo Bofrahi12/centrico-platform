@@ -30,7 +30,7 @@ export const GUIDE_TANGER: Record<Lang, PolicyDoc> = {
       ] },
       { h: 'Bon à savoir' },
       { p: 'Tanger est desservie par un aéroport international, une gare TGV (Al Boraq) et des liaisons maritimes vers l’Espagne depuis le port de la ville et Tanger Med. Les distances et temps de trajet varient selon le trafic : demandez-nous le meilleur itinéraire selon votre heure d’arrivée, nous vous guiderons.' },
-      { note: 'Découvrez [nos appartements](/), leurs photos réelles et leurs équipements, puis envoyez votre demande de réservation directe — confirmation par l’administration, paiement à l’arrivée.' },
+      { note: 'Comparez d’abord [Idrissia et Bendiban](/guide-idrissia-bendiban), puis découvrez [nos appartements](/), leurs photos réelles et leurs équipements, puis envoyez votre demande de réservation directe — confirmation par l’administration, paiement à l’arrivée.' },
     ],
   },
   en: {
@@ -58,7 +58,7 @@ export const GUIDE_TANGER: Record<Lang, PolicyDoc> = {
       ] },
       { h: 'Good to know' },
       { p: 'Tangier is served by an international airport, a high-speed train station (Al Boraq) and ferry links to Spain from the city port and Tanger Med. Distances and journey times vary with traffic: ask us for the best route for your arrival time and we will guide you.' },
-      { note: 'Browse [our apartments](/), their real photos and amenities, then send your direct booking request — confirmed by our team, paid on arrival.' },
+      { note: 'First compare [Idrissia and Bendiban](/guide-idrissia-bendiban), then browse [our apartments](/), their real photos and amenities, then send your direct booking request — confirmed by our team, paid on arrival.' },
     ],
   },
   ar: {
@@ -86,7 +86,7 @@ export const GUIDE_TANGER: Record<Lang, PolicyDoc> = {
       ] },
       { h: 'معلومات مفيدة' },
       { p: 'تخدم طنجة مطار دولي ومحطة قطار فائق السرعة (البراق) وروابط بحرية نحو إسبانيا من ميناء المدينة وطنجة المتوسط. تختلف المسافات وأوقات التنقل حسب حركة المرور: اسألنا عن أفضل طريق حسب وقت وصولك وسنرشدك.' },
-      { note: 'تصفح [شققنا](/) وصورها الحقيقية وتجهيزاتها، ثم أرسل طلب الحجز المباشر — تأكيد من الإدارة ودفع عند الوصول.' },
+      { note: 'قارن أولاً بين [الإدريسية وبندبان](/guide-idrissia-bendiban)، ثم تصفح [شققنا](/) وصورها الحقيقية وتجهيزاتها، ثم أرسل طلب الحجز المباشر — تأكيد من الإدارة ودفع عند الوصول.' },
     ],
   },
 };

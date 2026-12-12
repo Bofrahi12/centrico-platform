@@ -35,7 +35,7 @@ export function Specs({ unit, lang = 'fr' }: { unit: UnitCard; lang?: Lang }) {
       {unit.bathrooms != null && (
         <span>{I.bath} {tpl(unit.bathrooms === 1 ? t.specs.bathOne : t.specs.bathMany, { n: unit.bathrooms })}</span>
       )}
-      {unit.size_m2 != null && <span>{I.area} {unit.size_m2} m²</span>}
+      {unit.size_m2 != null && !DISPUTED_SPECS[unit.slug]?.includes('surface') && <span>{I.area} {unit.size_m2} m²</span>}
       {unit.floor != null && <span>{tpl(t.specs.floor, { n: unit.floor })}</span>}
       {unit.has_terrace ? <span>{t.specs.terrace}</span> : null}
     </div>
@@ -127,7 +127,7 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
           {disputed.includes('beds')
             ? ` · ${lux(lang, 'beds')} : ${lux(lang, 'toConfirm')}`
             : ''}
-          {unit.size_m2 != null ? ` · ${unit.size_m2} m²` : ''}
+          {unit.size_m2 != null && !disputed.includes('surface') ? ` · ${unit.size_m2} m²` : ''}
           {unit.booking_rating != null
             ? ` · ${scoreLabel(lang, String(unit.booking_rating).replace('.', ','))}/10 Booking.com`
             : unit.airbnb_rating != null
@@ -304,6 +304,23 @@ export function FaqSection({ lang = 'fr' }: { lang?: Lang }) {
   return (
     <div className="faq-list">
       {t.home.faqs.map((faq) => (
+        <details className="faq-item mx-io" key={faq.q}>
+          <summary>
+            <span>{faq.q}</span>
+            <span className="faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <p>{faq.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+/** FAQ list from explicit Q/A pairs (unit/building-unique, lib/seo). */
+export function FaqList({ faqs }: { faqs: { q: string; a: string }[] }) {
+  return (
+    <div className="faq-list">
+      {faqs.map((faq) => (
         <details className="faq-item mx-io" key={faq.q}>
           <summary>
             <span>{faq.q}</span>

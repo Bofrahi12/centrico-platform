@@ -1,0 +1,102 @@
+import type { PolicyDoc } from './policy';
+import type { Lang } from './index';
+
+// Original comparison guide (Organic Growth V1.0). Verified facts only:
+// unit counts/capacities from the DB/editorial layer, addresses as seeded,
+// airport 11 km / beach 2.5 km approximate distances, no invented
+// landmarks, prices, ratings or neighbourhood claims.
+export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
+  fr: {
+    metaTitle: 'Idrissia ou Bendiban ? Choisir son appartement à Tanger',
+    metaDescription:
+      'CENTRICO 1 Idrissia (4 grands deux-chambres, 5 voyageurs) ou CENTRICO 2 Bendiban (7 appartements, pieds-à-terre et grand format) : adresses, capacités et réservation directe à Tanger, paiement à l’arrivée.',
+    eyebrow: 'Guide local',
+    titleA: 'Idrissia ou Bendiban,',
+    titleB: 'quel appartement choisir ?',
+    intro:
+      'Centrico Hospitality accueille ses voyageurs à deux adresses de Tanger. Même exigence, deux caractères : voici comment choisir entre un appartement meublé à Idrissia et un pied-à-terre à Bendiban, selon votre voyage.',
+    blocks: [
+      { h: 'CENTRICO 1 — Idrissia, les grands deux-chambres' },
+      { p: '[CENTRICO 1](/proprietes/centrico-1), avenue Tarik Ibn Ziad N°64 à Idrissia, réunit quatre appartements, chacun avec deux chambres pour cinq voyageurs. C’est l’adresse des familles et des séjours qui prennent leur temps : un séjour où l’on vit vraiment, une cuisine équipée, et pour l’un d’eux — [Centrico 4](/appartements/centrico-4) — une longue terrasse au cinquième étage, signature de la maison.' },
+      { ul: [
+        'Quatre appartements de deux chambres, jusqu’à 5 voyageurs chacun.',
+        'Idéal en famille ou entre amis : deux chambres séparées, séjour généreux.',
+        'Tarifs indicatifs affichés sur les fiches quand ils sont confirmés ; sinon, prix selon les dates, confirmé par l’administration.',
+      ] },
+      { h: 'CENTRICO 2 — Bendiban, la collection pied-à-terre' },
+      { p: '[CENTRICO 2](/proprietes/centrico-2), rue Florencia Lt 74 à Bendiban, décline sept appartements : surtout des pieds-à-terre d’une chambre pour trois voyageurs — balcons face au jardin, baies vitrées face au vert, patio au mur jaune — plus un grand deux-chambres de 65 m², [Centrico 17](/appartements/centrico-17), pour cinq voyageurs.' },
+      { ul: [
+        'Sept appartements, chacun avec son caractère et ses photos réelles.',
+        'Idéal en couple ou à trois, pour un court séjour à Tanger.',
+        'Le grand format de Bendiban (65 m², 5 voyageurs) convient aux familles qui préfèrent ce quartier.',
+      ] },
+      { h: 'Ce qui ne change pas, d’une adresse à l’autre' },
+      { p: 'La réservation directe fonctionne de la même façon : vous [envoyez votre demande](/reservation) ou vous écrivez sur WhatsApp, notre administration vérifie la disponibilité et confirme personnellement, et vous payez à l’arrivée — aucun prépaiement en ligne. Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Il n’y a pas de parking sur place, ni à Idrissia ni à Bendiban : écrivez-nous avant votre arrivée, nous vous guiderons. À titre indicatif, l’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km de nos adresses.' },
+      { h: 'Alors, lequel pour vous ?' },
+      { p: 'Vous voyagez à quatre ou cinq, ou vous voulez deux vraies chambres : commencez par [Idrissia](/proprietes/centrico-1). Vous êtes deux ou trois et cherchez un cocon pour quelques nuits : regardez [Bendiban](/proprietes/centrico-2). Une occasion à marquer ? Nos surprises romantiques se préparent sur demande, dans les deux maisons. Et pour découvrir la ville entre deux nuits, lisez notre [guide de Tanger](/guide-tanger).' },
+      { note: 'Vérifiez vos dates en ligne ou écrivez-nous sur WhatsApp : confirmation personnelle par notre administration, paiement à l’arrivée.' },
+    ],
+  },
+  en: {
+    metaTitle: 'Idrissia or Bendiban? Choosing your Tangier apartment',
+    metaDescription:
+      'CENTRICO 1 Idrissia (4 generous two-bedrooms, 5 guests) or CENTRICO 2 Bendiban (7 apartments, pieds-à-terre and a large format): addresses, capacities and direct booking in Tangier, payment on arrival.',
+    eyebrow: 'Local guide',
+    titleA: 'Idrissia or Bendiban,',
+    titleB: 'which apartment to choose?',
+    intro:
+      'Centrico Hospitality welcomes guests at two Tangier addresses. The same standard, two characters: here is how to choose between a furnished apartment in Idrissia and a pied-à-terre in Bendiban, depending on your trip.',
+    blocks: [
+      { h: 'CENTRICO 1 — Idrissia, the generous two-bedrooms' },
+      { p: '[CENTRICO 1](/proprietes/centrico-1), Avenue Tarik Ibn Ziad N°64 in Idrissia, brings together four apartments, each with two bedrooms for five guests. It is the address for families and unhurried stays: a living room you truly live in, an equipped kitchen, and for one of them — [Centrico 4](/appartements/centrico-4) — a long fifth-floor terrace, the house’s signature.' },
+      { ul: [
+        'Four two-bedroom apartments, up to 5 guests each.',
+        'Ideal for families or friends: two separate bedrooms, a generous living room.',
+        'Indicative rates shown on unit pages when confirmed; otherwise price according to dates, confirmed by our team.',
+      ] },
+      { h: 'CENTRICO 2 — Bendiban, the pied-à-terre collection' },
+      { p: '[CENTRICO 2](/proprietes/centrico-2), Rue Florencia Lt 74 in Bendiban, offers seven apartments: mostly one-bedroom pieds-à-terre for three guests — balconies facing the garden, picture windows facing the green, a yellow-walled patio — plus one large 65 m² two-bedroom, [Centrico 17](/appartements/centrico-17), for five guests.' },
+      { ul: [
+        'Seven apartments, each with its own character and real photos.',
+        'Ideal for couples or three guests, for a short stay in Tangier.',
+        'Bendiban’s large format (65 m², 5 guests) suits families who prefer this district.',
+      ] },
+      { h: 'What stays the same at both addresses' },
+      { p: 'Direct booking works the same way: you [send your request](/reservation) or message us on WhatsApp, our team checks availability and confirms personally, and you pay on arrival — no online prepayment. Check-in 14:00–23:00, check-out 08:00–12:00. There is no on-site parking in Idrissia or Bendiban: message us before arrival and we will guide you. Indicatively, Tangier airport is about 11 km and Tangier beach about 2.5 km from our addresses.' },
+      { h: 'So, which one for you?' },
+      { p: 'Travelling as four or five, or wanting two real bedrooms: start with [Idrissia](/proprietes/centrico-1). Two or three of you looking for a cocoon for a few nights: look at [Bendiban](/proprietes/centrico-2). An occasion to mark? Our romantic surprises are prepared on request, in both houses. And to explore the city between nights, read our [Tangier guide](/guide-tanger).' },
+      { note: 'Check your dates online or message us on WhatsApp: personal confirmation by our team, payment on arrival.' },
+    ],
+  },
+  ar: {
+    metaTitle: 'الإدريسية أم بندبان؟ اختيار شقتك في طنجة',
+    metaDescription:
+      'سنتريكو 1 الإدريسية (4 شقق واسعة بغرفتين، 5 ضيوف) أم سنتريكو 2 بندبان (7 شقق، شقق صغيرة وصيغة كبيرة): العناوين والطاقة الاستيعابية والحجز المباشر في طنجة، والدفع عند الوصول.',
+    eyebrow: 'دليل محلي',
+    titleA: 'الإدريسية أم بندبان،',
+    titleB: 'أي شقة تختارون؟',
+    intro:
+      'تستقبل Centrico Hospitality ضيوفها في عنوانين بطنجة. نفس المستوى، وطابعان مختلفان: إليكم كيف تختارون بين شقة مفروشة في الإدريسية وشقة صغيرة في بندبان، حسب رحلتكم.',
+    blocks: [
+      { h: 'سنتريكو 1 — الإدريسية، الشقق الواسعة بغرفتين' },
+      { p: 'تجمع [CENTRICO 1](/proprietes/centrico-1)، بشارع طارق بن زياد رقم 64 في الإدريسية، أربع شقق، كل منها بغرفتي نوم لخمسة ضيوف. إنها عنوان العائلات والإقامات على مهل: صالون تعيشون فيه حقًا، ومطبخ مجهز، ولإحداها — [سنتريكو 4](/appartements/centrico-4) — تراس طويل في الطابق الخامس، بصمة البيت.' },
+      { ul: [
+        'أربع شقق بغرفتي نوم، حتى 5 ضيوف لكل منها.',
+        'مثالية للعائلات أو الأصدقاء: غرفتا نوم منفصلتان وصالون واسع.',
+        'أسعار إرشادية في صفحات الشقق عند تأكيدها؛ وإلا فالسعر حسب التواريخ، تؤكده الإدارة.',
+      ] },
+      { h: 'سنتريكو 2 — بندبان، مجموعة الشقق الصغيرة' },
+      { p: 'تقدم [CENTRICO 2](/proprietes/centrico-2)، بشارع فلورنسيا رقم 74 في بندبان، سبع شقق: أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — بالكونات تطل على الحديقة، ونوافذ واسعة تطل على الخضرة، وفناء بجدار أصفر — إضافة إلى شقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا، [سنتريكو 17](/appartements/centrico-17)، لخمسة ضيوف.' },
+      { ul: [
+        'سبع شقق، لكل منها طابعها وصورها الحقيقية.',
+        'مثالية للأزواج أو لثلاثة ضيوف، لإقامة قصيرة في طنجة.',
+        'الصيغة الكبيرة في بندبان (65 مترًا مربعًا، 5 ضيوف) تناسب العائلات التي تفضل هذا الحي.',
+      ] },
+      { h: 'ما لا يتغير بين العنوانين' },
+      { p: 'يعمل الحجز المباشر بالطريقة نفسها: [ترسلون طلبكم](/reservation) أو تراسلوننا عبر واتساب، تتحقق الإدارة من التوفر وتؤكد شخصيًا، وتدفعون عند الوصول — دون دفع مسبق عبر الإنترنت. الوصول بين 14:00 و23:00، والمغادرة بين 08:00 و12:00. لا يوجد موقف سيارات في عين المكان، لا في الإدريسية ولا في بندبان: راسلونا قبل الوصول وسنرشدكم. على سبيل الإرشاد، يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم عن عنوانينا.' },
+      { h: 'إذن، أيهما لكم؟' },
+      { p: 'تسافرون أربعة أو خمسة، أو تريدون غرفتي نوم حقيقيتين: ابدأوا بـ[الإدريسية](/proprietes/centrico-1). أنتم اثنان أو ثلاثة وتبحثون عن ملاذ لبضع ليالٍ: انظروا إلى [بندبان](/proprietes/centrico-2). مناسبة تريدون الاحتفاء بها؟ تُهيَّأ مفاجآتنا الرومانسية عند الطلب، في البيتين. ولاكتشاف المدينة بين الليالي، اقرأوا [دليل طنجة](/guide-tanger).' },
+      { note: 'تحققوا من تواريخكم عبر الإنترنت أو راسلونا عبر واتساب: تأكيد شخصي من الإدارة، ودفع عند الوصول.' },
+    ],
+  },
+};

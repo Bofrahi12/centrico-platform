@@ -9,6 +9,8 @@ import { normalizePhone } from './booking';
 export const EVENT_ALLOWLIST = [
   'availability_search', 'booking_request', 'whatsapp_click',
   'phone_click', 'unit_view', 'guide_view',
+  // Organic Growth V1.0 funnel: landing/building views + form start.
+  'landing_view', 'building_view', 'booking_form_start',
 ] as const;
 
 export async function recordEvent(event: string, unitSlug = '', lang = '',

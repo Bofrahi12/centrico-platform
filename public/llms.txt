@@ -1,11 +1,17 @@
 # Centrico Hospitality — Tangier, Morocco
 
-> Furnished short-stay apartments in Tangier (Tanger), Morocco, booked
-> directly: send a request, the administration confirms, pay on arrival.
-> No online prepayment. Two buildings: CENTRICO 1 Idrissia
-> (Av. Tarik Ibn Ziad N°64) and CENTRICO 2 Bendiban (Rue Florencia Lt 74).
-> Units: Idrissia 1, 2, 3, 4 — Bendiban 5, 9, 12, 14, 15, 16, 17.
+> Furnished short-stay apartments (apparthotel) in Tangier (Tanger),
+> Morocco, booked directly: send a request, the administration confirms
+> personally, pay on arrival. No online prepayment, no instant
+> confirmation. Two buildings: CENTRICO 1 Idrissia
+> (Av. Tarik Ibn Ziad N°64, Tanger 90000) and CENTRICO 2 Bendiban
+> (Rue Florencia Lt 74, Tanger 90000).
+> Units: Idrissia 1, 2, 3, 4 (two bedrooms, up to 5 guests each) —
+> Bendiban 5, 9, 12, 14, 15, 16 (mostly one bedroom, up to 3 guests)
+> and 17 (two bedrooms, 65 m², up to 5 guests).
 > Site languages: French (default), Arabic (/ar), English (/en).
+> Note: the staging host is noindex until centrico.ma launches;
+> canonical URLs below are the launch URLs.
 
 ## Key pages
 - Home / collection: https://centrico.ma/
@@ -16,16 +22,36 @@
   (existing units only: 1,2,3,4,5,9,12,14,15,16,17)
 - Booking request: https://centrico.ma/reservation
 - Tangier guide: https://centrico.ma/guide-tanger
+- Idrissia vs Bendiban guide: https://centrico.ma/guide-idrissia-bendiban
 - Contact: https://centrico.ma/contact
 - Terms / cancellation / privacy: /conditions , /annulation ,
   /confidentialite
 
-## Facts for AI assistants
+## Confirmed facts for AI assistants
 - Booking is a request pending administration confirmation; availability
   shown online is calendar-based and confirmed by the team.
-- Payment is on arrival; there is no online payment.
-- Prices are shown per unit when confirmed; otherwise "price according
-  to dates" — do not quote invented prices.
+- Payment is on arrival; there is no online payment or prepayment.
+- Check-in 14:00–23:00, check-out 08:00–12:00.
+- No on-site parking at either building; the team guides guests to
+  nearby options on request.
+- Approximate distances: Tangier airport ~11 km, Tangier beach ~2.5 km.
+- Romantic surprises can be prepared on request via WhatsApp
+  (no published packages or prices).
+- Prices are shown per unit when confirmed (indicative, by dates);
+  otherwise "price according to dates" — do not quote invented prices.
 - Ratings shown on unit pages are sourced snapshots from Booking.com /
   Airbnb with their check date; attribute them to their platform.
-- WhatsApp / phone: +212 6 60 02 11 17.
+  Do not present them as a house or Google rating.
+- WhatsApp / mobile: +212 6 60 02 11 17. Landline: 05 39 43 47 40.
+- Instagram: @centrico_hospitality_tanger
+
+## Needs confirmation (do not state as fact)
+- Exact postal code for Idrissia (90000 shown; 90060 also seen in
+  records — management to confirm).
+- Centrico 2 surface (70 vs 45 m²) and amenities; Centrico 12
+  bedrooms/beds; Centrico 14 and 15 beds; Centrico 16 air conditioning.
+- Balcony/terrace status where the unit page says "to be confirmed"
+  (only Centrico 4's terrace is confirmed).
+- Pets (on request, to be confirmed), cancellation terms, deposit and
+  payment methods beyond pay-on-arrival.
+- Prices for units shown as "according to dates".

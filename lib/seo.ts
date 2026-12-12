@@ -1,0 +1,201 @@
+// Organic Growth V1.0 — structured-data builders + unique FAQ generators.
+// Accuracy rules: only facts visible on the page / verified in the DB or
+// editorial layer; no ratings, reviews, prices, availability or geo
+// coordinates in markup (coordinates are not verified — omitted);
+// disputed specs never enter schema or FAQ answers as fact.
+import { localePath, type Lang } from './i18n';
+
+export const SITE = 'https://centrico.ma';
+export const ORG_ID = `${SITE}/#organization`;
+export const WEBSITE_ID = `${SITE}/#website`;
+export const PHONE_E164 = '+212660021117';
+export const FIXED_E164 = '+212539434740';
+
+export interface PostalInput {
+  address: string; city: string; postalCode?: string | null;
+}
+export function postalAddress(p: PostalInput) {
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: p.address,
+    addressLocality: p.city,
+    ...(p.postalCode ? { postalCode: p.postalCode } : {}),
+    addressCountry: 'MA',
+  };
+}
+
+export function organizationLd(lang: Lang) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: 'Centrico Hospitality',
+    slogan: 'Luxury fit into your stay',
+    url: `${SITE}${localePath(lang, '/') === '/' ? '/' : localePath(lang, '/')}`,
+    logo: `${SITE}/apple-icon.png`,
+    image: `${SITE}/media/units/centrico-16-1.jpg`,
+    telephone: PHONE_E164,
+    contactPoint: [
+      { '@type': 'ContactPoint', telephone: PHONE_E164, contactType: 'reservations', availableLanguage: ['fr', 'ar', 'en'] },
+      { '@type': 'ContactPoint', telephone: FIXED_E164, contactType: 'customer service', availableLanguage: ['fr', 'ar', 'en'] },
+    ],
+    sameAs: ['https://www.instagram.com/centrico_hospitality_tanger'],
+  };
+}
+
+export function websiteLd(lang: Lang) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    name: 'Centrico Hospitality',
+    url: `${SITE}/`,
+    inLanguage: lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en' : 'fr-MA',
+    publisher: { '@id': ORG_ID },
+  };
+}
+
+export function breadcrumbLd(items: { name: string; path: string }[], lang: Lang) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.name,
+      item: `${SITE}${localePath(lang, it.path)}`,
+    })),
+  };
+}
+
+export interface Faq { q: string; a: string }
+export function faqLd(faqs: Faq[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question', name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+}
+
+type Tri = Record<Lang, string>;
+const tri = (fr: string, en: string, ar: string): Tri => ({ fr, en, ar });
+
+export interface UnitFaqInput {
+  name: string; propertyName: string; address: string; city: string;
+  capacity: number; bedrooms: number | null; bedroomsDisputed: boolean;
+  hasTerrace: boolean; balconyToConfirm: boolean;
+  priceMad: number | null;
+}
+/** Unit-unique FAQs built only from that unit's verified fields. */
+export function unitFaqs(lang: Lang, u: UnitFaqInput): Faq[] {
+  const L = {
+    capQ: tri(`Combien de voyageurs ${u.name} peut-il accueillir ?`,
+      `How many guests can ${u.name} host?`,
+      `كم عدد الضيوف الذين يمكن أن تستقبلهم ${u.name}؟`),
+    capA: tri(
+      `${u.name} accueille jusqu’à ${u.capacity} voyageurs${u.bedrooms != null && !u.bedroomsDisputed ? `, avec ${u.bedrooms} chambre${u.bedrooms > 1 ? 's' : ''}` : ''}. La capacité exacte est vérifiée par notre administration lors de la confirmation.`,
+      `${u.name} hosts up to ${u.capacity} guests${u.bedrooms != null && !u.bedroomsDisputed ? `, with ${u.bedrooms} bedroom${u.bedrooms > 1 ? 's' : ''}` : ''}. Exact capacity is checked by our team when confirming.`,
+      `تستقبل ${u.name} ما يصل إلى ${u.capacity} ضيوف${u.bedrooms != null && !u.bedroomsDisputed ? `، مع ${u.bedrooms} غرفة نوم` : ''}. تتحقق الإدارة من الطاقة الاستيعابية الدقيقة عند التأكيد.`),
+    whereQ: tri(`Où se trouve ${u.name} à Tanger ?`,
+      `Where is ${u.name} in Tangier?`,
+      `أين تقع ${u.name} في طنجة؟`),
+    whereA: tri(
+      `${u.name} se trouve à ${u.propertyName}, ${u.address}, ${u.city}. L’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km (distances approximatives).`,
+      `${u.name} is at ${u.propertyName}, ${u.address}, ${u.city}. Tangier airport is about 11 km away and Tangier beach about 2.5 km (approximate distances).`,
+      `تقع ${u.name} في ${u.propertyName}، ${u.address}، ${u.city}. يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم (مسافات تقريبية).`),
+    bookQ: tri(`Comment réserver ${u.name} en direct, et quand paie-t-on ?`,
+      `How do I book ${u.name} direct, and when do I pay?`,
+      `كيف أحجز ${u.name} مباشرة، ومتى أدفع؟`),
+    bookA: tri(
+      `Envoyez une demande de réservation directe ou écrivez-nous sur WhatsApp : notre administration vérifie la disponibilité et confirme personnellement. Aucun prépaiement en ligne — vous payez à l’arrivée. Arrivée 14:00–23:00, départ 08:00–12:00.`,
+      `Send a direct booking request or message us on WhatsApp: our team checks availability and confirms personally. No online prepayment — you pay on arrival. Check-in 14:00–23:00, check-out 08:00–12:00.`,
+      `أرسلوا طلب حجز مباشر أو راسلونا عبر واتساب: تتحقق الإدارة من التوفر وتؤكد شخصيًا. لا دفع مسبق عبر الإنترنت — تدفعون عند الوصول. الوصول 14:00–23:00 والمغادرة 08:00–12:00.`),
+    priceQ: tri(`Quel est le prix de ${u.name} ?`,
+      `What is the price of ${u.name}?`,
+      `ما هو سعر ${u.name}؟`),
+    priceA: u.priceMad != null
+      ? tri(`À titre indicatif, ${u.name} est proposé dès ${u.priceMad} MAD par nuit selon les dates. Le prix définitif est confirmé par notre administration avant votre arrivée.`,
+          `Indicatively, ${u.name} starts from MAD ${u.priceMad} per night depending on dates. The final price is confirmed by our team before arrival.`,
+          `على سبيل الإرشاد، تُعرض ${u.name} ابتداءً من ${u.priceMad} درهم لليلة حسب التواريخ. تؤكد الإدارة السعر النهائي قبل وصولكم.`)
+      : tri(`Le prix de ${u.name} dépend des dates : demandez-nous vos dates sur WhatsApp ou via le formulaire, notre administration vous confirme le tarif exact. Aucun prépaiement en ligne.`,
+          `The price of ${u.name} depends on your dates: send us your dates on WhatsApp or via the form and our team confirms the exact rate. No online prepayment.`,
+          `يعتمد سعر ${u.name} على التواريخ: أرسلوا تواريخكم عبر واتساب أو النموذج وتؤكد الإدارة السعر الدقيق. لا دفع مسبق عبر الإنترنت.`),
+    parkQ: tri(`Y a-t-il un parking pour ${u.name} ?`,
+      `Is there parking at ${u.name}?`,
+      `هل يوجد موقف سيارات لدى ${u.name}؟`),
+    parkA: tri(
+      `Il n’y a pas de parking sur place à ${u.propertyName}. Écrivez-nous avant votre arrivée, nous vous guiderons vers les options à proximité.`,
+      `There is no on-site parking at ${u.propertyName}. Message us before arrival and we will guide you to nearby options.`,
+      `لا يوجد موقف سيارات في عين المكان لدى ${u.propertyName}. راسلونا قبل الوصول وسنرشدكم إلى الخيارات القريبة.`),
+    terrQ: tri(`${u.name} a-t-il une terrasse ou un balcon ?`,
+      `Does ${u.name} have a terrace or balcony?`,
+      `هل لدى ${u.name} تراس أو بالكون؟`),
+    terrA: u.hasTerrace
+      ? tri(`Oui, ${u.name} dispose d’une terrasse, visible sur ses photos réelles.`,
+          `Yes, ${u.name} has a terrace, shown in its real photos.`,
+          `نعم، لدى ${u.name} تراس يظهر في صورها الحقيقية.`)
+      : u.balconyToConfirm
+        ? tri(`Les photos de ${u.name} montrent un balcon ou une terrasse ; sa confirmation exacte est en cours auprès de notre administration — demandez-nous sur WhatsApp pour vos dates.`,
+            `${u.name}’s photos show a balcony or terrace; exact confirmation is pending with our team — ask us on WhatsApp for your dates.`,
+            `تُظهر صور ${u.name} بالكونًا أو تراسًا؛ التأكيد الدقيق قيد الإنجاز لدى الإدارة — اسألونا عبر واتساب عن تواريخكم.`)
+        : tri(`Aucune terrasse confirmée pour ${u.name} : référez-vous à ses photos réelles et demandez-nous sur WhatsApp si le dehors compte pour votre séjour.`,
+            `No confirmed terrace for ${u.name}: check its real photos and ask us on WhatsApp if outdoor space matters for your stay.`,
+            `لا يوجد تراس مؤكد لدى ${u.name}: راجعوا صورها الحقيقية واسألونا عبر واتساب إذا كانت المساحة الخارجية مهمة لإقامتكم.`),
+  };
+  return [
+    { q: L.capQ[lang], a: L.capA[lang] },
+    { q: L.whereQ[lang], a: L.whereA[lang] },
+    { q: L.bookQ[lang], a: L.bookA[lang] },
+    { q: L.priceQ[lang], a: L.priceA[lang] },
+    { q: L.terrQ[lang], a: L.terrA[lang] },
+    { q: L.parkQ[lang], a: L.parkA[lang] },
+  ];
+}
+
+export interface BuildingFaqInput {
+  name: string; district: string; address: string; city: string;
+  unitNames: string[]; maxGuests: number; otherName: string; otherDistrict: string;
+}
+/** Building-unique FAQs (Idrissia vs Bendiban facts only). */
+export function buildingFaqs(lang: Lang, b: BuildingFaqInput): Faq[] {
+  const list = b.unitNames.join(', ');
+  const L = {
+    whereQ: tri(`Où se trouve ${b.name} (${b.district}) à Tanger ?`,
+      `Where is ${b.name} (${b.district}) in Tangier?`,
+      `أين تقع ${b.name} (${b.district}) في طنجة؟`),
+    whereA: tri(
+      `${b.name} est situé ${b.address}, ${b.city}, dans le quartier ${b.district}. L’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km (distances approximatives).`,
+      `${b.name} is at ${b.address}, ${b.city}, in the ${b.district} district. Tangier airport is about 11 km away and Tangier beach about 2.5 km (approximate distances).`,
+      `تقع ${b.name} في ${b.address}، ${b.city}، بحي ${b.district}. يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم (مسافات تقريبية).`),
+    unitsQ: tri(`Quels appartements trouve-t-on à ${b.name} ?`,
+      `Which apartments are at ${b.name}?`,
+      `ما هي الشقق الموجودة في ${b.name}؟`),
+    unitsA: tri(
+      `${b.name} compte ${b.unitNames.length} appartements meublés : ${list}. Selon l’appartement, ils accueillent jusqu’à ${b.maxGuests} voyageurs ; chaque fiche indique sa capacité vérifiée et ses photos réelles.`,
+      `${b.name} has ${b.unitNames.length} furnished apartments: ${list}. Depending on the apartment they host up to ${b.maxGuests} guests; each page shows its verified capacity and real photos.`,
+      `تضم ${b.name} ${b.unitNames.length} شقق مفروشة: ${list}. تستقبل حسب الشقة ما يصل إلى ${b.maxGuests} ضيوف؛ وتُظهر كل صفحة طاقتها الاستيعابية المؤكدة وصورها الحقيقية.`),
+    diffQ: tri(`Quelle différence entre ${b.name} (${b.district}) et ${b.otherName} (${b.otherDistrict}) ?`,
+      `What is the difference between ${b.name} (${b.district}) and ${b.otherName} (${b.otherDistrict})?`,
+      `ما الفرق بين ${b.name} (${b.district}) و${b.otherName} (${b.otherDistrict})؟`),
+    diffA: tri(
+      `CENTRICO 1, à Idrissia, réunit quatre grands appartements de deux chambres pour cinq voyageurs, dont l’appartement-terrasse du cinquième étage. CENTRICO 2, à Bendiban, décline sept appartements : surtout des pieds-à-terre d’une chambre pour trois voyageurs, plus un grand deux-chambres de 65 m². Dans les deux cas : réservation directe, confirmation par l’administration, paiement à l’arrivée.`,
+      `CENTRICO 1, in Idrissia, brings together four generous two-bedroom apartments for five guests, including the fifth-floor terrace apartment. CENTRICO 2, in Bendiban, offers seven apartments: mostly one-bedroom pieds-à-terre for three guests, plus one large 65 m² two-bedroom. Either way: direct booking, team confirmation, payment on arrival.`,
+      `تجمع سنتريكو 1، في الإدريسية، أربع شقق واسعة بغرفتي نوم لخمسة ضيوف، منها شقة التراس في الطابق الخامس. وتقدم سنتريكو 2، في بندبان، سبع شقق: أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف، إضافة إلى شقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا. وفي الحالتين: حجز مباشر، تأكيد من الإدارة، دفع عند الوصول.`),
+    bookQ: tri(`Comment réserver à ${b.name} en direct ?`,
+      `How do I book at ${b.name} direct?`,
+      `كيف أحجز في ${b.name} مباشرة؟`),
+    bookA: tri(
+      `Choisissez vos dates sur cette page ou écrivez-nous sur WhatsApp : notre administration vérifie la disponibilité et confirme personnellement. Aucun prépaiement en ligne, paiement à l’arrivée. Arrivée 14:00–23:00, départ 08:00–12:00. Pas de parking sur place.`,
+      `Pick your dates on this page or message us on WhatsApp: our team checks availability and confirms personally. No online prepayment, payment on arrival. Check-in 14:00–23:00, check-out 08:00–12:00. No on-site parking.`,
+      `اختاروا تواريخكم في هذه الصفحة أو راسلونا عبر واتساب: تتحقق الإدارة من التوفر وتؤكد شخصيًا. لا دفع مسبق عبر الإنترنت، الدفع عند الوصول. الوصول 14:00–23:00 والمغادرة 08:00–12:00. لا موقف سيارات في عين المكان.`),
+  };
+  return [
+    { q: L.whereQ[lang], a: L.whereA[lang] },
+    { q: L.unitsQ[lang], a: L.unitsA[lang] },
+    { q: L.diffQ[lang], a: L.diffA[lang] },
+    { q: L.bookQ[lang], a: L.bookA[lang] },
+  ];
+}

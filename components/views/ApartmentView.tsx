@@ -20,7 +20,9 @@ import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import UnitBookingPanel from '@/components/UnitBookingPanel';
 import Marquee from '@/components/Marquee';
-import { MapCard, UnitIndexRow, facilityIcon } from '@/components/Sections';
+import { DistanceChips, FaqList, MapCard, UnitIndexRow, facilityIcon } from '@/components/Sections';
+import PageView from '@/components/PageView';
+import { breadcrumbLd, faqLd, postalAddress, unitFaqs, SITE } from '@/lib/seo';
 import {
   getPhotosByUnit, getPropertyBySlug, getUnitPhotos, listUnits, toUnitCard, parseFacilities,
 } from '@/components/server-data';
@@ -165,10 +167,21 @@ export async function apartmentMetadata(lang: Lang, slug: string): Promise<Metad
     ? ed.character[lang]
     : localizeUnitDescription(lang, cleanDescription(unit.description));
   const photos = orderUnitPhotos(unit.slug, await getUnitPhotos(unit.id));
+  const district = unit.property_slug
+    ? buildingEditorial(unit.property_slug)?.district[lang] : undefined;
+  const shortName = lang === 'ar'
+    ? name.replace(/^سنتريكو (\d+).*$/, 'سنتريكو $1')
+    : name.replace(/^(Centrico \d+).*$/, '$1');
+  const seoTitle = lang === 'ar'
+    ? `${shortName} — شقة مفروشة في ${district ?? 'طنجة'}، طنجة | Centrico`
+    : lang === 'en'
+      ? `${shortName} — Furnished apartment in ${district ?? 'Tangier'}, Tangier | Centrico`
+      : `${shortName} — Appartement meublé à ${district ?? 'Tanger'}, Tanger | Centrico`;
   return pageMetadata({
     lang,
     path: `/appartements/${unit.slug}`,
-    title: tpl(t.unit.metaTitle, { name, property: unit.property_name || '' }),
+    title: seoTitle,
+    absoluteTitle: true,
     description: tpl(t.unit.metaDescription, { description, property: unit.property_name || '' }),
     ogTitle: `${name} | Centrico Hospitality ${t.common.tangier}`,
     ogDescription: description,
@@ -224,40 +237,57 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
   const allClassified = photos.length > 0 && photos.every((ph) => ph.room != null);
   const noBathroomPhoto = allClassified && !photos.some((ph) => ph.room === 'bathroom');
 
+  const disputedEarly = DISPUTED_SPECS[unit.slug] ?? [];
+  const faqs = unitFaqs(lang, {
+    name,
+    propertyName: unit.property_name || '',
+    address: property?.address ?? '',
+    city: property ? localizeCity(lang, property.city) : t.common.tangier,
+    capacity: unit.capacity,
+    bedrooms: unit.bedrooms,
+    bedroomsDisputed: disputedEarly.includes('bedrooms'),
+    hasTerrace: !!unit.has_terrace,
+    balconyToConfirm: BALCONY_TO_CONFIRM.has(unit.slug),
+    priceMad: unit.base_price_mad,
+  });
+  // Apartment (not LodgingBusiness) per unit; no ratings/prices/geo in
+  // markup, disputed specs omitted (Organic Growth V1.0).
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'LodgingBusiness',
+    '@type': 'Apartment',
+    '@id': `${SITE}/appartements/${unit.slug}#apartment`,
     name,
     description: ed ? ed.story[lang] : description,
-    url: `https://centrico.ma${p(`/appartements/${unit.slug}`)}`,
-    telephone: '+212660021117',
-    image: cover ? `https://centrico.ma${cover.url}` : undefined,
-    checkinTime: '14:00',
-    checkoutTime: '12:00',
-    currenciesAccepted: 'MAD',
+    url: `${SITE}${p(`/appartements/${unit.slug}`)}`,
+    image: photos.slice(0, 4).map((ph) => `${SITE}${ph.url}`),
+    occupancy: { '@type': 'QuantitativeValue', maxValue: unit.capacity, unitText: 'guests' },
+    ...(unit.bedrooms != null && !disputedEarly.includes('bedrooms')
+      ? { numberOfBedrooms: unit.bedrooms } : {}),
+    ...(unit.bathrooms != null ? { numberOfBathroomsTotal: unit.bathrooms } : {}),
+    ...(unit.size_m2 != null && !disputedEarly.includes('surface')
+      ? { floorSize: { '@type': 'QuantitativeValue', value: unit.size_m2, unitCode: 'MTK' } } : {}),
     ...(property
       ? {
-          address: {
-            '@type': 'PostalAddress',
-            streetAddress: property.address,
-            addressLocality: property.city,
-            postalCode: property.postal_code || undefined,
-            addressCountry: 'MA',
+          address: postalAddress({
+            address: property.address, city: property.city, postalCode: property.postal_code,
+          }),
+          containedInPlace: {
+            '@type': 'LodgingBusiness',
+            '@id': `${SITE}/proprietes/${property.slug}#lodging`,
+            name: property.name,
+            url: `${SITE}${p(`/proprietes/${property.slug}`)}`,
+            telephone: '+212660021117',
+            checkinTime: '14:00',
+            checkoutTime: '12:00',
           },
         }
       : {}),
   };
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: t.common.navHome, item: `https://centrico.ma${p('/')}` },
-      ...(property
-        ? [{ '@type': 'ListItem', position: 2, name: property.name, item: `https://centrico.ma${p(`/proprietes/${property.slug}`)}` }]
-        : []),
-      { '@type': 'ListItem', position: property ? 3 : 2, name, item: `https://centrico.ma${p(`/appartements/${unit.slug}`)}` },
-    ],
-  };
+  const crumbs = breadcrumbLd([
+    { name: t.common.navHome, path: '/' },
+    ...(property ? [{ name: property.name, path: `/proprietes/${property.slug}` }] : []),
+    { name, path: `/appartements/${unit.slug}` },
+  ], lang);
 
   const disputed = DISPUTED_SPECS[unit.slug] ?? [];
   const toConfirm = lux(lang, 'toConfirm');
@@ -284,8 +314,10 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
 
   return (
     <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/appartements/${slug}`}>
+      <PageView event="unit_view" unitSlug={unit.slug} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(faqs)) }} />
       <div
         className={`unit-page ${variant} v3-unit-page ${character} v3-booking-accent`}
         style={ed ? ({ '--unit-accent': ed.accent } as React.CSSProperties) : undefined}
@@ -533,12 +565,30 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                 <p className="eyebrow">{t.unit.locationEyebrow}</p>
                 <h2>{property.name}, <em>{localizeCity(lang, property.city)}</em></h2>
               </div>
+              <DistanceChips lang={lang} />
               <div className="maps maps-single">
                 <Reveal><MapCard property={property} whatsappHref={wa} lang={lang} /></Reveal>
               </div>
+              <p className="small" style={{ marginTop: 18 }}>
+                <a href={p('/guide-idrissia-bendiban')}>
+                  {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : 'Idrissia ou Bendiban ? Choisir son appartement'}
+                </a>
+                {' · '}
+                <a href={p(`/proprietes/${property.slug}`)}>{property.name}</a>
+              </p>
             </div>
           </section>
         )}
+
+        <section className="section v3-unit-faq" id="faq">
+          <div className="wrap faq-wrap">
+            <div className="sec-head mx-io">
+              <p className="eyebrow">{t.home.faqEyebrow}</p>
+              <h2>{name} — <em>{t.common.tangier}</em></h2>
+            </div>
+            <FaqList faqs={faqs} />
+          </div>
+        </section>
 
         <section className="section v3-related-section">
           <div className="wrap">

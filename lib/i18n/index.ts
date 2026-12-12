@@ -94,18 +94,21 @@ interface PageMetaOpts {
   imageAlt?: string;
   keywords?: string[];
   index?: boolean;
+  ogType?: 'website' | 'article';
+  /** Bypass the layout title template (long unit/building titles). */
+  absoluteTitle?: boolean;
 }
 
 /** Per-language metadata: canonical, hreflang alternates, OG locale. */
 export function pageMetadata(o: PageMetaOpts): Metadata {
   const url = localeUrl(o.lang, o.path);
   return {
-    title: o.title,
+    title: o.absoluteTitle ? { absolute: o.title } : o.title,
     description: o.description,
     ...(o.keywords ? { keywords: o.keywords } : {}),
     alternates: { canonical: url, languages: languageAlternates(o.path) },
     openGraph: {
-      type: 'website',
+      type: o.ogType ?? 'website',
       locale: ogLocale(o.lang),
       alternateLocale: LANGS.filter((l) => l !== o.lang).map(ogLocale),
       siteName: 'Centrico Hospitality',
@@ -113,6 +116,12 @@ export function pageMetadata(o: PageMetaOpts): Metadata {
       description: o.ogDescription || o.description,
       url,
       images: o.image ? [{ url: o.image, alt: o.imageAlt || o.title }] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: o.ogTitle || o.title,
+      description: o.ogDescription || o.description,
+      ...(o.image ? { images: [o.image] } : {}),
     },
     ...(o.index === false ? { robots: { index: false, follow: true } } : {}),
   };
