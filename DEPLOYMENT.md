@@ -6,6 +6,15 @@
   (centrico-platform.onrender.com, Frankfurt) + Render free Postgres
   `centrico-platform-db` (see Persistence below). The current review/demo
   site (vertex-web-tanger.onrender.com/demo-centrico.html) is separate and untouched.
+- **Source repo:** private GitHub repo `Bofrahi12/centrico-platform`
+  (branch `main`) since 2026-12-12 — Render deploys from it
+  (build `npm install --include=dev && npm run build`,
+  start `npx next start -p $PORT -H 0.0.0.0`). Previously deployed from
+  branch `centrico-staging` of public repo `Bofrahi12/GO-drive-`; that old
+  branch is kept for now and can be deleted once the private-repo deploy
+  is confirmed stable. Pushes are curated file lists only (no
+  node_modules/.next/data/backups/screenshots/.env) with a secrets scan
+  before every push.
 - **Production (centrico.ma):** LAST step, only after client approval, deposit,
   verified inventory/prices, and domain access. Never overwrite production data
   without a verified backup (`npm run backup` first).
