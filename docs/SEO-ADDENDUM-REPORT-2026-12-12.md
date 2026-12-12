@@ -233,7 +233,7 @@ staging noindex on all 66, 0 broken internal targets (66 checked),
 171 chars.
 
 Suites (all green): `npm test` 19/19 · `test:phase2` 63/63 ·
-`test:vision5` 17/17 · `test:organic` 19/19 · new `test:seo` 33/33
+`test:vision5` 17/17 · `test:organic` 19/19 · new `test:seo` 34/34
 (keyword invariants, attribution classify/sanitize, About honesty,
 organic funnel event→booking→stats, WhatsApp click ≠ booking) ·
 `tsc --noEmit` clean · production build OK (home First Load 145 kB).
@@ -247,7 +247,10 @@ are **not** field Core Web Vitals. Field CWV: **NOT VERIFIED**
 values (C4 LCP 3.5 s, C12 LCP 2.1 s after the WebP fix) remain the
 comparable baseline.
 
-Live verification after deploy: see coordinator report (home,
+First deploy attempt exposed a migration-order bug (channel index
+created before the column on a pre-existing analytics_events table);
+fixed with a legacy-table regression test and redeployed. Live
+verification after deploy: see coordinator report (home,
 buildings, all 11 units, guides, about, contact, sitemap, robots,
 llms, staging noindex, canonicals/hreflang, availability API,
 admin 401, setup closed).

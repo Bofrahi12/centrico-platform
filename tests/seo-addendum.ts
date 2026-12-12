@@ -129,6 +129,29 @@ async function main() {
   check('stats: whatsapp click is not a booking',
     stats.totals.requests === 1 && stats.totals.confirmed === 0);
 
+  // Regression: migrating a PRE-EXISTING analytics_events table
+  // (old shape, no channel column) must not fail on the channel index.
+  const { DatabaseSync } = await import('node:sqlite');
+  const { migrateSqlite } = await import('../lib/db');
+  const legacy = new DatabaseSync(':memory:');
+  legacy.exec(`
+    CREATE TABLE reservations (id INTEGER PRIMARY KEY, unit_id INTEGER,
+      check_in TEXT, check_out TEXT, status TEXT, payment_status TEXT DEFAULT 'unpaid',
+      total_mad INTEGER);
+    CREATE TABLE notification_logs (id INTEGER PRIMARY KEY, event TEXT DEFAULT 'info',
+      dedupe_key TEXT, read_at TEXT, channel TEXT DEFAULT '', created_at TEXT);
+    CREATE TABLE payments (id INTEGER PRIMARY KEY, reservation_id INTEGER, kind TEXT DEFAULT 'due', amount_mad INTEGER DEFAULT 0);
+    CREATE TABLE analytics_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, event TEXT NOT NULL,
+    unit_slug TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')));`);
+  let migrated = true;
+  try { migrateSqlite(legacy); } catch { migrated = false; }
+  const cols = (legacy.prepare('PRAGMA table_info(analytics_events)').all() as any[])
+    .map((r) => r.name);
+  check('migration: legacy analytics_events gains attribution columns',
+    migrated && cols.includes('channel') && cols.includes('landing_path'));
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 }

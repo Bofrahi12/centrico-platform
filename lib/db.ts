@@ -291,8 +291,10 @@ CREATE TABLE IF NOT EXISTS analytics_events (
   referrer_host TEXT,
   created_at TEXT NOT NULL DEFAULT ${nowDdl}
 );
-CREATE INDEX IF NOT EXISTS idx_events_event_date ON analytics_events(event, created_at);
-CREATE INDEX IF NOT EXISTS idx_events_channel_date ON analytics_events(channel, created_at);`;
+CREATE INDEX IF NOT EXISTS idx_events_event_date ON analytics_events(event, created_at);`;
+// NOTE: idx_events_channel_date is created separately AFTER the SEO
+// attribution columns are added — putting it here breaks migration on
+// a pre-existing analytics_events table without the channel column.
 
 // SEO addendum attribution columns for pre-existing analytics_events
 // (applied after VISION5_TABLES so a fresh DB never ALTERs a missing table).
