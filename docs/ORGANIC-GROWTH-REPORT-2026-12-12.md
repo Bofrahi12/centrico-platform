@@ -312,9 +312,14 @@ Validation this pass:
 - Screenshots actually viewed: compare guide FR mobile + desktop, AR
   mobile (RTL clean), Centrico 12 mobile incl. distances/map/guide-link/
   FAQ section. No overflow/broken layout seen. User phone verdict final.
-- Live verification after deploy: see follow-up note below / final
-  handoff (200s, sitemap, robots, noindex stays, admin 401, setup
-  closed, availability API).
+- Live verification after deploy (commit d96da68, 2026-12-12 ~05:05 UTC):
+  home/AR/EN, both guides ×3 languages, both buildings, reservation,
+  contact, sitemap (60 locs), robots (AI crawlers listed), llms.txt and
+  all 11 unit pages 200; new unit/building titles + unit FAQ schema live;
+  `X-Robots-Tag: noindex, nofollow` + HSTS present on staging; admin
+  stats API 401 unauthenticated; setup closed (`{"needed":false}`);
+  availability API sane (2 nights, indicative quote); events endpoint
+  accepts `landing_view`. No production data touched.
 
 ### Task classification
 | Task | Status |
