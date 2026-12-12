@@ -139,13 +139,13 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
     character: tri(
       'Le deux-chambres du quatrième étage, le plus commenté.',
       'The fourth-floor two-bedroom, the most reviewed.',
-      'شقة الطابق الرابع بغرفتين، الأكثر تقييمًا.',
-     'El apartamento de dos dormitorios de la cuarta planta, el más valorado.',),
+      'شقة الطابق الرابع بغرفتين، الأكثر تعليقًا.',
+     'El apartamento de dos dormitorios de la cuarta planta, el más comentado.',),
     story: tri(
       '70 m², deux chambres, cinq voyageurs : Centrico 3 partage l’ampleur des appartements d’Idrissia, au quatrième étage (escaliers, sans ascenseur signalé). C’est l’appartement qui compte le plus d’avis Airbnb de la collection — l’expérience des voyageurs y parle d’elle-même.',
       '70 m², two bedrooms, five guests: Centrico 3 shares the generosity of the Idrissia apartments, on the fourth floor (stairs, no lift reported). It is the most-reviewed apartment of the collection on Airbnb — guest experience speaks for itself.',
-      '70 مترًا مربعًا وغرفتا نوم وخمسة ضيوف: تشارك سنتريكو 3 رحابة شقق الإدريسية، في الطابق الرابع (سلالم، دون مصعد مُعلن). وهي الشقة الأكثر تقييمًا في المجموعة على Airbnb — تجربة الضيوف تتحدث عن نفسها.',
-     '70 m², dos dormitorios, cinco huéspedes: Centrico 3 comparte la generosidad de los apartamentos de Idrissia, en la cuarta planta (escaleras, sin ascensor señalado). Es el apartamento más valorado de la colección en Airbnb — la experiencia de los huéspedes habla por sí sola.',),
+      '70 مترًا مربعًا وغرفتا نوم وخمسة ضيوف: تشارك سنتريكو 3 رحابة شقق الإدريسية، في الطابق الرابع (سلالم، دون مصعد مُعلن). وهي الشقة الأكثر تعليقًا في المجموعة على Airbnb — تجربة الضيوف تتحدث عن نفسها.',
+     '70 m², dos dormitorios, cinco huéspedes: Centrico 3 comparte la generosidad de los apartamentos de Idrissia, en la cuarta planta (escaleras, sin ascensor señalado). Es el apartamento con más opiniones de la colección en Airbnb — la experiencia de los huéspedes habla por sí sola.',),
     bestFor: tri('Familles et groupes jusqu’à 5 voyageurs', 'Families and groups of up to 5 guests', 'العائلات والمجموعات حتى 5 ضيوف', 'Familias y grupos de hasta 5 huéspedes'),
   },
   'centrico-4': {
@@ -308,15 +308,15 @@ export const BUILDING_EDITORIAL: Record<string, BuildingEditorial> = {
     accent: '#4e7052',
     district: tri('Bendiban', 'Bendiban', 'بندبان', 'Bendiban'),
     character: tri(
-      'La collection pied-à-terre — sept appartements à taille humaine.',
-      'The pied-à-terre collection — seven human-scale apartments.',
-      'مجموعة الشقق الصغيرة الأنيقة — سبع شقق على مقاس الإنسان.',
-     'La colección refugio — siete apartamentos a escala humana.',),
+      'Six pieds-à-terre et un grand familial — sept appartements à taille humaine.',
+      'Six pieds-à-terre and one large family apartment — seven human-scale apartments.',
+      'ست شقق صغيرة أنيقة وشقة عائلية كبيرة — سبع شقق على مقاس الإنسان.',
+     'Seis refugios y un amplio apartamento familiar — siete apartamentos a escala humana.',),
     intro: tri(
-      'Rue Florencia, à Bendiban, CENTRICO 2 décline sept appartements : des pieds-à-terre d’une chambre pour trois voyageurs, et un grand deux-chambres de 65 m². Balcons face au jardin, baies vitrées face au vert, patio au mur jaune — chaque appartement y a son caractère.',
-      'On Rue Florencia, in Bendiban, CENTRICO 2 offers seven apartments: one-bedroom pieds-à-terre for three guests, and one large 65 m² two-bedroom. Balconies facing the garden, picture windows facing the green, a yellow-walled patio — every apartment has its own character.',
-      'في شارع فلورنسيا، ببندبان، تقدم سنتريكو 2 سبع شقق: شقق صغيرة بغرفة واحدة لثلاثة ضيوف، وشقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا. بالكونات تطل على الحديقة، ونوافذ واسعة تطل على الخضرة، وفناء بجدار أصفر — لكل شقة طابعها الخاص.',
-     'En la calle Florencia, en Bendiban, CENTRICO 2 ofrece siete apartamentos: refugios de un dormitorio para tres huéspedes y un amplio apartamento de dos dormitorios y 65 m². Balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — cada apartamento tiene su carácter.',),
+      'Rue Florencia, à Bendiban, CENTRICO 2 décline sept appartements : des pieds-à-terre pour trois voyageurs (chambres de Centrico 12 à confirmer), et un grand deux-chambres de 65 m². Balcons face au jardin, baies vitrées face au vert, patio au mur jaune — chaque appartement y a son caractère.',
+      'On Rue Florencia, in Bendiban, CENTRICO 2 offers seven apartments: pieds-à-terre for three guests (Centrico 12 bedrooms to be confirmed), and one large 65 m² two-bedroom. Balconies facing the garden, picture windows facing the green, a yellow-walled patio — every apartment has its own character.',
+      'في شارع فلورنسيا، ببندبان، تقدم سنتريكو 2 سبع شقق: شقق صغيرة لثلاثة ضيوف (عدد غرف سنتريكو 12 قيد التأكيد)، وشقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا. بالكونات تطل على الحديقة، ونوافذ واسعة تطل على الخضرة، وفناء بجدار أصفر — لكل شقة طابعها الخاص.',
+     'En la calle Florencia, en Bendiban, CENTRICO 2 ofrece siete apartamentos: refugios para tres huéspedes (dormitorios de Centrico 12 por confirmar) y un amplio apartamento de dos dormitorios y 65 m². Balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — cada apartamento tiene su carácter.',),
     heroPhoto: '/media/units/centrico-16-1.jpg',
     heroUnitSlug: 'centrico-16',
     cardPhoto: '/media/units/centrico-17-2.jpg',
@@ -389,6 +389,7 @@ export const LUX = {
   arrivalTitle: tri('Préparer votre arrivée', 'Preparing your arrival', 'التحضير لوصولكم', 'Preparar su llegada'),
   balcony: tri('Balcon / terrasse', 'Balcony / terrace', 'البالكون / التراس', 'Balcón / terraza'),
   addressLabel: tri('Adresse', 'Address', 'العنوان', 'Dirección'),
+  ratingCheckedShort: tri('relevé le 11/12/2026', 'checked 11 Dec 2026', 'تم التحقق في 11/12/2026', 'consultada el 11/12/2026'),
 } as const;
 
 export type LuxKey = keyof typeof LUX;

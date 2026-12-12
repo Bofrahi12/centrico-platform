@@ -171,6 +171,17 @@ export function scoreLabel(lang: Lang, scoreFr: string): string {
   return lang === 'en' ? scoreFr.replace(',', '.') : scoreFr;
 }
 
+/** Rating precision: Booking 1 decimal, Airbnb 2 (4,80 not 4,8). */
+export function ratingScoreLabel(lang: Lang, value: number, source: 'booking' | 'airbnb'): string {
+  const fixed = value.toFixed(source === 'airbnb' ? 2 : 1);
+  return lang === 'en' ? fixed : fixed.replace('.', ',');
+}
+
+/** Guest-facing unit name: strip internal «(à vérifier)», then localize. */
+export function guestUnitName(lang: Lang, stored: string): string {
+  return localizeUnitName(lang, stored.replace(/\s*\(à vérifier\)\s*$/i, '').trim());
+}
+
 /* ---------------- localized DB content ----------------
  * Property/unit descriptions, names and facilities are stored in French in
  * the DB (admin-editable). Known seeded strings are mapped to AR/EN here;

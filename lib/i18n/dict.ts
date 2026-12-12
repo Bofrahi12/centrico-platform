@@ -77,12 +77,12 @@ const fr = {
   ratings: {
     count: '{n} avis',
     onSource: '{score}{scale} sur {source} ({count})',
-    notes: [
-      'Note des voyageurs sur Booking.com (relevée le 11/12/2026).',
-      'Note moyenne des avis Google.',
-      'Note d’une annonce Centrico sur Airbnb (relevée le 11/12/2026).',
-      'Note d’une autre annonce Centrico sur Airbnb (relevée le 11/12/2026).',
-    ],
+    notes: {
+      bookingC1: 'Note des voyageurs sur Booking.com.',
+      bookingC4: 'Note des voyageurs sur Booking.com.',
+      airbnbC1: 'Note d’une annonce Centrico sur Airbnb.',
+      airbnbC3: 'Note d’une autre annonce Centrico sur Airbnb.',
+    },
   },
   search: {
     aria: 'Rechercher les disponibilités',
@@ -545,12 +545,12 @@ const en: Dict = {
   ratings: {
     count: '{n} reviews',
     onSource: '{score}{scale} on {source} ({count})',
-    notes: [
-      'Guest rating on Booking.com (checked 11 Dec 2026).',
-      'Average rating of Google reviews.',
-      'Rating of a Centrico listing on Airbnb.',
-      'Rating of another Centrico listing on Airbnb.',
-    ],
+    notes: {
+      bookingC1: 'Guest rating on Booking.com.',
+      bookingC4: 'Guest rating on Booking.com.',
+      airbnbC1: 'Rating of a Centrico listing on Airbnb.',
+      airbnbC3: 'Rating of another Centrico listing on Airbnb.',
+    },
   },
   search: {
     aria: 'Search availability',
@@ -998,12 +998,12 @@ const ar: Dict = {
   ratings: {
     count: '{n} تقييمًا',
     onSource: '{score}{scale} على {source} ({count})',
-    notes: [
-      'تقييم الضيوف على Booking.com (تم التحقق في 11/12/2026).',
-      'متوسط تقييمات Google.',
-      'تقييم أحد إعلانات سنتريكو على Airbnb.',
-      'تقييم إعلان آخر لسنتريكو على Airbnb.',
-    ],
+    notes: {
+      bookingC1: 'تقييم الضيوف على Booking.com.',
+      bookingC4: 'تقييم الضيوف على Booking.com.',
+      airbnbC1: 'تقييم أحد إعلانات سنتريكو على Airbnb.',
+      airbnbC3: 'تقييم إعلان آخر لسنتريكو على Airbnb.',
+    },
   },
   search: {
     aria: 'البحث عن التوفر',
@@ -1250,7 +1250,7 @@ const ar: Dict = {
     fullNamePlaceholder: 'اسمكم',
     phone: 'الهاتف (واتساب)',
     email: 'البريد الإلكتروني (اختياري)',
-    emailPlaceholder: 'you@example.com',
+    emailPlaceholder: 'name@domain.com',
     notes: 'طلبات خاصة (اختياري)',
     notesPlaceholder: 'وقت الوصول التقريبي، مفاجأة رومانسية، حيوان أليف…',
     promoCode: 'رمز التخفيض (اختياري)',
@@ -1453,12 +1453,12 @@ const es: Dict = {
   ratings: {
     count: '{n} opiniones',
     onSource: '{score}{scale} en {source} ({count})',
-    notes: [
-      'Valoración de los huéspedes en Booking.com (consultada el 11/12/2026).',
-      'Nota media de las opiniones de Google.',
-      'Valoración de un anuncio de Centrico en Airbnb (consultada el 11/12/2026).',
-      'Valoración de otro anuncio de Centrico en Airbnb (consultada el 11/12/2026).',
-    ],
+    notes: {
+      bookingC1: 'Valoración de los huéspedes en Booking.com.',
+      bookingC4: 'Valoración de los huéspedes en Booking.com.',
+      airbnbC1: 'Valoración de un anuncio de Centrico en Airbnb.',
+      airbnbC3: 'Valoración de otro anuncio de Centrico en Airbnb.',
+    },
   },
   search: {
     aria: 'Buscar disponibilidad',

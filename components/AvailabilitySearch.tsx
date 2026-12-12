@@ -8,7 +8,7 @@ import {
 } from '@/lib/i18n';
 
 interface Result {
-  unit: { slug: string; name: string; propertyName?: string; propertySlug?: string; capacity: number; verified: boolean };
+  unit: { slug: string; name: string; propertyName?: string; propertySlug?: string; capacity: number; verified: boolean; photo?: string | null };
   available: boolean;
   quote: { nights: number; totalMad: number | null; priceVerified: boolean; minStay: number };
 }
@@ -112,18 +112,15 @@ export default function AvailabilitySearch({
             <label htmlFor="s-in">{t.search.checkIn}</label>
             <input id="s-in" type="date" required min={today} value={checkIn} lang={lang}
               onChange={(e) => onCheckIn(e.target.value)} />
-            {checkIn && <span className="date-readback">{formatDateLang(lang, checkIn)}</span>}
+            <span className="date-readback v3-date-readback" aria-hidden={!checkIn}>{checkIn ? formatDateLang(lang, checkIn) : '\u00a0'}</span>
           </div>
           <div className="field">
             <label htmlFor="s-out">{t.search.checkOut}</label>
             <input id="s-out" type="date" required min={checkIn || today} value={checkOut} lang={lang}
               onChange={(e) => setCheckOut(e.target.value)} />
-            {checkOut && (
-              <span className="date-readback">
-                {formatDateLang(lang, checkOut)}
-                {nights > 0 ? ` · ${nightsLabelLang(lang, nights)}` : ''}
-              </span>
-            )}
+            <span className="date-readback v3-date-readback" aria-hidden={!checkOut}>
+              {checkOut ? `${formatDateLang(lang, checkOut)}${nights > 0 ? ` · ${nightsLabelLang(lang, nights)}` : ''}` : '\u00a0'}
+            </span>
           </div>
           <div className="field">
             <label htmlFor="s-guests">{t.search.guests}</label>
@@ -173,7 +170,7 @@ export default function AvailabilitySearch({
                 <a className="r-thumb" href={p(`/appartements/${r.unit.slug}`)} aria-hidden="true" tabIndex={-1}
                   onClick={() => trackFirstPartyEvent('search_result_click', { lang, unit: r.unit.slug, location: 'search_thumb' })}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/media/units/${r.unit.slug}-1-480.webp`} alt={localizeUnitName(lang, displayName(r.unit.name))} loading="lazy"
+                  <img src={r.unit.photo && r.unit.photo.startsWith('/media/') ? r.unit.photo.replace(/\.(jpe?g|png)$/i, '-480.webp') : `/media/units/${r.unit.slug}-1-480.webp`} alt={localizeUnitName(lang, displayName(r.unit.name))} loading="lazy"
                     onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = 'none'; }} />
                 </a>
                 <div className="r-main">

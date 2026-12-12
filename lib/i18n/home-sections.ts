@@ -47,7 +47,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
       'Les lieux qui comptent, le rythme de la ville et comment choisir un appartement meublé pour le séjour.',
     compareCardTitle: 'Idrissia ou Bendiban ?',
     compareCardText:
-      'Quatre grands deux-chambres pour cinq voyageurs, ou sept pieds-à-terre à taille humaine : le choix selon votre voyage.',
+      'Quatre grands deux-chambres pour cinq voyageurs, ou six pieds-à-terre et un grand familial : le choix selon votre voyage.',
     guideCta: 'Lire le guide',
     landingsLabel: 'Choisir selon votre séjour',
     experiencesEyebrow: 'Expériences voyageurs',
@@ -76,7 +76,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
       'The places that matter, the rhythm of the city and how to choose a furnished apartment for the stay.',
     compareCardTitle: 'Idrissia or Bendiban?',
     compareCardText:
-      'Four generous two-bedrooms for five guests, or seven human-scale pieds-à-terre: the choice depends on your trip.',
+      'Four generous two-bedrooms for five guests, or six pieds-à-terre and one large family apartment: the choice depends on your trip.',
     guideCta: 'Read the guide',
     landingsLabel: 'Choose by your stay',
     experiencesEyebrow: 'Guest experiences',
@@ -105,7 +105,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
       'الأماكن التي تهم، وإيقاع المدينة، وكيف تختارون شقة مفروشة للإقامة.',
     compareCardTitle: 'الإدريسية أم بندبان؟',
     compareCardText:
-      'أربع شقق واسعة بغرفتين لخمسة ضيوف، أو سبع شقق صغيرة على مقاس الإنسان: الاختيار حسب رحلتكم.',
+      'أربع شقق واسعة بغرفتين لخمسة ضيوف، أو ست شقق صغيرة وشقة عائلية كبيرة: الاختيار حسب رحلتكم.',
     guideCta: 'اقرأوا الدليل',
     landingsLabel: 'اختاروا حسب إقامتكم',
     experiencesEyebrow: 'تجارب الضيوف',
@@ -134,7 +134,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
       'Los lugares que importan, el ritmo de la ciudad y cómo elegir un apartamento amueblado para la estancia.',
     compareCardTitle: '¿Idrissia o Bendiban?',
     compareCardText:
-      'Cuatro amplios apartamentos de dos dormitorios para cinco huéspedes, o siete refugios a escala humana: la elección según su viaje.',
+      'Cuatro amplios apartamentos de dos dormitorios para cinco huéspedes, o seis refugios y un amplio apartamento familiar: la elección según su viaje.',
     guideCta: 'Leer la guía',
     landingsLabel: 'Elija según su estancia',
     experiencesEyebrow: 'Experiencias de huéspedes',

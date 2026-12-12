@@ -18,6 +18,9 @@ import {
 import Collection, { type CollectionUnit, type FacilityKey } from '@/components/Collection';
 import { Counter, HeroSlideshow } from '@/components/Motion';
 import Marquee from '@/components/Marquee';
+import Magnetic from '@/components/Magnetic';
+import Tilt from '@/components/Tilt';
+import EditorialRail from '@/components/EditorialRail';
 import { getPhotosByUnit, getProperties, listUnits, toUnitCard, fullAddress, parseFacilities } from '@/components/server-data';
 import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, RATINGS } from '@/components/format';
 import { whatsappLink, whatsappLinkFor, whatsappNumber } from '@/lib/whatsapp';
@@ -61,6 +64,7 @@ const V3_HOME = {
     silenceCaption: 'Terrasse / balcon — Centrico 14, Bendiban',
     collectionEyebrow: 'La collection',
     heroSlides: 'Photos réelles de nos appartements',
+    railLabel: 'La collection en images', railPrev: 'Photos précédentes', railNext: 'Photos suivantes', statExample: 'Exemple',
   },
   en: {
     silenceEyebrow: 'The manifesto',
@@ -68,6 +72,7 @@ const V3_HOME = {
     silenceCaption: 'Terrace / balcony — Centrico 14, Bendiban',
     collectionEyebrow: 'The collection',
     heroSlides: 'Real photos of our apartments',
+    railLabel: 'The collection in pictures', railPrev: 'Previous photos', railNext: 'Next photos', statExample: 'Example',
   },
   ar: {
     silenceEyebrow: 'بيان البيت',
@@ -75,6 +80,7 @@ const V3_HOME = {
     silenceCaption: 'التراس / البالكون — سنتريكو 14، بندبان',
     collectionEyebrow: 'المجموعة',
     heroSlides: 'صور حقيقية لشققنا',
+    railLabel: 'المجموعة بالصور', railPrev: 'الصور السابقة', railNext: 'الصور التالية', statExample: 'مثال',
   },
   es: {
     silenceEyebrow: 'El manifiesto',
@@ -82,6 +88,7 @@ const V3_HOME = {
     silenceCaption: 'Terraza / balcón — Centrico 14, Bendiban',
     collectionEyebrow: 'La colección',
     heroSlides: 'Fotos reales de nuestros apartamentos',
+    railLabel: 'La colección en imágenes', railPrev: 'Fotos anteriores', railNext: 'Fotos siguientes', statExample: 'Ejemplo',
   },
 } as const;
 
@@ -254,7 +261,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       />
 
       {/* ---------- cinematic hero: real interior, no autoplay video ---------- */}
-      <section className="hero hero-v3">
+      <section className="hero hero-v3 r26-hero">
         <Parallax className="hero-media" strength={30}>
           <HeroSlideshow
             label={V3_HOME[lang].heroSlides}
@@ -268,24 +275,26 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           />
         </Parallax>
         <div className="hero-arch" aria-hidden="true" />
-        <div className="hero-in">
-          <p className="eyebrow light">{t.home.heroEyebrow}</p>
-          <p className="hero-art" dir="ltr" aria-hidden="true">
-            <span className="hero-art-rule" />THE ART OF STAYING<span className="hero-art-rule" />
+        <div className="hero-in r26-hero-in">
+          <p className="eyebrow light r26-hero-eyebrow" style={{ '--hero-i': 0 } as React.CSSProperties}>{t.home.heroEyebrow}</p>
+          <p className="r26-wordmark" dir="ltr" aria-hidden="true" style={{ '--hero-i': 1 } as React.CSSProperties}>
+            <span className="r26-wordmark-rule" />CENTRICO<span className="r26-wordmark-rule" />
           </p>
-          <h1 aria-label={`${t.home.heroTitleA} ${t.home.heroTitleB}`}>
+          <h1 className="r26-hero-title" dir="ltr" aria-label="THE ART OF STAYING" style={{ '--hero-i': 2 } as React.CSSProperties}>
             <span aria-hidden="true">
-              <HeroWords text={t.home.heroTitleA} offset={0} />
-              <em><HeroWords text={t.home.heroTitleB} offset={t.home.heroTitleA.split(' ').length} /></em>
+              <span className="r26-hero-line"><HeroWords text="THE ART" offset={0} /></span>
+              <span className="r26-hero-line"><em><HeroWords text="OF STAYING" offset={2} /></em></span>
             </span>
           </h1>
-          <p className="slogan" dir="ltr">Luxury fit into your stay</p>
-          <p className="hero-sub">{t.home.heroSub}</p>
-          <div className="hero-ctas">
-            <a className="btn light" href="#collection">{lux(lang, 'exploreApartments')}</a>
-            <a className="btn outline-light" href="#maison">{lux(lang, 'discoverCentrico')}</a>
+          <p className="r26-hero-support" style={{ '--hero-i': 3 } as React.CSSProperties}>
+            {t.home.heroTitleA} <em>{t.home.heroTitleB}</em>
+          </p>
+          <p className="hero-sub" style={{ '--hero-i': 4 } as React.CSSProperties}>{t.home.heroSub}</p>
+          <div className="hero-ctas r26-hero-ctas" style={{ '--hero-i': 5 } as React.CSSProperties}>
+            <Magnetic><a className="btn light r26-cta-explore" href="#collection">{lux(lang, 'exploreApartments')} <span className="r26-cta-arrow" aria-hidden="true">→</span></a></Magnetic>
+            <Magnetic><a className="btn outline-light" href="#maison">{lux(lang, 'discoverCentrico')}</a></Magnetic>
           </div>
-          <p className="hero-proof" aria-label={t.home.ratingsAria}>
+          <p className="hero-proof" aria-label={t.home.ratingsAria} style={{ '--hero-i': 6 } as React.CSSProperties}>
             {RATINGS.map((r, i) => (
               <span key={i} className="hero-proof-item">
                 <b dir="ltr">{scoreLabel(lang, r.score)}{r.scale}</b> {r.source}{r.unit ? ` · ${r.unit}` : ''}
@@ -316,15 +325,15 @@ export default async function HomeView({ lang }: { lang: Lang }) {
         <div className="wrap intro-split">
           <Reveal variant="left">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">01</span>{t.home.introEyebrow}</p>
-            <h2>{t.home.introTitleA} <em>{t.home.introTitleB}</em></h2>
+            <Reveal variant="text"><h2>{t.home.introTitleA} <em>{t.home.introTitleB}</em></h2></Reveal>
             <p className="lead">{t.home.introLead}</p>
             <div className="stats-row">
               <div className="stat"><Counter value={properties.length} /><span>{t.home.statAddresses}</span></div>
               <div className="stat"><Counter value={units.length} /><span>{t.home.statApartments}</span></div>
-              <div className="stat"><Counter value={9.1} decimals={1} suffix="/10" separator={lang === 'en' ? '.' : ','} /><span>{t.home.statBooking} · Centrico 1</span></div>
+              <div className="stat"><Counter value={9.1} decimals={1} suffix="/10" separator={lang === 'en' ? '.' : ','} /><span>{V3_HOME[lang].statExample} · {t.home.statBooking} · Centrico 1</span></div>
             </div>
           </Reveal>
-          <Reveal variant="clip">
+          <Reveal variant="image">
             <div className="intro-collage">
               <div className="img-frame collage-main">
                 <LuxImage src="/media/units/centrico-4-1.jpg" alt={t.home.introAlt} sizes="(max-width: 860px) 100vw, 560px" />
@@ -344,9 +353,9 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- two distinct buildings ---------- */}
       <section className="section tint" id="etablissements">
         <div className="wrap">
-          <div className="sec-head mx-io">
+          <div className="sec-head">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">02</span>{t.home.propsEyebrow}</p>
-            <h2>{t.home.propsTitleA} <em>{t.home.propsTitleB}</em></h2>
+            <Reveal variant="text"><h2>{t.home.propsTitleA} <em>{t.home.propsTitleB}</em></h2></Reveal>
             <p className="lead">{t.home.propsLead}</p>
           </div>
           <div className="props">
@@ -355,7 +364,8 @@ export default async function HomeView({ lang }: { lang: Lang }) {
               const propUnits = units.filter((u) => u.property_slug === prop.slug);
               const maxGuests = Math.max(0, ...propUnits.map((u) => u.capacity));
               return (
-                <Reveal key={prop.slug} variant={i === 0 ? 'left' : 'right'} delay={i * 120}>
+                <Reveal key={prop.slug} variant="image" delay={i * 120}>
+                  <Tilt className="r26-prop-tilt">
                   <article
                     className="prop-card"
                     style={ed ? ({ '--unit-accent': ed.accent } as React.CSSProperties) : undefined}
@@ -389,6 +399,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
                       </div>
                     </div>
                   </article>
+                  </Tilt>
                 </Reveal>
               );
             })}
@@ -420,12 +431,12 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- featured apartments: distinct editorial selection ---------- */}
       <section className="section" id="featured">
         <div className="wrap">
-          <div className="sec-head mx-io">
+          <div className="sec-head">
             <p className="eyebrow v3-eyebrow">
               <span className="v3-num" aria-hidden="true">03</span>
               {HOME_SECTIONS[lang].featuredEyebrow}
             </p>
-            <h2>{HOME_SECTIONS[lang].featuredTitleA} <em>{HOME_SECTIONS[lang].featuredTitleB}</em></h2>
+            <Reveal variant="text"><h2>{HOME_SECTIONS[lang].featuredTitleA} <em>{HOME_SECTIONS[lang].featuredTitleB}</em></h2></Reveal>
             <p className="lead">{HOME_SECTIONS[lang].featuredLead}</p>
           </div>
           {SELECTED.map((slug, i) => {
@@ -448,12 +459,12 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- the collection: all 11 units, editorial cards ---------- */}
       <section className="section v3-collection-section" id="collection">
         <div className="wrap">
-          <div className="sec-head mx-io v3-collection-head">
+          <div className="sec-head v3-collection-head">
             <p className="eyebrow v3-eyebrow">
               <span className="v3-num" aria-hidden="true">04</span>
               {V3_HOME[lang].collectionEyebrow} · {units.length}
             </p>
-            <h2>{t.home.collectionTitleA} <em>{t.home.collectionTitleB}</em></h2>
+            <Reveal variant="text"><h2>{t.home.collectionTitleA} <em>{t.home.collectionTitleB}</em></h2></Reveal>
             <p className="lead">{t.home.collectionLead}</p>
           </div>
           <Collection units={collectionUnits} lang={lang} buildings={collectionBuildings} />
@@ -473,7 +484,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
               />
               <div className="sur-in">
                 <p className="eyebrow light v3-eyebrow"><span className="v3-num" aria-hidden="true">05</span>{t.home.surprisesEyebrow}</p>
-                <h2>{t.home.surprisesTitleA} <em>{t.home.surprisesTitleB}</em></h2>
+                <Reveal variant="text"><h2>{t.home.surprisesTitleA} <em>{t.home.surprisesTitleB}</em></h2></Reveal>
                 <p>{t.home.surprisesText}</p>
                 <div className="chip-row">
                   {t.home.surprisesChips.map((chip) => (
@@ -494,12 +505,12 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- large visual gallery (real, captioned) ---------- */}
       <section className="section" id="galerie">
         <div className="wrap">
-          <div className="sec-head mx-io">
+          <div className="sec-head">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">06</span>{lux(lang, 'galleryEyebrow')}</p>
-            <h2>{lux(lang, 'galleryTitleA')} <em>{lux(lang, 'galleryTitleB')}</em></h2>
+            <Reveal variant="text"><h2>{lux(lang, 'galleryTitleA')} <em>{lux(lang, 'galleryTitleB')}</em></h2></Reveal>
             <p className="lead">{lux(lang, 'galleryLead')}</p>
           </div>
-          <div className="home-gallery">
+          <EditorialRail label={V3_HOME[lang].railLabel} prevLabel={V3_HOME[lang].railPrev} nextLabel={V3_HOME[lang].railNext}>
             {GALLERY_PICKS.map((pick, i) => {
               const unit = bySlug.get(pick.slug);
               if (!unit) return null;
@@ -509,24 +520,24 @@ export default async function HomeView({ lang }: { lang: Lang }) {
               const unitName = localizeUnitName(lang, toUnitCard(unit).name);
               const caption = roomCaption(lang, photo.room, unitName);
               return (
-                <Reveal key={`${pick.slug}-${pick.file}`} variant="clip" delay={(i % 4) * 90} className={`hg-cell hg-${i}`}>
-                  <a href={p(`/appartements/${pick.slug}`)} aria-label={caption}>
-                    <LuxImage src={photo.url} alt={caption} sizes="(max-width: 700px) 50vw, 420px" />
-                    <span className="hg-caption">{caption}</span>
-                  </a>
-                </Reveal>
+                <a key={`${pick.slug}-${pick.file}`} className="r26-rail-card mx-io" style={{ '--v3-i': i } as React.CSSProperties} href={p(`/appartements/${pick.slug}`)} aria-label={caption}>
+                  <span className="r26-rail-media">
+                    <LuxImage src={photo.url} alt={caption} sizes="(max-width: 700px) 78vw, 560px" />
+                  </span>
+                  <span className="r26-rail-caption">{caption}</span>
+                </a>
               );
             })}
-          </div>
+          </EditorialRail>
         </div>
       </section>
 
       {/* ---------- direct booking benefits ---------- */}
       <section className="section tint" id="direct">
         <div className="wrap">
-          <div className="sec-head mx-io">
+          <div className="sec-head">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">07</span>{t.home.directEyebrow}</p>
-            <h2>{t.home.directTitleA} <em>{t.home.directTitleB}</em></h2>
+            <Reveal variant="text"><h2>{t.home.directTitleA} <em>{t.home.directTitleB}</em></h2></Reveal>
             <p className="lead">{t.home.directLead}</p>
           </div>
           <DirectBooking lang={lang} />
@@ -536,9 +547,9 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- amenities / services (verified facilities only) ---------- */}
       <section className="section" id="services">
         <div className="wrap">
-          <div className="sec-head mx-io">
+          <div className="sec-head">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">08</span>{t.home.servicesEyebrow}</p>
-            <h2>{t.home.servicesTitleA} <em>{t.home.servicesTitleB}</em></h2>
+            <Reveal variant="text"><h2>{t.home.servicesTitleA} <em>{t.home.servicesTitleB}</em></h2></Reveal>
           </div>
           <Reveal><FacilitiesGrid properties={properties} lang={lang} /></Reveal>
         </div>
@@ -547,9 +558,9 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- sourced ratings ---------- */}
       <section className="section dark" id="experiences">
         <div className="wrap">
-          <div className="sec-head mx-io">
+          <div className="sec-head">
             <p className="eyebrow light v3-eyebrow"><span className="v3-num" aria-hidden="true">09</span>{HOME_SECTIONS[lang].experiencesEyebrow}</p>
-            <h2>{HOME_SECTIONS[lang].experiencesTitleA} <em>{HOME_SECTIONS[lang].experiencesTitleB}</em></h2>
+            <Reveal variant="text"><h2>{HOME_SECTIONS[lang].experiencesTitleA} <em>{HOME_SECTIONS[lang].experiencesTitleB}</em></h2></Reveal>
             <p className="lead">{HOME_SECTIONS[lang].experiencesLead}</p>
           </div>
           <RatingsGrid lang={lang} />
@@ -560,9 +571,9 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- location ---------- */}
       <section className="section" id="localisation">
         <div className="wrap">
-          <div className="sec-head mx-io">
+          <div className="sec-head">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">10</span>{t.home.locationEyebrow}</p>
-            <h2>{t.home.locationTitleA} <em>{t.home.locationTitleB}</em></h2>
+            <Reveal variant="text"><h2>{t.home.locationTitleA} <em>{t.home.locationTitleB}</em></h2></Reveal>
             <p className="lead">{tpl(t.home.locationLead, { checkin: CHECKIN, checkout: CHECKOUT })}</p>
           </div>
           <DistanceChips lang={lang} />
@@ -596,9 +607,9 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- Tangier guide teaser + segment landings ---------- */}
       <section className="section" id="guide">
         <div className="wrap">
-          <div className="sec-head mx-io">
+          <div className="sec-head">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">11</span>{HOME_SECTIONS[lang].guideEyebrow}</p>
-            <h2>{HOME_SECTIONS[lang].guideTitleA} <em>{HOME_SECTIONS[lang].guideTitleB}</em></h2>
+            <Reveal variant="text"><h2>{HOME_SECTIONS[lang].guideTitleA} <em>{HOME_SECTIONS[lang].guideTitleB}</em></h2></Reveal>
             <p className="lead">{HOME_SECTIONS[lang].guideLead}</p>
           </div>
           <div className="guide-cards">
@@ -637,9 +648,9 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- FAQ ---------- */}
       <section className="section tint" id="faq">
         <div className="wrap faq-wrap">
-          <div className="sec-head mx-io">
+          <div className="sec-head">
             <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">12</span>{t.home.faqEyebrow}</p>
-            <h2>{t.home.faqTitleA} <em>{t.home.faqTitleB}</em></h2>
+            <Reveal variant="text"><h2>{t.home.faqTitleA} <em>{t.home.faqTitleB}</em></h2></Reveal>
             <p className="lead">{t.home.faqLead}</p>
           </div>
           <FaqSection lang={lang} />
@@ -650,7 +661,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section cta-section">
         <div className="cta-band wrap mx-io">
           <p className="eyebrow center">{t.home.ctaEyebrow}</p>
-          <h2>{t.home.ctaTitleA} <em>{t.home.ctaTitleB}</em></h2>
+          <Reveal variant="text"><h2>{t.home.ctaTitleA} <em>{t.home.ctaTitleB}</em></h2></Reveal>
           <p className="lead cta-lead">{t.home.ctaLead}</p>
           <div className="row">
             <a className="btn" href="#disponibilites">{t.common.checkAvailability}</a>

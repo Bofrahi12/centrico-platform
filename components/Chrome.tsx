@@ -150,8 +150,13 @@ export default function Chrome({
   };
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40);
+    let raf = 0;
+    let ticking = false;
+    let lastScrolled: boolean | null = null;
+    const update = () => {
+      ticking = false;
+      const next = window.scrollY > 40;
+      if (next !== lastScrolled) { lastScrolled = next; setScrolled(next); }
       // Reading-progress hairline under the header (presentational only,
       // written straight to the DOM to avoid re-rendering on scroll).
       const el = headerRef.current;
@@ -161,10 +166,14 @@ export default function Chrome({
         el.style.setProperty('--v3-scroll-progress', ratio.toFixed(4));
       }
     };
-    onScroll();
+    const onScroll = () => {
+      if (!ticking) { ticking = true; raf = requestAnimationFrame(update); }
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };

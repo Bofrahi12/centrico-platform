@@ -21,6 +21,7 @@
 // server (HomeView) and are plain serializable data.
 import { useMemo, useState, type CSSProperties } from 'react';
 import LuxImage from './LuxImage';
+import Tilt from './Tilt';
 import { trackFirstPartyEvent } from './format';
 
 export type CollectionLang = 'fr' | 'ar' | 'en' | 'es';
@@ -94,6 +95,7 @@ const STR = {
     priceOnDates: 'Selon les dates',
     priceConfirmedAdmin: 'tarif confirmé par l’administration',
     reviews: '{n} avis',
+    ratingChecked: 'relevé le 11/12/2026',
     discover: 'Découvrir',
     request: 'Demander',
   },
@@ -133,6 +135,7 @@ const STR = {
     priceOnDates: 'Depending on dates',
     priceConfirmedAdmin: 'rate confirmed by our team',
     reviews: '{n} reviews',
+    ratingChecked: 'checked 11 Dec 2026',
     discover: 'Discover',
     request: 'Request',
   },
@@ -172,6 +175,7 @@ const STR = {
     priceOnDates: 'حسب التواريخ',
     priceConfirmedAdmin: 'يؤكده فريق الإدارة',
     reviews: '{n} تقييمًا',
+    ratingChecked: 'تم التحقق في 11/12/2026',
     discover: 'اكتشفوا',
     request: 'اطلبوا',
   },
@@ -211,6 +215,7 @@ const STR = {
     priceOnDates: 'Según las fechas',
     priceConfirmedAdmin: 'tarifa confirmada por la administración',
     reviews: '{n} opiniones',
+    ratingChecked: 'consultada el 11/12/2026',
     discover: 'Descubrir',
     request: 'Solicitar',
   },
@@ -283,9 +288,9 @@ export default function Collection({
     setAmenities((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
   };
 
-  const score = (n: number) => {
-    const s = String(n).replace('.', ',');
-    return lang === 'en' ? s.replace(',', '.') : s;
+  const score = (n: number, source: 'booking' | 'airbnb') => {
+    const s = n.toFixed(source === 'airbnb' ? 2 : 1);
+    return lang === 'en' ? s : s.replace('.', ',');
   };
   const amount = (n: number) =>
     new Intl.NumberFormat(lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'fr-FR').format(n);
@@ -390,6 +395,7 @@ export default function Collection({
             const hasRating = u.bookingRating != null || u.airbnbRating != null;
             return (
               <article key={u.slug} className={`v3-card v3-span-${span} mx-io`} style={style}>
+                <Tilt className="r26-card-tilt">
                 <a className="v3-card-media" href={u.href} aria-label={`${t.discover} — ${u.name}`}>
                   {u.cover && (
                     <LuxImage
@@ -404,14 +410,14 @@ export default function Collection({
                     <span className="v3-rating-pill">
                       {u.bookingRating != null && (
                         <span>
-                          <b dir="ltr">{score(u.bookingRating)}/10</b> Booking.com
-                          {u.bookingReviews != null && <> · {fill(t.reviews, { n: u.bookingReviews })}</>}
+                          <b dir="ltr">{score(u.bookingRating, 'booking')}/10</b> Booking.com
+                          {u.bookingReviews != null ? <> · {fill(t.reviews, { n: u.bookingReviews })}</> : <> · {t.ratingChecked}</>}
                         </span>
                       )}
                       {u.airbnbRating != null && (
                         <span>
-                          <b dir="ltr">{score(u.airbnbRating)}★</b> Airbnb
-                          {u.airbnbReviews != null && <> · {fill(t.reviews, { n: u.airbnbReviews })}</>}
+                          <b dir="ltr">{score(u.airbnbRating, 'airbnb')}★</b> Airbnb
+                          {u.airbnbReviews != null ? <> · {fill(t.reviews, { n: u.airbnbReviews })}</> : <> · {t.ratingChecked}</>}
                         </span>
                       )}
                     </span>
@@ -420,6 +426,7 @@ export default function Collection({
                     {t.discover} <span className="v3-arrow">→</span>
                   </span>
                 </a>
+                </Tilt>
                 <div className="v3-card-body">
                   <h3><a href={u.href}>{u.name}</a></h3>
                   {u.character && <p className="v3-card-character">{u.character}</p>}

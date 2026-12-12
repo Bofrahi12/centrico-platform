@@ -3,6 +3,7 @@ import { connect as tlsConnect } from 'node:tls';
 import { getDb, getSetting, ensurePhase2Schema, type Db } from './db';
 import { isSafeEmail, safeHeaderValue } from './security';
 import { guestLang, guestNotification } from './i18n/notifications';
+import { guestUnitName } from './i18n/index';
 
 // Phase 2 schema migration lives in lib/db.ts and runs on DB open; re-exported
 // here for existing importers.
@@ -118,7 +119,7 @@ export async function runNotificationSweep(db: Db = getDb(), today?: string): Pr
      JOIN guests g ON g.id=r.guest_id
      WHERE r.status='CONFIRMED' AND r.check_in = ?`).all(tomorrow) as any[]) {
     const msg = guestNotification(guestLang(r.lang), 'pre_arrival', {
-      name: r.full_name, reference: r.reference, unit: r.unit_name,
+      name: r.full_name, reference: r.reference, unit: guestUnitName(guestLang(r.lang), r.unit_name),
       checkIn: r.check_in, checkOut: r.check_out });
     await guestMsg(r, 'pre_arrival', `prearrival:${r.id}:${r.check_in}`,
       msg.subject, msg.body);
@@ -133,7 +134,7 @@ export async function runNotificationSweep(db: Db = getDb(), today?: string): Pr
      WHERE r.status IN ('CHECKED_OUT','COMPLETED')
        AND r.check_out BETWEEN ? AND ?`).all(yesterday, base) as any[]) {
     const msg = guestNotification(guestLang(r.lang), 'post_stay', {
-      name: r.full_name, reference: r.reference, unit: r.unit_name,
+      name: r.full_name, reference: r.reference, unit: guestUnitName(guestLang(r.lang), r.unit_name),
       checkIn: r.check_in, checkOut: r.check_out });
     await guestMsg(r, 'post_stay_review', `poststay:${r.id}:${r.check_out}`,
       msg.subject, msg.body);
@@ -201,7 +202,7 @@ export async function runAutomationQueue(db: Db = getDb(), today?: string): Prom
         `ack:${r.id}`, 'Accusé de réception en file (envoi manuel wa.me / SMTP si configuré).'))
         continue;
       const msg = guestNotification(guestLang(r.lang), 'acknowledgment', {
-        name: r.full_name, reference: r.reference, unit: r.unit_name,
+        name: r.full_name, reference: r.reference, unit: guestUnitName(guestLang(r.lang), r.unit_name),
         checkIn: r.check_in, checkOut: r.check_out });
       const wa = await notify(db, { reservationId: r.id, channel: 'whatsapp',
         recipient: r.phone, event: 'acknowledgment', dedupeKey: `ack:${r.id}:wa`,
@@ -230,7 +231,7 @@ export async function runAutomationQueue(db: Db = getDb(), today?: string): Prom
         `abandoned:${r.id}`, 'Consentement marketing vérifié : relance en file.'))
         continue;
       const msg = guestNotification(guestLang(r.lang), 'abandoned_follow_up', {
-        name: r.full_name, reference: r.reference, unit: r.unit_name,
+        name: r.full_name, reference: r.reference, unit: guestUnitName(guestLang(r.lang), r.unit_name),
         checkIn: r.check_in, checkOut: r.check_out });
       const wa = await notify(db, { reservationId: r.id, channel: 'whatsapp',
         recipient: r.phone, event: 'abandoned_follow_up',

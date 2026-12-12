@@ -30,7 +30,7 @@ import { whatsappLink } from '@/lib/whatsapp';
 import { buildingEditorial, lux, orderUnitPhotos, roomCaption, type RoomKey } from '@/lib/editorial';
 import {
   bookingWhatsappMessageLang, dict, localePath, localizeCity, localizeFacility,
-  localizePropertyDescription, localizeUnitName, pageMetadata, scoreLabel, tpl, type Lang,
+  localizePropertyDescription, localizeUnitName, pageMetadata, ratingScoreLabel, scoreLabel, tpl, type Lang,
 } from '@/lib/i18n';
 
 /* ---------------------------------------------------- local V3 strings */
@@ -60,17 +60,17 @@ const V3 = {
     'أربع شقق واسعة، غرفتا نوم، خمسة ضيوف. الطابقان العلويان (الرابع والخامس) يُبلغان بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا لكم.',
    'Cuatro amplios apartamentos, dos dormitorios, cinco huéspedes. A las plantas altas (4.ª y 5.ª) se llega por las escaleras, sin ascensor señalado — díganos si es importante para usted.',),
   bendibanPractical: tri(
-    'Des pieds-à-terre d’une chambre pour trois voyageurs, et un grand deux-chambres de 65 m² pour cinq. Balcons face au jardin, baies vitrées face au vert, patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
-    'One-bedroom pieds-à-terre for three guests, and one large 65 m² two-bedroom for five. Garden balconies, picture windows facing the green, a yellow-walled patio: choose by character, not only by size.',
-    'شقق صغيرة بغرفة واحدة لثلاثة ضيوف، وشقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا لخمسة. بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
-   'Refugios de un dormitorio para tres huéspedes y un amplio apartamento de dos dormitorios y 65 m² para cinco. Balcones al jardín, ventanales frente al verde, patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
+    'Des pieds-à-terre pour trois voyageurs (chambres de Centrico 12 à confirmer), et un grand deux-chambres de 65 m² pour cinq. Balcons face au jardin, baies vitrées face au vert, patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
+    'Pieds-à-terre for three guests (Centrico 12 bedrooms to be confirmed), and one large 65 m² two-bedroom for five. Garden balconies, picture windows facing the green, a yellow-walled patio: choose by character, not only by size.',
+    'شقق صغيرة لثلاثة ضيوف (عدد غرف سنتريكو 12 قيد التأكيد)، وشقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا لخمسة. بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
+   'Refugios para tres huéspedes (dormitorios de Centrico 12 por confirmar) y un amplio apartamento de dos dormitorios y 65 m² para cinco. Balcones al jardín, ventanales frente al verde, patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
   otherEyebrow: tri('L’autre adresse de la maison', 'The house’s other address', 'العنوان الآخر للبيت', 'La otra dirección de la casa'),
   otherCta: tri('Découvrir cette adresse', 'Discover this address', 'اكتشفوا هذا العنوان', 'Descubrir esta dirección'),
   featuredNoteIdrissia: tri(
     'Les quatre appartements, dans l’ordre de la maison : la terrasse signature, le grand deux-chambres, le plus commenté, puis le coin bureau.',
     'All four apartments, in the house’s order: the signature terrace, the generous two-bedroom, the most reviewed, then the work corner.',
-    'الشقق الأربع، بترتيب البيت: التراس البصمة، ثم الشقة الواسعة بغرفتين، ثم الأكثر تقييمًا، ثم ركن العمل.',
-   'Los cuatro apartamentos, en el orden de la casa: la terraza firma, el amplio apartamento de dos dormitorios, el más valorado y luego el rincón de trabajo.',),
+    'الشقق الأربع، بترتيب البيت: التراس البصمة، ثم الشقة الواسعة بغرفتين، ثم الأكثر تعليقًا، ثم ركن العمل.',
+   'Los cuatro apartamentos, en el orden de la casa: la terraza firma, el amplio apartamento de dos dormitorios, el más comentado y luego el rincón de trabajo.',),
   featuredNoteBendiban: tri(
     'En tête, le grand appartement familial et le patio jaune ; la suite de la collection suit, de la lumière aux balcons jardin.',
     'First, the large family apartment and the yellow patio; the rest of the collection follows, from light to garden balconies.',
@@ -237,10 +237,10 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     name: localizeUnitName(lang, toUnitCard(u).name),
     ratings: [
       ...(u.booking_rating != null
-        ? [{ source: 'Booking.com', score: `${scoreLabel(lang, String(u.booking_rating).replace('.', ','))}/10`, count: u.booking_reviews }]
+        ? [{ source: 'Booking.com', score: `${ratingScoreLabel(lang, u.booking_rating, 'booking')}/10`, count: u.booking_reviews }]
         : []),
       ...(u.airbnb_rating != null
-        ? [{ source: 'Airbnb', score: `${scoreLabel(lang, String(u.airbnb_rating).replace('.', ','))}★`, count: u.airbnb_reviews }]
+        ? [{ source: 'Airbnb', score: `${ratingScoreLabel(lang, u.airbnb_rating, 'airbnb')}★`, count: u.airbnb_reviews }]
         : []),
     ],
   }));

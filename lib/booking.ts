@@ -10,7 +10,7 @@ import { insertIntent, providerStatus, type PaymentIntentRow } from './payment-i
 import { issueReceiptForPayment } from './receipts';
 import { rateLimit } from './ratelimit';
 import { guestLang, guestNotification } from './i18n/notifications';
-import type { Lang } from './i18n/index';
+import { guestUnitName, type Lang } from './i18n/index';
 
 // ---- date helpers (stay dates are YYYY-MM-DD, checkout exclusive) ----
 /** Strict calendar date: format AND real day (2027-02-31 is rejected —
@@ -169,7 +169,7 @@ export async function expirePendingReservations(db: Db = getDb(), nowIso?: strin
         body: `${r.full_name} — ${r.check_in} → ${r.check_out} : délai de confirmation dépassé, dates libérées.` });
       if (r.email) {
         const msg = guestNotification(guestLang(r.lang), 'expired', {
-          name: r.full_name, reference: r.reference, unit: r.unit_name,
+          name: r.full_name, reference: r.reference, unit: guestUnitName(guestLang(r.lang), r.unit_name),
           checkIn: r.check_in, checkOut: r.check_out });
         await notify(d, { reservationId: r.id, channel: 'email', recipient: r.email,
           event: 'pending_expired', subject: msg.subject, body: msg.body });
@@ -602,7 +602,7 @@ export async function createBookingRequest(input: BookingRequestInput) {
       body: `${input.fullName} — ${unit.name} — ${input.checkIn} → ${input.checkOut} (${quote.nights} nuits)` });
     if (input.email) {
       const lang = guestLang(input.lang);
-      const vars = { name: input.fullName, reference, unit: unit.name,
+      const vars = { name: input.fullName, reference, unit: guestUnitName(lang, unit.name),
         checkIn: input.checkIn, checkOut: input.checkOut };
       // Awaiting-payment has no template event (flag-gated path): localized
       // inline, same facts as before. Pending/confirmed use the templates.
@@ -709,7 +709,7 @@ export async function decideReservation(reference: string, decision: AdminDecisi
     if (r.email && (decision === 'approve' || decision === 'reject' || decision === 'cancel')) {
       const msg = guestNotification(guestLang(r.lang),
         decision === 'approve' ? 'confirmation' : 'rejection',
-        { name: r.full_name, reference, unit: r.unit_name,
+        { name: r.full_name, reference, unit: guestUnitName(guestLang(r.lang), r.unit_name),
           checkIn: r.check_in, checkOut: r.check_out });
       await notify(db, { reservationId: r.id, channel: 'email', recipient: r.email, event,
         subject: msg.subject, body: msg.body });

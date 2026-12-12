@@ -4,7 +4,7 @@ import { fullAddress, parseFacilities } from './server-data';
 import { CHECKIN, CHECKOUT, RATINGS, mapEmbedUrl, mapLinkUrl } from './format';
 import {
   dict, guestsLabelLang, localePath, localizeCity, localizeFacility,
-  localizeUnitDescription, localizeUnitName, priceLabelLang, scoreLabel, tpl, type Lang,
+  localizeUnitDescription, localizeUnitName, priceLabelLang, ratingScoreLabel, scoreLabel, tpl, type Lang,
 } from '@/lib/i18n';
 import TrackLink from './TrackLink';
 import FaqItem from './FaqItem';
@@ -63,21 +63,23 @@ export function UnitChapter({
   const name = localizeUnitName(lang, unit.name);
   const p = (path: string) => localePath(lang, path);
   return (
-    <Reveal variant={index % 2 === 1 ? 'right' : 'left'}>
+    <Reveal variant="up">
       <article className={`chapter ${index % 2 === 1 ? 'flip' : ''}`} style={unitEditorial(unit.slug) ? ({ '--unit-accent': unitEditorial(unit.slug)!.accent } as React.CSSProperties) : undefined}>
+        <Reveal variant="image" className="r26-chapter-media-reveal">
         <a className="chapter-media" href={p(`/appartements/${unit.slug}`)} aria-label={tpl(t.sections.discoverAria, { name })}>
-          {photo && <LuxImage src={photo} alt={`${name} — ${unit.property_name}, ${t.common.tangier}`} sizes="220px" />}
+          {photo && <LuxImage src={photo} alt={`${name} — ${unit.property_name}, ${t.common.tangier}`} sizes="(max-width:860px) 100vw, 720px" />}
           {(unit.booking_rating != null || unit.airbnb_rating != null) && (
             <span className="chapter-rating">
               {unit.booking_rating != null && (
-                <span><b dir="ltr">{scoreLabel(lang, String(unit.booking_rating).replace('.', ','))}/10</b> Booking.com</span>
+                <span><b dir="ltr">{ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10</b> Booking.com{unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}</span>
               )}
               {unit.airbnb_rating != null && (
-                <span><b dir="ltr">{scoreLabel(lang, String(unit.airbnb_rating).replace('.', ','))}★</b> Airbnb</span>
+                <span><b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}</span>
               )}
             </span>
           )}
         </a>
+        </Reveal>
         <div>
           <span className="num">— {String(index + 1).padStart(2, '0')} · {unit.property_name}</span>
           <h3>{name}</h3>
@@ -130,9 +132,9 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
             : ''}
           {unit.size_m2 != null && !disputed.includes('surface') ? ` · ${unit.size_m2} m²` : ''}
           {unit.booking_rating != null
-            ? ` · ${scoreLabel(lang, String(unit.booking_rating).replace('.', ','))}/10 Booking.com`
+            ? ` · ${ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10 Booking.com${unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}`
             : unit.airbnb_rating != null
-              ? ` · ${scoreLabel(lang, String(unit.airbnb_rating).replace('.', ','))}★ Airbnb`
+              ? ` · ${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}`
               : ''}
         </span>
       </span>
@@ -182,6 +184,7 @@ export function FacilitiesGrid({ properties, lang = 'fr' }: { properties: Proper
   // Keep property attribution: an Idrissia-only facility must never read
   // as house-wide (second audit C3).
   const facilities = Array.from(new Set(properties.flatMap((p) => parseFacilities(p.facilities))))
+    .filter((f) => !/sécurité|securite|surprise/i.test(f))
     .map((f) => ({
       name: f,
       owners: properties.filter((p) => parseFacilities(p.facilities).includes(f)),
@@ -222,9 +225,9 @@ export function RatingsGrid({ lang = 'fr' }: { lang?: Lang }) {
             <span className="src">{r.source}</span>
             <span className="score">{scoreLabel(lang, r.score)}<small> {r.scale}</small></span>
             <span className="rating-rule" aria-hidden="true" />
-            <p>{t.ratings.notes[i]} ({tpl(t.ratings.count, { n: r.count.replace(/\D/g, '') })})</p>
+            <p>{t.ratings.notes[r.noteKey]} ({tpl(t.ratings.count, { n: r.count.replace(/\D/g, '') })})</p>
             {'unit' in r && r.unit && <p className="rating-unit">{r.unit}</p>}
-            {r.checked && <p className="rating-date">{lux(lang, 'heroProofDate')}</p>}
+            {r.checked && <p className="rating-date">{lux(lang, 'ratingCheckedShort')}</p>}
           </div>
         </Reveal>
       ))}

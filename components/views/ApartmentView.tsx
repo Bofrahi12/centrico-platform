@@ -35,7 +35,7 @@ import {
   orderUnitPhotos, roomCaption, unitEditorial, unitVariant, type RoomKey,
 } from '@/lib/editorial';
 import {
-  bookingWhatsappMessageLang, dict, localePath, localizeCity, localizeFacility, scoreLabel,
+  bookingWhatsappMessageLang, dict, localePath, localizeCity, localizeFacility, ratingScoreLabel, scoreLabel,
   localizeUnitDescription, localizeUnitName, pageMetadata, priceLabelLang, tpl, type Lang,
 } from '@/lib/i18n';
 
@@ -373,12 +373,12 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               <div className="unit-badges v3-rating-pills">
                 {unit.booking_rating != null && (
                   <span className="unit-badge on-dark v3-rating-pill">
-                    <b dir="ltr">{scoreLabel(lang, String(unit.booking_rating).replace('.', ','))}/10</b> Booking.com
+                    <b dir="ltr">{ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10</b> Booking.com{unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}
                   </span>
                 )}
                 {unit.airbnb_rating != null && (
                   <span className="unit-badge on-dark v3-rating-pill">
-                    <b dir="ltr">{scoreLabel(lang, String(unit.airbnb_rating).replace('.', ','))}★</b> Airbnb
+                    <b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}
                   </span>
                 )}
               </div>
@@ -509,10 +509,10 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                       <div className="unit-rating-card v3-rating-card mx-io">
                         <span className="src">Booking.com</span>
                         <span className="score" dir="ltr">
-                          {scoreLabel(lang, String(unit.booking_rating).replace('.', ','))}<small>/10</small>
+                          {ratingScoreLabel(lang, unit.booking_rating, 'booking')}<small>/10</small>
                         </span>
                         <p>{tpl(unit.booking_reviews ? t.unit.ratingBooking : t.unit.ratingBookingNoCount, {
-                          score: scoreLabel(lang, String(unit.booking_rating).replace('.', ',')),
+                          score: ratingScoreLabel(lang, unit.booking_rating, 'booking'),
                           count: unit.booking_reviews ?? '',
                         })}</p>
                       </div>
@@ -521,10 +521,10 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                       <div className="unit-rating-card v3-rating-card mx-io">
                         <span className="src">Airbnb</span>
                         <span className="score" dir="ltr">
-                          {scoreLabel(lang, String(unit.airbnb_rating).replace('.', ','))}<small>★</small>
+                          {ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}<small>★</small>
                         </span>
                         <p>{tpl(t.unit.ratingAirbnb, {
-                          score: scoreLabel(lang, String(unit.airbnb_rating).replace('.', ',')),
+                          score: ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb'),
                           count: unit.airbnb_reviews ?? '',
                         })}</p>
                       </div>
@@ -570,9 +570,9 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               initialCheckIn={addDaysIso(todayCasablanca(), 7)}
               initialCheckOut={addDaysIso(todayCasablanca(), 9)}
               ratingText={unit.booking_rating != null
-                ? `${scoreLabel(lang, String(unit.booking_rating).replace('.', ','))}/10 Booking.com`
+                ? `${ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10 Booking.com${unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}`
                 : unit.airbnb_rating != null
-                  ? `${scoreLabel(lang, String(unit.airbnb_rating).replace('.', ','))}★ Airbnb`
+                  ? `${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}`
                   : undefined}
             />
           </div>

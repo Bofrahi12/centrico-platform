@@ -63,7 +63,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Les appartements signature',
-        unitsLead: 'Photos réelles et capacités vérifiées. Tarifs indicatifs selon les dates, prix définitif confirmé par l’administration.',
+        unitsLead: 'Photos réelles et capacités indiquées, confirmées lors de la demande. Tarifs indicatifs selon les dates, prix définitif confirmé par l’administration.',
         faqs: [
           { q: 'Quel est l’appartement le plus luxueux de la collection ?', a: 'Centrico 4, à Idrissia, est notre signature : longue terrasse au cinquième étage, séjour au plafond de bois, deux chambres pour cinq voyageurs. À Bendiban, Centrico 17 (65 m²) est le grand format de la maison.' },
           { q: 'Les notes affichées sont-elles vérifiables ?', a: 'Oui. Chaque note vient de l’annonce Booking.com ou Airbnb de l’appartement concerné, relevée le 11/12/2026, avec son nombre d’avis. Nous ne publions ni note de la maison, ni témoignage inventé.' },
@@ -96,7 +96,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'The signature apartments',
-        unitsLead: 'Real photos and verified capacities. Indicative rates depending on dates, final price confirmed by our team.',
+        unitsLead: 'Real photos and stated capacities, confirmed when you enquire. Indicative rates depending on dates, final price confirmed by our team.',
         faqs: [
           { q: 'Which is the most luxurious apartment in the collection?', a: 'Centrico 4 in Idrissia is our signature: a long fifth-floor terrace, a wood-ceilinged living room, two bedrooms for five guests. In Bendiban, Centrico 17 (65 m²) is the house’s large format.' },
           { q: 'Can the ratings shown be verified?', a: 'Yes. Each rating comes from that apartment’s Booking.com or Airbnb listing, checked on 11 Dec 2026, with its review count. We publish no house rating and no invented testimonial.' },
@@ -129,7 +129,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'شقق البصمة',
-        unitsLead: 'صور حقيقية وطاقة استيعابية مؤكدة. أسعار إرشادية حسب التواريخ، والثمن النهائي تؤكده الإدارة.',
+        unitsLead: 'صور حقيقية وطاقة استيعابية مذكورة، تُؤكد عند الطلب. أسعار إرشادية حسب التواريخ، والثمن النهائي تؤكده الإدارة.',
         faqs: [
           { q: 'ما هي أفخم شقة في المجموعة؟', a: 'سنتريكو 4 في الإدريسية هي بصمتنا: تراس طويل في الطابق الخامس، صالون بسقف خشبي، غرفتا نوم لخمسة ضيوف. وفي بندبان، سنتريكو 17 (65 مترًا مربعًا) هي الصيغة الكبيرة للبيت.' },
           { q: 'هل يمكن التحقق من التقييمات المعروضة؟', a: 'نعم. كل تقييم يأتي من إعلان الشقة المعنية على Booking.com أو Airbnb، تم التحقق منه في 11/12/2026، مع عدد آرائه. لا ننشر أي تقييم للبيت ولا أي شهادة مخترعة.' },
@@ -162,7 +162,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Los apartamentos firma',
-        unitsLead: 'Fotos reales y capacidades verificadas. Tarifas orientativas según las fechas, precio definitivo confirmado por la administración.',
+        unitsLead: 'Fotos reales y capacidades indicadas, confirmadas al solicitar. Tarifas orientativas según las fechas, precio definitivo confirmado por la administración.',
         faqs: [
           { q: '¿Cuál es el apartamento más lujoso de la colección?', a: 'Centrico 4, en Idrissia, es nuestra firma: larga terraza en la quinta planta, salón con techo de madera, dos dormitorios para cinco huéspedes. En Bendiban, Centrico 17 (65 m²) es el formato grande de la casa.' },
           { q: '¿Se pueden verificar las valoraciones mostradas?', a: 'Sí. Cada valoración procede del anuncio de Booking.com o Airbnb del apartamento correspondiente, consultado el 11/12/2026, con su número de opiniones. No publicamos ninguna nota de la casa ni testimonios inventados.' },
@@ -191,7 +191,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'Idrissia, l’adresse des familles',
-            p: 'CENTRICO 1, avenue Tarik Ibn Ziad, réunit quatre grands deux-chambres de 70 m² pour cinq voyageurs chacun. Centrico 1 combine chambre double et chambre aux lits jumeaux — la configuration que les familles demandent le plus. Centrico 2 ajoute un coin bureau pour les parents qui travaillent, Centrico 3 est le plus commenté de la collection sur Airbnb, et Centrico 4 ouvre sa longue terrasse au cinquième étage. Les étages élevés se rejoignent par les escaliers, sans ascenseur signalé : dites-le-nous si c’est un point important.',
+            p: 'CENTRICO 1, avenue Tarik Ibn Ziad, réunit quatre grands deux-chambres pour cinq voyageurs chacun (surface de Centrico 2 à confirmer). Centrico 1 combine chambre double et chambre aux lits jumeaux — la configuration que les familles demandent le plus. Centrico 2 ajoute un coin bureau pour les parents qui travaillent, Centrico 3 est le plus commenté de la collection sur Airbnb, et Centrico 4 ouvre sa longue terrasse au cinquième étage. Les étages élevés se rejoignent par les escaliers, sans ascenseur signalé : dites-le-nous si c’est un point important.',
           },
           {
             h: 'Bendiban, le grand format familial',
@@ -203,7 +203,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Nos deux-chambres familiaux',
-        unitsLead: 'Cinq appartements, cinq voyageurs chacun. Capacités vérifiées, photos réelles, tarifs indicatifs selon les dates.',
+        unitsLead: 'Cinq appartements, cinq voyageurs chacun. Capacités indiquées (confirmées lors de la demande), photos réelles, tarifs indicatifs selon les dates.',
         faqs: [
           { q: 'Combien de voyageurs accueillent les appartements familiaux ?', a: 'Jusqu’à cinq voyageurs chacun, avec deux chambres séparées. La capacité exacte est vérifiée par notre administration lors de la confirmation.' },
           { q: 'Y a-t-il des lits jumeaux pour les enfants ?', a: 'Centrico 1 et Centrico 17 disposent d’une chambre aux lits jumeaux, visible sur leurs photos réelles. Pour les autres appartements, demandez-nous la configuration exacte sur WhatsApp avant de réserver.' },
@@ -224,7 +224,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'Idrissia, the family address',
-            p: 'CENTRICO 1, Avenue Tarik Ibn Ziad, brings together four generous 70 m² two-bedrooms for five guests each. Centrico 1 combines a double room with a twin bedroom — the layout families ask for most. Centrico 2 adds a work corner for working parents, Centrico 3 is the most reviewed of the collection on Airbnb, and Centrico 4 opens its long fifth-floor terrace. Upper floors are reached by stairs, with no lift reported: tell us if that matters to you.',
+            p: 'CENTRICO 1, Avenue Tarik Ibn Ziad, brings together four generous two-bedrooms for five guests each (Centrico 2 surface to be confirmed). Centrico 1 combines a double room with a twin bedroom — the layout families ask for most. Centrico 2 adds a work corner for working parents, Centrico 3 is the most reviewed of the collection on Airbnb, and Centrico 4 opens its long fifth-floor terrace. Upper floors are reached by stairs, with no lift reported: tell us if that matters to you.',
           },
           {
             h: 'Bendiban, the family large format',
@@ -236,7 +236,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Our family two-bedrooms',
-        unitsLead: 'Five apartments, five guests each. Verified capacities, real photos, indicative rates depending on dates.',
+        unitsLead: 'Five apartments, five guests each. Stated capacities (confirmed when you enquire), real photos, indicative rates depending on dates.',
         faqs: [
           { q: 'How many guests do the family apartments host?', a: 'Up to five guests each, with two separate bedrooms. Exact capacity is checked by our team when confirming.' },
           { q: 'Are there twin beds for children?', a: 'Centrico 1 and Centrico 17 have a twin bedroom, shown in their real photos. For the other apartments, ask us for the exact layout on WhatsApp before booking.' },
@@ -257,7 +257,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'الإدريسية، عنوان العائلات',
-            p: 'تجمع سنتريكو 1، بشارع طارق بن زياد، أربع شقق واسعة بغرفتين بمساحة 70 مترًا مربعًا لخمسة ضيوف لكل منها. تجمع سنتريكو 1 بين غرفة مزدوجة وغرفة بسريرين منفصلين — التوزيع الذي تطلبه العائلات أكثر. تضيف سنتريكو 2 ركنًا للعمل للوالدين العاملين، وسنتريكو 3 هي الأكثر تقييمًا في المجموعة على Airbnb، وسنتريكو 4 تفتح تراسها الطويل في الطابق الخامس. الطوابق العلوية تُبلغ بالسلالم، دون مصعد مُعلن: أخبرونا إذا كان ذلك مهمًا لكم.',
+            p: 'تجمع سنتريكو 1، بشارع طارق بن زياد، أربع شقق واسعة بغرفتين لخمسة ضيوف لكل منها (مساحة سنتريكو 2 قيد التأكيد). تجمع سنتريكو 1 بين غرفة مزدوجة وغرفة بسريرين منفصلين — التوزيع الذي تطلبه العائلات أكثر. تضيف سنتريكو 2 ركنًا للعمل للوالدين العاملين، وسنتريكو 3 هي الأكثر تعليقًا في المجموعة على Airbnb، وسنتريكو 4 تفتح تراسها الطويل في الطابق الخامس. الطوابق العلوية تُبلغ بالسلالم، دون مصعد مُعلن: أخبرونا إذا كان ذلك مهمًا لكم.',
           },
           {
             h: 'بندبان، الصيغة العائلية الكبيرة',
@@ -269,7 +269,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'شققنا العائلية بغرفتين',
-        unitsLead: 'خمس شقق، خمسة ضيوف لكل منها. طاقة استيعابية مؤكدة، صور حقيقية، أسعار إرشادية حسب التواريخ.',
+        unitsLead: 'خمس شقق، خمسة ضيوف لكل منها. طاقة استيعابية مذكورة (تُؤكد عند الطلب)، صور حقيقية، أسعار إرشادية حسب التواريخ.',
         faqs: [
           { q: 'كم عدد الضيوف الذين تستقبلهم الشقق العائلية؟', a: 'ما يصل إلى خمسة ضيوف لكل منها، مع غرفتي نوم منفصلتين. تتحقق الإدارة من الطاقة الاستيعابية الدقيقة عند التأكيد.' },
           { q: 'هل توجد أسرّة منفصلة للأطفال؟', a: 'لدى سنتريكو 1 وسنتريكو 17 غرفة بسريرين منفصلين، ظاهرة في صورهما الحقيقية. لبقية الشقق، اسألونا عن التوزيع الدقيق عبر واتساب قبل الحجز.' },
@@ -290,7 +290,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'Idrissia, la dirección de las familias',
-            p: 'CENTRICO 1, avenida Tarik Ibn Ziad, reúne cuatro amplios apartamentos de dos dormitorios y 70 m² para cinco huéspedes cada uno. Centrico 1 combina dormitorio doble y dormitorio de camas gemelas — la distribución que más piden las familias. Centrico 2 añade un rincón de trabajo para los padres que trabajan, Centrico 3 es el más valorado de la colección en Airbnb y Centrico 4 abre su larga terraza en la quinta planta. A las plantas altas se llega por las escaleras, sin ascensor señalado: díganos si es importante para usted.',
+            p: 'CENTRICO 1, avenida Tarik Ibn Ziad, reúne cuatro amplios apartamentos de dos dormitorios para cinco huéspedes cada uno (superficie de Centrico 2 por confirmar). Centrico 1 combina dormitorio doble y dormitorio de camas gemelas — la distribución que más piden las familias. Centrico 2 añade un rincón de trabajo para los padres que trabajan, Centrico 3 es el más comentado de la colección en Airbnb y Centrico 4 abre su larga terraza en la quinta planta. A las plantas altas se llega por las escaleras, sin ascensor señalado: díganos si es importante para usted.',
           },
           {
             h: 'Bendiban, el formato familiar grande',
@@ -302,7 +302,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Nuestros apartamentos familiares de dos dormitorios',
-        unitsLead: 'Cinco apartamentos, cinco huéspedes cada uno. Capacidades verificadas, fotos reales, tarifas orientativas según las fechas.',
+        unitsLead: 'Cinco apartamentos, cinco huéspedes cada uno. Capacidades indicadas (confirmadas al solicitar), fotos reales, tarifas orientativas según las fechas.',
         faqs: [
           { q: '¿Cuántos huéspedes acogen los apartamentos familiares?', a: 'Hasta cinco huéspedes cada uno, con dos dormitorios separados. La capacidad exacta la verifica nuestra administración al confirmar.' },
           { q: '¿Hay camas gemelas para los niños?', a: 'Centrico 1 y Centrico 17 disponen de un dormitorio de camas gemelas, visible en sus fotos reales. Para los demás apartamentos, pregúntenos la distribución exacta por WhatsApp antes de reservar.' },

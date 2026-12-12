@@ -81,6 +81,10 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       {
         p: 'Centrico Hospitality — CENTRICO 1, Av Tarik Ibn Ziad N°64, Idrissia, Tanger · CENTRICO 2, Rue Florencia Lt 74, Bendiban, Tanger. Téléphone fixe : {fixed} · WhatsApp : {mobile}.',
       },
+      { h: '10. Mentions légales' },
+      {
+        p: 'Raison sociale et forme juridique : à confirmer par l’administration. Registre de commerce (RC) : à confirmer. Identifiant commun de l’entreprise (ICE) : à confirmer. Identifiant fiscal : à confirmer. Capital social : à confirmer. Directeur de la publication : à confirmer. Email de contact : à confirmer. Hébergeur du site : à confirmer.',
+      },
       {
         small:
           'Les informations marquées « à confirmer par l’administration » seront précisées lors de la confirmation de votre réservation ; elles ne constituent pas un engagement contractuel en l’état.',
@@ -142,6 +146,10 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       { h: '9. Contact' },
       {
         p: 'Centrico Hospitality — CENTRICO 1, Av Tarik Ibn Ziad N°64, Idrissia, Tangier · CENTRICO 2, Rue Florencia Lt 74, Bendiban, Tangier. Landline: {fixed} · WhatsApp: {mobile}.',
+      },
+      { h: '10. Legal information' },
+      {
+        p: 'Legal name and form: to be confirmed by our team. Trade register (RC): to be confirmed. Common business identifier (ICE): to be confirmed. Tax identifier: to be confirmed. Share capital: to be confirmed. Publishing director: to be confirmed. Contact email: to be confirmed. Website host: to be confirmed.',
       },
       {
         small:
@@ -205,6 +213,10 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       {
         p: 'سنتريكو للضيافة — سنتريكو 1، شارع طارق بن زياد رقم 64، الإدريسية، طنجة · سنتريكو 2، شارع فلورنسيا، القطعة 74، بندبان، طنجة. الهاتف الثابت: {fixed} · واتساب: {mobile}.',
       },
+      { h: '10. المعلومات القانونية' },
+      {
+        p: 'الاسم القانوني والشكل القانوني: قيد تأكيد فريق الإدارة. السجل التجاري (RC): قيد التأكيد. المعرف المشترك للمقاولة (ICE): قيد التأكيد. المعرف الجبائي: قيد التأكيد. رأس المال: قيد التأكيد. مدير النشر: قيد التأكيد. البريد الإلكتروني للاتصال: قيد التأكيد. مستضيف الموقع: قيد التأكيد.',
+      },
       {
         small:
           'ستُحدد المعلومات الموسومة بـ«قيد تأكيد فريق الإدارة» عند تأكيد حجزكم؛ وهي في حالتها الراهنة لا تشكل التزامًا تعاقديًا.',
@@ -266,6 +278,10 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       { h: '9. Contacto' },
       {
         p: 'Centrico Hospitality — CENTRICO 1, Av. Tarik Ibn Ziad N.º 64, Idrissia, Tánger · CENTRICO 2, calle Florencia Lt 74, Bendiban, Tánger. Teléfono fijo: {fixed} · WhatsApp: {mobile}.',
+      },
+      { h: '10. Información legal' },
+      {
+        p: 'Razón social y forma jurídica: por confirmar por la administración. Registro mercantil (RC): por confirmar. Identificador común de empresa (ICE): por confirmar. Identificador fiscal: por confirmar. Capital social: por confirmar. Director de publicación: por confirmar. Email de contacto: por confirmar. Alojamiento del sitio: por confirmar.',
       },
       {
         small:

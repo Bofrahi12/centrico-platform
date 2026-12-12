@@ -101,6 +101,17 @@ async function main() {
     llms.includes('guide-idrissia-bendiban') &&
     llms.includes('Needs confirmation') && llms.includes('90060'));
 
+  // Ratings honesty (REDESIGN-2026 P0): note text is keyed to its rating,
+  // never index-coupled; a Booking score can never carry a Google note.
+  const { RATINGS } = await import('../components/format');
+  const { dict } = await import('../lib/i18n');
+  for (const lang of ['fr', 'ar', 'en', 'es'] as const) {
+    const notes = dict(lang).ratings.notes;
+    check(`ratings ${lang}: every note names its own source, none says Google`,
+      RATINGS.every((r) => notes[r.noteKey].includes(r.source)) &&
+      !Object.values(notes).some((n) => /google/i.test(n)));
+  }
+
   // Events: new funnel names allowlisted, junk rejected (temp DB)
   execSync('npx tsx scripts/seed.ts', { stdio: 'pipe', env: process.env });
   const S = await import('../lib/stats');

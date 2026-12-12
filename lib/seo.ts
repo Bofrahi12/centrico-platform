@@ -196,9 +196,9 @@ export function buildingFaqs(lang: Lang, b: BuildingFaqInput): Faq[] {
       `Which apartments are at ${b.name}?`,
       `ما هي الشقق الموجودة في ${b.name}؟`, `¿Qué apartamentos hay en ${b.name}?`),
     unitsA: tri(
-      `${b.name} compte ${b.unitNames.length} appartements meublés : ${list}. Selon l’appartement, ils accueillent jusqu’à ${b.maxGuests} voyageurs ; chaque fiche indique sa capacité vérifiée et ses photos réelles.`,
-      `${b.name} has ${b.unitNames.length} furnished apartments: ${list}. Depending on the apartment they host up to ${b.maxGuests} guests; each page shows its verified capacity and real photos.`,
-      `تضم ${b.name} ${b.unitNames.length} شقق مفروشة: ${list}. تستقبل حسب الشقة ما يصل إلى ${b.maxGuests} ضيوف؛ وتُظهر كل صفحة طاقتها الاستيعابية المؤكدة وصورها الحقيقية.`, `${b.name} cuenta con ${b.unitNames.length} apartamentos amueblados: ${list}. Según el apartamento, acogen hasta ${b.maxGuests} huéspedes; cada ficha indica su capacidad verificada y sus fotos reales.`),
+      `${b.name} compte ${b.unitNames.length} appartements meublés : ${list}. Selon l’appartement, ils accueillent jusqu’à ${b.maxGuests} voyageurs ; chaque fiche indique sa capacité (confirmée lors de la demande) et ses photos réelles.`,
+      `${b.name} has ${b.unitNames.length} furnished apartments: ${list}. Depending on the apartment they host up to ${b.maxGuests} guests; each page shows its capacity (confirmed when you enquire) and real photos.`,
+      `تضم ${b.name} ${b.unitNames.length} شقق مفروشة: ${list}. تستقبل حسب الشقة ما يصل إلى ${b.maxGuests} ضيوف؛ وتُظهر كل صفحة طاقتها الاستيعابية (تُؤكد عند الطلب) وصورها الحقيقية.`, `${b.name} cuenta con ${b.unitNames.length} apartamentos amueblados: ${list}. Según el apartamento, acogen hasta ${b.maxGuests} huéspedes; cada ficha indica su capacidad (confirmada al solicitar) y sus fotos reales.`),
     diffQ: tri(`Quelle différence entre ${b.name} (${b.district}) et ${b.otherName} (${b.otherDistrict}) ?`,
       `What is the difference between ${b.name} (${b.district}) and ${b.otherName} (${b.otherDistrict})?`,
       `ما الفرق بين ${b.name} (${b.district}) و${b.otherName} (${b.otherDistrict})؟`, `¿Qué diferencia hay entre ${b.name} (${b.district}) y ${b.otherName} (${b.otherDistrict})?`),
