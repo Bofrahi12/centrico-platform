@@ -35,47 +35,47 @@ import {
 
 /* ---------------------------------------------------- local V3 strings */
 type Tri = Record<Lang, string>;
-const tri = (fr: string, en: string, ar: string): Tri => ({ fr, en, ar });
+const tri = (fr: string, en: string, ar: string, es: string): Tri => ({ fr, en, ar, es });
 
 const V3 = {
-  proofEyebrow: tri('Preuve, adresse par adresse', 'Proof, address by address', 'الدليل، عنوانًا بعنوان'),
-  proofTitleA: tri('Ce que les voyageurs ont noté', 'What guests rated', 'ما قيّمه الضيوف'),
-  proofTitleB: tri('à cette adresse', 'at this address', 'في هذا العنوان'),
+  proofEyebrow: tri('Preuve, adresse par adresse', 'Proof, address by address', 'الدليل، عنوانًا بعنوان', 'Prueba, dirección por dirección'),
+  proofTitleA: tri('Ce que les voyageurs ont noté', 'What guests rated', 'ما قيّمه الضيوف', 'Lo que valoraron los huéspedes'),
+  proofTitleB: tri('à cette adresse', 'at this address', 'في هذا العنوان', 'en esta dirección'),
   proofLead: tri(
     'Notes Booking.com et Airbnb relevées le 11/12/2026, appartement par appartement — uniquement ceux de cette adresse. Aucune note n’est inventée ni empruntée à l’autre adresse.',
     'Booking.com and Airbnb ratings checked on 11 Dec 2026, apartment by apartment — only those at this address. No rating is invented or borrowed from the other address.',
     'تقييمات Booking.com وAirbnb تم التحقق منها في 11/12/2026، شقة بشقة — شقق هذا العنوان فقط. لا تقييم مخترعًا ولا مستعارًا من العنوان الآخر.',
-  ),
+   'Valoraciones de Booking.com y Airbnb consultadas el 11/12/2026, apartamento por apartamento — solo los de esta dirección. Ninguna nota es inventada ni tomada de la otra dirección.',),
   proofNoRating: tri(
     'Aucune note publique confirmée à ce jour — nous préférons le dire plutôt que d’emprunter celle d’un autre appartement.',
     'No confirmed public rating to date — we would rather say so than borrow another apartment’s.',
     'لا يوجد تقييم منشور مؤكد حتى الآن — نفضّل قول ذلك على استعارة تقييم شقة أخرى.',
-  ),
-  proofReviews: tri('{n} avis', '{n} reviews', '{n} تقييمًا'),
-  proofNoCount: tri('nombre d’avis non publié', 'review count not published', 'عدد التقييمات غير منشور'),
-  practicalsEyebrow: tri('À savoir avant de choisir', 'Before you choose', 'قبل أن تختاروا'),
+   'Ninguna valoración pública confirmada hasta hoy — preferimos decirlo antes que tomar la de otro apartamento.',),
+  proofReviews: tri('{n} avis', '{n} reviews', '{n} تقييمًا', '{n} opiniones'),
+  proofNoCount: tri('nombre d’avis non publié', 'review count not published', 'عدد التقييمات غير منشور', 'número de opiniones no publicado'),
+  practicalsEyebrow: tri('À savoir avant de choisir', 'Before you choose', 'قبل أن تختاروا', 'Antes de elegir'),
   idrissiaPractical: tri(
     'Quatre grands appartements, deux chambres, cinq voyageurs. Les étages élevés (4e et 5e) se rejoignent par les escaliers, sans ascenseur signalé — dites-le-nous si c’est un point important pour vous.',
     'Four generous apartments, two bedrooms, five guests. The upper floors (4th and 5th) are reached by stairs, with no lift reported — tell us if that matters to you.',
     'أربع شقق واسعة، غرفتا نوم، خمسة ضيوف. الطابقان العلويان (الرابع والخامس) يُبلغان بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا لكم.',
-  ),
+   'Cuatro amplios apartamentos, dos dormitorios, cinco huéspedes. A las plantas altas (4.ª y 5.ª) se llega por las escaleras, sin ascensor señalado — díganos si es importante para usted.',),
   bendibanPractical: tri(
     'Des pieds-à-terre d’une chambre pour trois voyageurs, et un grand deux-chambres de 65 m² pour cinq. Balcons face au jardin, baies vitrées face au vert, patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
     'One-bedroom pieds-à-terre for three guests, and one large 65 m² two-bedroom for five. Garden balconies, picture windows facing the green, a yellow-walled patio: choose by character, not only by size.',
     'شقق صغيرة بغرفة واحدة لثلاثة ضيوف، وشقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا لخمسة. بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
-  ),
-  otherEyebrow: tri('L’autre adresse de la maison', 'The house’s other address', 'العنوان الآخر للبيت'),
-  otherCta: tri('Découvrir cette adresse', 'Discover this address', 'اكتشفوا هذا العنوان'),
+   'Refugios de un dormitorio para tres huéspedes y un amplio apartamento de dos dormitorios y 65 m² para cinco. Balcones al jardín, ventanales frente al verde, patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
+  otherEyebrow: tri('L’autre adresse de la maison', 'The house’s other address', 'العنوان الآخر للبيت', 'La otra dirección de la casa'),
+  otherCta: tri('Découvrir cette adresse', 'Discover this address', 'اكتشفوا هذا العنوان', 'Descubrir esta dirección'),
   featuredNoteIdrissia: tri(
     'Les quatre appartements, dans l’ordre de la maison : la terrasse signature, le grand deux-chambres, le plus commenté, puis le coin bureau.',
     'All four apartments, in the house’s order: the signature terrace, the generous two-bedroom, the most reviewed, then the work corner.',
     'الشقق الأربع، بترتيب البيت: التراس البصمة، ثم الشقة الواسعة بغرفتين، ثم الأكثر تقييمًا، ثم ركن العمل.',
-  ),
+   'Los cuatro apartamentos, en el orden de la casa: la terraza firma, el amplio apartamento de dos dormitorios, el más valorado y luego el rincón de trabajo.',),
   featuredNoteBendiban: tri(
     'En tête, le grand appartement familial et le patio jaune ; la suite de la collection suit, de la lumière aux balcons jardin.',
     'First, the large family apartment and the yellow patio; the rest of the collection follows, from light to garden balconies.',
     'في المقدمة، الشقة العائلية الكبيرة والفناء الأصفر؛ ثم بقية المجموعة، من الضوء إلى بالكونات الحديقة.',
-  ),
+   'En primer lugar, el gran apartamento familiar y el patio amarillo; el resto de la colección sigue, de la luz a los balcones al jardín.',),
 };
 
 /* ------------------------------------------- per-building art direction
@@ -163,12 +163,16 @@ export async function propertyMetadata(lang: Lang, slug: string): Promise<Metada
     ? `${prop.name} — شقة مفروشة في ${district}، طنجة | CENTRICO`
     : lang === 'en'
       ? `${prop.name} — Furnished apartment in ${district}, Tangier | CENTRICO`
-      : `${prop.name} — Appartement meublé à ${district}, Tanger | CENTRICO`;
+      : lang === 'es'
+        ? `${prop.name} — Apartamento amueblado en ${district}, Tánger | CENTRICO`
+        : `${prop.name} — Appartement meublé à ${district}, Tanger | CENTRICO`;
   const seoDescription = lang === 'ar'
     ? `${units.length} شقق مفروشة في ${district} بطنجة (${prop.address})، حتى ${maxGuests} ضيوف. تحققوا من التوفر واطلبوا مباشرة — الدفع عند الوصول.`
     : lang === 'en'
       ? `${units.length} furnished apartments in ${district}, Tangier (${prop.address}), up to ${maxGuests} guests. Check dates and book direct — payment on arrival.`
-      : `${units.length} appartements meublés à ${district}, Tanger (${prop.address}), jusqu’à ${maxGuests} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`;
+      : lang === 'es'
+        ? `${units.length} apartamentos amueblados en ${district}, Tánger (${prop.address}), hasta ${maxGuests} huéspedes. Compruebe sus fechas y reserve directamente — pago a la llegada.`
+        : `${units.length} appartements meublés à ${district}, Tanger (${prop.address}), jusqu’à ${maxGuests} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`;
   return pageMetadata({
     lang,
     path: `/proprietes/${prop.slug}`,
@@ -330,7 +334,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
             </p>
             <div className="hero-ctas">
               <a className="btn light" href="#disponibilites">{t.common.checkAvailability}</a>
-              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'property_hero', property: slug }} className="btn wa">
+              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'property_hero', property: slug, lang }} className="btn wa">
                 <WhatsAppIcon size={18} /> WhatsApp
               </TrackLink>
             </div>
@@ -476,10 +480,10 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
               <p className="eyebrow">{t.home.faqEyebrow}</p>
               <h2>{property.name} — <em>{ed?.district[lang] ?? city}</em></h2>
             </div>
-            <FaqList faqs={faqs} />
+            <FaqList faqs={faqs} lang={lang} location={`building_${slug}`} />
             <p className="small" style={{ marginTop: 18 }}>
               <a href={p('/guide-idrissia-bendiban')}>
-                {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : 'Idrissia ou Bendiban ? Choisir son appartement'}
+                {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : lang === 'es' ? '¿Idrissia o Bendiban? Qué apartamento elegir' : 'Idrissia ou Bendiban ? Choisir son appartement'}
               </a>
             </p>
           </div>
@@ -535,7 +539,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
             </div>
             <div className="cta-row">
               <a className="btn" href="#disponibilites">{t.common.checkAvailability}</a>
-              <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'property_bottom' }} className="btn ghost">
+              <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'property_bottom', lang }} className="btn ghost">
                 <span dir="ltr">{PHONE_FIXED_DISPLAY}</span>
               </TrackLink>
             </div>

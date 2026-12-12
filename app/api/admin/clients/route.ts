@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
 import { audit } from '@/lib/db';
 import { listClients, upsertProfile } from '@/lib/crm';
 import { isDate } from '@/lib/booking';
 
 /** CRM: clients aggregated from real bookings by normalized phone. */
 export async function GET() {
-  try { await requireAdmin(); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
+  try { await requirePermission('clients:read'); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const clients = await listClients();
   return NextResponse.json({
     clients,
@@ -24,16 +24,18 @@ const Body = z.object({
   phoneNorm: z.string().regex(/^\d{9,15}$/),
   displayName: z.string().max(120).optional(),
   email: z.string().email().max(160).optional().or(z.literal('')),
-  language: z.enum(['fr', 'ar', 'en', '']).optional(),
+  language: z.enum(['fr', 'ar', 'en', 'es', '']).optional(),
   preferences: z.string().max(1000).optional(),
   internalNotes: z.string().max(4000).optional(),
   tags: z.string().max(200).optional(),
   followUpAt: z.string().nullable().optional(),
   followUpNote: z.string().max(500).optional(),
+  marketingConsent: z.boolean().optional(),
+  marketingConsentSource: z.string().max(60).optional(),
 }).strict();
 
 export async function PATCH(req: Request) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('clients:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: 'Formulaire invalide' }, { status: 400 });

@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
 import { getDb, audit } from '@/lib/db';
 const Body = z.object({ name: z.string().min(2).max(120).optional(), address: z.string().max(300).optional(),
   postalCode: z.string().max(12).nullable().optional(), description: z.string().max(4000).optional(),
   facilities: z.array(z.string().max(120)).max(30).optional(), photo: z.string().max(500).optional(),
   status: z.enum(['active', 'inactive']).optional(), verified: z.boolean().optional() }).strict();
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('units:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const { id } = await params;
   const p = Body.safeParse(await req.json().catch(() => null));

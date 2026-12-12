@@ -39,6 +39,12 @@ const V3 = {
     surprisesWhatsapp: 'مفاجأة عبر واتساب',
     occasionAria: 'هيئوا مفاجأة: {occasion}',
   },
+  es: {
+    heroKicker: 'THE ART OF STAYING',
+    heroSurpriseCta: 'Preparar una sorpresa',
+    surprisesWhatsapp: 'Sorpresa por WhatsApp',
+    occasionAria: 'Preparar una sorpresa: {occasion}',
+  },
 } as const;
 
 /** Stable ?occasion= slugs, aligned with dict surprisesChips order. */
@@ -108,7 +114,7 @@ export default async function ContactView({ lang }: { lang: Lang }) {
             <p className="lead v3-contact-hero-lead">{t.contact.lead}</p>
             <p className="v3-contact-hero-kicker" dir="ltr">{v3.heroKicker}</p>
             <div className="v3-contact-hero-ctas">
-              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'contact_hero' }} className="btn wa v3-contact-hero-wa">
+              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'contact_hero', lang }} className="btn wa v3-contact-hero-wa">
                 <WhatsAppIcon size={18} /> {t.contact.whatsappDirect}
               </TrackLink>
               <a
@@ -129,19 +135,19 @@ export default async function ContactView({ lang }: { lang: Lang }) {
             <div className="contact-lines v3-contact-lines">
               <div className="contact-line v3-contact-line">
                 <span>WhatsApp</span>
-                <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'contact_page' }}>
+                <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'contact_page', lang }}>
                   <b dir="ltr">{PHONE_MOBILE_DISPLAY}</b>
                 </TrackLink>
               </div>
               <div className="contact-line v3-contact-line">
                 <span>{t.contact.fixedLine}</span>
-                <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'contact_page' }}>
+                <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'contact_page', lang }}>
                   <b dir="ltr">{PHONE_FIXED_DISPLAY}</b>
                 </TrackLink>
               </div>
               <div className="contact-line v3-contact-line">
                 <span>{t.contact.mobileLine}</span>
-                <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'contact_page' }}>
+                <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'contact_page', lang }}>
                   <b dir="ltr">{PHONE_MOBILE_DISPLAY}</b>
                 </TrackLink>
               </div>
@@ -159,7 +165,7 @@ export default async function ContactView({ lang }: { lang: Lang }) {
               </div>
             </div>
             <div className="v3-contact-ctas" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 28 }}>
-              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'contact_cta' }} className="btn wa">
+              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'contact_cta', lang }} className="btn wa">
                 <WhatsAppIcon size={18} /> {t.contact.whatsappDirect}
               </TrackLink>
               <a className="btn ghost" href={`${localePath(lang, '/')}#disponibilites`}>{t.common.checkAvailability}</a>
@@ -212,7 +218,7 @@ export default async function ContactView({ lang }: { lang: Lang }) {
                   <TrackLink
                     href={waSurprises}
                     event="whatsapp_click"
-                    eventParams={{ location: 'contact_surprises' }}
+                    eventParams={{ location: 'contact_surprises', lang }}
                     className="btn wa v3-surprises-wa"
                   >
                     <WhatsAppIcon size={18} /> {v3.surprisesWhatsapp}

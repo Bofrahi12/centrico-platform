@@ -27,6 +27,8 @@ export interface CrmClient {
     display_name: string; email: string; language: string;
     preferences: string; internal_notes: string; tags: string;
     follow_up_at: string | null; follow_up_note: string;
+    marketing_consent: number; marketing_consent_at: string | null;
+    marketing_consent_source: string;
   } | null;
   history: {
     reference: string; unit_name: string; check_in: string; check_out: string;
@@ -79,6 +81,9 @@ export async function listClients(db: Db = getDb(), today?: string): Promise<Crm
           display_name: p.display_name, email: p.email, language: p.language,
           preferences: p.preferences, internal_notes: p.internal_notes, tags: p.tags,
           follow_up_at: p.follow_up_at, follow_up_note: p.follow_up_note,
+          marketing_consent: Number(p.marketing_consent ?? 0),
+          marketing_consent_at: p.marketing_consent_at ?? null,
+          marketing_consent_source: p.marketing_consent_source ?? '',
         } : null,
         history: [], communications: [],
       };
@@ -130,6 +135,8 @@ export interface CrmProfileInput {
   displayName?: string; email?: string; language?: string;
   preferences?: string; internalNotes?: string; tags?: string;
   followUpAt?: string | null; followUpNote?: string;
+  /** Explicit marketing opt-in/out recorded by admin (with source). */
+  marketingConsent?: boolean; marketingConsentSource?: string;
 }
 
 export async function upsertProfile(phoneNorm: string, input: CrmProfileInput,
@@ -145,19 +152,31 @@ export async function upsertProfile(phoneNorm: string, input: CrmProfileInput,
     tags: input.tags ?? cur?.tags ?? '',
     follow_up_at: input.followUpAt !== undefined ? input.followUpAt : (cur?.follow_up_at ?? null),
     follow_up_note: input.followUpNote ?? cur?.follow_up_note ?? '',
+    marketing_consent: input.marketingConsent !== undefined
+      ? (input.marketingConsent ? 1 : 0) : Number(cur?.marketing_consent ?? 0),
+    marketing_consent_at: input.marketingConsent !== undefined
+      ? new Date().toISOString() : (cur?.marketing_consent_at ?? null),
+    marketing_consent_source: input.marketingConsent !== undefined
+      ? (input.marketingConsentSource ?? 'admin') : (cur?.marketing_consent_source ?? ''),
   };
   await db.prepare(
     `INSERT INTO crm_profiles(phone_norm, display_name, email, language, preferences,
-       internal_notes, tags, follow_up_at, follow_up_note, updated_by, updated_at)
-     VALUES(?,?,?,?,?,?,?,?,?,?,datetime('now'))
+       internal_notes, tags, follow_up_at, follow_up_note,
+       marketing_consent, marketing_consent_at, marketing_consent_source,
+       updated_by, updated_at)
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))
      ON CONFLICT(phone_norm) DO UPDATE SET
        display_name=excluded.display_name, email=excluded.email,
        language=excluded.language, preferences=excluded.preferences,
        internal_notes=excluded.internal_notes, tags=excluded.tags,
        follow_up_at=excluded.follow_up_at, follow_up_note=excluded.follow_up_note,
+       marketing_consent=excluded.marketing_consent,
+       marketing_consent_at=excluded.marketing_consent_at,
+       marketing_consent_source=excluded.marketing_consent_source,
        updated_by=excluded.updated_by, updated_at=excluded.updated_at`)
     .run(phoneNorm, v.display_name, v.email, v.language, v.preferences,
-      v.internal_notes, v.tags, v.follow_up_at, v.follow_up_note, actor);
+      v.internal_notes, v.tags, v.follow_up_at, v.follow_up_note,
+      v.marketing_consent, v.marketing_consent_at, v.marketing_consent_source, actor);
   return v;
 }
 

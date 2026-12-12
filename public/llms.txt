@@ -9,13 +9,15 @@
 > Units: Idrissia 1, 2, 3, 4 (two bedrooms, up to 5 guests each) —
 > Bendiban 5, 9, 12, 14, 15, 16 (mostly one bedroom, up to 3 guests)
 > and 17 (two bedrooms, 65 m², up to 5 guests).
-> Site languages: French (default), Arabic (/ar), English (/en).
+> Site languages: French (default), Arabic (/ar), English (/en),
+> Spanish (/es).
 > Note: the staging host is noindex until centrico.ma launches;
 > canonical URLs below are the launch URLs.
 
 ## Key pages
 - Home / collection: https://centrico.ma/
 - Arabic: https://centrico.ma/ar — English: https://centrico.ma/en
+- Spanish: https://centrico.ma/es
 - Buildings: https://centrico.ma/proprietes/centrico-1 ,
   https://centrico.ma/proprietes/centrico-2
 - Apartments: https://centrico.ma/appartements/centrico-1 … centrico-17
@@ -23,7 +25,10 @@
 - Booking request: https://centrico.ma/reservation
 - Tangier guide: https://centrico.ma/guide-tanger
 - Idrissia vs Bendiban guide: https://centrico.ma/guide-idrissia-bendiban
-- About CENTRICO: https://centrico.ma/a-propos (FR) · /ar/a-propos · /en/a-propos
+- About CENTRICO: https://centrico.ma/a-propos (FR) · /ar/a-propos · /en/a-propos · /es/a-propos
+- Segment landings (FR/AR/EN/ES, same slugs): /appartements-luxe-tanger
+  (luxury), /appartements-famille-tanger (family), /sejour-romantique-tanger
+  (romantic stay), /appartements-centre-tanger (central / districts)
 - Contact: https://centrico.ma/contact
 - Terms / cancellation / privacy: /conditions , /annulation ,
   /confidentialite

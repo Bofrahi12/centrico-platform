@@ -13,15 +13,15 @@ import {
   useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent,
 } from 'react';
 import LuxImage from './LuxImage';
-import { displayName } from './format';
+import { displayName, trackFirstPartyEvent } from './format';
 import { ROOM_LABELS, lux, roomCaption, type OrderedPhoto, type RoomKey } from '@/lib/editorial';
 import { dict, localizeUnitName, tpl, type Lang } from '@/lib/i18n';
 
 export interface GalleryPhoto { url: string; alt: string; room?: OrderedPhoto['room'] }
 
 export default function Gallery({
-  photos, name, lang = 'fr', initialIndex = 0,
-}: { photos: GalleryPhoto[]; name: string; lang?: Lang; initialIndex?: number }) {
+  photos, name, lang = 'fr', initialIndex = 0, unitSlug,
+}: { photos: GalleryPhoto[]; name: string; lang?: Lang; initialIndex?: number; unitSlug?: string }) {
   const [active, setActive] = useState(() =>
     photos.length ? Math.min(Math.max(initialIndex, 0), photos.length - 1) : 0);
   // Navigation direction for the v3 fade/scale transition classes.
@@ -76,9 +76,10 @@ export default function Gallery({
 
   const openAt = useCallback((i: number, trigger?: HTMLElement | null) => {
     returnFocusRef.current = trigger ?? (document.activeElement as HTMLElement | null);
+    trackFirstPartyEvent('gallery_open', { lang, unit: unitSlug, location: 'unit_gallery' });
     goTo(i);
     setOpen(true);
-  }, [goTo]);
+  }, [goTo, lang, unitSlug]);
 
   const close = useCallback(() => {
     setOpen(false);

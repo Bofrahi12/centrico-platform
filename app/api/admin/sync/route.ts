@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
 import { getDb, audit } from '@/lib/db';
-import { syncConflicts, syncUnitIcal, unitChannelUrls } from '@/lib/ical';
+import { syncConflicts, unitChannelUrls } from '@/lib/ical';
+import {
+  acknowledgeSyncAlert, listSyncAlerts, listSyncJobs, mappingCompleteness, runSyncJob,
+} from '@/lib/channel';
 import { ensurePhase2Schema } from '@/lib/notify';
 
+/** Synchronisation module. sync:read is manager+ only: this surface
+ *  carries iCal import URLs + export tokens (password-equivalent). */
 export async function GET() {
-  try { await requireAdmin(); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
+  try { await requirePermission('sync:read'); }
+  catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   await ensurePhase2Schema();
   const db = getDb();
   const units = await db.prepare(
@@ -41,22 +47,43 @@ export async function GET() {
     externalReservations: await db.prepare(`SELECT e.*, u.name AS unit_name FROM external_reservations e
       JOIN accommodation_units u ON u.id = e.unit_id ORDER BY e.check_in`).all(),
     channels: await db.prepare('SELECT * FROM external_channels').all(),
+    // Ultimate channel architecture: jobs/retries, alerts, mapping checklist.
+    jobs: await listSyncJobs(db),
+    alerts: await listSyncAlerts(db),
+    openAlerts: (await listSyncAlerts(db, true)).length,
+    mapping: await mappingCompleteness(db),
+    scheduledSync: {
+      endpoint: '/api/cron/sync',
+      configured: Boolean(process.env.CRON_SECRET),
+      note: process.env.CRON_SECRET
+        ? 'Sync planifiée prête : appeler POST /api/cron/sync avec l’en-tête x-cron-secret (cron Render/externe).'
+        : 'Sync planifiée non configurée : définir CRON_SECRET puis programmer POST /api/cron/sync. Déclenchement manuel toujours possible.',
+    },
   });
 }
 
 export async function POST(req: Request) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('sync:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   await ensurePhase2Schema();
   const parsed = z.object({ unitId: z.number().int().optional() }).safeParse(await req.json().catch(() => ({})));
-  const db = getDb();
-  const units = parsed.success && parsed.data.unitId
-    ? [{ id: parsed.data.unitId }]
-    : await db.prepare(`SELECT id FROM accommodation_units
-                  WHERE ical_import_url IS NOT NULL OR ical_booking_url IS NOT NULL
-                     OR ical_airbnb_url IS NOT NULL`).all() as any[];
-  const results = [];
-  for (const u of units) results.push({ unitId: u.id, ...(await syncUnitIcal(u.id)) });
-  await audit(admin.email, 'ical_sync', 'sync', '', JSON.stringify(results).slice(0, 300));
-  return NextResponse.json({ results });
+  const { job, results } = await runSyncJob({
+    unitId: parsed.success ? parsed.data.unitId : undefined,
+    trigger: 'manual', actor: admin.email,
+  });
+  await audit(admin.email, 'ical_sync', 'sync', String(job.id),
+    `${job.status} (${results.length} appartement(s))`);
+  return NextResponse.json({ job, results });
+}
+
+const PatchBody = z.object({ acknowledgeAlertId: z.number().int() });
+export async function PATCH(req: Request) {
+  let admin; try { admin = await requirePermission('sync:mutate'); }
+  catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
+  const parsed = PatchBody.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Formulaire invalide' }, { status: 400 });
+  const ok = await acknowledgeSyncAlert(parsed.data.acknowledgeAlertId, admin.email);
+  await audit(admin.email, 'sync_alert_ack', 'sync_alert',
+    String(parsed.data.acknowledgeAlertId));
+  return NextResponse.json({ ok });
 }

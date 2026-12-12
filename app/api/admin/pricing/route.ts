@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
 import { getDb, audit } from '@/lib/db';
 import { isDate } from '@/lib/booking';
 export async function GET() {
-  try { await requireAdmin(); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
+  try { await requirePermission('pricing:read'); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   return NextResponse.json({ seasonalPrices: await getDb().prepare(
     `SELECT s.*, u.name AS unit_name FROM seasonal_prices s
      JOIN accommodation_units u ON u.id = s.unit_id ORDER BY s.start_date`).all() });
@@ -15,7 +15,7 @@ const Body = z.object({ unitId: z.number().int(), label: z.string().max(120).def
   minStay: z.number().int().min(1).nullable().optional(),
   discountPercent: z.number().int().min(0).max(90).default(0) });
 export async function POST(req: Request) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('pricing:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success || p.data.endDate < p.data.startDate)
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ id: Number(r.lastInsertRowid) }, { status: 201 });
 }
 export async function DELETE(req: Request) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('pricing:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const id = new URL(req.url).searchParams.get('id');
   await getDb().prepare('DELETE FROM seasonal_prices WHERE id = ?').run(Number(id));

@@ -5,6 +5,7 @@
 import { getDb } from '@/lib/db';
 import { listUnits, type UnitRow } from '@/lib/booking';
 import { cleanDescription, displayName } from './format';
+import type { Lang } from '@/lib/i18n';
 
 export interface PropertyRow {
   id: number; slug: string; name: string; address: string; city: string;
@@ -100,6 +101,8 @@ export { listUnits };
 export type { UnitRow };
 
 /** Full postal-style address line for display + maps queries. */
-export function fullAddress(p: PropertyRow): string {
-  return `${p.name}, ${p.address}, ${p.city}${p.postal_code ? ` ${p.postal_code}` : ''}, Maroc`;
+export function fullAddress(p: PropertyRow, lang: Lang = 'fr'): string {
+  const country = lang === 'ar' ? 'المغرب' : lang === 'en' ? 'Morocco'
+    : lang === 'es' ? 'Marruecos' : 'Maroc';
+  return `${p.name}, ${p.address}, ${p.city}${p.postal_code ? ` ${p.postal_code}` : ''}, ${country}`;
 }

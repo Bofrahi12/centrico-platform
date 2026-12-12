@@ -47,12 +47,12 @@ function addDaysIso(isoDate: string, days: number): string {
 
 /* ---------------------------------------------------- local V3 strings */
 type Tri = Record<Lang, string>;
-const tri = (fr: string, en: string, ar: string): Tri => ({ fr, en, ar });
+const tri = (fr: string, en: string, ar: string, es: string): Tri => ({ fr, en, ar, es });
 
 const V3 = {
-  signatureLabel: tri('La signature', 'The signature', 'البصمة'),
-  roomsEyebrow: tri('Pièce par pièce', 'Room by room', 'غرفة بغرفة'),
-  roomsTitle: tri('La visite, en photos réelles', 'The tour, in real photos', 'الجولة، بصور حقيقية'),
+  signatureLabel: tri('La signature', 'The signature', 'البصمة', 'La firma'),
+  roomsEyebrow: tri('Pièce par pièce', 'Room by room', 'غرفة بغرفة', 'Estancia por estancia'),
+  roomsTitle: tri('La visite, en photos réelles', 'The tour, in real photos', 'الجولة، بصور حقيقية', 'La visita, en fotos reales'),
   // Room-chapter lines refer only to what the real photos show; no
   // amenity, view or surface is claimed beyond the documented copy.
   roomLine: {
@@ -60,92 +60,92 @@ const V3 = {
       'Le séjour de {name}, tel qu’il se présente sur ses photos réelles.',
       '{name}’s living room, as it appears in its real photos.',
       'صالون {name}، كما يظهر في صوره الحقيقية.',
-    ),
+     'El salón de {name}, tal como se presenta en sus fotos reales.',),
     terrace: tri(
       'Le dehors de {name} — terrasse ou balcon, photographié tel quel.',
       '{name}’s outside — terrace or balcony, photographed as it is.',
       'خارج {name} — تراس أو بالكون، مصورًا كما هو.',
-    ),
+     'El exterior de {name} — terraza o balcón, fotografiado tal cual.',),
     bedroom: tri(
       'La chambre de {name}, dans la lumière de ses photos.',
       '{name}’s bedroom, in the light of its photos.',
       'غرفة نوم {name}، في ضوء صورها.',
-    ),
+     'El dormitorio de {name}, con la luz de sus fotos.',),
     kitchen: tri(
       'La cuisine de {name}, photographiée sans mise en scène.',
       '{name}’s kitchen, photographed without staging.',
       'مطبخ {name}، مصورًا دون إخراج.',
-    ),
+     'La cocina de {name}, fotografiada sin puesta en escena.',),
     bathroom: tri(
       'La salle de bain de {name}, en photo réelle.',
       '{name}’s bathroom, in a real photo.',
       'حمام {name}، في صورة حقيقية.',
-    ),
+     'El baño de {name}, en foto real.',),
     entrance: tri(
       'L’entrée et le bâtiment de {name}, pour reconnaître les lieux à l’arrivée.',
       '{name}’s entrance and building, so you recognise the place on arrival.',
       'مدخل {name} ومبناها، لتتعرفوا على المكان عند الوصول.',
-    ),
+     'La entrada y el edificio de {name}, para reconocer el lugar a la llegada.',),
     other: tri(
       'Un espace de vie de {name}, en photo réelle.',
       'A living space of {name}, in a real photo.',
       'فضاء معيشة في {name}، في صورة حقيقية.',
-    ),
+     'Un espacio de vida de {name}, en foto real.',),
   } satisfies Record<RoomKey, Tri>,
-  datesTitle: tri('Le tarif dépend de vos dates', 'The rate depends on your dates', 'السعر يتوقف على تواريخكم'),
+  datesTitle: tri('Le tarif dépend de vos dates', 'The rate depends on your dates', 'السعر يتوقف على تواريخكم', 'La tarifa depende de sus fechas'),
   datesText: tri(
     'Aucun tarif n’est affiché pour {name} : il est confirmé par notre administration selon les dates, sans prépaiement en ligne. Envoyez-nous vos dates sur WhatsApp — le message est déjà préparé, complétez simplement l’arrivée, le départ et le nombre de voyageurs.',
     'No rate is displayed for {name}: it is confirmed by our team depending on the dates, with no online prepayment. Send us your dates on WhatsApp — the message is already prepared, just add arrival, departure and number of guests.',
     'لا يُعرض أي سعر لـ{name}: يؤكده فريق الإدارة حسب التواريخ، دون دفع مسبق عبر الإنترنت. أرسلوا لنا تواريخكم عبر واتساب — الرسالة مجهزة، أكملوا فقط الوصول والمغادرة وعدد الضيوف.',
-  ),
-  datesCta: tri('Demander le tarif sur WhatsApp', 'Ask the rate on WhatsApp', 'اطلبوا السعر عبر واتساب'),
+   'No se muestra ninguna tarifa para {name}: la confirma nuestra administración según las fechas, sin pago anticipado en línea. Envíenos sus fechas por WhatsApp — el mensaje ya está preparado, complete simplemente la llegada, la salida y el número de huéspedes.',),
+  datesCta: tri('Demander le tarif sur WhatsApp', 'Ask the rate on WhatsApp', 'اطلبوا السعر عبر واتساب', 'Pedir la tarifa por WhatsApp'),
   datesMessage: tri(
     'Bonjour CENTRICO HOSPITALITY, je souhaite connaître le tarif et la disponibilité de {name}.\n• Arrivée : \n• Départ : \n• Voyageurs : \nMerci de me confirmer le prix pour ces dates.',
     'Hello CENTRICO HOSPITALITY, I would like the rate and availability for {name}.\n• Arrival: \n• Departure: \n• Guests: \nPlease confirm the price for these dates.',
     'مرحبًا CENTRICO HOSPITALITY، أود معرفة سعر {name} وتوفرها.\n• الوصول: \n• المغادرة: \n• الضيوف: \nالمرجو تأكيد السعر لهذه التواريخ.',
-  ),
-  c2Title: tri('Pas encore de note publique — et nous le disons', 'No public rating yet — and we say so', 'لا تقييم منشورًا بعد — ونقول ذلك'),
+   'Hola CENTRICO HOSPITALITY, quiero conocer la tarifa y la disponibilidad de {name}.\n• Llegada: \n• Salida: \n• Huéspedes: \nPor favor, confírmenme el precio para estas fechas.',),
+  c2Title: tri('Pas encore de note publique — et nous le disons', 'No public rating yet — and we say so', 'لا تقييم منشورًا بعد — ونقول ذلك', 'Aún sin valoración pública — y lo decimos'),
   c2Text: tri(
     '{name} n’a pas de note Booking.com ou Airbnb confirmée à ce jour, contrairement aux autres appartements de la maison. Ce que vous voyez ici, ce sont ses photos réelles et ses détails documentés. Une question avant de réserver ? Écrivez-nous sur WhatsApp avec vos dates, nous répondons en toute transparence.',
     '{name} has no confirmed Booking.com or Airbnb rating to date, unlike the house’s other apartments. What you see here is its real photos and documented details. A question before booking? Message us on WhatsApp with your dates; we will answer transparently.',
     'ليس لدى {name} تقييم مؤكد على Booking.com أو Airbnb حتى الآن، على عكس شقق البيت الأخرى. ما ترونه هنا هو صورها الحقيقية وتفاصيلها الموثقة. سؤال قبل الحجز؟ راسلونا عبر واتساب مع تواريخكم، وسنجيب بكل شفافية.',
-  ),
-  c2Cta: tri('Poser une question sur WhatsApp', 'Ask a question on WhatsApp', 'اطرحوا سؤالًا عبر واتساب'),
+   '{name} no tiene ninguna valoración confirmada de Booking.com o Airbnb hasta hoy, a diferencia de los demás apartamentos de la casa. Lo que ve aquí son sus fotos reales y sus detalles documentados. ¿Una pregunta antes de reservar? Escríbanos por WhatsApp con sus fechas; responderemos con total transparencia.',),
+  c2Cta: tri('Poser une question sur WhatsApp', 'Ask a question on WhatsApp', 'اطرحوا سؤالًا عبر واتساب', 'Hacer una pregunta por WhatsApp'),
   c2Message: tri(
     'Bonjour CENTRICO HOSPITALITY, j’ai une question sur {name}.\n• Arrivée envisagée : \n• Départ envisagé : \n• Voyageurs : ',
     'Hello CENTRICO HOSPITALITY, I have a question about {name}.\n• Possible arrival: \n• Possible departure: \n• Guests: ',
     'مرحبًا CENTRICO HOSPITALITY، لدي سؤال حول {name}.\n• الوصول المحتمل: \n• المغادرة المحتملة: \n• الضيوف: ',
-  ),
+   'Hola CENTRICO HOSPITALITY, tengo una pregunta sobre {name}.\n• Llegada prevista: \n• Salida prevista: \n• Huéspedes: ',),
   disputedNote: tri(
     'Certains détails sont marqués « à confirmer » : les sources publiques divergent pour cet appartement, et nous préférons l’écrire plutôt que de trancher à votre place. L’administration vous les confirme avant l’arrivée.',
     'Some details are marked “to be confirmed”: public sources disagree for this apartment, and we would rather say so than decide for you. Our team will confirm them before arrival.',
     'بعض التفاصيل موسومة بـ«قيد التأكيد»: المصادر المنشورة متباينة لهذه الشقة، ونفضّل قول ذلك على الحسم مكانكم. سيؤكدها لكم فريق الإدارة قبل الوصول.',
-  ),
+   'Algunos detalles están marcados «por confirmar»: las fuentes públicas difieren para este apartamento, y preferimos decirlo antes que decidir por usted. Nuestra administración se los confirmará antes de la llegada.',),
   facilitiesQualifier: tri(
     'Services de l’établissement {property} — ils ne sont pas nécessairement tous dans cet appartement. Détails confirmés par l’administration selon l’appartement choisi.',
     'Services of the {property} property — they are not necessarily all inside this apartment. Details confirmed by our team for the chosen apartment.',
     'خدمات مؤسسة {property} — ليست بالضرورة كلها داخل هذه الشقة. التفاصيل يؤكدها فريق الإدارة حسب الشقة المختارة.',
-  ),
+   'Servicios del establecimiento {property} — no están necesariamente todos dentro de este apartamento. Detalles confirmados por nuestra administración según el apartamento elegido.',),
   gkStairs: tri(
     'Étage élevé, accessible par les escaliers, sans ascenseur signalé — dites-le-nous si c’est un point important.',
     'Upper floor, reached by stairs, with no lift reported — tell us if that matters.',
     'طابق علوي، يُبلغ بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا.',
-  ),
+   'Planta alta, accesible por las escaleras, sin ascensor señalado — díganos si es importante.',),
   gkBalconyConfirm: tri(
     'Balcon / terrasse : visible sur les photos, à confirmer par l’administration.',
     'Balcony / terrace: visible in the photos, to be confirmed by our team.',
     'البالكون / التراس: ظاهر في الصور، قيد تأكيد فريق الإدارة.',
-  ),
+   'Balcón / terraza: visible en las fotos, por confirmar por la administración.',),
   gkNoBathroomPhoto: tri(
     'La salle de bain n’est pas photographiée pour cet appartement — nous ne la remplaçons pas par la photo d’un autre.',
     'The bathroom is not photographed for this apartment — we do not replace it with another apartment’s photo.',
     'الحمام غير مصور لهذه الشقة — ولا نستبدله بصورة شقة أخرى.',
-  ),
+   'El baño no está fotografiado en este apartamento — no lo sustituimos por la foto de otro.',),
   proofNote: tri(
     'Notes relevées le 11/12/2026 sur les annonces publiques de cet appartement.',
     'Ratings checked on 11 Dec 2026 on this apartment’s public listings.',
     'تقييمات تم التحقق منها في 11/12/2026 على إعلانات هذه الشقة المنشورة.',
-  ),
+   'Valoraciones consultadas el 11/12/2026 en los anuncios públicos de este apartamento.',),
 };
 
 /** Layout variant by unit character (documented traits only):
@@ -184,13 +184,17 @@ export async function apartmentMetadata(lang: Lang, slug: string): Promise<Metad
       ? `${shortName} — شقة مفروشة في ${district ?? 'طنجة'}، طنجة | CENTRICO`
       : lang === 'en'
         ? `${shortName} — Furnished apartment in ${district ?? 'Tangier'}, Tangier | CENTRICO`
-        : `${shortName} — Appartement meublé à ${district ?? 'Tanger'}, Tanger | CENTRICO`;
+        : lang === 'es'
+          ? `${shortName} — Apartamento amueblado en ${district ?? 'Tánger'}, Tánger | CENTRICO`
+          : `${shortName} — Appartement meublé à ${district ?? 'Tanger'}, Tanger | CENTRICO`;
   const seoDescription = kw
     ? lang === 'ar'
       ? `${shortName}: ${kw.differentiator.ar} في ${district ?? 'طنجة'}، طنجة، حتى ${cap} ضيوف. تحققوا من التوفر واطلبوا مباشرة — الدفع عند الوصول.`
       : lang === 'en'
         ? `${shortName}: ${kw.differentiator.en} in ${district ?? 'Tangier'}, Tangier, up to ${cap} guests. Check dates and book direct — payment on arrival.`
-        : `${shortName} : ${kw.differentiator.fr} à ${district ?? 'Tanger'}, Tanger, jusqu’à ${cap} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`
+        : lang === 'es'
+          ? `${shortName}: ${kw.differentiator.es} en ${district ?? 'Tánger'}, Tánger, hasta ${cap} huéspedes. Compruebe sus fechas y reserve directamente — pago a la llegada.`
+          : `${shortName} : ${kw.differentiator.fr} à ${district ?? 'Tanger'}, Tanger, jusqu’à ${cap} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`
     : tpl(t.unit.metaDescription, { description, property: unit.property_name || '' });
   return pageMetadata({
     lang,
@@ -388,7 +392,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
           <div className="wrap detail-grid">
             <div className="unit-content v3-unit-content">
               {/* Gallery counter starts at 1/N (audit 2026-12-12). */}
-              <Gallery photos={photos} name={name} lang={lang} initialIndex={0} />
+              <Gallery photos={photos} name={name} lang={lang} initialIndex={0} unitSlug={slug} />
 
               {/* story — documented strengths only */}
               <Reveal variant="up"><div className="unit-story v3-unit-story">
@@ -466,7 +470,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                   <TrackLink
                     href={waDates}
                     event="whatsapp_click"
-                    eventParams={{ location: isC2 ? 'unit_c2_dates' : 'unit_price_dates', unit: slug }}
+                    eventParams={{ location: isC2 ? 'unit_c2_dates' : 'unit_price_dates', unit: slug, lang }}
                     className="btn wa v3-dates-btn"
                   >
                     <WhatsAppIcon size={18} /> {isC2 ? V3.c2Cta[lang] : V3.datesCta[lang]}
@@ -548,7 +552,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                 </ul>
                 <div className="note v3-surprise-note">
                   <strong>{t.unit.surpriseStrong}</strong> {t.unit.surpriseText}{' '}
-                  <TrackLink href={waSurprises} event="whatsapp_click" eventParams={{ location: 'unit_surprises', unit: slug }}>
+                  <TrackLink href={waSurprises} event="whatsapp_click" eventParams={{ location: 'unit_surprises', unit: slug, lang }}>
                     {t.unit.surpriseLink}
                   </TrackLink>
                 </div>
@@ -587,7 +591,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               </div>
               <p className="small" style={{ marginTop: 18 }}>
                 <a href={p('/guide-idrissia-bendiban')}>
-                  {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : 'Idrissia ou Bendiban ? Choisir son appartement'}
+                  {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : lang === 'es' ? '¿Idrissia o Bendiban? Qué apartamento elegir' : 'Idrissia ou Bendiban ? Choisir son appartement'}
                 </a>
                 {' · '}
                 <a href={p(`/proprietes/${property.slug}`)}>{property.name}</a>
@@ -602,7 +606,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               <p className="eyebrow">{t.home.faqEyebrow}</p>
               <h2>{name} — <em>{t.common.tangier}</em></h2>
             </div>
-            <FaqList faqs={faqs} />
+            <FaqList faqs={faqs} lang={lang} location={`unit_${slug}`} />
           </div>
         </section>
 
@@ -619,7 +623,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
             </div>
             <div className="cta-row">
               <a className="btn ghost" href={`${p('/')}#collection`}>{t.unit.wholeCollection}</a>
-              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'unit_bottom', unit: slug }} className="btn wa">
+              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'unit_bottom', unit: slug, lang }} className="btn wa">
                 <WhatsAppIcon size={18} /> WhatsApp
               </TrackLink>
             </div>

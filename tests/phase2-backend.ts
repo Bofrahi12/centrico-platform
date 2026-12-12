@@ -416,6 +416,9 @@ async function main() {
   await setSetting('smtp_host', '127.0.0.1'); await setSetting('smtp_port', String(port));
   await setSetting('smtp_user', 'mailer'); await setSetting('smtp_from', 'reservations@centrico.example');
   process.env.SMTP_PASSWORD = 'fake-pass';
+// Ultimate hardening: plaintext AUTH refused by default; fake local
+// SMTP has no STARTTLS, so opt in explicitly (non-production only).
+process.env.SMTP_ALLOW_PLAINTEXT = '1';
   check('smtp configured only with host+user+from+env password', (await N.smtpConfig()).configured);
   const sm = await mk('centrico-2', '+212600000701', '2027-12-01', '2027-12-03',
     { email: 'smtp-guest@example.com' });

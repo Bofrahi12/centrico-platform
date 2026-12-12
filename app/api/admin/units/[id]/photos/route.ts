@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
 import { audit } from '@/lib/db';
 import {
   PHOTO_MAX_BYTES, addUnitPhoto, deleteUnitPhoto, listUnitPhotos, reorderUnitPhotos,
@@ -10,7 +10,7 @@ import {
 // bytes, stored in unit_photos.data_base64 so it survives with the DB),
 // ordering and deletion. Served publicly via /api/photos/[id].
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  try { await requireAdmin(); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
+  try { await requirePermission('units:read'); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const { id } = await params;
   return NextResponse.json({ photos: await listUnitPhotos(Number(id)) });
 }
@@ -22,7 +22,7 @@ const UploadBody = z.object({
   alt: z.string().max(200).optional().default(''),
 });
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('units:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const { id } = await params;
   const parsed = UploadBody.safeParse(await req.json().catch(() => null));
@@ -40,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
 const ReorderBody = z.object({ order: z.array(z.number().int()).max(100) });
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('units:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const { id } = await params;
   const parsed = ReorderBody.safeParse(await req.json().catch(() => null));
@@ -55,7 +55,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('units:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const { id } = await params;
   const photoId = Number(new URL(req.url).searchParams.get('photoId'));

@@ -21,8 +21,9 @@
 // server (HomeView) and are plain serializable data.
 import { useMemo, useState, type CSSProperties } from 'react';
 import LuxImage from './LuxImage';
+import { trackFirstPartyEvent } from './format';
 
-export type CollectionLang = 'fr' | 'ar' | 'en';
+export type CollectionLang = 'fr' | 'ar' | 'en' | 'es';
 export type FacilityKey = 'wifi' | 'kitchen' | 'ac';
 
 export interface CollectionUnit {
@@ -174,6 +175,45 @@ const STR = {
     discover: 'اكتشفوا',
     request: 'اطلبوا',
   },
+  es: {
+    filtersLabel: 'Filtrar la colección',
+    building: 'Dirección',
+    allBuildings: 'Todas las direcciones',
+    guests: 'Huéspedes',
+    anyGuests: 'Todos',
+    guestsPlus: '{n}+ huéspedes',
+    bedrooms: 'Dormitorios',
+    anyBedrooms: 'Todos',
+    bedroomOne: '1 dormitorio',
+    bedroomMany: '{n} dormitorios',
+    amenities: 'Servicios de la dirección',
+    amenitiesNote: 'Equipamiento a nivel del establecimiento, confirmado por la administración según el apartamento.',
+    facility: {
+      wifi: 'Wi-Fi de alta velocidad', kitchen: 'Cocina equipada', ac: 'Aire acondicionado',
+    } as Record<FacilityKey, string>,
+    sort: 'Ordenar',
+    sortRecommended: 'Recomendados',
+    sortGuests: 'Capacidad (huéspedes)',
+    sortPrice: 'Tarifa orientativa creciente',
+    priceSortNote: '{priced} apartamentos con tarifa orientativa primero; los otros {unpriced} son «según las fechas» (precio bajo petición) y no se ordenan por precio.',
+    count: '{shown} / {total} apartamentos',
+    reset: 'Restablecer los filtros',
+    emptyTitle: 'Ningún apartamento coincide con estos criterios.',
+    emptyText: 'Amplíe sus filtros — o escríbanos y le orientaremos hacia la dirección adecuada.',
+    upTo: 'Hasta {n} huéspedes',
+    bedOne: '1 cama',
+    bedMany: '{n} camas',
+    bedroomsToConfirm: 'Dormitorios: por confirmar',
+    bedsToConfirm: 'Camas: por confirmar',
+    toConfirmNote: 'Algunas características están en curso de confirmación por la administración.',
+    fromPrice: 'desde {amount} MAD / noche',
+    priceNote: 'tarifa orientativa, según las fechas',
+    priceOnDates: 'Según las fechas',
+    priceConfirmedAdmin: 'tarifa confirmada por la administración',
+    reviews: '{n} opiniones',
+    discover: 'Descubrir',
+    request: 'Solicitar',
+  },
 } as const;
 
 const FACILITY_ORDER: FacilityKey[] = ['wifi', 'kitchen', 'ac'];
@@ -232,18 +272,23 @@ export default function Collection({
 
   const filtersActive =
     building !== 'all' || guests > 0 || bedrooms > 0 || amenities.length > 0 || sort !== 'recommended';
+  const trackFilter = (location: string) =>
+    trackFirstPartyEvent('collection_filter', { lang, location });
   const reset = () => {
+    trackFilter('reset');
     setBuilding('all'); setGuests(0); setBedrooms(0); setAmenities([]); setSort('recommended');
   };
-  const toggleAmenity = (k: FacilityKey) =>
+  const toggleAmenity = (k: FacilityKey) => {
+    trackFilter(`amenity_${k}`);
     setAmenities((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+  };
 
   const score = (n: number) => {
     const s = String(n).replace('.', ',');
     return lang === 'en' ? s.replace(',', '.') : s;
   };
   const amount = (n: number) =>
-    new Intl.NumberFormat(lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en-GB' : 'fr-FR').format(n);
+    new Intl.NumberFormat(lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'fr-FR').format(n);
 
   const chip = (active: boolean, onClick: () => void, label: string) => (
     <button
@@ -264,27 +309,27 @@ export default function Collection({
         <div className="v3-filter-group">
           <span className="v3-filter-label" id="v3-f-building">{t.building}</span>
           <div className="v3-chip-row" role="group" aria-labelledby="v3-f-building">
-            {chip(building === 'all', () => setBuilding('all'), t.allBuildings)}
+            {chip(building === 'all', () => { trackFilter('building_all'); setBuilding('all'); }, t.allBuildings)}
             {buildings.map((b) => (
-              <span key={b.slug}>{chip(building === b.slug, () => setBuilding(b.slug), b.label)}</span>
+              <span key={b.slug}>{chip(building === b.slug, () => { trackFilter(`building_${b.slug}`); setBuilding(b.slug); }, b.label)}</span>
             ))}
           </div>
         </div>
         <div className="v3-filter-group">
           <span className="v3-filter-label" id="v3-f-guests">{t.guests}</span>
           <div className="v3-chip-row" role="group" aria-labelledby="v3-f-guests">
-            {chip(guests === 0, () => setGuests(0), t.anyGuests)}
+            {chip(guests === 0, () => { trackFilter('guests_any'); setGuests(0); }, t.anyGuests)}
             {[2, 3, 5].map((n) => (
-              <span key={n}>{chip(guests === n, () => setGuests(n), fill(t.guestsPlus, { n }))}</span>
+              <span key={n}>{chip(guests === n, () => { trackFilter(`guests_${n}`); setGuests(n); }, fill(t.guestsPlus, { n }))}</span>
             ))}
           </div>
         </div>
         <div className="v3-filter-group">
           <span className="v3-filter-label" id="v3-f-bedrooms">{t.bedrooms}</span>
           <div className="v3-chip-row" role="group" aria-labelledby="v3-f-bedrooms">
-            {chip(bedrooms === 0, () => setBedrooms(0), t.anyBedrooms)}
-            {chip(bedrooms === 1, () => setBedrooms(1), t.bedroomOne)}
-            {chip(bedrooms === 2, () => setBedrooms(2), fill(t.bedroomMany, { n: 2 }))}
+            {chip(bedrooms === 0, () => { trackFilter('bedrooms_any'); setBedrooms(0); }, t.anyBedrooms)}
+            {chip(bedrooms === 1, () => { trackFilter('bedrooms_1'); setBedrooms(1); }, t.bedroomOne)}
+            {chip(bedrooms === 2, () => { trackFilter('bedrooms_2'); setBedrooms(2); }, fill(t.bedroomMany, { n: 2 }))}
           </div>
         </div>
         {availableFacilities.length > 0 && (
@@ -304,7 +349,7 @@ export default function Collection({
             id="v3-sort"
             className="v3-sort"
             value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
+            onChange={(e) => { trackFirstPartyEvent('collection_sort', { lang, location: e.target.value }); setSort(e.target.value as SortKey); }}
           >
             <option value="recommended">{t.sortRecommended}</option>
             <option value="guests">{t.sortGuests}</option>

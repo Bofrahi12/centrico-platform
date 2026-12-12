@@ -2,17 +2,24 @@ import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { getDb, tx } from './db';
+import { hasPermission, type Permission, type Role } from './permissions';
 
-export interface AdminUser { id: number; email: string; role: 'owner' | 'admin' | 'staff' }
+export type { Role };
+export interface AdminUser { id: number; email: string; role: Role }
 
 const COOKIE = 'centrico_admin_session';
 const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
+
+// Precomputed bcrypt hash compared against when the email does not exist,
+// so login timing does not reveal which emails have accounts.
+const DUMMY_HASH = '$2b$12$g5fEEFhM7l7JgOynpaRa7OVg1MqCHC9Cva2LjMsGtUPcG8ohKFA7q';
 
 export async function login(email: string, password: string): Promise<AdminUser | null> {
   const db = getDb();
   const user = await db.prepare('SELECT * FROM admin_users WHERE email = ? AND active = 1')
     .get(email.toLowerCase().trim()) as any;
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) return null;
+  const ok = await bcrypt.compare(password, user?.password_hash ?? DUMMY_HASH);
+  if (!user || !ok) return null;
   const token = randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + 7 * 86400_000).toISOString();
   await db.prepare('INSERT INTO admin_sessions(id, admin_id, expires_at) VALUES(?,?,?)')
@@ -42,9 +49,20 @@ export async function currentAdmin(): Promise<AdminUser | null> {
   return row ?? null;
 }
 
-export async function requireAdmin(roles: AdminUser['role'][] = ['owner', 'admin', 'staff']): Promise<AdminUser> {
+/** Role gate. Default excludes marketing (least privilege): routes that
+ *  marketing may use must opt in explicitly, preferably via
+ *  requirePermission so the matrix in lib/permissions.ts decides. */
+export async function requireAdmin(roles: Role[] = ['owner', 'admin', 'staff']): Promise<AdminUser> {
   const admin = await currentAdmin();
   if (!admin || !roles.includes(admin.role))
+    throw Object.assign(new Error('Non autorisé'), { code: 'UNAUTHORIZED', status: 401 });
+  return admin;
+}
+
+/** Permission gate (Roles v2 matrix, enforced server-side). */
+export async function requirePermission(permission: Permission): Promise<AdminUser> {
+  const admin = await currentAdmin();
+  if (!admin || !hasPermission(admin.role, permission))
     throw Object.assign(new Error('Non autorisé'), { code: 'UNAUTHORIZED', status: 401 });
   return admin;
 }

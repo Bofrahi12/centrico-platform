@@ -13,7 +13,7 @@ import SmartCta from '@/components/SmartCta';
 import PageView from '@/components/PageView';
 import { organizationLd, websiteLd, ORG_ID, SITE, jsonLdScript } from '@/lib/seo';
 import {
-  DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid,
+  DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid, UnitChapter,
 } from '@/components/Sections';
 import Collection, { type CollectionUnit, type FacilityKey } from '@/components/Collection';
 import { Counter, HeroSlideshow } from '@/components/Motion';
@@ -24,6 +24,8 @@ import { whatsappLink, whatsappLinkFor, whatsappNumber } from '@/lib/whatsapp';
 import {
   DISPUTED_SPECS, buildingEditorial, lux, orderUnitPhotos, roomCaption, unitEditorial,
 } from '@/lib/editorial';
+import { HOME_SECTIONS } from '@/lib/i18n/home-sections';
+import { LANDINGS } from '@/lib/i18n/landings';
 import {
   bookingWhatsappMessageLang, dict, localePath, localizeFacility,
   localizePropertyDescription, localizeUnitName, pageMetadata, scoreLabel, tpl, type Lang,
@@ -73,6 +75,13 @@ const V3_HOME = {
     silenceCaption: 'التراس / البالكون — سنتريكو 14، بندبان',
     collectionEyebrow: 'المجموعة',
     heroSlides: 'صور حقيقية لشققنا',
+  },
+  es: {
+    silenceEyebrow: 'El manifiesto',
+    silenceQuote: 'El lujo, aquí, no es un decorado. Es la calma de una dirección, la luz de una habitación y el tiempo que se ralentiza.',
+    silenceCaption: 'Terraza / balcón — Centrico 14, Bendiban',
+    collectionEyebrow: 'La colección',
+    heroSlides: 'Fotos reales de nuestros apartamentos',
   },
 } as const;
 
@@ -207,7 +216,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       address: {
         '@type': 'PostalAddress',
         streetAddress: prop.address,
-        addressLocality: lang === 'en' ? 'Tangier' : lang === 'ar' ? 'طنجة' : prop.city,
+        addressLocality: t.common.tangier,
         postalCode: prop.postal_code || undefined,
         addressCountry: 'MA',
       },
@@ -216,7 +225,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       ? {
           '@type': 'PostalAddress',
           streetAddress: properties[0].address,
-          addressLocality: lang === 'en' ? 'Tangier' : lang === 'ar' ? 'طنجة' : properties[0].city,
+          addressLocality: t.common.tangier,
           postalCode: properties[0].postal_code || undefined,
           addressCountry: 'MA',
         }
@@ -372,7 +381,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
                         <a className="btn light small-btn" href={p(`/proprietes/${prop.slug}`)}>{t.common.discover}</a>
                         <TrackLink
                           href={whatsappLinkFor(waNumber, bookingWhatsappMessageLang(lang, { propertyName: prop.name }))}
-                          event="whatsapp_click" eventParams={{ location: 'property_card', property: prop.slug }}
+                          event="whatsapp_click" eventParams={{ location: 'property_card', property: prop.slug, lang }}
                           className="btn outline-light small-btn"
                         >
                           <WhatsAppIcon size={16} /> WhatsApp
@@ -407,12 +416,41 @@ export default async function HomeView({ lang }: { lang: Lang }) {
         <span className="v3-silence-caption">{V3_HOME[lang].silenceCaption}</span>
       </section>
 
+
+      {/* ---------- featured apartments: distinct editorial selection ---------- */}
+      <section className="section" id="featured">
+        <div className="wrap">
+          <div className="sec-head mx-io">
+            <p className="eyebrow v3-eyebrow">
+              <span className="v3-num" aria-hidden="true">03</span>
+              {HOME_SECTIONS[lang].featuredEyebrow}
+            </p>
+            <h2>{HOME_SECTIONS[lang].featuredTitleA} <em>{HOME_SECTIONS[lang].featuredTitleB}</em></h2>
+            <p className="lead">{HOME_SECTIONS[lang].featuredLead}</p>
+          </div>
+          {SELECTED.map((slug, i) => {
+            const u = bySlug.get(slug);
+            if (!u) return null;
+            return (
+              <UnitChapter
+                key={slug}
+                unit={toUnitCard(u)}
+                photo={coverOf(u)}
+                index={i}
+                lang={lang}
+              />
+            );
+          })}
+          <p className="small featured-note">{HOME_SECTIONS[lang].featuredNote}</p>
+        </div>
+      </section>
+
       {/* ---------- the collection: all 11 units, editorial cards ---------- */}
       <section className="section v3-collection-section" id="collection">
         <div className="wrap">
           <div className="sec-head mx-io v3-collection-head">
             <p className="eyebrow v3-eyebrow">
-              <span className="v3-num" aria-hidden="true">03</span>
+              <span className="v3-num" aria-hidden="true">04</span>
               {V3_HOME[lang].collectionEyebrow} · {units.length}
             </p>
             <h2>{t.home.collectionTitleA} <em>{t.home.collectionTitleB}</em></h2>
@@ -434,7 +472,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
                 lang={lang}
               />
               <div className="sur-in">
-                <p className="eyebrow light v3-eyebrow"><span className="v3-num" aria-hidden="true">04</span>{t.home.surprisesEyebrow}</p>
+                <p className="eyebrow light v3-eyebrow"><span className="v3-num" aria-hidden="true">05</span>{t.home.surprisesEyebrow}</p>
                 <h2>{t.home.surprisesTitleA} <em>{t.home.surprisesTitleB}</em></h2>
                 <p>{t.home.surprisesText}</p>
                 <div className="chip-row">
@@ -443,7 +481,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
                   ))}
                 </div>
                 <div>
-                  <TrackLink href={waSurprises} event="whatsapp_click" eventParams={{ location: 'surprises' }} className="btn light">
+                  <TrackLink href={waSurprises} event="whatsapp_click" eventParams={{ location: 'surprises', lang }} className="btn light">
                     <WhatsAppIcon size={18} /> {t.home.surprisesCta}
                   </TrackLink>
                 </div>
@@ -457,7 +495,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section" id="galerie">
         <div className="wrap">
           <div className="sec-head mx-io">
-            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">05</span>{lux(lang, 'galleryEyebrow')}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">06</span>{lux(lang, 'galleryEyebrow')}</p>
             <h2>{lux(lang, 'galleryTitleA')} <em>{lux(lang, 'galleryTitleB')}</em></h2>
             <p className="lead">{lux(lang, 'galleryLead')}</p>
           </div>
@@ -487,7 +525,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section tint" id="direct">
         <div className="wrap">
           <div className="sec-head mx-io">
-            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">06</span>{t.home.directEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">07</span>{t.home.directEyebrow}</p>
             <h2>{t.home.directTitleA} <em>{t.home.directTitleB}</em></h2>
             <p className="lead">{t.home.directLead}</p>
           </div>
@@ -499,7 +537,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section" id="services">
         <div className="wrap">
           <div className="sec-head mx-io">
-            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">07</span>{t.home.servicesEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">08</span>{t.home.servicesEyebrow}</p>
             <h2>{t.home.servicesTitleA} <em>{t.home.servicesTitleB}</em></h2>
           </div>
           <Reveal><FacilitiesGrid properties={properties} lang={lang} /></Reveal>
@@ -507,14 +545,15 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       </section>
 
       {/* ---------- sourced ratings ---------- */}
-      <section className="section dark" id="avis">
+      <section className="section dark" id="experiences">
         <div className="wrap">
           <div className="sec-head mx-io">
-            <p className="eyebrow light v3-eyebrow"><span className="v3-num" aria-hidden="true">08</span>{t.home.ratingsEyebrow}</p>
-            <h2>{t.home.ratingsTitleA} <em>{t.home.ratingsTitleB}</em></h2>
-            <p className="lead">{t.home.ratingsLead}</p>
+            <p className="eyebrow light v3-eyebrow"><span className="v3-num" aria-hidden="true">09</span>{HOME_SECTIONS[lang].experiencesEyebrow}</p>
+            <h2>{HOME_SECTIONS[lang].experiencesTitleA} <em>{HOME_SECTIONS[lang].experiencesTitleB}</em></h2>
+            <p className="lead">{HOME_SECTIONS[lang].experiencesLead}</p>
           </div>
           <RatingsGrid lang={lang} />
+          <p className="experiences-note">{HOME_SECTIONS[lang].experiencesNote}</p>
         </div>
       </section>
 
@@ -522,7 +561,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section" id="localisation">
         <div className="wrap">
           <div className="sec-head mx-io">
-            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">09</span>{t.home.locationEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">10</span>{t.home.locationEyebrow}</p>
             <h2>{t.home.locationTitleA} <em>{t.home.locationTitleB}</em></h2>
             <p className="lead">{tpl(t.home.locationLead, { checkin: CHECKIN, checkout: CHECKOUT })}</p>
           </div>
@@ -539,17 +578,59 @@ export default async function HomeView({ lang }: { lang: Lang }) {
             ))}
           </div>
           <p className="small map-addresses">
-            {properties.map((prop) => fullAddress(prop)).join('  ·  ')}
+            {properties.map((prop) => fullAddress(prop, lang)).join('  ·  ')}
           </p>
           <p className="small">
             <a href={p('/guide-idrissia-bendiban')}>
-              {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : 'Idrissia ou Bendiban ? Choisir son appartement'}
+              {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : lang === 'es' ? '¿Idrissia o Bendiban? Qué apartamento elegir' : 'Idrissia ou Bendiban ? Choisir son appartement'}
             </a>
             {' · '}
             <a href={p('/guide-tanger')}>
-              {lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : 'Guide de Tanger'}
+              {lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : lang === 'es' ? 'Guía de Tánger' : 'Guide de Tanger'}
             </a>
           </p>
+        </div>
+      </section>
+
+
+      {/* ---------- Tangier guide teaser + segment landings ---------- */}
+      <section className="section" id="guide">
+        <div className="wrap">
+          <div className="sec-head mx-io">
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">11</span>{HOME_SECTIONS[lang].guideEyebrow}</p>
+            <h2>{HOME_SECTIONS[lang].guideTitleA} <em>{HOME_SECTIONS[lang].guideTitleB}</em></h2>
+            <p className="lead">{HOME_SECTIONS[lang].guideLead}</p>
+          </div>
+          <div className="guide-cards">
+            <Reveal variant="left">
+              <a className="guide-card" href={p('/guide-tanger')}>
+                <LuxImage src="/media/units/centrico-16-1.jpg" alt={HOME_SECTIONS[lang].guideCardTitle} sizes="(max-width: 860px) 100vw, 640px" />
+                <span className="guide-card-in">
+                  <h3>{HOME_SECTIONS[lang].guideCardTitle}</h3>
+                  <p>{HOME_SECTIONS[lang].guideCardText}</p>
+                  <span className="btn light small-btn">{HOME_SECTIONS[lang].guideCta}</span>
+                </span>
+              </a>
+            </Reveal>
+            <Reveal variant="right" delay={120}>
+              <a className="guide-card" href={p('/guide-idrissia-bendiban')}>
+                <LuxImage src="/media/units/centrico-4-2.jpg" alt={HOME_SECTIONS[lang].compareCardTitle} sizes="(max-width: 860px) 100vw, 640px" />
+                <span className="guide-card-in">
+                  <h3>{HOME_SECTIONS[lang].compareCardTitle}</h3>
+                  <p>{HOME_SECTIONS[lang].compareCardText}</p>
+                  <span className="btn light small-btn">{HOME_SECTIONS[lang].guideCta}</span>
+                </span>
+              </a>
+            </Reveal>
+          </div>
+          <nav className="guide-landings" aria-label={HOME_SECTIONS[lang].landingsLabel}>
+            <span className="guide-landings-label">{HOME_SECTIONS[lang].landingsLabel}</span>
+            {LANDINGS.map((l) => (
+              <a key={l.slug} className="guide-landing-link" href={p(`/${l.slug}`)}>
+                {l.copy[lang].navLabel}
+              </a>
+            ))}
+          </nav>
         </div>
       </section>
 
@@ -557,7 +638,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <section className="section tint" id="faq">
         <div className="wrap faq-wrap">
           <div className="sec-head mx-io">
-            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">10</span>{t.home.faqEyebrow}</p>
+            <p className="eyebrow v3-eyebrow"><span className="v3-num" aria-hidden="true">12</span>{t.home.faqEyebrow}</p>
             <h2>{t.home.faqTitleA} <em>{t.home.faqTitleB}</em></h2>
             <p className="lead">{t.home.faqLead}</p>
           </div>
@@ -573,10 +654,10 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           <p className="lead cta-lead">{t.home.ctaLead}</p>
           <div className="row">
             <a className="btn" href="#disponibilites">{t.common.checkAvailability}</a>
-            <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'cta_band' }} className="btn wa">
+            <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'cta_band', lang }} className="btn wa">
               <WhatsAppIcon size={18} /> WhatsApp
             </TrackLink>
-            <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'cta_band' }} className="btn ghost">
+            <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'cta_band', lang }} className="btn ghost">
               <span dir="ltr">{PHONE_FIXED_DISPLAY}</span>
             </TrackLink>
           </div>

@@ -1,5 +1,5 @@
 // Public-site language routing (admin/API untouched).
-// FR is unprefixed, AR = /ar/…, EN = /en/…. This middleware only stamps the
+// FR is unprefixed, AR = /ar/…, EN = /en/…, ES = /es/…. This middleware only stamps the
 // language onto the request so the root layout renders <html lang dir>
 // correctly on the server, and persists the visitor's choice in a cookie.
 // It never redirects: an explicit URL always wins, so existing FR URLs keep

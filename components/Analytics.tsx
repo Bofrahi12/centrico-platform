@@ -23,6 +23,10 @@ const COPY: Record<Lang, { text: string; accept: string; decline: string }> = {
     text: 'نستخدم Google Analytics لفهم الزيارات وتحسين الحجز المباشر. لا ملفات قياس دون موافقتكم.',
     accept: 'موافقة', decline: 'رفض',
   },
+  es: {
+    text: 'Utilizamos Google Analytics para comprender las visitas y mejorar la reserva directa. Ninguna cookie de medición sin su consentimiento.',
+    accept: 'Aceptar', decline: 'Rechazar',
+  },
 };
 
 function loadGtag(id: string) {

@@ -113,7 +113,7 @@ export default function ClientsPage() {
                   <select className="adm-input" value={draft.language ?? ''}
                     onChange={(e) => setDraft({ ...draft, language: e.target.value })}>
                     <option value="">—</option><option value="fr">Français</option>
-                    <option value="ar">العربية</option><option value="en">English</option>
+                    <option value="ar">العربية</option><option value="en">English</option><option value="es">Español</option>
                   </select></Field>
                 <Field label="Étiquettes"><input className="adm-input" value={draft.tags ?? ''}
                   onChange={(e) => setDraft({ ...draft, tags: e.target.value })} /></Field>

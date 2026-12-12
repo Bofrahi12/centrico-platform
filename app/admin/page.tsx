@@ -7,11 +7,15 @@ interface Overview {
   expired: number; checkedIn: number; checkedOut: number; completed: number;
   totalApartments: number; activeApartments: number;
   currentGuests: { count: number; list: { reference: string; check_in: string; check_out: string; unit_name: string; full_name: string; phone: string }[] };
+  // Revenue aggregates are manager+ only: the API sends null for
+  // reception (revenueVisible=false) and the cards below hide them.
   monthlyRevenue: { currentMonth: string; currentMad: number; previousMonth: string; previousMad: number;
-    byMonth: { month: string; revenueMad: number }[] };
+    byMonth: { month: string; revenueMad: number }[] } | null;
   cancellationStats: { cancelled: number; expired: number; ratePercent: number;
     byMonth: { month: string; cancellations: number; approvals: number; ratePercent: number }[] };
-  occupancyPercentMonth: number; recordedRevenueMad: number;
+  occupancyPercentMonth: number; recordedRevenueMad: number | null;
+  revenueVisible?: boolean; awaitingPayment?: number; noShow?: number;
+  flags?: Record<string, boolean>;
   upcomingArrivals: { reference: string; check_in: string; unit_name: string; full_name: string; phone: string }[];
   upcomingDepartures: { reference: string; check_out: string; unit_name: string; full_name: string }[];
   syncFailures: number; unverifiedUnits: number;
@@ -50,10 +54,17 @@ export default function AdminOverviewPage() {
             <div className="adm-stat"><div className="adm-stat-label">Confirmées</div><div className="adm-stat-value">{data.confirmed}</div></div>
             <div className="adm-stat"><div className="adm-stat-label">Annulées</div><div className="adm-stat-value">{data.cancelled}</div></div>
             <div className="adm-stat"><div className="adm-stat-label">Occupation (mois)</div><div className="adm-stat-value">{data.occupancyPercentMonth} %</div><div className="adm-stat-note">nuits confirmées / capacité</div></div>
-            <div className="adm-stat"><div className="adm-stat-label">Revenus enregistrés</div><div className="adm-stat-value">{fmtMad(data.recordedRevenueMad)}</div><div className="adm-stat-note">paiements effectivement reçus (net des remboursements)</div></div>
+            {data.monthlyRevenue && (
+              <div className="adm-stat"><div className="adm-stat-label">Revenus enregistrés</div><div className="adm-stat-value">{fmtMad(data.recordedRevenueMad)}</div><div className="adm-stat-note">paiements effectivement reçus (net des remboursements)</div></div>
+            )}
             <div className="adm-stat"><div className="adm-stat-label">Appartements</div><div className="adm-stat-value">{data.totalApartments}</div><div className="adm-stat-note">{data.activeApartments} actif(s)</div></div>
             <div className="adm-stat"><div className="adm-stat-label">Clients sur place</div><div className="adm-stat-value">{data.currentGuests.count}</div><div className="adm-stat-note">checked-in en cours</div></div>
-            <div className="adm-stat"><div className="adm-stat-label">Revenus {data.monthlyRevenue.currentMonth}</div><div className="adm-stat-value">{fmtMad(data.monthlyRevenue.currentMad)}</div><div className="adm-stat-note">mois précédent ({data.monthlyRevenue.previousMonth}) : {fmtMad(data.monthlyRevenue.previousMad)}</div></div>
+            {data.monthlyRevenue && (
+              <div className="adm-stat"><div className="adm-stat-label">Revenus {data.monthlyRevenue.currentMonth}</div><div className="adm-stat-value">{fmtMad(data.monthlyRevenue.currentMad)}</div><div className="adm-stat-note">mois précédent ({data.monthlyRevenue.previousMonth}) : {fmtMad(data.monthlyRevenue.previousMad)}</div></div>
+            )}
+            {(data.awaitingPayment ?? 0) > 0 && (
+              <div className="adm-stat"><div className="adm-stat-label">En attente de paiement</div><div className="adm-stat-value">{data.awaitingPayment}</div><div className="adm-stat-note">dates bloquées temporairement</div></div>
+            )}
             <div className="adm-stat"><div className="adm-stat-label">Taux d’annulation</div><div className="adm-stat-value">{data.cancellationStats.ratePercent} %</div><div className="adm-stat-note">{data.cancellationStats.cancelled} annulée(s), {data.cancellationStats.expired} expirée(s) — expirées exclues du taux</div></div>
             <div className="adm-stat"><div className="adm-stat-label">Séjours terminés</div><div className="adm-stat-value">{data.completed}</div><div className="adm-stat-note">{data.checkedOut} en attente de clôture (checked-out)</div></div>
           </div>
@@ -75,16 +86,20 @@ export default function AdminOverviewPage() {
               )}
             </section>
             <section className="adm-card">
-              <h2>Revenus & annulations par mois</h2>
-              <p className="adm-muted">Revenus = paiements enregistrés (net des remboursements), par date de paiement. Taux mensuel = annulations / (annulations + approbations du mois).</p>
+              <h2>{data.monthlyRevenue ? 'Revenus & annulations par mois' : 'Annulations par mois'}</h2>
+              <p className="adm-muted">{data.monthlyRevenue
+                ? 'Revenus = paiements enregistrés (net des remboursements), par date de paiement. '
+                : 'Les revenus sont réservés aux rôles manager/propriétaire. '}
+                Taux mensuel = annulations / (annulations + approbations du mois).</p>
               <div className="adm-table-wrap"><table className="adm-table">
-                <thead><tr><th>Mois</th><th>Revenus</th><th>Annulations</th><th>Approbations</th><th>Taux</th></tr></thead>
-                <tbody>{data.monthlyRevenue.byMonth.map((m, i) => (
+                <thead><tr><th>Mois</th>{data.monthlyRevenue && <th>Revenus</th>}<th>Annulations</th><th>Approbations</th><th>Taux</th></tr></thead>
+                <tbody>{data.cancellationStats.byMonth.map((m, i) => (
                   <tr key={m.month}>
-                    <td className="adm-mono">{m.month}</td><td>{fmtMad(m.revenueMad)}</td>
-                    <td>{data.cancellationStats.byMonth[i]?.cancellations ?? 0}</td>
-                    <td>{data.cancellationStats.byMonth[i]?.approvals ?? 0}</td>
-                    <td>{data.cancellationStats.byMonth[i]?.ratePercent ?? 0} %</td>
+                    <td className="adm-mono">{m.month}</td>
+                    {data.monthlyRevenue && <td>{fmtMad(data.monthlyRevenue.byMonth[i]?.revenueMad)}</td>}
+                    <td>{m.cancellations}</td>
+                    <td>{m.approvals}</td>
+                    <td>{m.ratePercent} %</td>
                   </tr>))}
                 </tbody>
               </table></div>

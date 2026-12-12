@@ -7,6 +7,7 @@ import {
   localizeUnitDescription, localizeUnitName, priceLabelLang, scoreLabel, tpl, type Lang,
 } from '@/lib/i18n';
 import TrackLink from './TrackLink';
+import FaqItem from './FaqItem';
 import Reveal from './Reveal';
 import LuxImage from './LuxImage';
 import MapFacade from './MapFacade';
@@ -250,7 +251,7 @@ export function MapCard({
           <a className="btn ghost small-btn" href={mapLinkUrl(query)} target="_blank" rel="noopener noreferrer">
             {t.sections.mapDirections}
           </a>
-          <TrackLink href={whatsappHref} event="whatsapp_click" eventParams={{ location: 'map', property: property.slug }} className="btn wa small-btn">
+          <TrackLink href={whatsappHref} event="whatsapp_click" eventParams={{ location: 'map', property: property.slug, lang }} className="btn wa small-btn">
             WhatsApp
           </TrackLink>
         </div>
@@ -303,31 +304,23 @@ export function FaqSection({ lang = 'fr' }: { lang?: Lang }) {
   const t = dict(lang);
   return (
     <div className="faq-list">
-      {t.home.faqs.map((faq) => (
-        <details className="faq-item mx-io" key={faq.q}>
-          <summary>
-            <span>{faq.q}</span>
-            <span className="faq-plus" aria-hidden="true">+</span>
-          </summary>
-          <p>{faq.a}</p>
-        </details>
+      {t.home.faqs.map((faq, i) => (
+        <FaqItem key={faq.q} q={faq.q} a={faq.a} lang={lang} location="home_faq" index={i} />
       ))}
     </div>
   );
 }
 
 /** FAQ list from explicit Q/A pairs (unit/building-unique, lib/seo). */
-export function FaqList({ faqs }: { faqs: { q: string; a: string }[] }) {
+export function FaqList({ faqs, lang = 'fr', location = 'faq' }: {
+  faqs: { q: string; a: string }[];
+  lang?: Lang;
+  location?: string;
+}) {
   return (
     <div className="faq-list">
-      {faqs.map((faq) => (
-        <details className="faq-item mx-io" key={faq.q}>
-          <summary>
-            <span>{faq.q}</span>
-            <span className="faq-plus" aria-hidden="true">+</span>
-          </summary>
-          <p>{faq.a}</p>
-        </details>
+      {faqs.map((faq, i) => (
+        <FaqItem key={faq.q} q={faq.q} a={faq.a} lang={lang} location={location} index={i} />
       ))}
     </div>
   );

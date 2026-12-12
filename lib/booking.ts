@@ -2,6 +2,15 @@ import { sanitizeAttribution } from './attribution';
 import { randomBytes } from 'node:crypto';
 import { getDb, getSetting, tx, type Db } from './db';
 import { ensurePhase2Schema, notify, type NotificationEvent } from './notify';
+import {
+  cancellationFeeMad, depositPercent, getCancellationRules, getFlags, paymentHoldHours,
+} from './flags';
+import { priceAddons, validatePromo, promoDiscountMad, type PricedAddon } from './offers';
+import { insertIntent, providerStatus, type PaymentIntentRow } from './payment-intents';
+import { issueReceiptForPayment } from './receipts';
+import { rateLimit } from './ratelimit';
+import { guestLang, guestNotification } from './i18n/notifications';
+import type { Lang } from './i18n/index';
 
 // ---- date helpers (stay dates are YYYY-MM-DD, checkout exclusive) ----
 /** Strict calendar date: format AND real day (2027-02-31 is rejected —
@@ -23,21 +32,25 @@ export function todayCasablanca(now: Date = new Date()): string {
 }
 
 export type StayDateErrorCode = 'INVALID_DATE' | 'PAST_CHECKIN' | 'INVALID_RANGE' | 'STAY_TOO_LONG';
-export const STAY_DATE_MESSAGES: Record<StayDateErrorCode, { fr: string; ar: string; en: string }> = {
+export const STAY_DATE_MESSAGES: Record<StayDateErrorCode, Record<Lang, string>> = {
   INVALID_DATE: {
-    fr: 'Dates invalides.', ar: 'تواريخ غير صالحة.', en: 'Invalid dates.' },
+    fr: 'Dates invalides.', ar: 'تواريخ غير صالحة.', en: 'Invalid dates.',
+    es: 'Fechas no válidas.' },
   PAST_CHECKIN: {
     fr: 'La date d’arrivée ne peut pas être dans le passé.',
     ar: 'لا يمكن أن يكون تاريخ الوصول في الماضي.',
-    en: 'Check-in date cannot be in the past.' },
+    en: 'Check-in date cannot be in the past.',
+    es: 'La fecha de llegada no puede estar en el pasado.' },
   INVALID_RANGE: {
     fr: 'La date de départ doit être après la date d’arrivée (1 nuit minimum).',
     ar: 'يجب أن يكون تاريخ المغادرة بعد تاريخ الوصول (ليلة واحدة على الأقل).',
-    en: 'Check-out must be after check-in (minimum 1 night).' },
+    en: 'Check-out must be after check-in (minimum 1 night).',
+    es: 'La fecha de salida debe ser posterior a la fecha de llegada (1 noche mínimo).' },
   STAY_TOO_LONG: {
     fr: `Séjour trop long : ${MAX_STAY_NIGHTS} nuits maximum. Contactez-nous sur WhatsApp pour un long séjour.`,
     ar: `الإقامة طويلة جداً: ${MAX_STAY_NIGHTS} ليلة كحد أقصى. تواصلوا معنا عبر واتساب للإقامات الطويلة.`,
-    en: `Stay too long: ${MAX_STAY_NIGHTS} nights maximum. Contact us on WhatsApp for a long stay.` },
+    en: `Stay too long: ${MAX_STAY_NIGHTS} nights maximum. Contact us on WhatsApp for a long stay.`,
+    es: `Estancia demasiado larga: ${MAX_STAY_NIGHTS} noches máximo. Contáctenos por WhatsApp para una estancia larga.` },
 };
 
 /** Server-side stay-date validation shared by availability + booking.
@@ -55,8 +68,7 @@ export function validateStayDates(checkIn: unknown, checkOut: unknown,
 
 /** Localized message for a stay-date error code (FR default). */
 export function stayDateMessage(code: StayDateErrorCode, lang?: string | null): string {
-  const m = STAY_DATE_MESSAGES[code];
-  return lang === 'ar' ? m.ar : lang === 'en' ? m.en : m.fr;
+  return STAY_DATE_MESSAGES[code][guestLang(lang)];
 }
 
 /** Throwing variant used inside booking creation (defense in depth: the
@@ -93,22 +105,28 @@ const overlaps = (aIn: string, aOut: string, bIn: string, bOut: string) => aIn <
 //   Checked-in/out, Completed = CHECKED_IN / CHECKED_OUT / COMPLETED
 export const STATUS_LABEL: Record<string, string> = {
   PENDING_ADMIN_CONFIRMATION: 'Pending', ADMIN_REVIEW: 'Pending (under review)',
+  AWAITING_PAYMENT: 'Awaiting Payment',
   CONFIRMED: 'Approved', REJECTED: 'Rejected', CANCELLED: 'Cancelled',
   CHECKED_IN: 'Checked-in', CHECKED_OUT: 'Checked-out', COMPLETED: 'Completed',
-  EXPIRED: 'Expired (auto-cancelled)',
+  EXPIRED: 'Expired (auto-cancelled)', NO_SHOW: 'No-show',
 };
-export const PENDING_STATUSES = ['PENDING_ADMIN_CONFIRMATION', 'ADMIN_REVIEW'];
+// AWAITING_PAYMENT holds dates until its payment deadline, exactly like a
+// pending hold, and expires the same way (dates freed, intent expired).
+export const PENDING_STATUSES = ['PENDING_ADMIN_CONFIRMATION', 'ADMIN_REVIEW', 'AWAITING_PAYMENT'];
 export const BLOCKING_STATUSES = ['CONFIRMED', 'CHECKED_IN']; // hard-block dates
-export const TERMINAL_STATUSES = ['REJECTED', 'CANCELLED', 'COMPLETED', 'EXPIRED'];
+export const TERMINAL_STATUSES = ['REJECTED', 'CANCELLED', 'COMPLETED', 'EXPIRED', 'NO_SHOW'];
 
-/** Valid transitions, enforced server-side in decideReservation. */
+/** Valid transitions, enforced server-side in decideReservation.
+ *  AWAITING_PAYMENT is entered only via the flag-gated instant/deposit
+ *  path or an explicit admin action; NO_SHOW only from CONFIRMED. */
 export const VALID_TRANSITIONS: Record<string, string[]> = {
-  PENDING_ADMIN_CONFIRMATION: ['ADMIN_REVIEW', 'CONFIRMED', 'REJECTED', 'CANCELLED', 'EXPIRED'],
-  ADMIN_REVIEW: ['CONFIRMED', 'REJECTED', 'CANCELLED', 'EXPIRED'],
-  CONFIRMED: ['CHECKED_IN', 'CANCELLED'],
+  PENDING_ADMIN_CONFIRMATION: ['ADMIN_REVIEW', 'AWAITING_PAYMENT', 'CONFIRMED', 'REJECTED', 'CANCELLED', 'EXPIRED'],
+  ADMIN_REVIEW: ['AWAITING_PAYMENT', 'CONFIRMED', 'REJECTED', 'CANCELLED', 'EXPIRED'],
+  AWAITING_PAYMENT: ['CONFIRMED', 'PENDING_ADMIN_CONFIRMATION', 'REJECTED', 'CANCELLED', 'EXPIRED'],
+  CONFIRMED: ['CHECKED_IN', 'CANCELLED', 'NO_SHOW'],
   CHECKED_IN: ['CHECKED_OUT'],
   CHECKED_OUT: ['COMPLETED'],
-  REJECTED: [], CANCELLED: [], COMPLETED: [], EXPIRED: [],
+  REJECTED: [], CANCELLED: [], COMPLETED: [], EXPIRED: [], NO_SHOW: [],
 };
 export const isValidTransition = (from: string, to: string) =>
   (VALID_TRANSITIONS[from] ?? []).includes(to);
@@ -126,9 +144,11 @@ export async function expirePendingReservations(db: Db = getDb(), nowIso?: strin
   await ensurePhase2Schema(db);
   const now = nowIso ?? new Date().toISOString();
   const stale = await db.prepare(
-    `SELECT r.id, r.reference, r.check_in, r.check_out, g.email, g.full_name
+    `SELECT r.id, r.reference, r.check_in, r.check_out, r.lang, u.name AS unit_name,
+            g.email, g.full_name
      FROM reservations r JOIN guests g ON g.id = r.guest_id
-     WHERE r.status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW')
+     JOIN accommodation_units u ON u.id = r.unit_id
+     WHERE r.status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')
        AND r.hold_expires_at IS NOT NULL AND r.hold_expires_at <= ?`).all(now) as any[];
   if (!stale.length) return 0;
   const holdHours = await pendingHoldHours(db);
@@ -139,15 +159,21 @@ export async function expirePendingReservations(db: Db = getDb(), nowIso?: strin
       if (!cur || !PENDING_STATUSES.includes(cur.status)) continue;
       await d.prepare(`UPDATE reservations SET status='EXPIRED', hold_expires_at=NULL,
                  cancelled_at=datetime('now'), updated_at=datetime('now') WHERE id=?`).run(r.id);
+      await d.prepare(`UPDATE payment_intents SET status='expired', updated_at=datetime('now')
+                 WHERE reservation_id=? AND status IN ('requires_payment','processing')`).run(r.id);
       await d.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,?,?,?,?)')
         .run(r.id, cur.status, 'EXPIRED', 'system',
           `Demande expirée sans confirmation (délai ${holdHours} h) — dates libérées.`);
       await notify(d, { reservationId: r.id, channel: 'admin_dashboard', recipient: 'admin',
         event: 'pending_expired', subject: `Demande expirée ${r.reference}`,
         body: `${r.full_name} — ${r.check_in} → ${r.check_out} : délai de confirmation dépassé, dates libérées.` });
-      if (r.email) await notify(d, { reservationId: r.id, channel: 'email', recipient: r.email,
-        event: 'pending_expired', subject: `Votre demande ${r.reference} a expiré`,
-        body: `Votre demande ${r.reference} (${r.check_in} → ${r.check_out}) n'a pas été confirmée dans le délai et a expiré. Contactez-nous sur WhatsApp (+212 6 60 02 11 17) pour une nouvelle demande.` });
+      if (r.email) {
+        const msg = guestNotification(guestLang(r.lang), 'expired', {
+          name: r.full_name, reference: r.reference, unit: r.unit_name,
+          checkIn: r.check_in, checkOut: r.check_out });
+        await notify(d, { reservationId: r.id, channel: 'email', recipient: r.email,
+          event: 'pending_expired', subject: msg.subject, body: msg.body });
+      }
       n++;
     }
     return n;
@@ -190,7 +216,7 @@ export async function findConflicts(db: Db, unitId: number, checkIn: string, che
   const conflicts: string[] = [];
   const res = await db.prepare(
     `SELECT id, reference, check_in, check_out, status, hold_expires_at FROM reservations
-     WHERE unit_id = ? AND status IN ('CONFIRMED','CHECKED_IN','PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW')`
+     WHERE unit_id = ? AND status IN ('CONFIRMED','CHECKED_IN','PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')`
   ).all(unitId) as any[];
   const now = new Date().toISOString();
   for (const r of res) {
@@ -198,7 +224,10 @@ export async function findConflicts(db: Db, unitId: number, checkIn: string, che
     if (!overlaps(checkIn, checkOut, r.check_in, r.check_out)) continue;
     if (r.status === 'CONFIRMED') conflicts.push(`Réservation confirmée ${r.reference}`);
     else if (r.status === 'CHECKED_IN') conflicts.push(`Réservation confirmée ${r.reference} (client sur place)`);
-    else if (r.hold_expires_at && r.hold_expires_at > now) conflicts.push(`Demande en attente ${r.reference} (blocage temporaire)`);
+    else if (r.hold_expires_at && r.hold_expires_at > now)
+      conflicts.push(r.status === 'AWAITING_PAYMENT'
+        ? `Demande en attente de paiement ${r.reference} (blocage temporaire)`
+        : `Demande en attente ${r.reference} (blocage temporaire)`);
   }
   const blocks = await db.prepare('SELECT start_date, end_date, reason FROM availability_blocks WHERE unit_id = ?')
     .all(unitId) as any[];
@@ -263,9 +292,13 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
     }));
 }
 
+/** Booking reference = bearer token for the public confirmation page:
+ *  8 random bytes (64 bits, CTR-<16 hex>) — the old 24-bit form was
+ *  enumerable. Existing shorter references keep working (lookup by value). */
+export const REFERENCE_RE = /^CTR-[0-9A-F]{16}$/;
 async function newReference(db: Db): Promise<string> {
   for (let i = 0; i < 20; i++) {
-    const ref = 'CTR-' + randomBytes(3).toString('hex').toUpperCase();
+    const ref = 'CTR-' + randomBytes(8).toString('hex').toUpperCase();
     if (!await db.prepare('SELECT 1 FROM reservations WHERE reference = ?').get(ref)) return ref;
   }
   throw new Error('reference generation failed');
@@ -277,8 +310,43 @@ export interface BookingRequestInput {
   source?: 'website' | 'whatsapp' | 'walk_in';
   /** Guest ticked the privacy/conditions consent box (website form). */
   consent?: boolean;
+  /** Explicit marketing opt-in (separate from booking consent). */
+  marketingConsent?: boolean;
+  /** Promo code (validated server-side; discounts only a priced quote). */
+  promoCode?: string;
+  /** Add-on services by id (priced server-side from addon_services). */
+  addons?: { id: number; quantity?: number }[];
   /** First-touch acquisition attribution (sanitized server-side). */
   attribution?: unknown;
+  /** Booking language (fr/ar/en/es) — persisted, drives guest messages. */
+  lang?: Lang;
+}
+
+export interface ExtendedQuote extends PriceQuote {
+  subtotalMad: number | null; discountMad: number; promoCode: string | null;
+  addons: PricedAddon[]; addonsTotalMad: number;
+}
+
+/** Instant-booking channel-freshness rule: when iCal URLs are configured
+ *  for the unit, the last sync per configured channel must be recent
+ *  (<24 h) and not failed — instant-confirming against a stale external
+ *  calendar is how double-bookings happen. No URLs configured = the
+ *  admin's flag decision stands (channels simply not connected). */
+export async function instantSyncFresh(db: Db, unit: UnitRow): Promise<boolean> {
+  const channels: string[] = [];
+  if (unit.ical_booking_url) channels.push('booking_com');
+  if (unit.ical_airbnb_url) channels.push('airbnb');
+  if (!channels.length && unit.ical_import_url) channels.push('other');
+  for (const channel of channels) {
+    const last = await db.prepare(
+      `SELECT status, created_at FROM sync_logs
+       WHERE unit_id = ? AND channel = ? ORDER BY id DESC LIMIT 1`)
+      .get(unit.id, channel) as any;
+    if (!last || last.status === 'failed') return false;
+    const ageMs = Date.now() - Date.parse(String(last.created_at).replace(' ', 'T') + 'Z');
+    if (!Number.isFinite(ageMs) || ageMs > 24 * 3600_000) return false;
+  }
+  return true;
 }
 
 export const CONSENT_POLICY_VERSION = '2026-12-12';
@@ -297,16 +365,26 @@ export function normalizePhone(phone: string): string {
 /** Public confirmation lookup by reference ONLY (audit P1: the
  *  confirmation page must never trust URL params for unit/dates/total).
  *  Returns display-safe fields, no guest PII. Null = unknown reference. */
-export async function getPublicReservationByReference(reference: string) {
+export async function getPublicReservationByReference(
+  reference: string, opts: { ip?: string } = {},
+) {
+  // Enumeration defence in depth (the 64-bit reference is the main control):
+  // API callers pass the client IP and get a per-IP lookup budget.
+  if (opts.ip && !rateLimit('confirmation:' + opts.ip, 30, 60_000))
+    throw Object.assign(new Error('Trop de demandes, réessayez plus tard'),
+      { code: 'RATE_LIMITED', status: 429 });
   const db = getDb();
   const r = await db.prepare(
     `SELECT r.reference, r.status, r.check_in, r.check_out, r.adults,
-            r.children, r.nights, r.total_mad,
+            r.children, r.nights, r.total_mad, r.booking_mode, r.payment_status,
+            r.deposit_due_mad, r.alternative_offer_note,
             u.slug AS unit_slug, u.name AS unit_name,
-            p.slug AS property_slug, p.name AS property_name
+            p.slug AS property_slug, p.name AS property_name,
+            au.slug AS alternative_unit_slug, au.name AS alternative_unit_name
      FROM reservations r
      JOIN accommodation_units u ON u.id = r.unit_id
      JOIN properties p ON p.id = u.property_id
+     LEFT JOIN accommodation_units au ON au.id = r.alternative_unit_id
      WHERE r.reference = ?`).get(reference) as any;
   if (!r) return null;
   return {
@@ -321,11 +399,34 @@ export async function getPublicReservationByReference(reference: string) {
     unitName: r.unit_name as string,
     propertySlug: r.property_slug as string,
     propertyName: r.property_name as string,
+    bookingMode: (r.booking_mode ?? 'request') as string,
+    paymentStatus: (r.payment_status ?? 'unpaid') as string,
+    depositDueMad: (r.deposit_due_mad ?? null) as number | null,
+    alternativeOffer: r.alternative_unit_slug ? {
+      unitSlug: r.alternative_unit_slug as string,
+      unitName: r.alternative_unit_name as string,
+      note: (r.alternative_offer_note ?? '') as string,
+    } : null,
   };
 }
 
-/** Creates a PENDING request. Availability is rechecked inside the transaction.
- *  Never auto-confirms. Duplicate guard: same phone+unit+dates pending → returns existing. */
+/** Creates a booking request.
+ *
+ *  DEFAULT (all flags OFF — the live behaviour): PENDING_ADMIN_CONFIRMATION,
+ *  admin approves manually, payment at arrival. Exactly as before.
+ *
+ *  INSTANT (only when instant_booking_enabled is ON *and* availability is
+ *  verified inside the transaction *and* the price is verified
+ *  (priceVerified + priced total) *and* stay rules pass (capacity,
+ *  min-stay, channel-sync freshness) *and* payment is satisfied):
+ *    - no online payment/deposit required  -> CONFIRMED immediately;
+ *    - deposit/full online payment required -> AWAITING_PAYMENT + payment
+ *      intent; the webhook confirms on success (lib/payments.ts), expiry
+ *      frees the dates. If no provider is usable, falls back to manual
+ *      PENDING rather than confirming an unpaid instant booking.
+ *  Availability is always rechecked inside the transaction under the
+ *  unit-row lock, so instant and manual paths share double-booking
+ *  protection. Duplicate guard: same phone+unit+dates live -> existing. */
 export async function createBookingRequest(input: BookingRequestInput) {
   assertStayDates(input.checkIn, input.checkOut);
   await ensurePhase2Schema();
@@ -341,79 +442,206 @@ export async function createBookingRequest(input: BookingRequestInput) {
     if (guests > unit.capacity)
       throw Object.assign(new Error(`Capacité maximale : ${unit.capacity} voyageurs`),
         { code: 'CAPACITY', capacity: unit.capacity });
-    const quote = await quotePrice(db, unit, input.checkIn, input.checkOut);
-    if (quote.nights < quote.minStay)
-      throw Object.assign(new Error(`Séjour minimum : ${quote.minStay} nuit(s)`),
-        { code: 'MIN_STAY', minStay: quote.minStay });
+    const baseQuote = await quotePrice(db, unit, input.checkIn, input.checkOut);
+    if (baseQuote.nights < baseQuote.minStay)
+      throw Object.assign(new Error(`Séjour minimum : ${baseQuote.minStay} nuit(s)`),
+        { code: 'MIN_STAY', minStay: baseQuote.minStay });
 
     // Duplicate guard: same guest (phone compared digit-normalized, so
     // +212 6… / 06… / 00212… match) + unit + dates in a live status.
     // Returns the EXISTING record's real status/total, never a hardcoded
     // PENDING (audit 2026-12-12).
     const candidates = await db.prepare(
-      `SELECT r.reference, r.status, r.nights, r.total_mad, g.phone
+      `SELECT r.reference, r.status, r.nights, r.total_mad, r.booking_mode, g.phone
        FROM reservations r JOIN guests g ON g.id = r.guest_id
        WHERE r.unit_id = ? AND r.check_in = ? AND r.check_out = ?
-       AND r.status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','CONFIRMED','CHECKED_IN')`
+       AND r.status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT','CONFIRMED','CHECKED_IN')`
     ).all(unit.id, input.checkIn, input.checkOut) as any[];
     const dup = candidates.find((c) => normalizePhone(c.phone) === normalizePhone(input.phone));
     if (dup) return {
       reference: dup.reference, duplicate: true, status: dup.status,
-      quote: { ...quote, nights: dup.nights ?? quote.nights, totalMad: dup.total_mad ?? quote.totalMad },
+      bookingMode: dup.booking_mode ?? 'request',
+      quote: { ...baseQuote, nights: dup.nights ?? baseQuote.nights,
+        totalMad: dup.total_mad ?? baseQuote.totalMad,
+        subtotalMad: baseQuote.totalMad, discountMad: 0, promoCode: null,
+        addons: [] as PricedAddon[], addonsTotalMad: 0 } as ExtendedQuote,
+      paymentIntent: null as PaymentIntentRow | null,
     };
 
     const conflicts = await findConflicts(db, unit.id, input.checkIn, input.checkOut);
     if (conflicts.length)
       throw Object.assign(new Error('Dates non disponibles : ' + conflicts.join(' ; ')), { code: 'UNAVAILABLE', conflicts });
 
+    // Promo + add-ons (server-priced; snapshot persisted below).
+    const today = todayCasablanca();
+    const promo = input.promoCode
+      ? await validatePromo(db, input.promoCode, baseQuote.nights, today) : null;
+    const discountMad = promo ? promoDiscountMad(promo, baseQuote.totalMad) : 0;
+    const pricedAddons = input.addons?.length
+      ? await priceAddons(db, input.addons, baseQuote.nights, guests)
+      : { items: [] as PricedAddon[], totalMad: 0 };
+    const totalMad = baseQuote.totalMad == null ? null
+      : Math.max(0, baseQuote.totalMad - discountMad + pricedAddons.totalMad);
+    const quote: ExtendedQuote = {
+      ...baseQuote, totalMad, subtotalMad: baseQuote.totalMad,
+      discountMad, promoCode: promo?.code ?? null,
+      addons: pricedAddons.items, addonsTotalMad: pricedAddons.totalMad,
+    };
+
+    // --- Hybrid decision (flags OFF => manual pending, exactly as today) ---
+    const flags = await getFlags(db);
+    const rules = await getCancellationRules(db);
+    let status: string = 'PENDING_ADMIN_CONFIRMATION';
+    let bookingMode: 'request' | 'instant' = 'request';
+    let depositDueMad: number | null = null;
+    let paymentPurpose: 'deposit' | 'full' | null = null;
+    let paymentAmountMad = 0;
+    const pricedAndVerified = quote.priceVerified && totalMad != null && totalMad > 0;
+    if (flags.instant_booking_enabled && pricedAndVerified &&
+        await instantSyncFresh(db, unit)) {
+      if (flags.deposit_enabled || flags.online_payment_enabled) {
+        const provider = await providerStatus(db);
+        if (provider.usable) {
+          paymentPurpose = flags.deposit_enabled ? 'deposit' : 'full';
+          paymentAmountMad = paymentPurpose === 'deposit'
+            ? Math.max(1, Math.ceil((totalMad as number) * (await depositPercent(db)) / 100))
+            : (totalMad as number);
+          depositDueMad = paymentPurpose === 'deposit' ? paymentAmountMad : null;
+          status = 'AWAITING_PAYMENT';
+          bookingMode = 'instant';
+        }
+        // No usable provider: fall through to manual pending (never
+        // instant-confirm a booking whose required payment cannot be taken).
+      } else {
+        status = 'CONFIRMED'; // payment satisfied by pay-on-arrival terms
+        bookingMode = 'instant';
+      }
+    }
+
     const guest = await db.prepare('INSERT INTO guests(full_name, phone, email) VALUES(?,?,?)')
       .run(input.fullName, input.phone, input.email || null);
     const reference = await newReference(db);
-    const holdHours = await pendingHoldHours(db);
-    const holdExpires = new Date(Date.now() + holdHours * 3600_000).toISOString();
+    const holdHours = status === 'AWAITING_PAYMENT'
+      ? await paymentHoldHours(db) : await pendingHoldHours(db);
+    const holdExpires = status === 'CONFIRMED' ? null
+      : new Date(Date.now() + holdHours * 3600_000).toISOString();
     const attribution = sanitizeAttribution(input.attribution);
+    const snapshot = {
+      capturedAt: new Date().toISOString(), nights: quote.nights,
+      breakdown: quote.breakdown, cleaningFeeMad: quote.cleaningFeeMad,
+      subtotalMad: quote.subtotalMad, discountMad, promoCode: quote.promoCode,
+      addons: pricedAddons.items, addonsTotalMad: pricedAddons.totalMad,
+      totalMad, priceVerified: quote.priceVerified, bookingMode,
+      depositDueMad, cancellationRules: rules,
+    };
     const res = await db.prepare(
       `INSERT INTO reservations(reference, unit_id, guest_id, check_in, check_out, adults, children,
         nights, total_mad, status, source, special_requests, hold_expires_at, consent_at, consent_version,
+        marketing_consent, booking_mode, quote_snapshot_json, promo_code, discount_mad,
+        addons_total_mad, deposit_due_mad,
         attribution_channel, attribution_source, attribution_medium, attribution_campaign,
-        attribution_landing_path, attribution_referrer_host)
-       VALUES(?,?,?,?,?,?,?,?,?,'PENDING_ADMIN_CONFIRMATION',?,?,?,?,?,?,?,?,?,?,?)`
+        attribution_landing_path, attribution_referrer_host, lang)
+       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
     ).run(reference, unit.id, Number(guest.lastInsertRowid), input.checkIn, input.checkOut,
-      input.adults, input.children, quote.nights, quote.totalMad,
+      input.adults, input.children, quote.nights, totalMad, status,
       input.source || 'website', input.specialRequests || '', holdExpires,
       input.consent ? new Date().toISOString() : null,
       input.consent ? CONSENT_POLICY_VERSION : null,
+      input.marketingConsent ? 1 : 0, bookingMode, JSON.stringify(snapshot),
+      quote.promoCode, discountMad, pricedAddons.totalMad, depositDueMad,
       attribution.channel, attribution.source, attribution.medium, attribution.campaign,
-      attribution.landingPath, attribution.referrerHost);
+      attribution.landingPath, attribution.referrerHost, guestLang(input.lang));
     const reservationId = Number(res.lastInsertRowid);
+    if (promo)
+      await db.prepare('UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ?').run(promo.id);
+    for (const item of pricedAddons.items)
+      await db.prepare(
+        `INSERT INTO reservation_addons(reservation_id, addon_id, quantity, unit_price_mad, total_mad)
+         VALUES(?,?,?,?,?)`)
+        .run(reservationId, item.addonId, item.quantity, item.unitPriceMad, item.totalMad);
+    if (input.marketingConsent) {
+      const phoneNorm = normalizePhone(input.phone);
+      await db.prepare(
+        `INSERT INTO crm_profiles(phone_norm, display_name, email, language,
+           marketing_consent, marketing_consent_at, marketing_consent_source, updated_by)
+         VALUES(?,?,?,?,1,datetime('now'),'booking_form','system')
+         ON CONFLICT(phone_norm) DO UPDATE SET marketing_consent=1,
+           marketing_consent_at=datetime('now'),
+           marketing_consent_source='booking_form', language=excluded.language`)
+        .run(phoneNorm, input.fullName, input.email || '', guestLang(input.lang));
+    }
     await db.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,NULL,?,?,?)')
-      .run(reservationId, 'PENDING_ADMIN_CONFIRMATION', 'customer', 'Demande reçue via ' + (input.source || 'website'));
+      .run(reservationId, status, bookingMode === 'instant' ? 'system:instant' : 'customer',
+        bookingMode === 'instant'
+          ? (status === 'CONFIRMED'
+              ? 'Confirmation immédiate (règles instant satisfaites, paiement à l’arrivée)'
+              : 'Confirmation immédiate en attente de paiement en ligne')
+          : 'Demande reçue via ' + (input.source || 'website'));
     // Payment at arrival: recorded as due, NEVER paid on request/confirmation.
     // Due marker only (kind='due'): not money received, excluded from balances.
     await db.prepare("INSERT INTO payments(reservation_id, amount_mad, kind, method, status) VALUES(?,?,'due','cash_at_arrival','due_at_arrival')")
-      .run(reservationId, quote.totalMad ?? 0);
+      .run(reservationId, totalMad ?? 0);
+
+    let paymentIntent: PaymentIntentRow | null = null;
+    if (status === 'AWAITING_PAYMENT' && paymentPurpose) {
+      const provider = await providerStatus(db);
+      paymentIntent = await insertIntent(db, {
+        reservationId, provider: provider.usable as string,
+        purpose: paymentPurpose, amountMad: paymentAmountMad,
+        actor: 'system:instant',
+        idempotencyKey: `instant:${reference}:${paymentPurpose}`,
+      });
+    }
+
     const isWhatsapp = (input.source || 'website') === 'whatsapp';
     await notify(db, { reservationId, channel: 'admin_dashboard', recipient: 'admin',
       event: isWhatsapp ? 'whatsapp_inquiry_registered' : 'new_request',
-      subject: isWhatsapp ? `Demande WhatsApp enregistrée ${reference}` : `Nouvelle demande ${reference}`,
+      subject: status === 'CONFIRMED' ? `Réservation instantanée confirmée ${reference}`
+        : status === 'AWAITING_PAYMENT' ? `Réservation instantanée en attente de paiement ${reference}`
+        : isWhatsapp ? `Demande WhatsApp enregistrée ${reference}` : `Nouvelle demande ${reference}`,
       body: `${input.fullName} — ${unit.name} — ${input.checkIn} → ${input.checkOut} (${quote.nights} nuits)` });
-    if (input.email) await notify(db, { reservationId, channel: 'email', recipient: input.email, event: 'new_request',
-      subject: `Votre demande ${reference} est en attente de confirmation`,
-      body: `Votre demande ${reference} a bien été reçue (${input.checkIn} → ${input.checkOut}). Elle n'est pas encore confirmée : l'administration va la vérifier et vous confirmer. Paiement à l'arrivée.` });
-    return { reference, duplicate: false, status: 'PENDING_ADMIN_CONFIRMATION' as const, quote, holdExpires };
+    if (input.email) {
+      const lang = guestLang(input.lang);
+      const vars = { name: input.fullName, reference, unit: unit.name,
+        checkIn: input.checkIn, checkOut: input.checkOut };
+      // Awaiting-payment has no template event (flag-gated path): localized
+      // inline, same facts as before. Pending/confirmed use the templates.
+      const awaiting: Record<Lang, { subject: string; body: string }> = {
+        fr: { subject: `Paiement en attente — ${reference}`,
+          body: `Votre demande ${reference} (${input.checkIn} → ${input.checkOut}) est réservée temporairement. Finalisez le paiement de ${paymentAmountMad} MAD avant l’expiration du délai pour confirmer.` },
+        en: { subject: `Payment pending — ${reference}`,
+          body: `Your request ${reference} (${input.checkIn} → ${input.checkOut}) is held temporarily. Complete the payment of ${paymentAmountMad} MAD before the deadline to confirm.` },
+        ar: { subject: `الدفع في الانتظار — ${reference}`,
+          body: `طلبكم ${reference} (${input.checkIn} ← ${input.checkOut}) محجوز مؤقتًا. أكملوا دفع ${paymentAmountMad} درهم قبل انتهاء الأجل للتأكيد.` },
+        es: { subject: `Pago en espera — ${reference}`,
+          body: `Su solicitud ${reference} (${input.checkIn} → ${input.checkOut}) está reservada temporalmente. Complete el pago de ${paymentAmountMad} MAD antes de que venza el plazo para confirmar.` },
+      };
+      const msg = status === 'CONFIRMED' ? guestNotification(lang, 'confirmation', vars)
+        : status === 'AWAITING_PAYMENT' ? awaiting[lang]
+        : guestNotification(lang, 'acknowledgment', vars);
+      await notify(db, { reservationId, channel: 'email', recipient: input.email,
+        event: status === 'CONFIRMED' ? 'approved'
+          : status === 'AWAITING_PAYMENT' ? 'awaiting_payment' : 'new_request',
+        subject: msg.subject, body: msg.body });
+    }
+    return { reference, duplicate: false, status, bookingMode, quote, holdExpires, paymentIntent };
   });
 }
 
 export type AdminDecision =
-  'approve' | 'reject' | 'cancel' | 'review' | 'check_in' | 'check_out' | 'complete';
+  'approve' | 'reject' | 'cancel' | 'review' | 'check_in' | 'check_out' | 'complete'
+  | 'no_show' | 'awaiting_payment' | 'back_to_pending';
 
 const DECISION_TARGET: Record<AdminDecision, string> = {
   approve: 'CONFIRMED', reject: 'REJECTED', cancel: 'CANCELLED', review: 'ADMIN_REVIEW',
   check_in: 'CHECKED_IN', check_out: 'CHECKED_OUT', complete: 'COMPLETED',
+  no_show: 'NO_SHOW', awaiting_payment: 'AWAITING_PAYMENT',
+  back_to_pending: 'PENDING_ADMIN_CONFIRMATION',
 };
 const DECISION_EVENT: Partial<Record<AdminDecision, NotificationEvent>> = {
   approve: 'approved', reject: 'rejected', cancel: 'cancelled',
   check_in: 'checked_in', check_out: 'checked_out', complete: 'completed',
+  no_show: 'no_show', awaiting_payment: 'awaiting_payment',
 };
 
 export async function decideReservation(reference: string, decision: AdminDecision, actor: string, note = '') {
@@ -438,32 +666,131 @@ export async function decideReservation(reference: string, decision: AdminDecisi
         { code: 'INVALID_TRANSITION', from: r.status, to: target });
     if (decision === 'approve') {
       // Recheck inside transaction, ignoring self: prevents double-booking at approval.
+      // Soft pending-request holds of others do not block an approval;
+      // AWAITING_PAYMENT holds do (a guest is actively paying for them).
       const conflicts = (await findConflicts(db, r.unit_id, r.check_in, r.check_out, r.id))
-        .filter((c) => !c.startsWith('Demande en attente'));
+        .filter((c) => !c.startsWith('Demande en attente (') &&
+                       !c.startsWith('Demande en attente ') ||
+                       c.startsWith('Demande en attente de paiement'));
       if (conflicts.length)
         throw Object.assign(new Error('Conflit de disponibilité : ' + conflicts.join(' ; ')), { code: 'CONFLICT', conflicts });
     }
+    // Cancellation / no-show fee from the CONFIGURED rules only (0 while
+    // management has not set a policy). Recorded in history; collecting it
+    // is a separate payment record — never auto-charged.
+    let feeMad = 0;
+    if (decision === 'cancel' || decision === 'no_show') {
+      const rules = await getCancellationRules(db);
+      feeMad = cancellationFeeMad(rules, r.total_mad, r.check_in,
+        todayCasablanca(), decision === 'no_show' ? 'no_show' : 'cancel');
+    }
     const stampCol = { CHECKED_IN: 'checked_in_at', CHECKED_OUT: 'checked_out_at',
-      COMPLETED: 'completed_at', CANCELLED: 'cancelled_at' }[target as string];
-    await db.prepare(`UPDATE reservations SET status = ?, hold_expires_at = NULL,
+      COMPLETED: 'completed_at', CANCELLED: 'cancelled_at', NO_SHOW: 'no_show_at' }[target as string];
+    // Entering AWAITING_PAYMENT by admin action starts a payment deadline;
+    // every other transition clears the hold.
+    const holdExpires = target === 'AWAITING_PAYMENT'
+      ? new Date(Date.now() + (await paymentHoldHours(db)) * 3600_000).toISOString() : null;
+    await db.prepare(`UPDATE reservations SET status = ?, hold_expires_at = ?,
                 ${stampCol ? `${stampCol} = datetime('now'),` : ''} updated_at = datetime('now')
-                WHERE id = ?`).run(target, r.id);
+                WHERE id = ?`).run(target, holdExpires, r.id);
+    if (target === 'CANCELLED' || target === 'REJECTED' || target === 'NO_SHOW')
+      await db.prepare(`UPDATE payment_intents SET status='cancelled', updated_at=datetime('now')
+                  WHERE reservation_id=? AND status IN ('requires_payment','processing')`).run(r.id);
+    const historyNote = [note, feeMad > 0
+      ? `Frais ${decision === 'no_show' ? 'no-show' : 'd’annulation'} selon règles configurées : ${feeMad} MAD (à encaisser séparément).`
+      : ''].filter(Boolean).join(' — ');
     await db.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,?,?,?,?)')
-      .run(r.id, r.status, target, actor, note);
+      .run(r.id, r.status, target, actor, historyNote);
     // NOTE: approval / check-in NEVER touch payment_status (payment at arrival).
     const event = DECISION_EVENT[decision];
     if (event) await notify(db, { reservationId: r.id, channel: 'admin_dashboard', recipient: 'admin',
       event, subject: `${STATUS_LABEL[target]} — ${reference}`,
       body: `${r.full_name} — ${r.unit_name} — ${r.check_in} → ${r.check_out}${note ? ' — ' + note : ''}` });
     if (r.email && (decision === 'approve' || decision === 'reject' || decision === 'cancel')) {
+      const msg = guestNotification(guestLang(r.lang),
+        decision === 'approve' ? 'confirmation' : 'rejection',
+        { name: r.full_name, reference, unit: r.unit_name,
+          checkIn: r.check_in, checkOut: r.check_out });
       await notify(db, { reservationId: r.id, channel: 'email', recipient: r.email, event,
-        subject: decision === 'approve' ? `Réservation confirmée ${reference}`
-          : decision === 'reject' ? `Demande ${reference} non retenue` : `Réservation ${reference} annulée`,
-        body: decision === 'approve'
-          ? `Votre séjour ${r.check_in} → ${r.check_out} est confirmé. Référence ${reference}. Arrivée 14:00–23:00, départ 08:00–12:00. Paiement à l'arrivée.`
-          : `Votre demande ${reference} (${r.check_in} → ${r.check_out}) n'a pas pu être confirmée. Contactez-nous sur WhatsApp (+212 6 60 02 11 17) pour d'autres dates.` });
+        subject: msg.subject, body: msg.body });
     }
-    return { reference, from: r.status, to: target };
+    return { reference, from: r.status, to: target, cancellationFeeMad: feeMad };
+  });
+}
+
+/** Alternative-unit offer (admin flow): when the requested unit cannot be
+ *  honoured, admin offers another unit for the same dates. The offer is
+ *  recorded on the reservation; it does NOT move the booking. Acceptance
+ *  (admin-recorded, after guest agreement by WhatsApp/email) re-checks
+ *  conflicts on the alternative unit under both unit locks and moves it. */
+export async function offerAlternativeUnit(
+  reference: string, alternativeUnitSlug: string, note: string, actor: string,
+) {
+  await ensurePhase2Schema();
+  return tx(async (db) => {
+    const r = await db.prepare('SELECT * FROM reservations WHERE reference = ? FOR UPDATE')
+      .get(reference) as any;
+    if (!r) throw Object.assign(new Error('Réservation introuvable'), { code: 'NOT_FOUND' });
+    if (TERMINAL_STATUSES.includes(r.status))
+      throw Object.assign(new Error('Réservation terminée : offre impossible.'),
+        { code: 'INVALID_TRANSITION' });
+    const alt = await db.prepare(
+      "SELECT * FROM accommodation_units WHERE slug = ? AND status = 'active' FOR UPDATE")
+      .get(alternativeUnitSlug) as any;
+    if (!alt) throw Object.assign(new Error('Appartement alternatif introuvable'),
+      { code: 'UNIT_NOT_FOUND' });
+    if (alt.id === r.unit_id)
+      throw Object.assign(new Error('L’alternative est l’appartement déjà demandé.'),
+        { code: 'SAME_UNIT' });
+    if (r.adults + r.children > alt.capacity)
+      throw Object.assign(new Error(`Capacité maximale de l’alternative : ${alt.capacity} voyageurs`),
+        { code: 'CAPACITY', capacity: alt.capacity });
+    const conflicts = await findConflicts(db, alt.id, r.check_in, r.check_out);
+    if (conflicts.length)
+      throw Object.assign(new Error('Alternative non disponible : ' + conflicts.join(' ; ')),
+        { code: 'UNAVAILABLE', conflicts });
+    await db.prepare(`UPDATE reservations SET alternative_unit_id = ?,
+                alternative_offer_note = ?, alternative_offered_at = datetime('now'),
+                alternative_offered_by = ?, updated_at = datetime('now') WHERE id = ?`)
+      .run(alt.id, note || '', actor, r.id);
+    await db.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,?,?,?,?)')
+      .run(r.id, r.status, r.status, actor,
+        `Alternative proposée : ${alt.name}${note ? ' — ' + note : ''}`);
+    await notify(db, { reservationId: r.id, channel: 'admin_dashboard', recipient: 'admin',
+      event: 'alternative_offered', subject: `Alternative proposée — ${reference}`,
+      body: `${alt.name} proposé pour ${r.check_in} → ${r.check_out}. En attente d’accord du client.` });
+    return { reference, alternativeUnitSlug: alt.slug, alternativeUnitName: alt.name };
+  });
+}
+
+export async function acceptAlternativeUnit(reference: string, actor: string) {
+  await ensurePhase2Schema();
+  return tx(async (db) => {
+    const r = await db.prepare('SELECT * FROM reservations WHERE reference = ? FOR UPDATE')
+      .get(reference) as any;
+    if (!r) throw Object.assign(new Error('Réservation introuvable'), { code: 'NOT_FOUND' });
+    if (!r.alternative_unit_id)
+      throw Object.assign(new Error('Aucune alternative proposée pour cette réservation.'),
+        { code: 'NO_ALTERNATIVE' });
+    if (TERMINAL_STATUSES.includes(r.status))
+      throw Object.assign(new Error('Réservation terminée.'), { code: 'INVALID_TRANSITION' });
+    // Lock both units in id order (deadlock-safe), then re-check conflicts.
+    const [first, second] = [r.unit_id, r.alternative_unit_id].sort((a, b) => a - b);
+    await db.prepare('SELECT id FROM accommodation_units WHERE id = ? FOR UPDATE').get(first);
+    await db.prepare('SELECT id FROM accommodation_units WHERE id = ? FOR UPDATE').get(second);
+    const alt = await db.prepare('SELECT * FROM accommodation_units WHERE id = ?')
+      .get(r.alternative_unit_id) as any;
+    const conflicts = await findConflicts(db, alt.id, r.check_in, r.check_out, r.id);
+    if (conflicts.length)
+      throw Object.assign(new Error('Alternative devenue indisponible : ' + conflicts.join(' ; ')),
+        { code: 'UNAVAILABLE', conflicts });
+    await db.prepare(`UPDATE reservations SET unit_id = ?, alternative_unit_id = NULL,
+                alternative_offer_note = '', updated_at = datetime('now') WHERE id = ?`)
+      .run(alt.id, r.id);
+    await db.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,?,?,?,?)')
+      .run(r.id, r.status, r.status, actor,
+        `Alternative acceptée par le client : déplacée vers ${alt.name} (prix à reconfirmer par l’administration si différent).`);
+    return { reference, unitSlug: alt.slug, unitName: alt.name };
   });
 }
 
@@ -472,22 +799,31 @@ export type PaymentMethod = 'cash' | 'card' | 'transfer' | 'other';
 export interface PaymentSummary {
   totalMad: number | null; paidNetMad: number; refundedMad: number;
   balanceDueMad: number | null; paymentStatus: string;
+  onlinePaidMad: number; depositDueMad: number | null;
 }
 
-export function derivePaymentStatus(totalMad: number | null, paidNetMad: number, refundedMad: number): string {
+export function derivePaymentStatus(
+  totalMad: number | null, paidNetMad: number, refundedMad: number,
+  opts: { onlinePaidMad?: number; depositDueMad?: number | null } = {},
+): string {
   if (paidNetMad <= 0 && refundedMad > 0) return 'refunded';
-  if (totalMad != null && totalMad > 0 && paidNetMad >= totalMad) return 'paid_at_arrival';
+  if (totalMad != null && totalMad > 0 && paidNetMad >= totalMad)
+    return (opts.onlinePaidMad ?? 0) > 0 ? 'paid_online' : 'paid_at_arrival';
+  if (opts.depositDueMad != null && opts.depositDueMad > 0 && paidNetMad >= opts.depositDueMad)
+    return 'deposit_paid';
   if (paidNetMad > 0) return 'partially_paid';
   return 'unpaid';
 }
 
 export async function paymentSummary(db: Db, reservationId: number): Promise<PaymentSummary> {
   await ensurePhase2Schema(db);
-  const r = await db.prepare('SELECT total_mad, payment_status FROM reservations WHERE id = ?')
+  const r = await db.prepare(
+    'SELECT total_mad, payment_status, deposit_due_mad FROM reservations WHERE id = ?')
     .get(reservationId) as any;
   const agg = await db.prepare(
     `SELECT COALESCE(SUM(amount_mad),0) AS net,
-            COALESCE(SUM(CASE WHEN kind='refund' THEN -amount_mad ELSE 0 END),0) AS refunded
+            COALESCE(SUM(CASE WHEN kind='refund' THEN -amount_mad ELSE 0 END),0) AS refunded,
+            COALESCE(SUM(CASE WHEN method='online' THEN amount_mad ELSE 0 END),0) AS online_net
      FROM payments WHERE reservation_id = ? AND kind IN ('payment','refund')`)
     .get(reservationId) as any;
   const totalMad = r?.total_mad ?? null;
@@ -495,6 +831,7 @@ export async function paymentSummary(db: Db, reservationId: number): Promise<Pay
     totalMad, paidNetMad: agg.net, refundedMad: agg.refunded,
     balanceDueMad: totalMad == null ? null : totalMad - agg.net,
     paymentStatus: r?.payment_status ?? 'unpaid',
+    onlinePaidMad: agg.online_net, depositDueMad: r?.deposit_due_mad ?? null,
   };
 }
 
@@ -503,7 +840,7 @@ export async function paymentSummary(db: Db, reservationId: number): Promise<Pay
 export async function recordPayment(reference: string, input: {
   kind: 'payment' | 'refund'; amountMad: number; method: PaymentMethod;
   date?: string; note?: string;
-}, actor: string): Promise<PaymentSummary & { reference: string }> {
+}, actor: string): Promise<PaymentSummary & { reference: string; receiptNumber: string | null }> {
   await ensurePhase2Schema();
   if (!Number.isInteger(input.amountMad) || input.amountMad <= 0)
     throw Object.assign(new Error('Montant invalide (entier > 0)'), { code: 'INVALID_AMOUNT' });
@@ -522,23 +859,26 @@ export async function recordPayment(reference: string, input: {
         `Remboursement supérieur au montant net reçu (${before.paidNetMad} MAD)`),
         { code: 'REFUND_EXCEEDS_PAID' });
     const signed = input.kind === 'refund' ? -input.amountMad : input.amountMad;
-    await db.prepare(`INSERT INTO payments(reservation_id, amount_mad, kind, method, status,
+    const inserted = await db.prepare(`INSERT INTO payments(reservation_id, amount_mad, kind, method, status,
                 recorded_by, note, payment_date, paid_at)
                 VALUES(?,?,?,?,?,?,?,?,datetime('now'))`)
       .run(r.id, signed, input.kind, input.method,
         input.kind === 'refund' ? 'refunded' : 'paid', actor, input.note ?? '', date);
+    const receipt = await issueReceiptForPayment(db, Number(inserted.lastInsertRowid), actor);
     const after = await paymentSummary(db, r.id);
-    const status = derivePaymentStatus(after.totalMad, after.paidNetMad, after.refundedMad);
+    const status = derivePaymentStatus(after.totalMad, after.paidNetMad, after.refundedMad,
+      { onlinePaidMad: after.onlinePaidMad, depositDueMad: after.depositDueMad });
     await db.prepare("UPDATE reservations SET payment_status = ?, updated_at = datetime('now') WHERE id = ?")
       .run(status, r.id);
-    return { reference, ...after, paymentStatus: status };
+    return { reference, ...after, paymentStatus: status, receiptNumber: receipt?.receipt_number ?? null };
   });
 }
 
 /** Recompute stored payment_status after an admin edits total_mad. */
 export async function refreshPaymentStatus(db: Db, reservationId: number): Promise<string> {
   const s = await paymentSummary(db, reservationId);
-  const status = derivePaymentStatus(s.totalMad, s.paidNetMad, s.refundedMad);
+  const status = derivePaymentStatus(s.totalMad, s.paidNetMad, s.refundedMad,
+    { onlinePaidMad: s.onlinePaidMad, depositDueMad: s.depositDueMad });
   await db.prepare('UPDATE reservations SET payment_status = ? WHERE id = ?').run(status, reservationId);
   return status;
 }
@@ -596,6 +936,8 @@ export async function dashboardStats(db: Db = getDb(), today?: string) {
           ? Math.round((cancellations / (cancellations + approvals)) * 1000) / 10 : 0,
       })),
     },
+    awaitingPayment: await count("SELECT COUNT(*) n FROM reservations WHERE status='AWAITING_PAYMENT'"),
+    noShow: await count("SELECT COUNT(*) n FROM reservations WHERE status='NO_SHOW'"),
     checkedIn: currentGuests.length,
     checkedOut: await count("SELECT COUNT(*) n FROM reservations WHERE status='CHECKED_OUT'"),
     completed: await count("SELECT COUNT(*) n FROM reservations WHERE status='COMPLETED'"),
@@ -623,6 +965,16 @@ export async function reservationDetail(reference: string) {
       'SELECT * FROM payments WHERE reservation_id=? ORDER BY id').all(r.id),
     notifications: await db.prepare(
       'SELECT * FROM notification_logs WHERE reservation_id=? ORDER BY id').all(r.id),
+    paymentIntents: await db.prepare(
+      'SELECT * FROM payment_intents WHERE reservation_id=? ORDER BY id').all(r.id),
+    receipts: await db.prepare(
+      'SELECT * FROM receipts WHERE reservation_id=? ORDER BY id').all(r.id),
+    addons: await db.prepare(
+      `SELECT ra.*, a.name, a.slug FROM reservation_addons ra
+       JOIN addon_services a ON a.id = ra.addon_id
+       WHERE ra.reservation_id=? ORDER BY ra.id`).all(r.id),
+    quoteSnapshot: (() => { try { return JSON.parse(r.quote_snapshot_json || 'null'); }
+      catch { return null; } })(),
   };
 }
 

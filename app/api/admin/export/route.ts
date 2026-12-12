@@ -1,8 +1,9 @@
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
+import { csvCell } from '@/lib/security';
 import { getDb, audit } from '@/lib/db';
 import { ensurePhase2Schema } from '@/lib/notify';
 export async function GET() {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('export:reservations'); }
   catch { return new Response('Non autorisé', { status: 401 }); }
   await ensurePhase2Schema();
   const rows = await getDb().prepare(
@@ -17,9 +18,10 @@ export async function GET() {
             r.created_at
      FROM reservations r JOIN accommodation_units u ON u.id=r.unit_id
      JOIN properties p ON p.id=u.property_id JOIN guests g ON g.id=r.guest_id ORDER BY r.check_in`).all() as any[];
-  const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // csvCell neutralizes spreadsheet formula injection (= + - @ …) in
+  // guest-controlled fields before quoting.
   const csv = [Object.keys(rows[0] || { reference: '' }).join(','),
-    ...rows.map((r) => Object.values(r).map(esc).join(','))].join('\n');
+    ...rows.map((r) => Object.values(r).map(csvCell).join(','))].join('\n');
   await audit(admin.email, 'reservations_export');
   return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8',
     'Content-Disposition': 'attachment; filename="centrico-reservations.csv"' } });

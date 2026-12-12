@@ -14,6 +14,13 @@ export const EVENT_ALLOWLIST = [
   'landing_view', 'building_view', 'booking_form_start',
   // SEO addendum: About/entity page view.
   'about_view',
+  // Ultimate frontend/SEO: funnel gaps (filter/sort, search-result
+  // click, gallery, FAQ, language switch, reservation/confirmation
+  // views). payment_start is defined for a future payment UI only —
+  // no payment UI exists today, so nothing emits it yet.
+  'collection_filter', 'collection_sort', 'search_result_click',
+  'gallery_open', 'faq_open', 'language_switch',
+  'reservation_view', 'confirmation_view', 'payment_start',
 ] as const;
 
 export interface RecordEventOptions {

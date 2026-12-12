@@ -211,6 +211,68 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
     ],
   },
+  es: {
+    metaTitle: 'Condiciones de estancia',
+    metaDescription:
+      'Condiciones de estancia en Centrico Hospitality, apartahotel de lujo en Tánger: reserva, llegada, pago a la llegada, mascotas, aparcamiento.',
+    eyebrow: 'Condiciones',
+    titleA: 'Condiciones de',
+    titleB: 'estancia',
+    intro:
+      'Estas condiciones se aplican a las solicitudes de reserva enviadas a través de este sitio para los establecimientos CENTRICO 1 (Idrissia) y CENTRICO 2 (Bendiban), en Tánger.',
+    blocks: [
+      { h: '1. Solicitud y confirmación' },
+      {
+        p: 'El envío del formulario constituye una **solicitud de reserva**, no una reserva definitiva. Su estancia solo se confirma tras la validación de nuestra administración, que le contactará por teléfono o WhatsApp. Conserve su referencia de solicitud (formato CTR-XXXXXX). Un mensaje de WhatsApp no equivale a una confirmación mientras la administración no lo haya validado.',
+      },
+      { h: '2. Tarifas' },
+      {
+        p: 'Las tarifas mostradas en este sitio son **orientativas y varían según las fechas** («tarifa orientativa, según las fechas»). Cuando no se muestra ninguna tarifa («Según las fechas»), el precio se lo comunica la administración. El precio definitivo de su estancia es el confirmado por la administración antes de su llegada.',
+      },
+      { h: '3. Pago' },
+      {
+        p: 'No se pide ningún pago anticipado en línea. El pago de su estancia se realiza **a la llegada**. Los medios de pago aceptados en el establecimiento están **por confirmar por la administración** en el momento de la confirmación.',
+      },
+      { h: '4. Llegada y salida' },
+      {
+        ul: [
+          'Registro (check-in): {checkin}.',
+          'Salida (check-out): {checkout}.',
+          'La llegada fuera de estos horarios debe solicitarse con antelación y queda sujeta al acuerdo de la administración.',
+          'Los documentos de identidad solicitados a la llegada están **por confirmar por la administración**.',
+        ],
+      },
+      { h: '5. Ocupación y cuidado del lugar' },
+      {
+        ul: [
+          'El número de huéspedes no puede superar la capacidad indicada para el apartamento reservado.',
+          'Las mascotas se admiten **bajo petición** previa; las posibles condiciones están por confirmar por la administración.',
+          'No hay **aparcamiento en el establecimiento**.',
+          'El huésped se compromete a respetar el apartamento, su mobiliario y al vecindario. Cualquier deterioro podrá facturarse; las modalidades (posible fianza, inventario) están **por confirmar por la administración**.',
+        ],
+      },
+      { h: '6. Sorpresas románticas y servicios bajo petición' },
+      {
+        p: 'Las sorpresas románticas y los detalles especiales se ofrecen bajo petición por WhatsApp. Su contenido, disponibilidad y tarifa están **por confirmar por la administración** antes de su llegada.',
+      },
+      { h: '7. Cancelación y modificación' },
+      {
+        p: 'Consulte nuestra [política de cancelación y modificación](/annulation). Los plazos y posibles gastos están por confirmar por la administración y se precisarán en la confirmación.',
+      },
+      { h: '8. Datos personales' },
+      {
+        p: 'El tratamiento de sus datos se describe en nuestra [política de privacidad](/confidentialite), conforme a la ley marroquí 09-08.',
+      },
+      { h: '9. Contacto' },
+      {
+        p: 'Centrico Hospitality — CENTRICO 1, Av. Tarik Ibn Ziad N.º 64, Idrissia, Tánger · CENTRICO 2, calle Florencia Lt 74, Bendiban, Tánger. Teléfono fijo: {fixed} · WhatsApp: {mobile}.',
+      },
+      {
+        small:
+          'La información marcada «por confirmar por la administración» se precisará al confirmar su reserva; en su estado actual no constituye un compromiso contractual.',
+      },
+    ],
+  },
 };
 
 export const ANNULATION: Record<Lang, PolicyDoc> = {
@@ -304,6 +366,37 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
       { h: 'التزامنا' },
       {
         p: 'إذا تعذر علينا، استثناءً، الوفاء بحجز مؤكد، سيتصل بكم فريق الإدارة في أقرب وقت لاقتراح حل (شقة أخرى من المجموعة أو تواريخ أخرى). والإجراءات الدقيقة **قيد تأكيد فريق الإدارة**.',
+      },
+    ],
+  },
+  es: {
+    metaTitle: 'Política de cancelación y modificación',
+    metaDescription:
+      'Política de cancelación y modificación de las reservas de Centrico Hospitality, Tánger. Pago a la llegada, sin pago anticipado en línea.',
+    eyebrow: 'Su reserva',
+    titleA: 'Cancelación y',
+    titleB: 'modificación',
+    intro:
+      'No se pide ningún pago anticipado en este sitio: su estancia se paga a la llegada. Así puede cancelar o modificar una solicitud.',
+    blocks: [
+      { h: 'Solicitud en espera de confirmación' },
+      {
+        p: 'Una solicitud enviada a través de este sitio solo es definitiva tras la confirmación de nuestra administración. Mientras no esté confirmada, puede cancelarla en cualquier momento, sin gastos, escribiéndonos por WhatsApp al {mobile} o por teléfono al {fixed}, indicando su referencia de solicitud (formato CTR-XXXXXX).',
+      },
+      { h: 'Reserva confirmada' },
+      {
+        p: 'Para cancelar o modificar una reserva confirmada (cambio de fechas, de apartamento o de número de huéspedes), contáctenos lo antes posible por WhatsApp al {mobile} o por teléfono al {fixed}, con su referencia de reserva. Toda modificación queda sujeta a la disponibilidad del apartamento.',
+      },
+      {
+        note: 'Los plazos de cancelación gratuita, los posibles gastos de cancelación tardía y las condiciones en caso de no presentación están **por confirmar por la administración**: se le precisarán al confirmar su reserva. Al no haber pago anticipado, no procede ningún reembolso en línea.',
+      },
+      { h: 'Reservas a través de otras plataformas' },
+      {
+        p: 'Si ha reservado a través de una plataforma externa (por ejemplo Booking.com o Airbnb), se aplican las condiciones de cancelación de esa plataforma y la cancelación debe realizarse desde su cuenta en ella.',
+      },
+      { h: 'Nuestro compromiso' },
+      {
+        p: 'Si, excepcionalmente, no pudiéramos cumplir una reserva confirmada, nuestra administración le contactaría lo antes posible para proponerle una solución (otro apartamento de la colección u otras fechas). Las modalidades precisas están **por confirmar por la administración**.',
       },
     ],
   },
@@ -484,6 +577,66 @@ export const CONFIDENTIALITE: Record<Lang, PolicyDoc> = {
       { h: 'الأمن' },
       { p: 'الولوج إلى معطياتكم مقتصر على فريق إدارة سنتريكو للضيافة، في إطار تدبير الحجوزات.' },
       { small: 'آخر تحديث: قيد تأكيد فريق الإدارة.' },
+    ],
+  },
+  es: {
+    metaTitle: 'Política de privacidad',
+    metaDescription:
+      'Política de privacidad de Centrico Hospitality (Tánger) — tratamiento de datos personales conforme a la ley marroquí 09-08.',
+    eyebrow: 'Sus datos',
+    titleA: 'Política de',
+    titleB: 'privacidad',
+    intro:
+      'Centrico Hospitality (Tánger, Marruecos) trata sus datos personales conforme a la ley marroquí n.º 09-08 relativa a la protección de las personas físicas en lo que respecta al tratamiento de datos de carácter personal.',
+    blocks: [
+      { h: 'Responsable del tratamiento' },
+      {
+        p: 'Centrico Hospitality — CENTRICO 1, Av. Tarik Ibn Ziad N.º 64, Idrissia, Tánger; CENTRICO 2, calle Florencia Lt 74, Bendiban, Tánger. Teléfono fijo: {fixed} · WhatsApp: {mobile}.',
+      },
+      { h: 'Datos que recogemos' },
+      { p: 'Cuando envía una solicitud de reserva a través de este sitio, recogemos únicamente:' },
+      {
+        ul: [
+          'su nombre completo;',
+          'su número de teléfono (utilizado para confirmar su solicitud, en particular por WhatsApp);',
+          'su dirección de correo electrónico, si la facilita (opcional);',
+          'los detalles de la estancia solicitada: apartamento, fechas, número de huéspedes y posibles peticiones especiales.',
+        ],
+      },
+      { p: 'No se recogen datos de pago en este sitio: el pago de su estancia se realiza a la llegada.' },
+      { h: 'Finalidades' },
+      {
+        ul: [
+          'tramitar y confirmar su solicitud de reserva;',
+          'contactarle en relación con su estancia (confirmación, llegada, modificación);',
+          'gestionar nuestro calendario de reservas y nuestras obligaciones legales y contables.',
+        ],
+      },
+      { p: 'Sus datos no se venden ni se ceden a terceros con fines publicitarios.' },
+      { h: 'Base legal y consentimiento' },
+      {
+        p: 'El tratamiento se basa en su consentimiento, recogido al enviar el formulario de solicitud, y en la ejecución de las medidas precontractuales adoptadas a petición suya (ley 09-08).',
+      },
+      { h: 'Plazo de conservación' },
+      {
+        p: 'Sus datos se conservan el tiempo necesario para tramitar su solicitud y su estancia, y después se archivan según nuestras obligaciones legales. El plazo exacto de archivo está **por confirmar por la administración**.',
+      },
+      { h: 'Sus derechos' },
+      {
+        p: 'Conforme a la ley 09-08, tiene derecho de acceso, rectificación y oposición al tratamiento de sus datos personales. Para ejercer estos derechos, contáctenos por teléfono al {fixed} o por WhatsApp al {mobile}, indicando su referencia de solicitud si tiene una. También puede acudir a la Comisión Nacional de control de la protección de Datos de carácter Personal (CNDP).',
+      },
+      {
+        note: 'El estado de la declaración del tratamiento ante la CNDP está **por confirmar por la administración**.',
+      },
+      { h: 'Cookies y servicios de terceros' },
+      {
+        p: 'Este sitio no utiliza cookies publicitarias. Puede depositarse una cookie de preferencia de idioma para recordar el idioma que ha elegido. Los mapas integrados los proporciona Google Maps: su visualización puede implicar el depósito de cookies por parte de Google, según su propia política de privacidad. Los enlaces de WhatsApp le redirigen al servicio WhatsApp (Meta), sujeto a sus condiciones. Pueden registrarse eventos anónimos de medición de audiencia (clics de WhatsApp / teléfono / solicitud de reserva) para mejorar nuestro servicio, sin identificación personal.',
+      },
+      { h: 'Seguridad' },
+      {
+        p: 'El acceso a sus datos está limitado a la administración de Centrico Hospitality, en el marco de la gestión de reservas.',
+      },
+      { small: 'Última actualización: por confirmar por la administración.' },
     ],
   },
 };

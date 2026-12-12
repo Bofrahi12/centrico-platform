@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { getDb, audit, getSetting } from '@/lib/db';
 import { ensurePhase2Schema } from '@/lib/notify';
 
 export async function GET() {
-  try { await requireAdmin(); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
+  let admin;
+  try { admin = await requirePermission('units:read'); }
+  catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
+  // Role-scoped read: iCal URLs are password-equivalent and the export
+  // token grants calendar access — reception never receives them.
+  const seeSecrets = hasPermission(admin.role, 'units:secrets');
   await ensurePhase2Schema();
   const db = getDb();
   const units = await db.prepare(
@@ -18,8 +24,15 @@ export async function GET() {
             CASE WHEN data_base64 IS NOT NULL THEN 1 ELSE 0 END AS uploaded
      FROM unit_photos ORDER BY unit_id, sort_order, id`).all() as any[];
   return NextResponse.json({
-    units: (units as any[]).map((u) => ({
-      ...u, photos: photos.filter((ph) => ph.unit_id === u.id) })),
+    units: (units as any[]).map((u) => {
+      const row = { ...u, photos: photos.filter((ph) => ph.unit_id === u.id) };
+      if (!seeSecrets) {
+        delete row.ical_import_url; delete row.ical_booking_url;
+        delete row.ical_airbnb_url; delete row.ical_export_token;
+        delete row.audit_note;
+      }
+      return row;
+    }),
     detectedUnitsPending: await getSetting('detected_units_pending', '', db),
   });
 }
@@ -32,7 +45,7 @@ const Body = z.object({
   cleaningFeeMad: z.number().int().min(0).default(0), photoUrl: z.string().max(500).optional(),
 });
 export async function POST(req: Request) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('units:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: 'Formulaire invalide' }, { status: 400 });

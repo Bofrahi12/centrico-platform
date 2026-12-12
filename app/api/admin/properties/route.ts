@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
 import { getDb, audit } from '@/lib/db';
 export async function GET() {
-  try { await requireAdmin(); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
+  try { await requirePermission('units:read'); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   return NextResponse.json({ properties: await getDb().prepare('SELECT * FROM properties ORDER BY id').all() });
 }
 const Body = z.object({ slug: z.string().regex(/^[a-z0-9-]+$/), name: z.string().min(2).max(120),
@@ -11,7 +11,7 @@ const Body = z.object({ slug: z.string().regex(/^[a-z0-9-]+$/), name: z.string()
   postalCode: z.string().max(12).optional(), description: z.string().max(4000).default(''),
   facilities: z.array(z.string().max(120)).max(30).default([]), photo: z.string().max(500).optional() });
 export async function POST(req: Request) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('units:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: 'Formulaire invalide' }, { status: 400 });

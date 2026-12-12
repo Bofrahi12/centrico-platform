@@ -113,3 +113,39 @@ nécessaire, ne partagez pas.
   really configured; the journal always shows the true status.
 - **Navigation language** — FR/AR/EN toggle at the bottom of the sidebar
   (nav labels; page bodies remain French for now).
+
+## Ultimate backend additions (2026-12-12)
+
+- **Rôles** : OWNER (propriétaire, tout + utilisateurs + interrupteurs
+  instant/paiement), MANAGER (opérations, prix, sync, paiements),
+  RECEPTION (lecture réservations/calendrier/notifications — jamais les
+  URL iCal, les notes internes CRM ni les revenus), MARKETING (leads,
+  campagnes, conversion — jamais les réservations ni les prix).
+  Création des comptes : Paramètres → Utilisateurs (propriétaire).
+- **Confirmation immédiate / paiement en ligne : DÉSACTIVÉS par défaut.**
+  Validation manuelle + paiement à l'arrivée restent la règle. Les trois
+  interrupteurs (instant, paiement en ligne, acompte) ne se basculent que
+  par le propriétaire (Paramètres → « Modes de réservation & paiement »,
+  confirmation explicite, bascule journalisée) et seulement quand prix
+  vérifiés + prestataire de paiement réel (acquéreur CMI / PayZone /
+  ChariPay — Stripe indisponible au Maroc) sont en place. Le prestataire
+  « mock » actuel est un test : aucun argent réel.
+- **Nouveaux écrans** : `/admin/paiements` (intentions, soldes, reçus
+  imprimables), `/admin/marketing` (leads par canal/campagne, conversion).
+  Codes promo : Marketing → « Codes promo ». Services additionnels :
+  Paiements → « Services additionnels » (les services actifs apparaissent
+  dans le formulaire public ; catalogue vide au départ, prix à définir par
+  la direction — rien n'est inventé). Le formulaire public accepte aussi
+  un code promo et un consentement marketing explicite (séparé).
+- **Langue du client** : la langue de réservation (FR/AR/EN/ES) est
+  enregistrée et tous les messages client (accusé, confirmation, refus,
+  expiration, avant-arrivée, après-séjour) partent dans cette langue.
+  Les alertes admin restent en français.
+- **Réservations** : statuts « En attente de paiement » et « No-show »,
+  proposition d'appartement alternatif depuis la fiche réservation,
+  frais d'annulation/no-show calculés uniquement selon les règles
+  configurées dans les paramètres (0 tant que rien n'est configuré).
+- **Synchronisation** : jobs avec réessais automatiques, alertes à
+  acquitter, checklist de correspondance des appartements. Sync planifiée
+  possible via `POST /api/cron/sync` + secret `CRON_SECRET` (voir
+  DEPLOYMENT.md) ; déclenchement manuel toujours disponible.

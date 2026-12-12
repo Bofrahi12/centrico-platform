@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Chrome, { WhatsAppIcon } from '@/components/Chrome';
 import ReservationForm, { type ResaUnit } from '@/components/ReservationForm';
 import TrackLink from '@/components/TrackLink';
+import PageView from '@/components/PageView';
 import { getPhotosByUnit, listUnits } from '@/components/server-data';
 import {
   CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, displayName,
@@ -56,6 +57,7 @@ export async function ReservationView({ lang, sp }: { lang: Lang; sp: Reservatio
 
   return (
     <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath="/reservation">
+      <PageView event="reservation_view" lang={lang} />
       <section className="plain-head">
         <div className="wrap">
           <p className="eyebrow">{t.reservation.eyebrow}</p>
@@ -123,6 +125,7 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
 
   return (
     <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath="/reservation/confirmation">
+      <PageView event="confirmation_view" lang={lang} />
       <section className="plain-head">
         <div className="wrap" style={{ textAlign: 'center', display: 'grid', justifyItems: 'center' }}>
           <p className="eyebrow center">{t.confirmation.eyebrow}</p>
@@ -190,10 +193,10 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
               {ref ? tpl(t.confirmation.speedUpRef, { ref }) : t.confirmation.speedUp}
             </p>
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'confirmation', reference: ref }} className="btn wa">
+              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'confirmation', reference: ref, lang }} className="btn wa">
                 <WhatsAppIcon size={18} /> {t.confirmation.confirmWhatsapp}
               </TrackLink>
-              <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'confirmation' }} className="btn ghost">
+              <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'confirmation', lang }} className="btn ghost">
                 <span dir="ltr">{PHONE_FIXED_DISPLAY}</span>
               </TrackLink>
               <a className="btn ghost" href={localePath(lang, '/')}>{t.confirmation.backHome}</a>

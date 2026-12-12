@@ -1,6 +1,8 @@
 import { connect as netConnect, type Socket } from 'node:net';
 import { connect as tlsConnect } from 'node:tls';
 import { getDb, getSetting, ensurePhase2Schema, type Db } from './db';
+import { isSafeEmail, safeHeaderValue } from './security';
+import { guestLang, guestNotification } from './i18n/notifications';
 
 // Phase 2 schema migration lives in lib/db.ts and runs on DB open; re-exported
 // here for existing importers.
@@ -18,7 +20,10 @@ export type NotificationEvent =
   | 'new_request' | 'whatsapp_inquiry_registered' | 'approved' | 'rejected'
   | 'cancelled' | 'pending_expired' | 'checked_in' | 'checked_out' | 'completed'
   | 'upcoming_arrival' | 'upcoming_departure' | 'sync_failure' | 'info'
-  | 'pre_arrival' | 'post_stay_review' | 'follow_up_due';
+  | 'pre_arrival' | 'post_stay_review' | 'follow_up_due'
+  | 'awaiting_payment' | 'payment_received' | 'payment_failed' | 'no_show'
+  | 'alternative_offered' | 'acknowledgment' | 'abandoned_follow_up'
+  | 'returning_guest_promo' | 'sync_alert';
 
 export async function smtpConfig(db: Db = getDb()) {
   const host = await getSetting('smtp_host', '', db);
@@ -107,31 +112,31 @@ export async function runNotificationSweep(db: Db = getDb(), today?: string): Pr
   };
   // Pre-arrival (check-in tomorrow, confirmed): check-in instructions.
   for (const r of await db.prepare(
-    `SELECT r.id, r.reference, r.check_in, r.check_out, u.name AS unit_name,
-            p.address, g.full_name, g.phone, g.email
+    `SELECT r.id, r.reference, r.check_in, r.check_out, r.lang, u.name AS unit_name,
+            g.full_name, g.phone, g.email
      FROM reservations r JOIN accommodation_units u ON u.id=r.unit_id
-     JOIN properties p ON p.id=u.property_id JOIN guests g ON g.id=r.guest_id
+     JOIN guests g ON g.id=r.guest_id
      WHERE r.status='CONFIRMED' AND r.check_in = ?`).all(tomorrow) as any[]) {
+    const msg = guestNotification(guestLang(r.lang), 'pre_arrival', {
+      name: r.full_name, reference: r.reference, unit: r.unit_name,
+      checkIn: r.check_in, checkOut: r.check_out });
     await guestMsg(r, 'pre_arrival', `prearrival:${r.id}:${r.check_in}`,
-      `Votre arrivée demain — ${r.reference}`,
-      `Bonjour ${r.full_name}, votre séjour ${r.unit_name} (${r.address}, Tanger) commence demain ${r.check_in}. ` +
-      `Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00 le ${r.check_out}. ` +
-      `Paiement à l'arrivée, aucun prépaiement. Écrivez-nous sur WhatsApp (+212 6 60 02 11 17) à votre arrivée. Référence ${r.reference}.`);
+      msg.subject, msg.body);
   }
   // Post-stay review request (checked out / completed, checkout yesterday..today).
   const yesterday = new Date(Date.parse(base + 'T00:00:00Z') - 86400_000).toISOString().slice(0, 10);
   for (const r of await db.prepare(
-    `SELECT r.id, r.reference, r.check_out, u.name AS unit_name,
+    `SELECT r.id, r.reference, r.check_in, r.check_out, r.lang, u.name AS unit_name,
             g.full_name, g.phone, g.email
      FROM reservations r JOIN accommodation_units u ON u.id=r.unit_id
      JOIN guests g ON g.id=r.guest_id
      WHERE r.status IN ('CHECKED_OUT','COMPLETED')
        AND r.check_out BETWEEN ? AND ?`).all(yesterday, base) as any[]) {
+    const msg = guestNotification(guestLang(r.lang), 'post_stay', {
+      name: r.full_name, reference: r.reference, unit: r.unit_name,
+      checkIn: r.check_in, checkOut: r.check_out });
     await guestMsg(r, 'post_stay_review', `poststay:${r.id}:${r.check_out}`,
-      `Merci pour votre séjour — ${r.reference}`,
-      `Bonjour ${r.full_name}, merci d'avoir séjourné à ${r.unit_name}. ` +
-      `Votre avis nous aide beaucoup : partagez-le sur la plateforme de votre réservation, ` +
-      `ou répondez simplement à ce message. Au plaisir de vous accueillir à nouveau à Tanger. — Centrico Hospitality`);
+      msg.subject, msg.body);
   }
   // CRM follow-up reminders due (admin alert, deduped per profile+date).
   try {
@@ -147,6 +152,116 @@ export async function runNotificationSweep(db: Db = getDb(), today?: string): Pr
       if (out.inserted) created++;
     }
   } catch { /* crm_profiles absent on a pre-Vision5 DB: sweep stays silent */ }
+  created += await runAutomationQueue(db, base);
+  return created;
+}
+
+/** Automation queue additions (Ultimate). Every addition is logged in
+ *  automation_jobs AND as a notification (wa.me manual-send queue /
+ *  SMTP-if-configured email — never claimed sent). Rules:
+ *   - acknowledgment: pending requests from the last 24 h get a queued
+ *     "we received it, admin is reviewing" guest message (service msg).
+ *   - abandoned follow-up: expired pendings are followed up ONLY when the
+ *     guest gave explicit marketing consent (crm_profiles.marketing_consent
+ *     or the reservation's marketing_consent). No consent = job logged as
+ *     skipped, no guest message queued.
+ *   - returning-guest promo suggestion: guests with >=2 confirmed stays
+ *     and a completed stay in the last 30 days get an ADMIN suggestion
+ *     (never an automatic guest promo; admin decides, promo codes are
+ *     created in the Promos module). */
+export async function runAutomationQueue(db: Db = getDb(), today?: string): Promise<number> {
+  await ensurePhase2Schema(db);
+  const base = today ?? new Date().toISOString().slice(0, 10);
+  let created = 0;
+  const logJob = async (jobType: string, reservationId: number | null,
+    phoneNorm: string, status: string, consent: boolean, dedupe: string, detail: string) => {
+    const info = await db.prepare(
+      `INSERT OR IGNORE INTO automation_jobs(job_type, reservation_id, phone_norm,
+         status, consent_verified, dedupe_key, detail)
+       VALUES(?,?,?,?,?,?,?)`)
+      .run(jobType, reservationId, phoneNorm, status, consent ? 1 : 0, dedupe, detail);
+    return Number(info.changes) > 0;
+  };
+  const norm = (phone: string) => {
+    let d = String(phone || '').replace(/\D/g, '');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('0') && d.length === 10) return '212' + d.slice(1);
+    return d;
+  };
+  try {
+    // Acknowledgment for fresh pending requests (service message).
+    for (const r of await db.prepare(
+      `SELECT r.id, r.reference, r.check_in, r.check_out, r.lang,
+              u.name AS unit_name, g.full_name, g.phone, g.email
+       FROM reservations r JOIN guests g ON g.id = r.guest_id
+       JOIN accommodation_units u ON u.id = r.unit_id
+       WHERE r.status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW')
+         AND r.created_at >= datetime('now','-1 days')`).all() as any[]) {
+      if (!await logJob('acknowledgment', r.id, norm(r.phone), 'queued', false,
+        `ack:${r.id}`, 'Accusé de réception en file (envoi manuel wa.me / SMTP si configuré).'))
+        continue;
+      const msg = guestNotification(guestLang(r.lang), 'acknowledgment', {
+        name: r.full_name, reference: r.reference, unit: r.unit_name,
+        checkIn: r.check_in, checkOut: r.check_out });
+      const wa = await notify(db, { reservationId: r.id, channel: 'whatsapp',
+        recipient: r.phone, event: 'acknowledgment', dedupeKey: `ack:${r.id}:wa`,
+        subject: msg.subject, body: msg.body });
+      if (wa.inserted) created++;
+    }
+    // Abandoned follow-up: consent-gated, hard.
+    for (const r of await db.prepare(
+      `SELECT r.id, r.reference, r.check_in, r.check_out, r.marketing_consent, r.lang,
+              u.name AS unit_name, g.full_name, g.phone, g.email
+       FROM reservations r JOIN guests g ON g.id = r.guest_id
+       JOIN accommodation_units u ON u.id = r.unit_id
+       WHERE r.status = 'EXPIRED' AND r.cancelled_at >= datetime('now','-7 days')`).all() as any[]) {
+      const phoneNorm = norm(r.phone);
+      const profile = await db.prepare(
+        'SELECT marketing_consent FROM crm_profiles WHERE phone_norm = ?')
+        .get(phoneNorm) as any;
+      const consent = Number(r.marketing_consent) === 1 ||
+        Number(profile?.marketing_consent) === 1;
+      if (!consent) {
+        await logJob('abandoned_follow_up', r.id, phoneNorm, 'skipped', false,
+          `abandoned:${r.id}`, 'Aucun consentement marketing : relance NON envoyée.');
+        continue;
+      }
+      if (!await logJob('abandoned_follow_up', r.id, phoneNorm, 'queued', true,
+        `abandoned:${r.id}`, 'Consentement marketing vérifié : relance en file.'))
+        continue;
+      const msg = guestNotification(guestLang(r.lang), 'abandoned_follow_up', {
+        name: r.full_name, reference: r.reference, unit: r.unit_name,
+        checkIn: r.check_in, checkOut: r.check_out });
+      const wa = await notify(db, { reservationId: r.id, channel: 'whatsapp',
+        recipient: r.phone, event: 'abandoned_follow_up',
+        dedupeKey: `abandoned:${r.id}:wa`,
+        subject: msg.subject, body: msg.body });
+      if (wa.inserted) created++;
+    }
+    // Returning-guest promo suggestion (admin-only, never auto-sent).
+    const since = new Date(Date.parse(base + 'T00:00:00Z') - 30 * 86400_000)
+      .toISOString().slice(0, 10);
+    const stays = await db.prepare(
+      `SELECT g.phone, g.full_name, COUNT(*) AS n, MAX(r.check_out) AS last_out
+       FROM reservations r JOIN guests g ON g.id = r.guest_id
+       WHERE r.status IN ('CONFIRMED','CHECKED_IN','CHECKED_OUT','COMPLETED')
+       GROUP BY g.phone HAVING COUNT(*) >= 2`).all() as any[];
+    for (const g of stays) {
+      if (!g.last_out || g.last_out < since) continue;
+      const phoneNorm = norm(g.phone);
+      if (!await logJob('returning_guest_promo', null, phoneNorm, 'queued', false,
+        `returning:${phoneNorm}:${g.last_out}`,
+        `Client fidèle (${g.n} séjours) : suggestion promo à valider par l’administration.`))
+        continue;
+      const out = await notify(db, { channel: 'admin_dashboard', recipient: 'admin',
+        event: 'returning_guest_promo', dedupeKey: `returning:${phoneNorm}:${g.last_out}`,
+        subject: `Client fidèle — idée promo (${g.full_name})`,
+        body: `${g.full_name} compte ${g.n} séjours confirmés (dernier départ ${g.last_out}). ` +
+          `Suggestion : créer un code promo dans le module Promos et le lui envoyer manuellement. ` +
+          `Aucun message n’a été envoyé automatiquement.` });
+      if (out.inserted) created++;
+    }
+  } catch { /* automation tables absent mid-migration: sweep stays silent */ }
   return created;
 }
 
@@ -156,6 +271,14 @@ export async function runNotificationSweep(db: Db = getDb(), today?: string): Pr
 // ---------------------------------------------------------------------------
 function smtpSend(cfg: Awaited<ReturnType<typeof smtpConfig>>, to: string, subject: string, body: string): Promise<void> {
   return new Promise((resolve, reject) => {
+    // Header/envelope injection guard: From/To are interpolated raw.
+    if (!isSafeEmail(cfg.from) || !isSafeEmail(to) || !safeHeaderValue(cfg.user))
+      return reject(new Error('SMTP: expéditeur/destinataire invalide (en-tête refusé)'));
+    // Plaintext AUTH is refused: credentials only ever cross a TLS socket
+    // (implicit TLS on 465, STARTTLS otherwise). The single escape hatch is
+    // an explicit non-production opt-in for local test servers.
+    const allowPlaintext = process.env.SMTP_ALLOW_PLAINTEXT === '1' &&
+      process.env.NODE_ENV !== 'production';
     let socket: Socket;
     const timeout = setTimeout(() => { socket.destroy(); reject(new Error('SMTP timeout')); }, 20000);
     let buffer = '';
@@ -182,8 +305,11 @@ function smtpSend(cfg: Awaited<ReturnType<typeof smtpConfig>>, to: string, subje
         switch (step) {
           case 0: send('EHLO centrico'); step = 1; break;
           case 1:
-            if (cfg.port !== 465 && /STARTTLS/i.test(reply)) { send('STARTTLS'); step = 2; }
-            else { send('AUTH LOGIN'); step = 3; }
+            if (cfg.port === 465) { send('AUTH LOGIN'); step = 3; } // already TLS
+            else if (/STARTTLS/i.test(reply)) { send('STARTTLS'); step = 2; }
+            else if (allowPlaintext) { send('AUTH LOGIN'); step = 3; }
+            else return fail(new Error(
+              'SMTP: STARTTLS non proposé par le serveur — AUTH en clair refusé (identifiants protégés).'));
             break;
           case 2: {
             const plain = socket;

@@ -48,7 +48,7 @@ const DB_PATH = process.env.DATABASE_PATH || join(process.cwd(), 'data', 'centri
 pgTypes.setTypeParser(20, (v: string) => parseInt(v, 10));
 pgTypes.setTypeParser(1700, (v: string) => parseFloat(v)); // numeric
 
-const NO_ID_TABLES = new Set(['settings', 'unit_amenities', 'admin_sessions', 'crm_profiles']);
+const NO_ID_TABLES = new Set(['settings', 'unit_amenities', 'admin_sessions', 'crm_profiles', 'feature_flags']);
 
 function translateForPg(sql: string): string {
   let out = sql.replace(
@@ -98,25 +98,40 @@ export const RESERVATIONS_DDL = `CREATE TABLE reservations (
   nights INTEGER NOT NULL CHECK (nights >= 1),
   total_mad INTEGER,
   status TEXT NOT NULL DEFAULT 'PENDING_ADMIN_CONFIRMATION'
-    CHECK (status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','CONFIRMED','REJECTED','CANCELLED',
-                      'CHECKED_IN','CHECKED_OUT','COMPLETED','EXPIRED')),
+    CHECK (status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT','CONFIRMED',
+                      'REJECTED','CANCELLED','CHECKED_IN','CHECKED_OUT','COMPLETED','EXPIRED','NO_SHOW')),
   source TEXT NOT NULL DEFAULT 'website'
     CHECK (source IN ('website','whatsapp','walk_in','booking_com','airbnb','other')),
   special_requests TEXT NOT NULL DEFAULT '',
   internal_notes TEXT NOT NULL DEFAULT '',
   payment_status TEXT NOT NULL DEFAULT 'unpaid'
-    CHECK (payment_status IN ('unpaid','partially_paid','paid_at_arrival','refunded')),
+    CHECK (payment_status IN ('unpaid','partially_paid','deposit_paid','paid_at_arrival','paid_online','refunded')),
   hold_expires_at TEXT,
   checked_in_at TEXT,
   checked_out_at TEXT,
   completed_at TEXT,
   cancelled_at TEXT,
+  no_show_at TEXT,
+  consent_at TEXT,
+  consent_version TEXT,
+  marketing_consent INTEGER NOT NULL DEFAULT 0,
+  booking_mode TEXT NOT NULL DEFAULT 'request' CHECK (booking_mode IN ('request','instant')),
+  quote_snapshot_json TEXT,
+  promo_code TEXT,
+  discount_mad INTEGER NOT NULL DEFAULT 0,
+  addons_total_mad INTEGER NOT NULL DEFAULT 0,
+  deposit_due_mad INTEGER,
+  alternative_unit_id INTEGER REFERENCES accommodation_units(id),
+  alternative_offer_note TEXT NOT NULL DEFAULT '',
+  alternative_offered_at TEXT,
+  alternative_offered_by TEXT,
   attribution_channel TEXT NOT NULL DEFAULT 'unknown',
   attribution_source TEXT,
   attribution_medium TEXT,
   attribution_campaign TEXT,
   attribution_landing_path TEXT,
   attribution_referrer_host TEXT,
+  lang TEXT NOT NULL DEFAULT 'fr' CHECK (lang IN ('fr','ar','en','es')),
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   CHECK (check_out > check_in)
@@ -128,14 +143,26 @@ export const PAYMENTS_DDL = `CREATE TABLE payments (
   amount_mad INTEGER NOT NULL,
   kind TEXT NOT NULL DEFAULT 'due' CHECK (kind IN ('due','payment','refund')),
   method TEXT NOT NULL DEFAULT 'cash_at_arrival'
-    CHECK (method IN ('cash','card','transfer','other',
+    CHECK (method IN ('cash','card','transfer','other','online',
                       'cash_at_arrival','card_at_arrival','bank_transfer','online_future')),
   status TEXT NOT NULL DEFAULT 'due_at_arrival'
-    CHECK (status IN ('due_at_arrival','paid','partially_paid','refunded','waived')),
+    CHECK (status IN ('due_at_arrival','paid','partially_paid','refunded','waived','pending','failed')),
   recorded_by TEXT,
   note TEXT NOT NULL DEFAULT '',
   payment_date TEXT,
   paid_at TEXT,
+  intent_id INTEGER,
+  provider TEXT,
+  provider_ref TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`;
+
+export const ADMIN_USERS_DDL = `CREATE TABLE admin_users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('owner','admin','staff','marketing')),
+  active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`;
 
@@ -211,7 +238,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_notif_dedupe
   ON notification_logs(dedupe_key) WHERE dedupe_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_notif_unread
   ON notification_logs(channel, read_at, created_at);
-CREATE INDEX IF NOT EXISTS idx_payments_res ON payments(reservation_id, kind);`;
+CREATE INDEX IF NOT EXISTS idx_payments_res ON payments(reservation_id, kind);
+CREATE INDEX IF NOT EXISTS idx_intents_res ON payment_intents(reservation_id, status);
+CREATE INDEX IF NOT EXISTS idx_receipts_res ON receipts(reservation_id);
+CREATE INDEX IF NOT EXISTS idx_sync_jobs_status ON sync_jobs(status, next_retry_at);
+CREATE INDEX IF NOT EXISTS idx_sync_alerts_open ON sync_alerts(acknowledged_at, created_at);
+CREATE INDEX IF NOT EXISTS idx_automation_status ON automation_jobs(status, scheduled_for);
+CREATE INDEX IF NOT EXISTS idx_campaigns_utm ON marketing_campaigns(utm_campaign);`;
 
 const PAYMENT_STATUS_BACKFILL = `UPDATE reservations SET payment_status = CASE
   WHEN COALESCE((SELECT SUM(amount_mad) FROM payments
@@ -308,21 +341,218 @@ const SEO_EVENT_COLUMNS: [string, string][] = [
   ['referrer_host', 'TEXT'],
 ];
 
+
+// ---------------------------------------------------------------------------
+// Ultimate backend (2026-12-12) additive tables. CREATE TABLE IF NOT EXISTS
+// only — safe on every boot, both backends. Feature flags are seeded OFF:
+// admin approval + pay on arrival remain the live default until the owner
+// flips a flag (lib/flags.ts). No provider credentials are stored here.
+// ---------------------------------------------------------------------------
+const ULTIMATE_TABLES = (idDdl: string, nowDdl: string) => `
+CREATE TABLE IF NOT EXISTS feature_flags (
+  key TEXT PRIMARY KEY,
+  enabled INTEGER NOT NULL DEFAULT 0,
+  updated_by TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT ${nowDdl}
+);
+CREATE TABLE IF NOT EXISTS promo_codes (
+  id ${idDdl},
+  code TEXT NOT NULL UNIQUE,
+  description TEXT NOT NULL DEFAULT '',
+  discount_type TEXT NOT NULL DEFAULT 'percent' CHECK (discount_type IN ('percent','fixed')),
+  discount_value INTEGER NOT NULL CHECK (discount_value > 0),
+  min_nights INTEGER NOT NULL DEFAULT 1 CHECK (min_nights >= 1),
+  max_uses INTEGER,
+  used_count INTEGER NOT NULL DEFAULT 0,
+  starts_on TEXT,
+  ends_on TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT ${nowDdl},
+  updated_at TEXT NOT NULL DEFAULT ${nowDdl}
+);
+CREATE TABLE IF NOT EXISTS addon_services (
+  id ${idDdl},
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  price_mad INTEGER NOT NULL CHECK (price_mad >= 0),
+  price_unit TEXT NOT NULL DEFAULT 'per_stay'
+    CHECK (price_unit IN ('per_stay','per_night','per_guest')),
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT ${nowDdl},
+  updated_at TEXT NOT NULL DEFAULT ${nowDdl}
+);
+CREATE TABLE IF NOT EXISTS reservation_addons (
+  id ${idDdl},
+  reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+  addon_id INTEGER NOT NULL REFERENCES addon_services(id),
+  quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity >= 1),
+  unit_price_mad INTEGER NOT NULL,
+  total_mad INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT ${nowDdl}
+);
+CREATE TABLE IF NOT EXISTS payment_intents (
+  id ${idDdl},
+  reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL DEFAULT 'mock',
+  purpose TEXT NOT NULL DEFAULT 'deposit'
+    CHECK (purpose IN ('deposit','full','balance','arrival')),
+  amount_mad INTEGER NOT NULL CHECK (amount_mad > 0),
+  currency TEXT NOT NULL DEFAULT 'MAD',
+  status TEXT NOT NULL DEFAULT 'requires_payment'
+    CHECK (status IN ('requires_payment','processing','succeeded','failed',
+                      'cancelled','expired','refunded','partially_refunded')),
+  provider_ref TEXT,
+  idempotency_key TEXT UNIQUE,
+  checkout_url TEXT,
+  expires_at TEXT,
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT ${nowDdl},
+  updated_at TEXT NOT NULL DEFAULT ${nowDdl}
+);
+CREATE TABLE IF NOT EXISTS payment_webhook_events (
+  id ${idDdl},
+  provider TEXT NOT NULL,
+  event_id TEXT NOT NULL,
+  event_type TEXT NOT NULL DEFAULT '',
+  intent_id INTEGER REFERENCES payment_intents(id) ON DELETE SET NULL,
+  payload_json TEXT NOT NULL DEFAULT '',
+  signature_valid INTEGER NOT NULL DEFAULT 0,
+  processed INTEGER NOT NULL DEFAULT 0,
+  result TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT ${nowDdl},
+  UNIQUE (provider, event_id)
+);
+CREATE TABLE IF NOT EXISTS receipts (
+  id ${idDdl},
+  reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+  payment_id INTEGER REFERENCES payments(id) ON DELETE SET NULL,
+  receipt_number TEXT NOT NULL UNIQUE,
+  amount_mad INTEGER NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'payment' CHECK (kind IN ('payment','refund')),
+  method TEXT NOT NULL DEFAULT 'cash',
+  issued_to TEXT NOT NULL DEFAULT '',
+  snapshot_json TEXT NOT NULL DEFAULT '',
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT ${nowDdl}
+);
+CREATE TABLE IF NOT EXISTS sync_jobs (
+  id ${idDdl},
+  job_type TEXT NOT NULL DEFAULT 'ical_sync',
+  status TEXT NOT NULL DEFAULT 'queued'
+    CHECK (status IN ('queued','running','succeeded','failed','partial')),
+  trigger_source TEXT NOT NULL DEFAULT 'manual'
+    CHECK (trigger_source IN ('manual','scheduled','api')),
+  unit_id INTEGER REFERENCES accommodation_units(id) ON DELETE SET NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  max_attempts INTEGER NOT NULL DEFAULT 3,
+  next_retry_at TEXT,
+  last_error TEXT NOT NULL DEFAULT '',
+  result_json TEXT NOT NULL DEFAULT '',
+  created_by TEXT NOT NULL DEFAULT '',
+  started_at TEXT,
+  finished_at TEXT,
+  created_at TEXT NOT NULL DEFAULT ${nowDdl},
+  updated_at TEXT NOT NULL DEFAULT ${nowDdl}
+);
+CREATE TABLE IF NOT EXISTS sync_alerts (
+  id ${idDdl},
+  unit_id INTEGER REFERENCES accommodation_units(id) ON DELETE SET NULL,
+  channel TEXT NOT NULL DEFAULT '',
+  severity TEXT NOT NULL DEFAULT 'warning' CHECK (severity IN ('info','warning','critical')),
+  message TEXT NOT NULL DEFAULT '',
+  acknowledged_by TEXT,
+  acknowledged_at TEXT,
+  created_at TEXT NOT NULL DEFAULT ${nowDdl}
+);
+CREATE TABLE IF NOT EXISTS automation_jobs (
+  id ${idDdl},
+  job_type TEXT NOT NULL,
+  reservation_id INTEGER REFERENCES reservations(id) ON DELETE SET NULL,
+  phone_norm TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'queued'
+    CHECK (status IN ('queued','done','skipped','failed')),
+  consent_verified INTEGER NOT NULL DEFAULT 0,
+  dedupe_key TEXT UNIQUE,
+  detail TEXT NOT NULL DEFAULT '',
+  scheduled_for TEXT,
+  created_at TEXT NOT NULL DEFAULT ${nowDdl},
+  updated_at TEXT NOT NULL DEFAULT ${nowDdl}
+);
+CREATE TABLE IF NOT EXISTS marketing_campaigns (
+  id ${idDdl},
+  name TEXT NOT NULL,
+  utm_source TEXT NOT NULL DEFAULT '',
+  utm_medium TEXT NOT NULL DEFAULT '',
+  utm_campaign TEXT NOT NULL DEFAULT '',
+  landing_path TEXT NOT NULL DEFAULT '',
+  starts_on TEXT,
+  ends_on TEXT,
+  budget_mad INTEGER,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('draft','active','paused','ended')),
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT ${nowDdl},
+  updated_at TEXT NOT NULL DEFAULT ${nowDdl}
+);`;
+
+// Additive Ultimate columns (applied after VISION5_TABLES so crm_profiles
+// exists on legacy DBs). Reservations/payments CHECK widening is handled
+// by table rebuild (SQLite) / constraint swap (Postgres) below.
+const ULTIMATE_COLUMNS: [string, string, string][] = [
+  ['reservations', 'no_show_at', 'TEXT'],
+  ['reservations', 'marketing_consent', 'INTEGER NOT NULL DEFAULT 0'],
+  ['reservations', 'booking_mode', "TEXT NOT NULL DEFAULT 'request'"],
+  ['reservations', 'quote_snapshot_json', 'TEXT'],
+  ['reservations', 'promo_code', 'TEXT'],
+  ['reservations', 'discount_mad', 'INTEGER NOT NULL DEFAULT 0'],
+  ['reservations', 'addons_total_mad', 'INTEGER NOT NULL DEFAULT 0'],
+  ['reservations', 'deposit_due_mad', 'INTEGER'],
+  ['reservations', 'alternative_unit_id', 'INTEGER'],
+  ['reservations', 'alternative_offer_note', "TEXT NOT NULL DEFAULT ''"],
+  ['reservations', 'alternative_offered_at', 'TEXT'],
+  ['reservations', 'alternative_offered_by', 'TEXT'],
+  // Guest notification language (integration 2026-12-12): additive,
+  // legacy rows read as 'fr' — exactly today's French messages.
+  ['reservations', 'lang', "TEXT NOT NULL DEFAULT 'fr'"],
+  ['payments', 'intent_id', 'INTEGER'],
+  ['payments', 'provider', 'TEXT'],
+  ['payments', 'provider_ref', 'TEXT'],
+  // Marketing consent is explicit opt-in only; a booking alone never sets it.
+  ['crm_profiles', 'marketing_consent', 'INTEGER NOT NULL DEFAULT 0'],
+  ['crm_profiles', 'marketing_consent_at', 'TEXT'],
+  ['crm_profiles', 'marketing_consent_source', "TEXT NOT NULL DEFAULT ''"],
+];
+
+const FLAG_SEED_KEYS = ['instant_booking_enabled', 'online_payment_enabled', 'deposit_enabled'];
+
 const migratedHandles = new WeakSet<object>();
 
 /** Synchronous SQLite migration (also used directly by the legacy-DB test). */
 export function migrateSqlite(db: DatabaseSync): void {
   if (migratedHandles.has(db)) return;
   // Widen CHECK constraints via rebuild when the old shape is detected.
+  // Ultimate: reservations gain AWAITING_PAYMENT/NO_SHOW (+ payment_status
+  // deposit_paid/paid_online); RESERVATIONS_DDL carries every column so a
+  // rebuild never drops consent/attribution/ultimate data.
   if (sqliteTableSql(db, 'reservations') &&
-      !sqliteTableSql(db, 'reservations').includes('CHECKED_IN')) {
+      !sqliteTableSql(db, 'reservations').includes('AWAITING_PAYMENT')) {
     sqliteRebuild(db, 'reservations', RESERVATIONS_DDL);
   }
-  if (sqliteColumns(db, 'payments').length && !sqliteColumns(db, 'payments').includes('kind')) {
+  if (sqliteColumns(db, 'payments').length &&
+      (!sqliteColumns(db, 'payments').includes('kind') ||
+       !sqliteTableSql(db, 'payments').includes("'online',"))) {
+    const hadKind = sqliteColumns(db, 'payments').includes('kind');
     sqliteRebuild(db, 'payments', PAYMENTS_DDL);
-    db.exec(`UPDATE payments SET kind = CASE WHEN status='paid' THEN 'payment'
-             WHEN status='refunded' THEN 'refund' ELSE 'due' END,
-             payment_date = COALESCE(payment_date, substr(paid_at,1,10), substr(created_at,1,10))`);
+    if (!hadKind)
+      db.exec(`UPDATE payments SET kind = CASE WHEN status='paid' THEN 'payment'
+               WHEN status='refunded' THEN 'refund' ELSE 'due' END,
+               payment_date = COALESCE(payment_date, substr(paid_at,1,10), substr(created_at,1,10))`);
+  }
+  // Roles v2: widen admin_users.role CHECK to include 'marketing'.
+  if (sqliteTableSql(db, 'admin_users') &&
+      !sqliteTableSql(db, 'admin_users').includes('marketing')) {
+    sqliteRebuild(db, 'admin_users', ADMIN_USERS_DDL);
   }
   if (sqliteColumns(db, 'notification_logs').length &&
       !sqliteColumns(db, 'notification_logs').includes('event')) {
@@ -341,11 +571,40 @@ export function migrateSqlite(db: DatabaseSync): void {
     if (cols.length && !cols.includes(col))
       db.exec(`ALTER TABLE analytics_events ADD COLUMN ${col} ${ddl}`);
   }
+  db.exec(ULTIMATE_TABLES('INTEGER PRIMARY KEY AUTOINCREMENT', "(datetime('now'))"));
+  for (const [table, col, ddl] of ULTIMATE_COLUMNS) {
+    const cols = sqliteColumns(db, table);
+    if (cols.length && !cols.includes(col))
+      db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${ddl}`);
+  }
+  // Feature flags ship OFF (admin approval + pay on arrival stay default).
+  for (const key of FLAG_SEED_KEYS)
+    db.prepare('INSERT OR IGNORE INTO feature_flags(key, enabled) VALUES(?, 0)').run(key);
   db.exec('CREATE INDEX IF NOT EXISTS idx_events_channel_date ON analytics_events(channel, created_at)');
-  // Indexes only after every column they reference exists.
+  // Indexes only after every column/table they reference exists.
   db.exec(INDEX_DDL);
   db.exec(PAYMENT_STATUS_BACKFILL);
   migratedHandles.add(db);
+}
+
+/** Postgres CHECK-constraint widening: drop any check constraint on the
+ *  table whose definition mentions `marker` but not `mustInclude`, then add
+ *  the Ultimate constraint. Idempotent; fresh DBs already carry the new
+ *  shape from db/schema.postgres.sql and are left untouched. */
+async function pgWidenCheck(
+  client: PoolClient, table: string, marker: string, mustInclude: string,
+  constraintName: string, checkSql: string,
+): Promise<void> {
+  const rows = (await client.query(
+    `SELECT conname, pg_get_constraintdef(oid) AS def FROM pg_constraint
+     WHERE conrelid = $1::regclass AND contype = 'c'`, [table])).rows as any[];
+  const stale = rows.filter((r) =>
+    String(r.def).includes(marker) && !String(r.def).includes(mustInclude));
+  if (!stale.length) return;
+  for (const r of stale)
+    await client.query(`ALTER TABLE ${table} DROP CONSTRAINT "${String(r.conname).replace(/"/g, '')}"`);
+  await client.query(
+    `ALTER TABLE ${table} ADD CONSTRAINT ${constraintName} CHECK (${checkSql})`);
 }
 
 async function migratePostgres(client: PoolClient): Promise<void> {
@@ -358,6 +617,33 @@ async function migratePostgres(client: PoolClient): Promise<void> {
   for (const [col, ddl] of SEO_EVENT_COLUMNS) {
     await client.query(`ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS ${col} ${ddl}`);
   }
+  await client.query(ULTIMATE_TABLES(
+    'INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY',
+    "to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS')"));
+  for (const [table, col, ddl] of ULTIMATE_COLUMNS) {
+    await client.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${col} ${ddl}`);
+  }
+  // Ultimate CHECK widening (existing production DBs).
+  await pgWidenCheck(client, 'reservations', 'PENDING_ADMIN_CONFIRMATION', 'AWAITING_PAYMENT',
+    'reservations_status_ultimate_check',
+    `status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT','CONFIRMED',
+                'REJECTED','CANCELLED','CHECKED_IN','CHECKED_OUT','COMPLETED','EXPIRED','NO_SHOW')`);
+  await pgWidenCheck(client, 'reservations', 'paid_at_arrival', 'paid_online',
+    'reservations_payment_status_ultimate_check',
+    `payment_status IN ('unpaid','partially_paid','deposit_paid','paid_at_arrival','paid_online','refunded')`);
+  await pgWidenCheck(client, 'payments', 'online_future', "'online'",
+    'payments_method_ultimate_check',
+    `method IN ('cash','card','transfer','other','online',
+                'cash_at_arrival','card_at_arrival','bank_transfer','online_future')`);
+  await pgWidenCheck(client, 'payments', 'due_at_arrival', "'pending'",
+    'payments_status_ultimate_check',
+    `status IN ('due_at_arrival','paid','partially_paid','refunded','waived','pending','failed')`);
+  await pgWidenCheck(client, 'admin_users', "'staff'", 'marketing',
+    'admin_users_role_ultimate_check',
+    `role IN ('owner','admin','staff','marketing')`);
+  for (const key of FLAG_SEED_KEYS)
+    await client.query(
+      'INSERT INTO feature_flags(key, enabled) VALUES($1, 0) ON CONFLICT(key) DO NOTHING', [key]);
   await client.query('CREATE INDEX IF NOT EXISTS idx_events_channel_date ON analytics_events(channel, created_at)');
   await client.query(INDEX_DDL);
   await client.query(PAYMENT_STATUS_BACKFILL);
@@ -412,18 +698,37 @@ function openSqlite(): DatabaseSync {
 function openPool(): Pool {
   if (pool) return pool;
   const url = new URL(DATABASE_URL);
-  // External hosts (Render external / Neon / Supabase) require SSL; the
-  // Render internal hostname has no dot and must not use SSL.
-  const needsSsl = process.env.DATABASE_SSL === '1' ? true
+  // TLS policy (Ultimate hardening, documented in DEPLOYMENT.md):
+  //  - Render INTERNAL hostname (no dot) / localhost: no SSL (private net).
+  //  - External hosts: SSL always. Certificate VERIFICATION is on when a
+  //    CA is supplied (DATABASE_SSL_CA = PEM contents) or verification is
+  //    explicitly requested (DATABASE_SSL=verify, or sslmode=verify-ca /
+  //    verify-full in DATABASE_URL). Render's external Postgres endpoint
+  //    presents a chain Node cannot verify against system roots, so the
+  //    no-CA default stays encrypted-but-unverified rather than breaking
+  //    the live deployment; set DATABASE_SSL_CA to close that gap.
+  //  - DATABASE_SSL=0 forces plaintext (local docker only), =1 forces SSL.
+  const sslmode = (url.searchParams.get('sslmode') || '').toLowerCase();
+  const ca = process.env.DATABASE_SSL_CA || '';
+  const needsSsl = process.env.DATABASE_SSL === '1' || process.env.DATABASE_SSL === 'verify'
+    ? true
     : process.env.DATABASE_SSL === '0' ? false
+    : sslmode && sslmode !== 'disable' ? true
     : url.hostname.includes('.') && url.hostname !== 'localhost';
+  const verify = Boolean(ca) || process.env.DATABASE_SSL === 'verify'
+    || sslmode === 'verify-ca' || sslmode === 'verify-full';
   url.searchParams.delete('sslmode');
+  if (needsSsl && !verify)
+    console.warn('Postgres TLS: encrypted, certificate NOT verified ' +
+      '(set DATABASE_SSL_CA to enable verification).');
   pool = new Pool({
     connectionString: url.toString(),
     max: 10,
     idleTimeoutMillis: 60_000,
     connectionTimeoutMillis: 15_000,
-    ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+    ssl: needsSsl
+      ? { rejectUnauthorized: verify, ...(ca ? { ca } : {}) }
+      : undefined,
   });
   pool.on('error', (e) => console.error('pg pool error:', e.message));
   return pool;

@@ -99,4 +99,35 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
       { note: 'تحققوا من تواريخكم عبر الإنترنت أو راسلونا عبر واتساب: تأكيد شخصي من الإدارة، ودفع عند الوصول.' },
     ],
   },
+  es: {
+    metaTitle: '¿Idrissia o Bendiban? Apartamento en Tánger | CENTRICO',
+    metaDescription:
+      '¿Idrissia (4 apartamentos de dos dormitorios, 5 huéspedes) o Bendiban (7 apartamentos)? Direcciones, capacidades y reserva directa en Tánger, pago a la llegada.',
+    eyebrow: 'Guía local',
+    titleA: 'Idrissia o Bendiban,',
+    titleB: '¿qué apartamento elegir?',
+    intro:
+      'Centrico Hospitality acoge a sus huéspedes en dos direcciones de Tánger. La misma exigencia, dos caracteres: así puede elegir entre un apartamento amueblado en Idrissia y un refugio en Bendiban, según su viaje.',
+    blocks: [
+      { h: 'CENTRICO 1 — Idrissia, los amplios apartamentos de dos dormitorios' },
+      { p: '[CENTRICO 1](/proprietes/centrico-1), avenida Tarik Ibn Ziad N.º 64 en Idrissia, reúne cuatro apartamentos, cada uno con dos dormitorios para cinco huéspedes. Es la dirección de las familias y de las estancias sin prisa: un salón donde vivir de verdad, una cocina equipada y, para uno de ellos — [Centrico 4](/appartements/centrico-4) — una larga terraza en la quinta planta, firma de la casa.' },
+      { ul: [
+        'Cuatro apartamentos de dos dormitorios, hasta 5 huéspedes cada uno.',
+        'Ideal en familia o con amigos: dos dormitorios separados, salón generoso.',
+        'Tarifas orientativas mostradas en las fichas cuando están confirmadas; si no, precio según las fechas, confirmado por la administración.',
+      ] },
+      { h: 'CENTRICO 2 — Bendiban, la colección refugio' },
+      { p: '[CENTRICO 2](/proprietes/centrico-2), calle Florencia Lt 74 en Bendiban, ofrece siete apartamentos: sobre todo refugios de un dormitorio para tres huéspedes — balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — además de un amplio apartamento de dos dormitorios y 65 m², [Centrico 17](/appartements/centrico-17), para cinco huéspedes.' },
+      { ul: [
+        'Siete apartamentos, cada uno con su carácter y sus fotos reales.',
+        'Ideal en pareja o para tres, para una corta estancia en Tánger.',
+        'El formato grande de Bendiban (65 m², 5 huéspedes) conviene a las familias que prefieren este barrio.',
+      ] },
+      { h: 'Lo que no cambia, de una dirección a otra' },
+      { p: 'La reserva directa funciona igual: usted [envía su solicitud](/reservation) o escribe por WhatsApp, nuestra administración verifica la disponibilidad y confirma personalmente, y paga a la llegada — sin pago anticipado en línea. Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. No hay aparcamiento en el establecimiento, ni en Idrissia ni en Bendiban: escríbanos antes de llegar y le guiaremos. A título orientativo, el aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km de nuestras direcciones.' },
+      { h: 'Entonces, ¿cuál es para usted?' },
+      { p: 'Viaja con cuatro o cinco personas, o quiere dos dormitorios de verdad: empiece por [Idrissia](/proprietes/centrico-1). Son dos o tres y buscan un refugio para unas noches: miren [Bendiban](/proprietes/centrico-2). ¿Una ocasión que celebrar? Nuestras sorpresas románticas se preparan bajo petición, en ambas casas. Y para descubrir la ciudad entre noche y noche, lea nuestra [guía de Tánger](/guide-tanger).' },
+      { note: 'Compruebe sus fechas en línea o escríbanos por WhatsApp: confirmación personal de nuestra administración, pago a la llegada.' },
+    ],
+  },
 };

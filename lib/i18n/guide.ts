@@ -89,4 +89,32 @@ export const GUIDE_TANGER: Record<Lang, PolicyDoc> = {
       { note: 'قارنوا أولاً بين [الإدريسية وبندبان](/guide-idrissia-bendiban)، ثم تصفحوا [شققنا](/#collection) وصورها الحقيقية وتجهيزاتها، ثم أرسلوا طلب الحجز المباشر — تأكيد من الإدارة ودفع عند الوصول.' },
     ],
   },
+  es: {
+    metaTitle: 'Guía de Tánger: estancia en apartamento amueblado | CENTRICO',
+    metaDescription:
+      'Descubra Tánger desde un apartamento amueblado: medina, alcazaba, paseo marítimo, cabo Espartel, cuevas de Hércules y consejos de estancia CENTRICO.',
+    eyebrow: 'Guía local',
+    titleA: 'Tánger,',
+    titleB: 'a su ritmo',
+    intro:
+      'Tánger se descubre entre dos mares, allí donde el Atlántico se encuentra con el Mediterráneo. Estos son los lugares que compartimos con nuestros huéspedes para organizar una estancia en un apartamento amueblado de corta estancia, en el corazón de la ciudad.',
+    blocks: [
+      { h: 'La medina y la alcazaba' },
+      { p: 'La ciudad antigua desciende por callejuelas blancas hacia el puerto. El Gran Zoco marca la entrada de la medina; subiendo, la alcazaba ofrece una de las vistas más hermosas sobre el estrecho. Tómese el tiempo de un té a la menta en una terraza y piérdase a propósito: es ahí donde Tánger se cuenta.' },
+      { h: 'El paseo marítimo y la bahía' },
+      { p: 'La bahía de Tánger se extiende en un largo paseo frente al mar, ideal al amanecer o al final del día. Cafés y restaurantes bordean el paseo; la playa de la ciudad conviene para pasear, y las playas de la costa atlántica, hacia Achakar, para los días de baño según la temporada.' },
+      { h: 'El cabo Espartel y las cuevas de Hércules' },
+      { p: 'Al oeste de la ciudad, el cabo Espartel marca la esquina noroeste de África, con su faro frente al Atlántico. Cerca, las cuevas de Hércules abren sobre el océano una ventana con forma de mapa de África. La carretera costera entre ambos es de las más bellas de la región.' },
+      { h: 'Elegir su apartamento en Tánger' },
+      { p: 'Para una estancia en familia o un viaje de trabajo, un **apartamento amueblado de corta estancia en Tánger** ofrece más espacio y autonomía que una habitación de hotel: cocina equipada, salón separado y libertad de horarios. Centrico Hospitality acoge a sus huéspedes en dos direcciones: [CENTRICO 1 — Idrissia](/proprietes/centrico-1), avenida Tarik Ibn Ziad, y [CENTRICO 2 — Bendiban](/proprietes/centrico-2), calle Florencia.' },
+      { ul: [
+        'Compruebe la capacidad real del apartamento (huéspedes, dormitorios, camas) en su ficha antes de solicitarlo.',
+        'La reserva directa se hace sin pago anticipado: [envíe su solicitud](/reservation), la administración confirma y usted paga a la llegada.',
+        'Para una llegada tardía o una necesidad especial, escríbanos por WhatsApp antes de la estancia.',
+      ] },
+      { h: 'Conviene saber' },
+      { p: 'Tánger cuenta con un aeropuerto internacional, una estación de tren de alta velocidad (Al Boraq) y conexiones marítimas hacia España desde el puerto de la ciudad y Tanger Med. Las distancias y los tiempos de trayecto varían según el tráfico: pregúntenos la mejor ruta según su hora de llegada y le guiaremos.' },
+      { note: 'Compare primero [Idrissia y Bendiban](/guide-idrissia-bendiban), después descubra [nuestros apartamentos](/#collection), sus fotos reales y su equipamiento, y envíe su solicitud de reserva directa — confirmación de la administración, pago a la llegada.' },
+    ],
+  },
 };

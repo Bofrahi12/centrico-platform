@@ -57,6 +57,22 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
   const [email, setEmail] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
   const [consent, setConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [promoCode, setPromoCode] = useState('');
+  // Add-on picker: catalogue is management-created (ships empty); the
+  // section renders only when active services exist. Prices shown are
+  // the server prices; the server re-prices at submission regardless.
+  const [addons, setAddons] = useState<
+    { id: number; name: string; description: string; priceMad: number;
+      priceUnit: 'per_stay' | 'per_night' | 'per_guest' }[]>([]);
+  const [selectedAddons, setSelectedAddons] = useState<Set<number>>(new Set());
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/offers').then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (alive && Array.isArray(d?.addons)) setAddons(d.addons); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [quote, setQuote] = useState<QuoteState>({ status: 'idle', nights: null, totalMad: null });
@@ -165,6 +181,10 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
           ...(email.trim() ? { email: email.trim() } : {}),
           specialRequests: specialRequests.trim(),
           consent,
+          marketingConsent,
+          ...(promoCode.trim() ? { promoCode: promoCode.trim() } : {}),
+          ...(selectedAddons.size
+            ? { addons: [...selectedAddons].map((id) => ({ id, quantity: 1 })) } : {}),
           attribution: getAttribution(),
         }),
       });
@@ -186,7 +206,7 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
       }
       // Never surface raw conflict details (they may cite other references).
       // API error strings are FR (admin language); show localized generics.
-      if (res.status === 400 && data?.error && ['PAST_CHECKIN','INVALID_RANGE','STAY_TOO_LONG','INVALID_DATE'].includes(data.code)) {
+      if (res.status === 400 && data?.error && ['PAST_CHECKIN','INVALID_RANGE','STAY_TOO_LONG','INVALID_DATE','PROMO_INVALID','PROMO_EXPIRED','PROMO_NOT_STARTED','PROMO_MIN_NIGHTS','PROMO_EXHAUSTED','ADDON_INVALID'].includes(data.code)) {
         setError(data.error); // server message already localized via lang
       } else if (res.status === 409 && data?.code === 'CAPACITY') {
         setError(tpl(t.reservation.capacityMax, {
@@ -212,6 +232,13 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
   }
 
   const unitDisplayName = unit ? localizeUnitName(lang, displayName(unit.name)) : '';
+  // Client-side estimate mirroring server pricing (per stay/night/guest);
+  // the server snapshot at submission is the authoritative total.
+  const addonsTotalMad = addons
+    .filter((a) => selectedAddons.has(a.id))
+    .reduce((sum, a) => sum + a.priceMad *
+      (a.priceUnit === 'per_night' ? (quote.nights ?? 0)
+        : a.priceUnit === 'per_guest' ? guests : 1), 0);
 
   return (
     <div className="resa-grid">
@@ -289,6 +316,34 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
               placeholder={t.reservation.notesPlaceholder}
               value={specialRequests} onChange={(e) => setSpecialRequests(e.target.value)} />
           </div>
+          <div className="field full">
+            <label htmlFor="r-promo">{t.reservation.promoCode}</label>
+            <input id="r-promo" type="text" maxLength={40} autoComplete="off"
+              value={promoCode} onChange={(e) => setPromoCode(e.target.value)} />
+            <span className="small">{t.reservation.promoHint}</span>
+          </div>
+          {addons.length > 0 && (
+            <div className="field full">
+              <span>{t.reservation.addonsTitle}</span>
+              {addons.map((a) => (
+                <label key={a.id} className="consent">
+                  <input type="checkbox" checked={selectedAddons.has(a.id)}
+                    onChange={(e) => setSelectedAddons((prev) => {
+                      const next = new Set(prev);
+                      if (e.target.checked) next.add(a.id); else next.delete(a.id);
+                      return next;
+                    })} />
+                  <span>
+                    {a.name} — {formatMadLang(lang, a.priceMad)}{' '}
+                    {a.priceUnit === 'per_night' ? t.reservation.addonPerNight
+                      : a.priceUnit === 'per_guest' ? t.reservation.addonPerGuest
+                      : t.reservation.addonPerStay}
+                    {a.description ? <> · {a.description}</> : null}
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
         </div>
 
         <label className="consent">
@@ -299,6 +354,12 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
             {t.reservation.consentAnd}{' '}
             <a href={p('/conditions')} target="_blank" rel="noopener">{t.reservation.consentConditions}</a>.
           </span>
+        </label>
+
+        <label className="consent">
+          <input type="checkbox" checked={marketingConsent}
+            onChange={(e) => setMarketingConsent(e.target.checked)} />
+          <span>{t.reservation.marketingConsent}</span>
         </label>
 
         {error && <div className="form-error" role="alert">{error}</div>}
@@ -342,9 +403,15 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
             {(quote.status === 'idle' || quote.status === 'unknown') && t.reservation.availUnknown}
           </strong>
         </div>
+        {addonsTotalMad > 0 && (
+          <div className="sum-row"><span>{t.reservation.sumAddons}</span>
+            <strong>{formatMadLang(lang, addonsTotalMad)}</strong></div>
+        )}
         <div className="sum-total">
           <span>{t.reservation.sumTotal}</span>
-          <b>{quote.totalMad != null ? formatMadLang(lang, quote.totalMad) : t.common.priceOnDates}</b>
+          <b>{quote.totalMad != null
+            ? formatMadLang(lang, quote.totalMad + addonsTotalMad)
+            : t.common.priceOnDates}</b>
         </div>
         <p className="small" style={{ color: 'rgba(247,242,233,.65)' }}>
           {quote.totalMad != null

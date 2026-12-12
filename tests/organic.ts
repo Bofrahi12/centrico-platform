@@ -44,7 +44,7 @@ async function main() {
     /Pas de parking|pas de parking/.test(c12[5].a) &&
     /payez à l’arrivée/.test(c12[2].a) && /11 km/.test(c12[1].a) &&
     /2,5 km/.test(c12[1].a));
-  for (const lang of ['fr', 'ar', 'en'] as const) {
+  for (const lang of ['fr', 'ar', 'en', 'es'] as const) {
     const f = Seo.unitFaqs(lang, {
       name: 'Centrico 5', propertyName: 'CENTRICO 2', address: 'Rue Florencia Lt 74, Bendiban',
       city: 'Tanger', capacity: 3, bedrooms: 1, bedroomsDisputed: false,
@@ -78,7 +78,7 @@ async function main() {
     crumbs.itemListElement[1].item === 'https://centrico.ma/ar/proprietes/centrico-1');
 
   // Compare guide: trilingual, internal links, no invented prices/ratings
-  for (const lang of ['fr', 'ar', 'en'] as const) {
+  for (const lang of ['fr', 'ar', 'en', 'es'] as const) {
     const g = GUIDE_COMPARE[lang];
     const text = JSON.stringify(g);
     check(`compare guide ${lang}: meta + links + no price/rating claims`,

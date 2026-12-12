@@ -1,49 +1,50 @@
 // i18n core for the public site.
 // URL strategy: French is the default and stays UNPREFIXED (/, /contact,
 // /appartements/centrico-15 …) so every existing FR URL keeps working exactly.
-// Arabic and English live under clean prefixes: /ar/…, /en/… (same slugs).
+// Arabic, English and Spanish live under clean prefixes: /ar/…, /en/…, /es/… (same slugs).
 // middleware.ts stamps the language onto the request (x-centrico-lang) so the
 // root layout can render <html lang dir> correctly server-side, and persists
 // the visitor's choice in the `centrico-lang` cookie. No auto-redirect: an
 // explicit URL always wins, so FR links never bounce elsewhere.
 
 import type { Metadata } from 'next';
-import { fr, en, ar, type Dict } from './dict';
+import { fr, en, ar, es, type Dict } from './dict';
 
-export type Lang = 'fr' | 'ar' | 'en';
-export const LANGS: Lang[] = ['fr', 'ar', 'en'];
+export type Lang = 'fr' | 'ar' | 'en' | 'es';
+export const LANGS: Lang[] = ['fr', 'ar', 'en', 'es'];
 export const DEFAULT_LANG: Lang = 'fr';
 export const LANG_COOKIE = 'centrico-lang';
 export const LANG_HEADER = 'x-centrico-lang';
 export const SITE_URL = 'https://centrico.ma';
 
-export const DICTS: Record<Lang, Dict> = { fr, ar, en };
+export const DICTS: Record<Lang, Dict> = { fr, ar, en, es };
 export function dict(lang: Lang): Dict {
   return DICTS[lang];
 }
 export function isLang(v: string | null | undefined): v is Lang {
-  return v === 'fr' || v === 'ar' || v === 'en';
+  return v === 'fr' || v === 'ar' || v === 'en' || v === 'es';
 }
 export function dirOf(lang: Lang): 'rtl' | 'ltr' {
   return lang === 'ar' ? 'rtl' : 'ltr';
 }
 export function htmlLang(lang: Lang): string {
-  return lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en' : 'fr-MA';
+  return lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en' : lang === 'es' ? 'es-ES' : 'fr-MA';
 }
 export function ogLocale(lang: Lang): string {
-  return lang === 'ar' ? 'ar_MA' : lang === 'en' ? 'en_US' : 'fr_MA';
+  return lang === 'ar' ? 'ar_MA' : lang === 'en' ? 'en_US' : lang === 'es' ? 'es_ES' : 'fr_MA';
 }
 /** BCP-47 tag for Intl formatting (Moroccan conventions for fr/ar). */
 export function intlLocale(lang: Lang): string {
-  return lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en-GB' : 'fr-FR';
+  return lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'fr-FR';
 }
 
 export const LANG_LABELS: Record<Lang, string> = {
   fr: 'Français',
   ar: 'العربية',
   en: 'English',
+  es: 'Español',
 };
-export const LANG_SHORT: Record<Lang, string> = { fr: 'FR', ar: 'عربي', en: 'EN' };
+export const LANG_SHORT: Record<Lang, string> = { fr: 'FR', ar: 'عربي', en: 'EN', es: 'ES' };
 
 /** Prefix an unprefixed canonical path for a language. FR stays untouched. */
 export function localePath(lang: Lang, path: string): string {
@@ -54,7 +55,7 @@ export function localePath(lang: Lang, path: string): string {
 
 /** Strip a language prefix, returning the canonical (FR) path. */
 export function stripLocale(pathname: string): { lang: Lang; path: string } {
-  const m = pathname.match(/^\/(ar|en)(\/.*)?$/);
+  const m = pathname.match(/^\/(ar|en|es)(\/.*)?$/);
   if (m) return { lang: m[1] as Lang, path: m[2] || '/' };
   return { lang: 'fr', path: pathname || '/' };
 }
@@ -65,12 +66,13 @@ export function localeUrl(lang: Lang, path: string): string {
   return p === '/' ? `${SITE_URL}/` : `${SITE_URL}${p}`;
 }
 
-/** hreflang alternates (fr/ar/en + x-default → FR) for a canonical path. */
+/** hreflang alternates (fr/ar/en/es + x-default → FR) for a canonical path. */
 export function languageAlternates(path: string): Record<string, string> {
   return {
     fr: localeUrl('fr', path),
     ar: localeUrl('ar', path),
     en: localeUrl('en', path),
+    es: localeUrl('es', path),
     'x-default': localeUrl('fr', path),
   };
 }
@@ -133,6 +135,7 @@ export function formatMadLang(lang: Lang, amount: number): string {
   const n = new Intl.NumberFormat(intlLocale(lang)).format(amount);
   if (lang === 'ar') return `${n} درهم`;
   if (lang === 'en') return `MAD ${n}`;
+  if (lang === 'es') return `${n} MAD`;
   return `${n.replace(/ | /g, ' ')} MAD`;
 }
 
@@ -159,6 +162,7 @@ export function priceLabelLang(lang: Lang, basePriceMad: number | null): string 
   const amount = formatMadLang(lang, basePriceMad);
   if (lang === 'ar') return `ابتداءً من ${amount} / ليلة`;
   if (lang === 'en') return `from ${amount} / night`;
+  if (lang === 'es') return `desde ${amount} / noche`;
   return `dès ${amount} / nuit`;
 }
 
@@ -177,10 +181,12 @@ const PROPERTY_DESCRIPTIONS: Record<string, Partial<Record<Lang, string>>> = {
   'centrico-1': {
     en: 'Aparthotel in Idrissia, Tangier: four furnished two-bedroom apartments, each for up to five guests. Direct booking, team confirmation, payment on arrival.',
     ar: 'شقق فندقية في الإدريسية بطنجة: أربع شقق مفروشة بغرفتي نوم، كل منها لما يصل إلى خمسة ضيوف. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
+    es: 'Apartahotel en Idrissia, Tánger: cuatro apartamentos amueblados de dos dormitorios, cada uno para hasta cinco huéspedes. Reserva directa, confirmación del equipo y pago a la llegada.',
   },
   'centrico-2': {
     en: 'Aparthotel in Bendiban, Tangier: seven furnished apartments, mostly one-bedroom for three guests, plus one large family two-bedroom. Direct booking, team confirmation, payment on arrival.',
     ar: 'شقق فندقية في بندبان بطنجة: سبع شقق مفروشة، أغلبها بغرفة واحدة لثلاثة ضيوف، إضافة إلى شقة عائلية كبيرة بغرفتين. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
+    es: 'Apartahotel en Bendiban, Tánger: siete apartamentos amueblados, en su mayoría de un dormitorio para tres huéspedes, además de un amplio apartamento familiar de dos dormitorios. Reserva directa, confirmación del equipo y pago a la llegada.',
   },
 };
 
@@ -193,6 +199,7 @@ const UNIT_GENERIC_DESCRIPTION: Record<Lang, string> = {
   fr: 'Appartement de luxe à Tanger — photos réelles.',
   en: 'Luxury apartment in Tangier — real photos.',
   ar: 'شقة فاخرة في طنجة — صور حقيقية.',
+  es: 'Apartamento de lujo en Tánger — fotos reales.',
 };
 
 export function localizeUnitDescription(lang: Lang, cleanedStored: string): string {
@@ -213,26 +220,29 @@ export function localizeUnitName(lang: Lang, displayStored: string): string {
     'Confort & Luxe au Centre': {
       en: 'Comfort & Luxury in the Centre',
       ar: 'راحة وفخامة في قلب المدينة',
+      es: 'Confort y lujo en el centro',
     },
-    Idrissia: { en: 'Idrissia', ar: 'الإدريسية' },
-    Terrasse: { en: 'Terrace', ar: 'شرفة' },
+    Idrissia: { en: 'Idrissia', ar: 'الإدريسية', es: 'Idrissia' },
+    Terrasse: { en: 'Terrace', ar: 'شرفة', es: 'Terraza' },
   };
   const localized = suffixMap[suffix]?.[lang];
   return localized ? `${base} — ${localized}` : `${base} — ${suffix}`;
 }
 
 const FACILITIES: Record<string, Partial<Record<Lang, string>>> = {
-  'Wi-Fi haut débit': { en: 'High-speed Wi-Fi', ar: 'واي فاي عالي السرعة' },
-  'Cuisine équipée': { en: 'Fitted kitchen', ar: 'مطبخ مجهز' },
-  Climatisation: { en: 'Air conditioning', ar: 'تكييف الهواء' },
-  'Sécurité 24h/24': { en: '24/7 security', ar: 'أمن على مدار الساعة' },
+  'Wi-Fi haut débit': { en: 'High-speed Wi-Fi', ar: 'واي فاي عالي السرعة', es: 'Wi-Fi de alta velocidad' },
+  'Cuisine équipée': { en: 'Fitted kitchen', ar: 'مطبخ مجهز', es: 'Cocina equipada' },
+  Climatisation: { en: 'Air conditioning', ar: 'تكييف الهواء', es: 'Aire acondicionado' },
+  'Sécurité 24h/24': { en: '24/7 security', ar: 'أمن على مدار الساعة', es: 'Seguridad 24 h' },
   'Surprises romantiques sur demande': {
     en: 'Romantic surprises on request',
     ar: 'مفاجآت رومانسية عند الطلب',
+    es: 'Sorpresas románticas bajo petición',
   },
   'Terrasse (certains appartements)': {
     en: 'Terrace (selected apartments)',
     ar: 'شرفة (في بعض الشقق)',
+    es: 'Terraza (en algunos apartamentos)',
   },
 };
 

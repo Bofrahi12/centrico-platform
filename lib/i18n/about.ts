@@ -107,4 +107,37 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
       { note: 'حجز مباشر: طلب عبر الإنترنت أو واتساب، تأكيد شخصي من الإدارة، ودفع عند الوصول.' },
     ],
   },
+  es: {
+    metaTitle: 'Acerca de CENTRICO Hospitality en Tánger | CENTRICO',
+    metaDescription:
+      'CENTRICO Hospitality: 11 apartamentos amueblados en Tánger, en Idrissia y Bendiban. Reserva directa, confirmación de la administración, pago a la llegada.',
+    eyebrow: 'La casa Centrico',
+    titleA: 'Acerca de',
+    titleB: 'CENTRICO Hospitality',
+    intro:
+      'CENTRICO Hospitality acoge a sus huéspedes en apartamentos amueblados de corta estancia en Tánger, Marruecos — el confort de un apartamento, con reserva directa con la casa, sin intermediarios.',
+    blocks: [
+      { h: 'Dos direcciones, once apartamentos' },
+      { p: '[CENTRICO 1 — Idrissia](/proprietes/centrico-1), avenida Tarik Ibn Ziad N.º 64, reúne cuatro apartamentos de dos dormitorios para cinco huéspedes cada uno: [Centrico 1](/appartements/centrico-1), [Centrico 2](/appartements/centrico-2), [Centrico 3](/appartements/centrico-3) y [Centrico 4](/appartements/centrico-4), cuya terraza en la quinta planta es la firma de la casa.' },
+      { p: '[CENTRICO 2 — Bendiban](/proprietes/centrico-2), calle Florencia Lt 74, ofrece siete apartamentos: refugios de un dormitorio para tres huéspedes — [Centrico 5](/appartements/centrico-5), [Centrico 9](/appartements/centrico-9), [Centrico 12](/appartements/centrico-12), [Centrico 14](/appartements/centrico-14), [Centrico 15](/appartements/centrico-15) y [Centrico 16](/appartements/centrico-16) — además de un amplio apartamento familiar de dos dormitorios y 65 m² para cinco huéspedes, [Centrico 17](/appartements/centrico-17). Cada apartamento tiene sus fotos reales y su propio carácter.' },
+      { h: 'Cómo reservar directamente' },
+      { ul: [
+        'Elija su apartamento y compruebe sus fechas en línea, o escríbanos por WhatsApp.',
+        '[Envíe su solicitud de reserva](/reservation): no se confirma automáticamente.',
+        'Nuestra administración verifica la disponibilidad y le confirma personalmente.',
+        'Paga a la llegada — no se pide ningún pago anticipado en línea.',
+      ] },
+      { h: 'Conviene saber antes de llegar' },
+      { ul: [
+        'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00.',
+        'No hay aparcamiento en el establecimiento, ni en Idrissia ni en Bendiban: escríbanos antes de llegar y le guiaremos.',
+        'A título orientativo, el aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km de nuestras direcciones.',
+        'Las tarifas mostradas son orientativas y según las fechas; el precio definitivo lo confirma la administración. Cuando ninguna tarifa está confirmada, la ficha indica «precio según las fechas».',
+        'Las valoraciones mostradas en las fichas de los apartamentos son registros fechados de los anuncios de Booking.com y Airbnb de cada apartamento — nunca una nota de la casa.',
+      ] },
+      { h: 'Contáctenos' },
+      { p: 'WhatsApp y móvil: **+212 6 60 02 11 17**. Teléfono fijo: **05 39 43 47 40**. Instagram: **@centrico_hospitality_tanger**. Para comparar nuestros dos barrios, lea [¿Idrissia o Bendiban?](/guide-idrissia-bendiban); para preparar su estancia, nuestra [guía de Tánger](/guide-tanger).' },
+      { note: 'Reserva directa: solicitud en línea o WhatsApp, confirmación personal de la administración, pago a la llegada.' },
+    ],
+  },
 };

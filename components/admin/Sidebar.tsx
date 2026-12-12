@@ -4,21 +4,26 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 // Admin nav labels FR/AR/EN (Vision 5.0); page bodies remain FR for now.
-const NAV: [string, Record<'fr' | 'ar' | 'en', string>][] = [
-  ['/admin', { fr: "Vue d'ensemble", ar: 'نظرة عامة', en: 'Overview' }],
-  ['/admin/reservations', { fr: 'Réservations', ar: 'الحجوزات', en: 'Reservations' }],
-  ['/admin/clients', { fr: 'Clients (CRM)', ar: 'الزبناء', en: 'Clients (CRM)' }],
-  ['/admin/calendrier', { fr: 'Calendrier', ar: 'التقويم', en: 'Calendar' }],
-  ['/admin/appartements', { fr: 'Appartements', ar: 'الشقق', en: 'Apartments' }],
-  ['/admin/proprietes', { fr: 'Propriétés', ar: 'العقارات', en: 'Properties' }],
-  ['/admin/tarifs', { fr: 'Tarifs', ar: 'الأسعار', en: 'Rates' }],
-  ['/admin/statistiques', { fr: 'Statistiques', ar: 'الإحصائيات', en: 'Statistics' }],
-  ['/admin/synchronisation', { fr: 'Synchronisation', ar: 'المزامنة', en: 'Synchronisation' }],
-  ['/admin/notifications', { fr: 'Notifications', ar: 'الإشعارات', en: 'Notifications' }],
-  ['/admin/parametres', { fr: 'Paramètres', ar: 'الإعدادات', en: 'Settings' }],
+// Entries are role-scoped to mirror lib/permissions.ts (hiding is UX only;
+// every API enforces its permission server-side regardless).
+const NAV: [string, Record<'fr' | 'ar' | 'en', string>, string[]][] = [
+  ['/admin', { fr: "Vue d'ensemble", ar: 'نظرة عامة', en: 'Overview' }, ['owner', 'admin', 'staff']],
+  ['/admin/reservations', { fr: 'Réservations', ar: 'الحجوزات', en: 'Reservations' }, ['owner', 'admin', 'staff']],
+  ['/admin/clients', { fr: 'Clients (CRM)', ar: 'الزبناء', en: 'Clients (CRM)' }, ['owner', 'admin']],
+  ['/admin/calendrier', { fr: 'Calendrier', ar: 'التقويم', en: 'Calendar' }, ['owner', 'admin', 'staff']],
+  ['/admin/appartements', { fr: 'Appartements', ar: 'الشقق', en: 'Apartments' }, ['owner', 'admin', 'staff']],
+  ['/admin/proprietes', { fr: 'Propriétés', ar: 'العقارات', en: 'Properties' }, ['owner', 'admin', 'staff']],
+  ['/admin/tarifs', { fr: 'Tarifs', ar: 'الأسعار', en: 'Rates' }, ['owner', 'admin', 'staff']],
+  ['/admin/paiements', { fr: 'Paiements', ar: 'المدفوعات', en: 'Payments' }, ['owner', 'admin']],
+  ['/admin/marketing', { fr: 'Marketing', ar: 'التسويق', en: 'Marketing' }, ['owner', 'admin', 'marketing']],
+  ['/admin/statistiques', { fr: 'Statistiques', ar: 'الإحصائيات', en: 'Statistics' }, ['owner', 'admin', 'marketing']],
+  ['/admin/synchronisation', { fr: 'Synchronisation', ar: 'المزامنة', en: 'Synchronisation' }, ['owner', 'admin']],
+  ['/admin/notifications', { fr: 'Notifications', ar: 'الإشعارات', en: 'Notifications' }, ['owner', 'admin', 'staff']],
+  ['/admin/parametres', { fr: 'Paramètres', ar: 'الإعدادات', en: 'Settings' }, ['owner', 'admin']],
 ];
 const ROLE_LABEL: Record<string, string> = {
-  owner: 'Super Admin (propriétaire)', admin: 'Property Manager', staff: 'Réception',
+  owner: 'Super Admin (propriétaire)', admin: 'Property Manager',
+  staff: 'Réception', marketing: 'Marketing',
 };
 
 export default function Sidebar({ email, role }: { email: string; role: string }) {
@@ -62,7 +67,7 @@ export default function Sidebar({ email, role }: { email: string; role: string }
         <div className="adm-brand-sub">Administration</div>
       </div>
       <nav className="adm-nav">
-        {NAV.map(([href, label]) => (
+        {NAV.filter(([, , roles]) => roles.includes(role)).map(([href, label]) => (
           <Link key={href} href={href} className={isActive(href) ? 'adm-active' : ''}>
             {label[lang]}
             {href === '/admin/notifications' && (badge.pending + badge.unread) > 0 && (

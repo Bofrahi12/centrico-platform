@@ -15,18 +15,28 @@ const V3 = {
     menuTagline: 'Deux adresses, une même attention.',
     footerBuildings: 'Nos établissements',
     discoverBuilding: 'Découvrir',
+    landingLuxe: 'Appartements de luxe', landingFamille: 'Appartements familiaux', landingRomantique: 'Séjour romantique', landingCentre: 'Appartements au centre',
   },
   en: {
     artOfStaying: 'THE ART OF STAYING',
     menuTagline: 'Two addresses, the same attention.',
     footerBuildings: 'Our properties',
     discoverBuilding: 'Discover',
+    landingLuxe: 'Luxury apartments', landingFamille: 'Family apartments', landingRomantique: 'Romantic stay', landingCentre: 'Central apartments',
   },
   ar: {
     artOfStaying: 'THE ART OF STAYING',
     menuTagline: 'عنوانان، وعناية واحدة.',
     footerBuildings: 'منشآتنا',
     discoverBuilding: 'اكتشفوا',
+    landingLuxe: 'شقق فاخرة', landingFamille: 'شقق عائلية', landingRomantique: 'إقامة رومانسية', landingCentre: 'شقق في الوسط',
+  },
+  es: {
+    artOfStaying: 'THE ART OF STAYING',
+    menuTagline: 'Dos direcciones, la misma atención.',
+    footerBuildings: 'Nuestros establecimientos',
+    discoverBuilding: 'Descubrir',
+    landingLuxe: 'Apartamentos de lujo', landingFamille: 'Apartamentos familiares', landingRomantique: 'Estancia romántica', landingCentre: 'Apartamentos céntricos',
   },
 } as const;
 
@@ -57,6 +67,9 @@ export function LanguageSwitcher({
   }, []);
   const remember = (l: Lang) => {
     document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+    if (l !== lang) {
+      trackFirstPartyEvent('language_switch', { lang: l, location: `from_${lang}` });
+    }
   };
   return (
     <nav className={`lang-switch v3-lang-switch ${className}`} aria-label={t.common.language}>
@@ -64,7 +77,7 @@ export function LanguageSwitcher({
         <a
           key={l}
           href={`${localePath(l, currentPath)}${suffix}`}
-          hrefLang={l === 'ar' ? 'ar-MA' : l === 'fr' ? 'fr-MA' : 'en'}
+          hrefLang={l === 'ar' ? 'ar-MA' : l === 'fr' ? 'fr-MA' : l === 'es' ? 'es-ES' : 'en'}
           lang={l}
           aria-label={LANG_LABELS[l]}
           aria-current={l === lang ? 'true' : undefined}
@@ -297,7 +310,7 @@ export default function Chrome({
           </nav>
           <div className="header-cta v3-header-cta">
             <LanguageSwitcher lang={lang} currentPath={currentPath} />
-            <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'header' }} className="header-phone v3-header-phone">
+            <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'header', lang }} className="header-phone v3-header-phone">
               <span dir="ltr">{PHONE_MOBILE_DISPLAY}</span>
             </TrackLink>
             {/* Desktop path to the booking form itself (audit B14): the
@@ -354,10 +367,10 @@ export default function Chrome({
             <LanguageSwitcher lang={lang} currentPath={currentPath} className="in-menu" />
           </div>
           <div className="menu-foot v3-menu-foot" style={{ '--v3-stagger': menuLinks.length + 1 } as CSSProperties}>
-            <TrackLink href={whatsappHref} event="whatsapp_click" eventParams={{ location: 'mobile_menu' }} className="btn wa v3-menu-wa">
+            <TrackLink href={whatsappHref} event="whatsapp_click" eventParams={{ location: 'mobile_menu', lang }} className="btn wa v3-menu-wa">
               <WhatsAppIcon size={19} /> WhatsApp <span dir="ltr">{PHONE_MOBILE_DISPLAY}</span>
             </TrackLink>
-            <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'mobile_menu' }} className="btn outline-light">
+            <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'mobile_menu', lang }} className="btn outline-light">
               {tpl(t.common.callFixed, { number: PHONE_FIXED_DISPLAY })}
             </TrackLink>
           </div>
@@ -397,9 +410,9 @@ export default function Chrome({
             <div className="v3-footer-col">
               <h3>{t.common.footerContact}</h3>
               <div className="f-links">
-                <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'footer' }}>{t.common.footerFixed} : <span dir="ltr">{PHONE_FIXED_DISPLAY}</span></TrackLink>
-                <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'footer' }}>{t.common.footerMobile} : <span dir="ltr">{PHONE_MOBILE_DISPLAY}</span></TrackLink>
-                <TrackLink href={whatsappHref} event="whatsapp_click" eventParams={{ location: 'footer' }}>WhatsApp : <span dir="ltr">{PHONE_MOBILE_DISPLAY}</span></TrackLink>
+                <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'footer', lang }}>{t.common.footerFixed} : <span dir="ltr">{PHONE_FIXED_DISPLAY}</span></TrackLink>
+                <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'footer', lang }}>{t.common.footerMobile} : <span dir="ltr">{PHONE_MOBILE_DISPLAY}</span></TrackLink>
+                <TrackLink href={whatsappHref} event="whatsapp_click" eventParams={{ location: 'footer', lang }}>WhatsApp : <span dir="ltr">{PHONE_MOBILE_DISPLAY}</span></TrackLink>
                 <a href={p('/contact')}>{t.common.footerContactPage}</a>
                 <a href="https://www.instagram.com/centrico_hospitality_tanger" target="_blank" rel="noopener noreferrer">
                   {t.common.footerInstagram} : <span dir="ltr">@centrico_hospitality_tanger</span>
@@ -413,9 +426,13 @@ export default function Chrome({
                 <a href={`${p('/')}#collection`}>{t.common.navApartments}</a>
                 <a href={`${p('/')}#surprises`}>{t.common.navSurprises}</a>
                 <a href={`${p('/')}#faq`}>{t.common.footerFaq}</a>
-                <a href={p('/a-propos')}>{lang === 'ar' ? 'حول سنتريكو' : lang === 'en' ? 'About CENTRICO' : 'À propos de CENTRICO'}</a>
-                <a href={p('/guide-tanger')}>{lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : 'Guide de Tanger'}</a>
-                <a href={p('/guide-idrissia-bendiban')}>{lang === 'ar' ? 'الإدريسية أم بندبان؟' : lang === 'en' ? 'Idrissia or Bendiban?' : 'Idrissia ou Bendiban ?'}</a>
+                <a href={p('/a-propos')}>{lang === 'ar' ? 'حول سنتريكو' : lang === 'en' ? 'About CENTRICO' : lang === 'es' ? 'Acerca de CENTRICO' : 'À propos de CENTRICO'}</a>
+                <a href={p('/guide-tanger')}>{lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : lang === 'es' ? 'Guía de Tánger' : 'Guide de Tanger'}</a>
+                <a href={p('/guide-idrissia-bendiban')}>{lang === 'ar' ? 'الإدريسية أم بندبان؟' : lang === 'en' ? 'Idrissia or Bendiban?' : lang === 'es' ? '¿Idrissia o Bendiban?' : 'Idrissia ou Bendiban ?'}</a>
+                <a href={p('/appartements-luxe-tanger')}>{v3.landingLuxe}</a>
+                <a href={p('/appartements-famille-tanger')}>{v3.landingFamille}</a>
+                <a href={p('/sejour-romantique-tanger')}>{v3.landingRomantique}</a>
+                <a href={p('/appartements-centre-tanger')}>{v3.landingCentre}</a>
                 <a href={p('/conditions')}>{t.common.footerConditions}</a>
                 <a href={p('/annulation')}>{t.common.footerCancellation}</a>
                 <a href={p('/confidentialite')}>{t.common.footerPrivacy}</a>

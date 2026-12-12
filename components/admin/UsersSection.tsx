@@ -1,19 +1,34 @@
 'use client';
-import { useState } from 'react';
-import { ErrorBox, Field, SuccessBox, apiFetch, useLoad } from './shared';
+import { useCallback, useEffect, useState } from 'react';
+import { ErrorBox, Field, SuccessBox, apiFetch } from './shared';
 
 interface AdminUser { id: number; email: string; role: string; active: number; created_at: string }
 const ROLE_LABEL: Record<string, string> = {
-  owner: 'Super Admin (propriétaire)', admin: 'Property Manager', staff: 'Réception (lecture)',
+  owner: 'Super Admin (propriétaire)', admin: 'Property Manager',
+  staff: 'Réception (lecture)', marketing: 'Marketing',
 };
 
 /** Owner-only user management. Non-owners get a clear 401 message from
  *  the API; the section then explains itself instead of breaking. */
 export default function UsersSection() {
-  const { data, error, reload } = useLoad<{ users: AdminUser[] }>('/api/admin/users');
+  // Raw fetch (not apiFetch/useLoad): a manager's 401 here means
+  // "owner-only section", not an expired session — never bounce to login.
+  const [data, setData] = useState<{ users: AdminUser[] } | null>(null);
+  const [error, setError] = useState('');
+  const reload = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/users');
+      if (res.status === 401) {
+        setError('Section réservée au propriétaire (OWNER).'); return;
+      }
+      if (!res.ok) throw new Error(`Erreur ${res.status}`);
+      setData(await res.json()); setError('');
+    } catch (e: any) { setError(e.message || 'Erreur de chargement'); }
+  }, []);
+  useEffect(() => { reload(); }, [reload]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'admin' | 'staff'>('staff');
+  const [role, setRole] = useState<'admin' | 'staff' | 'marketing'>('staff');
   const [msg, setMsg] = useState('');
   const [formError, setFormError] = useState('');
 
@@ -41,9 +56,11 @@ export default function UsersSection() {
     <section className="adm-card">
       <h2>Comptes administrateurs</h2>
       <p className="adm-muted">
-        Super Admin (propriétaire) : tout, y compris les comptes. Property Manager :
-        appartements, tarifs, réservations, clients. Réception : lecture + notifications.
-        Seul le propriétaire peut gérer les comptes.
+        Super Admin (propriétaire) : tout, y compris les comptes et les modes
+        instant/paiement. Property Manager : appartements, tarifs, réservations,
+        clients, paiements. Réception : lecture + notifications. Marketing :
+        leads/campagnes, sans données clients ni revenus. Seul le propriétaire
+        peut gérer les comptes.
       </p>
       <ErrorBox error={formError} /><SuccessBox msg={msg} />
       {error ? <p className="adm-empty">{error}</p> : data ? (
@@ -84,6 +101,7 @@ export default function UsersSection() {
               <select className="adm-input" value={role} onChange={(e) => setRole(e.target.value as any)}>
                 <option value="staff">Réception (lecture)</option>
                 <option value="admin">Property Manager</option>
+                <option value="marketing">Marketing</option>
               </select></Field>
           </div>
           <button type="button" className="adm-btn adm-btn-bronze" onClick={create}>

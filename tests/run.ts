@@ -33,7 +33,7 @@ async function main() {
   const pay1 = await db.prepare(`SELECT p.status FROM payments p JOIN reservations r ON r.id=p.reservation_id
     WHERE r.reference = ?`).get(r1.reference) as any;
   check('1 valid request pending + payment due_at_arrival',
-    row1.status === 'PENDING_ADMIN_CONFIRMATION' && pay1.status === 'due_at_arrival' && /^CTR-[0-9A-F]{6}$/.test(r1.reference));
+    row1.status === 'PENDING_ADMIN_CONFIRMATION' && pay1.status === 'due_at_arrival' && /^CTR-[0-9A-F]{16}$/.test(r1.reference));
 
   // 15. Duplicate prevention (same phone/unit/dates)
   const dup = await createBookingRequest(base);

@@ -1,16 +1,16 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
 import { getDb, audit } from '@/lib/db';
 
-// User management (Vision 5.0): owner = Super Admin, admin = Property
-// Manager, staff = Reception (read-only + notification handling).
+// User management (Roles v2): owner = OWNER, admin = MANAGER,
+// staff = RECEPTION, marketing = MARKETING (lib/permissions.ts matrix).
 // Owner-only. Existing accounts/credentials are never touched unless the
 // owner explicitly acts here; the last active owner cannot be removed.
 
 export async function GET() {
-  try { await requireAdmin(['owner']); }
+  try { await requirePermission('users:manage'); }
   catch { return NextResponse.json({ error: 'Réservé au propriétaire (Super Admin)' }, { status: 401 }); }
   const users = await getDb().prepare(
     'SELECT id, email, role, active, created_at FROM admin_users ORDER BY id').all();
@@ -20,11 +20,11 @@ export async function GET() {
 const Create = z.object({
   email: z.string().email().max(160),
   password: z.string().min(10).max(200),
-  role: z.enum(['admin', 'staff']),
+  role: z.enum(['admin', 'staff', 'marketing']),
 }).strict();
 
 export async function POST(req: Request) {
-  let admin; try { admin = await requireAdmin(['owner']); }
+  let admin; try { admin = await requirePermission('users:manage'); }
   catch { return NextResponse.json({ error: 'Réservé au propriétaire (Super Admin)' }, { status: 401 }); }
   const p = Create.safeParse(await req.json().catch(() => null));
   if (!p.success)
@@ -43,12 +43,12 @@ export async function POST(req: Request) {
 const Patch = z.object({
   id: z.number().int(),
   active: z.boolean().optional(),
-  role: z.enum(['owner', 'admin', 'staff']).optional(),
+  role: z.enum(['owner', 'admin', 'staff', 'marketing']).optional(),
   newPassword: z.string().min(10).max(200).optional(),
 }).strict();
 
 export async function PATCH(req: Request) {
-  let admin; try { admin = await requireAdmin(['owner']); }
+  let admin; try { admin = await requirePermission('users:manage'); }
   catch { return NextResponse.json({ error: 'Réservé au propriétaire (Super Admin)' }, { status: 401 }); }
   const p = Patch.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: 'Formulaire invalide' }, { status: 400 });

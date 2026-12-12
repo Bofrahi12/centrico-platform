@@ -6,7 +6,7 @@ import { rateLimit, clientIp } from '@/lib/ratelimit';
 const Body = z.object({
   checkIn: z.string(), checkOut: z.string(),
   guests: z.number().int().min(1).max(30), propertySlug: z.string().optional(),
-  lang: z.enum(['fr', 'ar', 'en']).optional(),
+  lang: z.enum(['fr', 'ar', 'en', 'es']).optional(),
   // Explicit searches are counted; silent quote refreshes send
   // track:false so the funnel is not inflated by debounced calls.
   track: z.boolean().optional(),
@@ -21,29 +21,30 @@ const Body = z.object({
   }).strict().optional(),
 });
 
-type Lang = 'fr' | 'ar' | 'en';
+type Lang = 'fr' | 'ar' | 'en' | 'es';
 const MESSAGES: Record<'rate' | 'invalid' | 'conflict', Record<Lang, string>> = {
   rate: {
     fr: 'Trop de requêtes', en: 'Too many requests',
-    ar: 'طلبات كثيرة جدًا',
+    ar: 'طلبات كثيرة جدًا', es: 'Demasiadas solicitudes',
   },
   invalid: {
-    fr: 'Dates invalides', en: 'Invalid dates', ar: 'تواريخ غير صالحة',
+    fr: 'Dates invalides', en: 'Invalid dates', ar: 'تواريخ غير صالحة', es: 'Fechas no válidas',
   },
   conflict: {
     fr: 'Non disponible sur ces dates',
     en: 'Not available on these dates',
     ar: 'غير متوفرة في هذه التواريخ',
+    es: 'No disponible en estas fechas',
   },
 };
 
 function errorLang(payload: unknown, req: Request): Lang {
   const fromPayload = (payload as { lang?: unknown } | null)?.lang;
-  if (fromPayload === 'fr' || fromPayload === 'ar' || fromPayload === 'en') return fromPayload;
+  if (fromPayload === 'fr' || fromPayload === 'ar' || fromPayload === 'en' || fromPayload === 'es') return fromPayload;
   const accept = req.headers.get('accept-language') ?? '';
   for (const part of accept.split(',')) {
     const tag = part.trim().split(';')[0].toLowerCase().split('-')[0];
-    if (tag === 'fr' || tag === 'ar' || tag === 'en') return tag;
+    if (tag === 'fr' || tag === 'ar' || tag === 'en' || tag === 'es') return tag;
   }
   return 'fr';
 }
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
   const dateError = validateStayDates(parsed.data.checkIn, parsed.data.checkOut);
   if (dateError)
     return NextResponse.json(
-      { error: stayDateMessage(dateError, parsed.data.lang), code: dateError }, { status: 400 });
+      { error: stayDateMessage(dateError, lang), code: dateError }, { status: 400 });
   const { checkIn, checkOut, guests, propertySlug } = parsed.data;
   if (parsed.data.track !== false) {
     void import('@/lib/stats').then((m) => m.recordEvent(

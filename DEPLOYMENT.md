@@ -6,8 +6,10 @@
   (centrico-platform.onrender.com, Frankfurt) + Render free Postgres
   `centrico-platform-db` (see Persistence below). The current review/demo
   site (vertex-web-tanger.onrender.com/demo-centrico.html) is separate and untouched.
-- **Source repo:** private GitHub repo `Bofrahi12/centrico-platform`
-  (branch `main`) since 2026-12-12 — Render deploys from it
+- **Source repo:** PUBLIC GitHub repo `Bofrahi12/centrico-platform`
+  (branch `main`, verified public 2026-12-12) — Render deploys from it.
+  Public means: never commit secrets, .env, databases, backups or
+  customer data; curated file list + full secrets scan before every push.
   (build `npm install --include=dev && npm run build`,
   start `npx next start -p $PORT -H 0.0.0.0`). Previously deployed from
   branch `centrico-staging` of public repo `Bofrahi12/GO-drive-`; that old
@@ -80,12 +82,41 @@ Notes:
 
 ## Channel synchronization operations
 - Admin pastes each unit's Booking.com/Airbnb iCal export URL in
-  Admin → Appartements; run Admin → Synchronisation (or cron POST /api/admin/sync
-  with an admin session). iCal refresh on platforms is delayed (hours) and
-  dates-only. Conflicts/failures appear in sync logs + overview alert.
+  Admin → Appartements; run Admin → Synchronisation manually, or schedule
+  it (Ultimate backend): set `CRON_SECRET` (long random, env only) and call
+  `POST /api/cron/sync` with header `x-cron-secret: <secret>` every
+  30–60 min (Render Cron Job or external scheduler). One call expires
+  stale holds, retries due sync jobs (backoff 5/30/120 min, max 3),
+  syncs configured units, runs notification/automation sweep and flushes
+  queued SMTP email. Without `CRON_SECRET` the endpoint is disabled (503).
+  iCal refresh on platforms is delayed (hours) and dates-only. Jobs,
+  retries, alerts (acknowledgeable) and the mapping-completeness
+  checklist live in Admin → Synchronisation (API: GET /api/admin/sync).
 - Give Booking/Airbnb each unit's export URL: `/api/ical/<token>.ics`.
+  iCal URLs/tokens are manager+ only in the API (reception never sees them).
 - Upgrade path: official channel manager (e.g. Beds24/Channex/Smoobu) with
   API access from Centrico's accounts — replaces iCal, enables price sync.
+  Nothing simulates an API sync until then.
+
+## Ultimate backend flags & payments (2026-12-12)
+- Feature flags ship OFF: `instant_booking_enabled`,
+  `online_payment_enabled`, `deposit_enabled` (feature_flags table).
+  Admin approval + pay on arrival remain the live default. Only the OWNER
+  can flip a flag (Admin → Paramètres → Modes de réservation & paiement,
+  or PATCH /api/admin/flags; audited).
+- Online payment has NO real provider connected: Stripe is unavailable
+  in Morocco; the realistic rails are a CMI-platform acquirer, PayZone
+  or ChariPay, each needing a merchant contract + KYB dossier
+  (docs/PAYMENT-CHANNEL-RESEARCH-2026-12-12.md). The implemented provider
+  is a labelled MOCK/TEST one (env `PAYMENT_PROVIDER=mock` +
+  `PAYMENT_WEBHOOK_SECRET`); it moves no real money. Webhooks:
+  POST /api/payments/webhook/<provider>, HMAC-SHA256 signature in
+  `x-payment-signature`, idempotent per event id.
+- Postgres TLS: external hosts always use SSL. Certificate verification
+  turns on with `DATABASE_SSL_CA` (PEM contents) or `DATABASE_SSL=verify`
+  / `sslmode=verify-full`; without a CA it stays encrypted-but-unverified
+  so Render's external endpoint keeps working. Render internal hostname
+  uses no SSL (private network).
 
 ## Pre-launch checklist
 - [ ] Deposit received; inventory + prices verified in dashboard (verified flags on)

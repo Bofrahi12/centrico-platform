@@ -23,23 +23,28 @@ const V3 = {
     preselected: 'تم اختيار مفاجأتكم مسبقاً — أخبرونا بالتاريخ ونتكفل بالباقي.',
     pastDate: 'التاريخ المفضل قد مضى: يرجى اختيار تاريخ قادم.',
   },
+  es: {
+    occasionChipsLabel: 'Su ocasión',
+    preselected: 'Su sorpresa está preseleccionada — díganos la fecha y nos ocupamos del resto.',
+    pastDate: 'La fecha deseada ya ha pasado: elija una fecha futura.',
+  },
 } as const;
 
 /** Stable occasion slugs accepted in ?occasion=… (order = surprisesChips). */
 export const OCCASION_SLUGS = ['anniversaire', 'romantique', 'sur-mesure'] as const;
 
 const OCCASION_ALIASES: Record<string, number> = {
-  anniversaire: 0, birthday: 0,
-  romantique: 1, romantic: 1, 'occasion-romantique': 1, 'romantic-occasion': 1,
-  'sur-mesure': 2, 'tailor-made': 2, custom: 2, bespoke: 2,
+  anniversaire: 0, birthday: 0, cumpleanos: 0, cumpleaños: 0,
+  romantique: 1, romantic: 1, 'occasion-romantique': 1, 'romantic-occasion': 1, romantica: 1, 'ocasion-romantica': 1,
+  'sur-mesure': 2, 'tailor-made': 2, custom: 2, bespoke: 2, 'a-medida': 2,
 };
 
 const SUBJECT_ALIASES: Record<string, number> = {
-  reservation: 0, booking: 0,
-  surprises: 1, surprise: 1, 'surprise-romantique': 1, 'romantic-surprise': 1,
-  appartement: 2, apartment: 2, question: 2,
-  modification: 3, annulation: 3, change: 3, cancellation: 3,
-  autre: 4, other: 4,
+  reservation: 0, booking: 0, reserva: 0,
+  surprises: 1, surprise: 1, sorpresa: 1, sorpresas: 1, 'surprise-romantique': 1, 'romantic-surprise': 1,
+  appartement: 2, apartment: 2, question: 2, apartamento: 2, pregunta: 2,
+  modification: 3, annulation: 3, change: 3, cancellation: 3, modificacion: 3, cancelacion: 3,
+  autre: 4, other: 4, otra: 4, otro: 4,
 };
 
 /** Today in Africa/Casablanca as YYYY-MM-DD (matches booking "today"). */
@@ -193,7 +198,7 @@ export default function ContactForm({
       ...(date ? [`${lux(lang, 'preferredDate')}: ${formatDateLang(lang, date)}`] : []),
       message.trim(),
     ].join('\n');
-    trackFirstPartyEvent('whatsapp_click', { location: 'contact_form', subject });
+    trackFirstPartyEvent('whatsapp_click', { location: 'contact_form', subject, lang });
     window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }
 

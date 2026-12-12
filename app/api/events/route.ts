@@ -15,7 +15,7 @@ const Attribution = z.object({
 const Body = z.object({
   event: z.string().max(40),
   unitSlug: z.string().max(80).optional().default(''),
-  lang: z.enum(['fr', 'ar', 'en']).optional().default('fr'),
+  lang: z.enum(['fr', 'ar', 'en', 'es']).optional().default('fr'),
   location: z.string().max(60).optional().default(''),
   attribution: Attribution.optional(),
 }).strict();

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
+import { validateIcalUrl } from '@/lib/security';
 import { getDb, audit } from '@/lib/db';
 import { ensurePhase2Schema } from '@/lib/notify';
 
@@ -19,7 +20,7 @@ const Body = z.object({
   photoUrl: z.string().max(500).optional(),
 }).strict();
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('units:mutate'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const { id } = await params;
   const p = Body.safeParse(await req.json().catch(() => null));
@@ -33,9 +34,18 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if ((p.data as any)[k] !== undefined) { sets.push(`${col} = ?`); args.push((p.data as any)[k]); }
   if (p.data.priceVerified !== undefined) { sets.push('price_verified = ?'); args.push(p.data.priceVerified ? 1 : 0); }
   if (p.data.verified !== undefined) { sets.push('verified = ?'); args.push(p.data.verified ? 1 : 0); }
-  if (p.data.icalImportUrl !== undefined) { sets.push('ical_import_url = ?'); args.push(p.data.icalImportUrl || null); }
-  if (p.data.icalBookingUrl !== undefined) { sets.push('ical_booking_url = ?'); args.push(p.data.icalBookingUrl || null); }
-  if (p.data.icalAirbnbUrl !== undefined) { sets.push('ical_airbnb_url = ?'); args.push(p.data.icalAirbnbUrl || null); }
+  // iCal URLs are fetched server-side: SSRF guard at SAVE time too, not
+  // only at sync time (https, no credentials, no private hosts).
+  for (const [field, col] of [['icalImportUrl', 'ical_import_url'],
+      ['icalBookingUrl', 'ical_booking_url'], ['icalAirbnbUrl', 'ical_airbnb_url']] as const) {
+    const value = (p.data as any)[field];
+    if (value === undefined) continue;
+    if (value) {
+      const guard = validateIcalUrl(value);
+      if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: 400 });
+      sets.push(`${col} = ?`); args.push(guard.url);
+    } else { sets.push(`${col} = ?`); args.push(null); }
+  }
   if (sets.length) await db.prepare(`UPDATE accommodation_units SET ${sets.join(', ')}, updated_at = datetime('now') WHERE id = ?`)
     .run(...args, Number(id));
   if (p.data.photoUrl) await db.prepare('INSERT INTO unit_photos(unit_id,url,alt) VALUES(?,?,?)')

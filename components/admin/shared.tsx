@@ -63,6 +63,8 @@ export const RES_STATUS: Record<string, { label: string; cls: string }> = {
   CHECKED_OUT: { label: 'Parti (Checked-out)', cls: 'adm-badge-bronze' },
   COMPLETED: { label: 'Terminée (Completed)', cls: 'adm-badge-grey' },
   EXPIRED: { label: 'Expirée (auto)', cls: 'adm-badge-grey' },
+  AWAITING_PAYMENT: { label: 'En attente de paiement', cls: 'adm-badge-amber' },
+  NO_SHOW: { label: 'No-show (absent)', cls: 'adm-badge-red' },
 };
 export const PAY_STATUS: Record<string, { label: string; cls: string }> = {
   unpaid: { label: 'Non payé (Unpaid)', cls: 'adm-badge-amber' },
@@ -71,6 +73,8 @@ export const PAY_STATUS: Record<string, { label: string; cls: string }> = {
   partially_paid: { label: 'Partiellement payé (Partially paid)', cls: 'adm-badge-amber' },
   due_at_arrival: { label: "À payer à l'arrivée", cls: 'adm-badge-amber' },
   refunded: { label: 'Remboursé (Refunded)', cls: 'adm-badge-grey' },
+  deposit_paid: { label: 'Acompte payé', cls: 'adm-badge-blue' },
+  paid_online: { label: 'Payé en ligne', cls: 'adm-badge-green' },
   waived: { label: 'Offert / exonéré', cls: 'adm-badge-grey' },
 };
 export const SOURCE_LABEL: Record<string, string> = {

@@ -48,14 +48,70 @@ export function unitChannelUrls(unit: any): UnitChannelUrl[] {
   return out;
 }
 
+/** SSRF-hardened iCal fetch (Ultimate): redirects are followed MANUALLY
+ *  (max 3) with the SSRF guard re-applied to every hop, the body is
+ *  capped at 2 MB while streaming, HTML/JSON error pages are rejected,
+ *  and the payload must actually look like a calendar. The old code used
+ *  default redirect-following + unbounded res.text(). */
+export const ICAL_MAX_BYTES = 2 * 1024 * 1024;
+export const ICAL_MAX_REDIRECTS = 3;
+
+export async function fetchIcalSafely(
+  rawUrl: string, fetchImpl: typeof fetch = fetch,
+): Promise<string> {
+  let current = rawUrl;
+  for (let hop = 0; hop <= ICAL_MAX_REDIRECTS; hop++) {
+    const guard = validateIcalUrl(current);
+    if (!guard.ok) throw new Error(guard.error);
+    const res = await fetchImpl(guard.url, {
+      signal: AbortSignal.timeout(15000), redirect: 'manual',
+    });
+    if ([301, 302, 303, 307, 308].includes(res.status)) {
+      const location = res.headers.get('location');
+      if (!location) throw new Error(`HTTP ${res.status} sans Location`);
+      if (hop === ICAL_MAX_REDIRECTS) throw new Error('Trop de redirections iCal');
+      current = new URL(location, guard.url).toString();
+      continue; // next hop re-validated by validateIcalUrl above
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html') || contentType.includes('application/json'))
+      throw new Error(`Type de contenu iCal inattendu : ${contentType}`);
+    const declared = Number(res.headers.get('content-length') || 0);
+    if (declared > ICAL_MAX_BYTES)
+      throw new Error(`Flux iCal trop volumineux (${declared} octets, max ${ICAL_MAX_BYTES})`);
+    let text: string;
+    if (res.body && typeof (res.body as any).getReader === 'function') {
+      const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > ICAL_MAX_BYTES) {
+          await reader.cancel().catch(() => {});
+          throw new Error(`Flux iCal trop volumineux (max ${ICAL_MAX_BYTES} octets)`);
+        }
+        chunks.push(value);
+      }
+      text = Buffer.concat(chunks).toString('utf8');
+    } else {
+      text = await res.text();
+      if (Buffer.byteLength(text, 'utf8') > ICAL_MAX_BYTES)
+        throw new Error(`Flux iCal trop volumineux (max ${ICAL_MAX_BYTES} octets)`);
+    }
+    if (!text.includes('BEGIN:VCALENDAR'))
+      throw new Error('Réponse iCal invalide (BEGIN:VCALENDAR absent)');
+    return text;
+  }
+  throw new Error('Trop de redirections iCal');
+}
+
 async function syncChannel(unit: any, channel: string, url: string, fetchImpl: typeof fetch) {
   const db = getDb();
   try {
-    const guard = validateIcalUrl(url);   // SSRF: https public hosts only
-    if (!guard.ok) throw new Error(guard.error);
-    const res = await fetchImpl(guard.url, { signal: AbortSignal.timeout(15000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const events = parseIcal(await res.text());
+    const events = parseIcal(await fetchIcalSafely(url, fetchImpl));
     const conflicts: string[] = [];
     await tx(async (d) => {
       // Same unit-row lock as booking creation: a sync cannot interleave
@@ -73,6 +129,11 @@ async function syncChannel(unit: any, channel: string, url: string, fetchImpl: t
       await d.prepare('INSERT INTO sync_logs(unit_id, channel, direction, status, imported_count, message) VALUES(?,?,?,?,?,?)')
         .run(unit.id, channel, 'import', conflicts.length ? 'conflict' : 'success', events.length,
           conflicts.length ? 'Conflits à traiter : ' + conflicts.join(' ; ') : 'Synchronisation OK');
+      if (conflicts.length)
+        await d.prepare(
+          `INSERT INTO sync_alerts(unit_id, channel, severity, message) VALUES(?,?,?,?)`)
+          .run(unit.id, channel, 'warning',
+            `${unit.name} — conflits iCal/direct : ${conflicts.join(' ; ')}`);
     });
     return { channel, ok: true, imported: events.length, conflicts };
   } catch (e: any) {
@@ -82,6 +143,11 @@ async function syncChannel(unit: any, channel: string, url: string, fetchImpl: t
     await notify(db, { channel: 'admin_dashboard', recipient: 'admin', event: 'sync_failure',
       subject: `Échec de synchronisation — ${unit.name}`,
       body: `${channel} : ${message}. Les dates externes peuvent être périmées : vérifiez avant de confirmer.` });
+    try {
+      await db.prepare(
+        `INSERT INTO sync_alerts(unit_id, channel, severity, message) VALUES(?,?,?,?)`)
+        .run(unit.id, channel, 'critical', `${unit.name} — ${message}`);
+    } catch { /* sync_alerts absent mid-migration */ }
     return { channel, ok: false, imported: 0, conflicts: [] as string[], error: e?.message || 'fetch_failed' };
   }
 }

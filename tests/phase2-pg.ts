@@ -37,7 +37,7 @@ async function main() {
     phone: `+2126${stamp}1`, email: 'pg-smoke@example.com',
   };
   const r1 = await B.createBookingRequest(base);
-  check('booking created pending', /^CTR-[0-9A-F]{6}$/.test(r1.reference) && !r1.duplicate);
+  check('booking created pending', /^CTR-[0-9A-F]{16}$/.test(r1.reference) && !r1.duplicate);
 
   let overlapBlocked = false;
   try {

@@ -134,6 +134,15 @@ export function trackFirstPartyEvent(
   params: Record<string, unknown> = {},
 ): void {
   if (typeof window === 'undefined') return;
+  // Language discipline: call sites that omit `lang` inherit the page
+  // language from <html lang> (fr-MA/ar-MA/en/es-ES → fr/ar/en/es), so
+  // language-segmented funnel reporting is never silently blank.
+  if (typeof params.lang !== 'string' || !params.lang) {
+    const pageLang = document.documentElement.lang.split('-')[0].toLowerCase();
+    if (['fr', 'ar', 'en', 'es'].includes(pageLang)) {
+      params = { ...params, lang: pageLang };
+    }
+  }
   pushEvent(event, params);
   const attribution = captureAttribution();
   const payload = JSON.stringify({
@@ -151,6 +160,16 @@ export function trackFirstPartyEvent(
       }).catch(() => undefined);
     }
   } catch { /* analytics must never break navigation */ }
+}
+
+/**
+ * payment_start — defined for a future online-payment UI.
+ * No payment UI exists today (pay on arrival only), so nothing calls
+ * this yet; when a payment step ships, call it exactly once when the
+ * guest enters that step. Allowlisted server-side in lib/stats.
+ */
+export function trackPaymentStart(params: Record<string, unknown> = {}): void {
+  trackFirstPartyEvent('payment_start', params);
 }
 
 // Sourced rating snapshots, each attributed to its listing and checked

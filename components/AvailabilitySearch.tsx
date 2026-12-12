@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { displayName, getAttribution } from './format';
+import { displayName, getAttribution, trackFirstPartyEvent } from './format';
 import {
   dict, formatDateLang, formatMadLang, guestsLabelLang, localePath,
   localizeUnitName, nightsLabelLang, tpl, type Lang,
@@ -170,7 +170,8 @@ export default function AvailabilitySearch({
           <div className="results">
             {results.map((r) => (
               <article key={r.unit.slug} className={`result ${r.available ? '' : 'unavailable'}`}>
-                <a className="r-thumb" href={p(`/appartements/${r.unit.slug}`)} aria-hidden="true" tabIndex={-1}>
+                <a className="r-thumb" href={p(`/appartements/${r.unit.slug}`)} aria-hidden="true" tabIndex={-1}
+                  onClick={() => trackFirstPartyEvent('search_result_click', { lang, unit: r.unit.slug, location: 'search_thumb' })}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/media/units/${r.unit.slug}-1-480.webp`} alt={localizeUnitName(lang, displayName(r.unit.name))} loading="lazy"
                     onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = 'none'; }} />
@@ -199,11 +200,13 @@ export default function AvailabilitySearch({
                   )}
                 </div>
                 <div className="r-actions">
-                  <a className="btn ghost small-btn" href={p(`/appartements/${r.unit.slug}`)}>{t.common.discover}</a>
+                  <a className="btn ghost small-btn" href={p(`/appartements/${r.unit.slug}`)}
+                    onClick={() => trackFirstPartyEvent('search_result_click', { lang, unit: r.unit.slug, location: 'search_discover' })}>{t.common.discover}</a>
                   {r.available && (
                     <a
                       className="btn small-btn"
                       href={`${p('/reservation')}?unit=${encodeURIComponent(r.unit.slug)}&checkIn=${searched.checkIn}&checkOut=${searched.checkOut}&guests=${searched.guests}`}
+                      onClick={() => trackFirstPartyEvent('search_result_click', { lang, unit: r.unit.slug, location: 'search_request' })}
                     >
                       {t.common.request}
                     </a>

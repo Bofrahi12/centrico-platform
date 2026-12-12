@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS guests (
 
 CREATE TABLE IF NOT EXISTS reservations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  reference TEXT NOT NULL UNIQUE,                  -- CTR-XXXXXX
+  reference TEXT NOT NULL UNIQUE,                  -- CTR-<16 hex> (64-bit, Ultimate hardening)
   unit_id INTEGER NOT NULL REFERENCES accommodation_units(id),
   guest_id INTEGER NOT NULL REFERENCES guests(id),
   check_in TEXT NOT NULL,                          -- YYYY-MM-DD
@@ -95,25 +95,40 @@ CREATE TABLE IF NOT EXISTS reservations (
   -- Stored statuses: legacy names kept as aliases (PENDING_ADMIN_CONFIRMATION/ADMIN_REVIEW
   -- = Pending, CONFIRMED = Approved) + Phase 2 CHECKED_IN/CHECKED_OUT/COMPLETED/EXPIRED.
   status TEXT NOT NULL DEFAULT 'PENDING_ADMIN_CONFIRMATION'
-    CHECK (status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','CONFIRMED','REJECTED','CANCELLED',
-                      'CHECKED_IN','CHECKED_OUT','COMPLETED','EXPIRED')),
+    CHECK (status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT','CONFIRMED',
+                      'REJECTED','CANCELLED','CHECKED_IN','CHECKED_OUT','COMPLETED','EXPIRED','NO_SHOW')),
   source TEXT NOT NULL DEFAULT 'website'
     CHECK (source IN ('website','whatsapp','walk_in','booking_com','airbnb','other')),
   special_requests TEXT NOT NULL DEFAULT '',
   internal_notes TEXT NOT NULL DEFAULT '',         -- admin-only, NEVER exposed publicly
   payment_status TEXT NOT NULL DEFAULT 'unpaid'    -- derived from payments, stored
-    CHECK (payment_status IN ('unpaid','partially_paid','paid_at_arrival','refunded')),
+    CHECK (payment_status IN ('unpaid','partially_paid','deposit_paid','paid_at_arrival','paid_online','refunded')),
   hold_expires_at TEXT,                            -- optional temporary hold (pending only)
   checked_in_at TEXT,
   checked_out_at TEXT,
   completed_at TEXT,
   cancelled_at TEXT,
+  no_show_at TEXT,
+  consent_at TEXT,
+  consent_version TEXT,
+  marketing_consent INTEGER NOT NULL DEFAULT 0,    -- explicit opt-in only
+  booking_mode TEXT NOT NULL DEFAULT 'request' CHECK (booking_mode IN ('request','instant')),
+  quote_snapshot_json TEXT,                        -- immutable price snapshot at booking time
+  promo_code TEXT,
+  discount_mad INTEGER NOT NULL DEFAULT 0,
+  addons_total_mad INTEGER NOT NULL DEFAULT 0,
+  deposit_due_mad INTEGER,
+  alternative_unit_id INTEGER REFERENCES accommodation_units(id),
+  alternative_offer_note TEXT NOT NULL DEFAULT '',
+  alternative_offered_at TEXT,
+  alternative_offered_by TEXT,
   attribution_channel TEXT NOT NULL DEFAULT 'unknown',
   attribution_source TEXT,
   attribution_medium TEXT,
   attribution_campaign TEXT,
   attribution_landing_path TEXT,
   attribution_referrer_host TEXT,
+  lang TEXT NOT NULL DEFAULT 'fr' CHECK (lang IN ('fr','ar','en','es')), -- booking language, guest notifications
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   CHECK (check_out > check_in)
@@ -161,14 +176,17 @@ CREATE TABLE IF NOT EXISTS payments (
   amount_mad INTEGER NOT NULL,                     -- refunds stored NEGATIVE
   kind TEXT NOT NULL DEFAULT 'due' CHECK (kind IN ('due','payment','refund')),
   method TEXT NOT NULL DEFAULT 'cash_at_arrival'
-    CHECK (method IN ('cash','card','transfer','other',
+    CHECK (method IN ('cash','card','transfer','other','online',
                       'cash_at_arrival','card_at_arrival','bank_transfer','online_future')),
   status TEXT NOT NULL DEFAULT 'due_at_arrival'
-    CHECK (status IN ('due_at_arrival','paid','partially_paid','refunded','waived')),
+    CHECK (status IN ('due_at_arrival','paid','partially_paid','refunded','waived','pending','failed')),
   recorded_by TEXT,
   note TEXT NOT NULL DEFAULT '',
   payment_date TEXT,                               -- YYYY-MM-DD the money moved
   paid_at TEXT,
+  intent_id INTEGER,                               -- payment_intents.id for online payments
+  provider TEXT,
+  provider_ref TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -206,7 +224,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,                     -- bcrypt
-  role TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('owner','admin','staff')),
+  role TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('owner','admin','staff','marketing')),
   active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -267,6 +285,9 @@ CREATE TABLE IF NOT EXISTS crm_profiles (
   tags TEXT NOT NULL DEFAULT '',
   follow_up_at TEXT,               -- YYYY-MM-DD reminder date
   follow_up_note TEXT NOT NULL DEFAULT '',
+  marketing_consent INTEGER NOT NULL DEFAULT 0,  -- explicit opt-in only
+  marketing_consent_at TEXT,
+  marketing_consent_source TEXT NOT NULL DEFAULT '',
   updated_by TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -292,3 +313,155 @@ CREATE TABLE IF NOT EXISTS analytics_events (
 CREATE INDEX IF NOT EXISTS idx_events_event_date ON analytics_events(event, created_at);
 -- idx_events_channel_date is created by the boot migration AFTER the
 -- attribution columns exist (a pre-existing table lacks them here).
+
+-- Ultimate backend (2026-12-12): feature flags (seeded OFF by boot
+-- migration), promo codes, add-on services, payment intents/webhooks/
+-- receipts, sync jobs/alerts, automation queue, marketing campaigns.
+-- Mirrors ULTIMATE_TABLES in lib/db.ts (boot migration is authoritative
+-- for existing databases; this file shapes fresh installs).
+CREATE TABLE IF NOT EXISTS feature_flags (
+  key TEXT PRIMARY KEY,
+  enabled INTEGER NOT NULL DEFAULT 0,
+  updated_by TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS promo_codes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  description TEXT NOT NULL DEFAULT '',
+  discount_type TEXT NOT NULL DEFAULT 'percent' CHECK (discount_type IN ('percent','fixed')),
+  discount_value INTEGER NOT NULL CHECK (discount_value > 0),
+  min_nights INTEGER NOT NULL DEFAULT 1 CHECK (min_nights >= 1),
+  max_uses INTEGER,
+  used_count INTEGER NOT NULL DEFAULT 0,
+  starts_on TEXT,
+  ends_on TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS addon_services (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  price_mad INTEGER NOT NULL CHECK (price_mad >= 0),
+  price_unit TEXT NOT NULL DEFAULT 'per_stay'
+    CHECK (price_unit IN ('per_stay','per_night','per_guest')),
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS reservation_addons (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+  addon_id INTEGER NOT NULL REFERENCES addon_services(id),
+  quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity >= 1),
+  unit_price_mad INTEGER NOT NULL,
+  total_mad INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS payment_intents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL DEFAULT 'mock',
+  purpose TEXT NOT NULL DEFAULT 'deposit'
+    CHECK (purpose IN ('deposit','full','balance','arrival')),
+  amount_mad INTEGER NOT NULL CHECK (amount_mad > 0),
+  currency TEXT NOT NULL DEFAULT 'MAD',
+  status TEXT NOT NULL DEFAULT 'requires_payment'
+    CHECK (status IN ('requires_payment','processing','succeeded','failed',
+                      'cancelled','expired','refunded','partially_refunded')),
+  provider_ref TEXT,
+  idempotency_key TEXT UNIQUE,
+  checkout_url TEXT,
+  expires_at TEXT,
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS payment_webhook_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  provider TEXT NOT NULL,
+  event_id TEXT NOT NULL,
+  event_type TEXT NOT NULL DEFAULT '',
+  intent_id INTEGER REFERENCES payment_intents(id) ON DELETE SET NULL,
+  payload_json TEXT NOT NULL DEFAULT '',
+  signature_valid INTEGER NOT NULL DEFAULT 0,
+  processed INTEGER NOT NULL DEFAULT 0,
+  result TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (provider, event_id)
+);
+CREATE TABLE IF NOT EXISTS receipts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+  payment_id INTEGER REFERENCES payments(id) ON DELETE SET NULL,
+  receipt_number TEXT NOT NULL UNIQUE,
+  amount_mad INTEGER NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'payment' CHECK (kind IN ('payment','refund')),
+  method TEXT NOT NULL DEFAULT 'cash',
+  issued_to TEXT NOT NULL DEFAULT '',
+  snapshot_json TEXT NOT NULL DEFAULT '',
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS sync_jobs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_type TEXT NOT NULL DEFAULT 'ical_sync',
+  status TEXT NOT NULL DEFAULT 'queued'
+    CHECK (status IN ('queued','running','succeeded','failed','partial')),
+  trigger_source TEXT NOT NULL DEFAULT 'manual'
+    CHECK (trigger_source IN ('manual','scheduled','api')),
+  unit_id INTEGER REFERENCES accommodation_units(id) ON DELETE SET NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  max_attempts INTEGER NOT NULL DEFAULT 3,
+  next_retry_at TEXT,
+  last_error TEXT NOT NULL DEFAULT '',
+  result_json TEXT NOT NULL DEFAULT '',
+  created_by TEXT NOT NULL DEFAULT '',
+  started_at TEXT,
+  finished_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS sync_alerts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  unit_id INTEGER REFERENCES accommodation_units(id) ON DELETE SET NULL,
+  channel TEXT NOT NULL DEFAULT '',
+  severity TEXT NOT NULL DEFAULT 'warning' CHECK (severity IN ('info','warning','critical')),
+  message TEXT NOT NULL DEFAULT '',
+  acknowledged_by TEXT,
+  acknowledged_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS automation_jobs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_type TEXT NOT NULL,
+  reservation_id INTEGER REFERENCES reservations(id) ON DELETE SET NULL,
+  phone_norm TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'queued'
+    CHECK (status IN ('queued','done','skipped','failed')),
+  consent_verified INTEGER NOT NULL DEFAULT 0,
+  dedupe_key TEXT UNIQUE,
+  detail TEXT NOT NULL DEFAULT '',
+  scheduled_for TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS marketing_campaigns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  utm_source TEXT NOT NULL DEFAULT '',
+  utm_medium TEXT NOT NULL DEFAULT '',
+  utm_campaign TEXT NOT NULL DEFAULT '',
+  landing_path TEXT NOT NULL DEFAULT '',
+  starts_on TEXT,
+  ends_on TEXT,
+  budget_mad INTEGER,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('draft','active','paused','ended')),
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

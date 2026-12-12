@@ -4,6 +4,7 @@ import {
   ErrorBox, Field, Loading, PageHead, SuccessBox, apiFetch, useLoad,
 } from '@/components/admin/shared';
 import UsersSection from '@/components/admin/UsersSection';
+import FlagsSection from '@/components/admin/FlagsSection';
 
 const KEYS = [
   'whatsapp_number', 'phone_display', 'phone_fixed', 'currency', 'timezone',
@@ -122,6 +123,7 @@ export default function SettingsPage() {
           </button>
         </form>
       )}
+      <FlagsSection />
       <UsersSection />
     </>
   );

@@ -4,8 +4,9 @@ import { LANGS, languageAlternates, localeUrl } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
-/** Every public page in FR (unprefixed) + AR (/ar) + EN (/en), each entry
- *  carrying its hreflang alternates. */
+/** Every public page in FR (unprefixed) + AR (/ar) + EN (/en) + ES (/es),
+ *  each entry carrying its hreflang alternates. 25 canonical paths
+ *  (21 original + 4 segment landings) × 4 languages = 100 URLs. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }[] = [
     { path: '/', changeFrequency: 'weekly', priority: 1 },
@@ -13,6 +14,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/a-propos', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/guide-tanger', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/guide-idrissia-bendiban', changeFrequency: 'monthly', priority: 0.7 },
+    { path: '/appartements-luxe-tanger', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/appartements-famille-tanger', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/sejour-romantique-tanger', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/appartements-centre-tanger', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/conditions', changeFrequency: 'yearly', priority: 0.3 },
     { path: '/annulation', changeFrequency: 'yearly', priority: 0.3 },
     { path: '/confidentialite', changeFrequency: 'yearly', priority: 0.3 },

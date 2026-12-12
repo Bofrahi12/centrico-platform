@@ -6,7 +6,7 @@ import PolicyPage from '@/components/PolicyPage';
 import PageView from '@/components/PageView';
 import { breadcrumbLd, organizationLd, ORG_ID, SITE, jsonLdScript } from '@/lib/seo';
 import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_MOBILE_DISPLAY } from '@/components/format';
-import { dict, localePath, pageMetadata, tpl, type Lang } from '@/lib/i18n';
+import { dict, htmlLang, localePath, pageMetadata, tpl, type Lang } from '@/lib/i18n';
 import type { PolicyBlock, PolicyDoc } from '@/lib/i18n/policy';
 
 const GUIDE_IMAGES: Record<string, string> = {
@@ -100,7 +100,7 @@ export default function PolicyView({
               '@type': 'AboutPage',
               name: doc.metaTitle,
               description: doc.metaDescription,
-              inLanguage: lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en' : 'fr-MA',
+              inLanguage: htmlLang(lang),
               url,
               mainEntity: { '@id': ORG_ID },
               about: { '@id': ORG_ID },
@@ -117,7 +117,7 @@ export default function PolicyView({
               '@type': 'Article',
               headline: doc.metaTitle,
               description: doc.metaDescription,
-              inLanguage: lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en' : 'fr-MA',
+              inLanguage: htmlLang(lang),
               mainEntityOfPage: url,
               image: GUIDE_IMAGES[path] ? `${SITE}${GUIDE_IMAGES[path]}` : undefined,
               author: { '@id': ORG_ID },

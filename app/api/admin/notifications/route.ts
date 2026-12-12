@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/auth';
+import { requirePermission } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { getDb, audit } from '@/lib/db';
 import { expirePendingReservations } from '@/lib/booking';
 import { ensurePhase2Schema, flushEmailQueue, runNotificationSweep, smtpConfig } from '@/lib/notify';
@@ -8,7 +9,7 @@ import { ensurePhase2Schema, flushEmailQueue, runNotificationSweep, smtpConfig }
 /** Admin notification center: pending count, unread alerts, recent events,
  *  sync failures, tomorrow arrivals/departures, honest email delivery state. */
 export async function GET() {
-  try { await requireAdmin(); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
+  try { await requirePermission('notifications:read'); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   await ensurePhase2Schema();
   const db = getDb();
   await expirePendingReservations(db);
@@ -68,7 +69,7 @@ const PatchBody = z.object({
   markManualSent: z.array(z.number().int()).max(100).optional(),
 });
 export async function PATCH(req: Request) {
-  let admin; try { admin = await requireAdmin(); }
+  let admin; try { admin = await requirePermission('notifications:mark_read'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   await ensurePhase2Schema();
   const parsed = PatchBody.safeParse(await req.json().catch(() => null));
@@ -85,6 +86,11 @@ export async function PATCH(req: Request) {
     for (const id of parsed.data.ids) changed += Number((await stmt.run(id)).changes);
   }
   let manualSent = 0;
+  if (parsed.data.markManualSent?.length &&
+      !hasPermission(admin.role, 'notifications:manual_sent'))
+    return NextResponse.json(
+      { error: 'Marquer un envoi WhatsApp manuel est réservé au manager/propriétaire.' },
+      { status: 401 });
   if (parsed.data.markManualSent?.length) {
     const stmt = db.prepare(
       `UPDATE notification_logs SET status='sent', detail=?
@@ -100,7 +106,7 @@ export async function PATCH(req: Request) {
 
 /** Flush queued SMTP email (only sends when SMTP is really configured). */
 export async function POST() {
-  let admin; try { admin = await requireAdmin(['owner', 'admin']); }
+  let admin; try { admin = await requirePermission('notifications:manual_sent'); }
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const out = await flushEmailQueue();
   await audit(admin.email, 'email_flush', 'notification', '', JSON.stringify(out));

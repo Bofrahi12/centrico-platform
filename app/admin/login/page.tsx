@@ -15,7 +15,12 @@ export default function AdminLoginPage() {
     fetch('/api/admin/setup').then((r) => r.json()).then((d) => {
       if (d?.needed) router.replace('/admin/setup');
     }).catch(() => {});
-    fetch('/api/admin/overview').then((r) => { if (r.ok) router.replace('/admin'); }).catch(() => {});
+    fetch('/api/admin/overview').then(async (r) => {
+      if (r.ok) { router.replace('/admin'); return; }
+      // Marketing role has no overview access: land on its module.
+      const m = await fetch('/api/admin/marketing').catch(() => null);
+      if (m?.ok) router.replace('/admin/marketing');
+    }).catch(() => {});
   }, [router]);
 
   async function submit(e: FormEvent) {
@@ -29,7 +34,7 @@ export default function AdminLoginPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || 'Identifiants invalides');
-      router.push('/admin');
+      router.push(data?.admin?.role === 'marketing' ? '/admin/marketing' : '/admin');
       router.refresh();
     } catch (err: any) {
       setError(err.message || 'Connexion impossible');

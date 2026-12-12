@@ -1,6 +1,9 @@
-// Canonical data model. Local runtime uses db/schema.sql + node:sqlite because
-// Prisma engine binaries cannot download in this environment (see AUDIT.md).
-// Production: switch provider to postgresql, set DATABASE_URL, `prisma migrate deploy`.
+// Data-model mirror (Ultimate backend 2026-12-12). Prisma is NOT used at
+// runtime (no prisma dependency): schema truth is db/schema.sql +
+// db/schema.postgres.sql + the additive boot migration in lib/db.ts, which
+// runs on DB open for both SQLite and Postgres. This file is kept in sync
+// for documentation/tooling only — do NOT run `prisma migrate deploy`
+// against a live database; it would not reproduce the boot migration.
 generator client { provider = "prisma-client-js" }
 datasource db { provider = "sqlite"; url = env("DATABASE_URL") }
 
@@ -48,6 +51,7 @@ model AccommodationUnit {
   photos UnitPhoto[] reservations Reservation[]
   blocks AvailabilityBlock[] seasonalPrices SeasonalPrice[]
   externalReservations ExternalReservation[]
+  amenities UnitAmenity[] alternativeFor Reservation[] @relation("AlternativeUnit")
   @@map("accommodation_units")
 }
 model UnitPhoto {
@@ -58,7 +62,17 @@ model UnitPhoto {
   dataBase64 String? @map("data_base64") mimeType String? @map("mime_type") sizeBytes Int? @map("size_bytes")
   @@map("unit_photos")
 }
-model Amenity { id Int @id @default(autoincrement()) name String @unique @@map("amenities") }
+model Amenity {
+  id Int @id @default(autoincrement()) name String @unique
+  units UnitAmenity[] @@map("amenities")
+}
+model UnitAmenity {
+  unitId Int @map("unit_id")
+  unit AccommodationUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  amenityId Int @map("amenity_id")
+  amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+  @@id([unitId, amenityId]) @@map("unit_amenities")
+}
 model Guest {
   id Int @id @default(autoincrement()) fullName String @map("full_name")
   phone String email String? reservations Reservation[] @@map("guests")
@@ -73,17 +87,37 @@ model Reservation {
   checkIn String @map("check_in") checkOut String @map("check_out")
   adults Int @default(1) children Int @default(0) nights Int
   totalMad Int? @map("total_mad")
-  // PENDING_ADMIN_CONFIRMATION|ADMIN_REVIEW=Pending, CONFIRMED=Approved, REJECTED,
-  // CANCELLED, CHECKED_IN, CHECKED_OUT, COMPLETED, EXPIRED (auto-released pending)
+  // PENDING_ADMIN_CONFIRMATION|ADMIN_REVIEW=Pending, AWAITING_PAYMENT (online
+  // payment pending, flag-gated), CONFIRMED=Approved, REJECTED, CANCELLED,
+  // CHECKED_IN, CHECKED_OUT, COMPLETED, EXPIRED, NO_SHOW
   status String @default("PENDING_ADMIN_CONFIRMATION")
   source String @default("website")
   specialRequests String @default("") @map("special_requests")
   internalNotes String @default("") @map("internal_notes") // admin-only, never public
-  paymentStatus String @default("unpaid") @map("payment_status") // unpaid|partially_paid|paid_at_arrival|refunded
+  paymentStatus String @default("unpaid") @map("payment_status") // unpaid|partially_paid|deposit_paid|paid_at_arrival|paid_online|refunded
   holdExpiresAt String? @map("hold_expires_at")
   checkedInAt String? @map("checked_in_at") checkedOutAt String? @map("checked_out_at")
   completedAt String? @map("completed_at") cancelledAt String? @map("cancelled_at")
+  noShowAt String? @map("no_show_at")
+  consentAt String? @map("consent_at") consentVersion String? @map("consent_version")
+  marketingConsent Boolean @default(false) @map("marketing_consent") // explicit opt-in only
+  bookingMode String @default("request") @map("booking_mode") // request|instant (flag-gated)
+  quoteSnapshotJson String? @map("quote_snapshot_json")
+  promoCode String? @map("promo_code") discountMad Int @default(0) @map("discount_mad")
+  addonsTotalMad Int @default(0) @map("addons_total_mad") depositDueMad Int? @map("deposit_due_mad")
+  alternativeUnitId Int? @map("alternative_unit_id")
+  alternativeUnit AccommodationUnit? @relation("AlternativeUnit", fields: [alternativeUnitId], references: [id])
+  alternativeOfferNote String @default("") @map("alternative_offer_note")
+  alternativeOfferedAt String? @map("alternative_offered_at")
+  alternativeOfferedBy String? @map("alternative_offered_by")
+  attributionChannel String @default("unknown") @map("attribution_channel")
+  attributionSource String? @map("attribution_source") attributionMedium String? @map("attribution_medium")
+  attributionCampaign String? @map("attribution_campaign")
+  attributionLandingPath String? @map("attribution_landing_path")
+  attributionReferrerHost String? @map("attribution_referrer_host")
+  lang String @default("fr") // fr|ar|en|es booking language (guest notifications)
   history ReservationStatusHistory[] payments Payment[]
+  addons ReservationAddon[] paymentIntents PaymentIntent[] receipts Receipt[]
   @@index([unitId, checkIn, checkOut]) @@map("reservations")
 }
 model ReservationStatusHistory {
@@ -120,6 +154,7 @@ model Payment {
   method String @default("cash_at_arrival") // cash|card|transfer|other (+legacy)
   status String @default("due_at_arrival") recordedBy String? @map("recorded_by")
   note String @default("") paymentDate String? @map("payment_date") paidAt String? @map("paid_at")
+  intentId Int? @map("intent_id") provider String? providerRef String? @map("provider_ref")
   @@map("payments")
 }
 model ExternalChannel {
@@ -143,8 +178,18 @@ model SyncLog {
 }
 model AdminUser {
   id Int @id @default(autoincrement()) email String @unique
-  passwordHash String @map("password_hash") role String @default("admin") active Boolean @default(true)
+  passwordHash String @map("password_hash")
+  role String @default("admin") // owner=OWNER | admin=MANAGER | staff=RECEPTION | marketing=MARKETING
+  active Boolean @default(true)
+  sessions AdminSession[]
   @@map("admin_users")
+}
+model AdminSession {
+  id String @id // sha256 hash of the session token
+  adminId Int @map("admin_id")
+  admin AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt String @map("expires_at")
+  @@map("admin_sessions")
 }
 model AdminAuditLog {
   id Int @id @default(autoincrement()) adminEmail String @default("") @map("admin_email")
@@ -159,3 +204,118 @@ model NotificationLog {
   @@map("notification_logs")
 }
 model Setting { key String @id value String @default("") @@map("settings") }
+
+// --- Vision 5.0 / SEO (previously missing from this mirror) ---
+model CrmProfile {
+  phoneNorm String @id @map("phone_norm")
+  displayName String @default("") @map("display_name") email String @default("")
+  language String @default("") preferences String @default("")
+  internalNotes String @default("") @map("internal_notes") tags String @default("")
+  followUpAt String? @map("follow_up_at") followUpNote String @default("") @map("follow_up_note")
+  marketingConsent Boolean @default(false) @map("marketing_consent")
+  marketingConsentAt String? @map("marketing_consent_at")
+  marketingConsentSource String @default("") @map("marketing_consent_source")
+  updatedBy String @default("") @map("updated_by")
+  @@map("crm_profiles")
+}
+model AnalyticsEvent {
+  id Int @id @default(autoincrement()) event String
+  unitSlug String @default("") @map("unit_slug") lang String @default("")
+  location String @default("") channel String @default("unknown")
+  source String? medium String? campaign String?
+  landingPath String? @map("landing_path") referrerHost String? @map("referrer_host")
+  @@index([event]) @@map("analytics_events")
+}
+
+// --- Ultimate backend (2026-12-12) ---
+model FeatureFlag {
+  key String @id // instant_booking_enabled|online_payment_enabled|deposit_enabled (seeded OFF)
+  enabled Boolean @default(false) updatedBy String @default("") @map("updated_by")
+  @@map("feature_flags")
+}
+model PromoCode {
+  id Int @id @default(autoincrement()) code String @unique
+  description String @default("") discountType String @default("percent") @map("discount_type")
+  discountValue Int @map("discount_value") minNights Int @default(1) @map("min_nights")
+  maxUses Int? @map("max_uses") usedCount Int @default(0) @map("used_count")
+  startsOn String? @map("starts_on") endsOn String? @map("ends_on")
+  active Boolean @default(true) createdBy String @default("") @map("created_by")
+  @@map("promo_codes")
+}
+model AddonService {
+  id Int @id @default(autoincrement()) slug String @unique name String
+  description String @default("") priceMad Int @map("price_mad")
+  priceUnit String @default("per_stay") @map("price_unit") // per_stay|per_night|per_guest
+  active Boolean @default(true) reservations ReservationAddon[]
+  @@map("addon_services")
+}
+model ReservationAddon {
+  id Int @id @default(autoincrement())
+  reservationId Int @map("reservation_id")
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  addonId Int @map("addon_id")
+  addon AddonService @relation(fields: [addonId], references: [id])
+  quantity Int @default(1) unitPriceMad Int @map("unit_price_mad") totalMad Int @map("total_mad")
+  @@map("reservation_addons")
+}
+model PaymentIntent {
+  id Int @id @default(autoincrement())
+  reservationId Int @map("reservation_id")
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  provider String @default("mock") purpose String @default("deposit") // deposit|full|balance|arrival
+  amountMad Int @map("amount_mad") currency String @default("MAD")
+  status String @default("requires_payment")
+  providerRef String? @map("provider_ref") idempotencyKey String? @unique @map("idempotency_key")
+  checkoutUrl String? @map("checkout_url") expiresAt String? @map("expires_at")
+  createdBy String @default("") @map("created_by")
+  @@map("payment_intents")
+}
+model PaymentWebhookEvent {
+  id Int @id @default(autoincrement()) provider String eventId String @map("event_id")
+  eventType String @default("") @map("event_type") intentId Int? @map("intent_id")
+  payloadJson String @default("") @map("payload_json")
+  signatureValid Boolean @default(false) @map("signature_valid")
+  processed Boolean @default(false) result String @default("")
+  @@unique([provider, eventId]) @@map("payment_webhook_events")
+}
+model Receipt {
+  id Int @id @default(autoincrement())
+  reservationId Int @map("reservation_id")
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  paymentId Int? @map("payment_id") receiptNumber String @unique @map("receipt_number")
+  amountMad Int @map("amount_mad") kind String @default("payment") method String @default("cash")
+  issuedTo String @default("") @map("issued_to") snapshotJson String @default("") @map("snapshot_json")
+  createdBy String @default("") @map("created_by")
+  @@map("receipts")
+}
+model SyncJob {
+  id Int @id @default(autoincrement()) jobType String @default("ical_sync") @map("job_type")
+  status String @default("queued") triggerSource String @default("manual") @map("trigger_source")
+  unitId Int? @map("unit_id") attempts Int @default(0) maxAttempts Int @default(3) @map("max_attempts")
+  nextRetryAt String? @map("next_retry_at") lastError String @default("") @map("last_error")
+  resultJson String @default("") @map("result_json") createdBy String @default("") @map("created_by")
+  @@map("sync_jobs")
+}
+model SyncAlert {
+  id Int @id @default(autoincrement()) unitId Int? @map("unit_id")
+  channel String @default("") severity String @default("warning")
+  message String @default("") acknowledgedBy String? @map("acknowledged_by")
+  acknowledgedAt String? @map("acknowledged_at")
+  @@map("sync_alerts")
+}
+model AutomationJob {
+  id Int @id @default(autoincrement()) jobType String @map("job_type")
+  reservationId Int? @map("reservation_id") phoneNorm String @default("") @map("phone_norm")
+  status String @default("queued") consentVerified Boolean @default(false) @map("consent_verified")
+  dedupeKey String? @unique @map("dedupe_key") detail String @default("")
+  scheduledFor String? @map("scheduled_for")
+  @@map("automation_jobs")
+}
+model MarketingCampaign {
+  id Int @id @default(autoincrement()) name String
+  utmSource String @default("") @map("utm_source") utmMedium String @default("") @map("utm_medium")
+  utmCampaign String @default("") @map("utm_campaign") landingPath String @default("") @map("landing_path")
+  startsOn String? @map("starts_on") endsOn String? @map("ends_on") budgetMad Int? @map("budget_mad")
+  status String @default("active") createdBy String @default("") @map("created_by")
+  @@map("marketing_campaigns")
+}

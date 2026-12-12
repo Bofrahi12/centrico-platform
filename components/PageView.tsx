@@ -7,11 +7,11 @@
 import { useEffect } from 'react';
 import { trackFirstPartyEvent } from './format';
 
-export default function PageView({ event, unitSlug = '', lang = 'fr' }: {
-  event: string; unitSlug?: string; lang?: string;
+export default function PageView({ event, unitSlug = '', lang = 'fr', location }: {
+  event: string; unitSlug?: string; lang?: string; location?: string;
 }) {
   useEffect(() => {
-    trackFirstPartyEvent(event, { unit: unitSlug || undefined, lang });
+    trackFirstPartyEvent(event, { unit: unitSlug || undefined, lang, location });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return null;
