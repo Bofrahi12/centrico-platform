@@ -377,9 +377,36 @@ export const LUX = {
   upToGuests: tri('jusqu’à {n} voyageurs', 'up to {n} guests', 'حتى {n} ضيوف'),
   realPhotos: tri('Photos réelles', 'Real photos', 'صور حقيقية'),
   selectedEyebrow: tri('Sélection de la maison', 'The house selection', 'اختيار البيت'),
+  /* gap-closure 2026-12-12 */
+  scrollCue: tri('Découvrir', 'Scroll', 'اكتشفوا'),
+  allRooms: tri('Toutes les pièces', 'All rooms', 'كل الغرف'),
+  roomTour: tri('Visite en images, pièce par pièce', 'A room-by-room photo tour', 'جولة بالصور، غرفة بغرفة'),
+  tangierMorocco: tri('Tanger · Maroc', 'Tangier · Morocco', 'طنجة · المغرب'),
+  apartmentChoice: tri('Appartement (optionnel)', 'Apartment (optional)', 'الشقة (اختياري)'),
+  anyApartment: tri('Sans préférence', 'No preference', 'بدون تفضيل'),
+  occasion: tri('Occasion', 'Occasion', 'المناسبة'),
+  preferredDate: tri('Date souhaitée (optionnel)', 'Preferred date (optional)', 'التاريخ المفضل (اختياري)'),
+  arrivalTitle: tri('Préparer votre arrivée', 'Preparing your arrival', 'التحضير لوصولكم'),
+  balcony: tri('Balcon / terrasse', 'Balcony / terrace', 'البالكون / التراس'),
+  addressLabel: tri('Adresse', 'Address', 'العنوان'),
 } as const;
 
 export type LuxKey = keyof typeof LUX;
 export function lux(lang: Lang, key: LuxKey): string {
   return LUX[key][lang];
 }
+
+
+/** Specs disputed between Booking/Airbnb (second audit A3): rendered
+ *  «à confirmer», never as settled fact, until management confirms. */
+export const DISPUTED_SPECS: Record<string, ('bedrooms' | 'beds')[]> = {
+  'centrico-12': ['bedrooms', 'beds'],
+  'centrico-14': ['beds'],
+};
+
+/** Units whose photos/docs show a balcony/patio but has_terrace is not
+ *  confirmed in the DB (second audit A2): show «à confirmer», not silence. */
+export const BALCONY_TO_CONFIRM = new Set([
+  'centrico-1', 'centrico-2', 'centrico-5', 'centrico-12',
+  'centrico-14', 'centrico-16', 'centrico-17',
+]);

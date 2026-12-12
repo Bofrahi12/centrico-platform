@@ -12,7 +12,7 @@ import LuxImage from '@/components/LuxImage';
 import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import UnitBookingPanel from '@/components/UnitBookingPanel';
-import { MapCard, Specs, UnitIndexRow } from '@/components/Sections';
+import { MapCard, Specs, UnitIndexRow, facilityIcon } from '@/components/Sections';
 import {
   getPhotosByUnit, getPropertyBySlug, getUnitPhotos, listUnits, toUnitCard, parseFacilities,
 } from '@/components/server-data';
@@ -20,7 +20,8 @@ import { CHECKIN, CHECKOUT, cleanDescription, displayName } from '@/components/f
 import { getUnitBySlug } from '@/lib/booking';
 import { whatsappLink } from '@/lib/whatsapp';
 import {
-  buildingEditorial, lux, orderUnitPhotos, roomCaption, unitEditorial, unitVariant,
+  BALCONY_TO_CONFIRM, DISPUTED_SPECS, buildingEditorial, lux, orderUnitPhotos,
+  roomCaption, unitEditorial, unitVariant,
 } from '@/lib/editorial';
 import {
   bookingWhatsappMessageLang, dict, localePath, localizeCity, localizeFacility, scoreLabel,
@@ -112,14 +113,19 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     ],
   };
 
+  const disputed = DISPUTED_SPECS[unit.slug] ?? [];
   const detailRows: { label: string; value: string }[] = [
     { label: lux(lang, 'guests'), value: String(unit.capacity) },
-    { label: lux(lang, 'bedrooms'), value: unit.bedrooms != null ? String(unit.bedrooms) : lux(lang, 'toConfirm') },
-    { label: lux(lang, 'beds'), value: unit.beds != null ? String(unit.beds) : lux(lang, 'toConfirm') },
+    { label: lux(lang, 'bedrooms'), value: unit.bedrooms != null && !disputed.includes('bedrooms') ? String(unit.bedrooms) : lux(lang, 'toConfirm') },
+    { label: lux(lang, 'beds'), value: unit.beds != null && !disputed.includes('beds') ? String(unit.beds) : lux(lang, 'toConfirm') },
     { label: lux(lang, 'bathrooms'), value: unit.bathrooms != null ? String(unit.bathrooms) : lux(lang, 'toConfirm') },
     { label: lux(lang, 'surface'), value: unit.size_m2 != null ? `${unit.size_m2} m²` : lux(lang, 'toConfirm') },
     { label: lux(lang, 'floor'), value: unit.floor != null ? String(unit.floor) : lux(lang, 'toConfirm') },
-    ...(unit.has_terrace ? [{ label: lux(lang, 'terrace'), value: lux(lang, 'yes') }] : []),
+    ...(unit.has_terrace
+      ? [{ label: lux(lang, 'terrace'), value: lux(lang, 'yes') }]
+      : BALCONY_TO_CONFIRM.has(unit.slug)
+        ? [{ label: lux(lang, 'balcony'), value: lux(lang, 'toConfirm') }]
+        : []),
     ...(ed ? [{ label: lux(lang, 'bestForLabel'), value: ed.bestFor[lang] }] : []),
   ];
 
@@ -185,7 +191,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               <div className="unit-story">
                 <p className="eyebrow">{lux(lang, 'storyEyebrow')}</p>
                 <h2>{t.unit.about}</h2>
-                <p className="lead">{ed ? ed.story[lang] : description}</p>
+                <p className="lead story-lead">{ed ? ed.story[lang] : description}</p>
                 <p>
                   {property
                     ? tpl(t.unit.located, {
@@ -214,8 +220,17 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                 <div className="unit-block">
                   <h3>{t.unit.facilitiesTitle}</h3>
                   <ul className="facility-chips">
-                    {facilities.map((f) => <li key={f}>{localizeFacility(lang, f)}</li>)}
+                    {facilities
+                      .filter((f) => unit.has_terrace || !/terrasse/i.test(f))
+                      .map((f) => (
+                        <li key={f}><span className="chip-ic">{facilityIcon(f, 16)}</span>{localizeFacility(lang, f)}</li>
+                      ))}
                   </ul>
+                  {property && (
+                    <p className="small fac-qualifier">
+                      {tpl(t.property.facilityAt, { name: property.name })}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -233,6 +248,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                           score: scoreLabel(lang, String(unit.booking_rating).replace('.', ',')),
                           count: unit.booking_reviews ?? '',
                         })}</p>
+                        <p className="rating-checked">{lux(lang, 'heroProofDate')}</p>
                       </div>
                     )}
                     {unit.airbnb_rating != null && (
@@ -245,6 +261,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                           score: scoreLabel(lang, String(unit.airbnb_rating).replace('.', ',')),
                           count: unit.airbnb_reviews ?? '',
                         })}</p>
+                        <p className="rating-checked">{lux(lang, 'heroProofDate')}</p>
                       </div>
                     )}
                   </div>
@@ -277,6 +294,11 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               priceNote={unit.base_price_mad != null ? t.common.priceNote : t.common.priceConfirmedAdmin}
               whatsappHref={wa}
               lang={lang}
+              ratingText={unit.booking_rating != null
+                ? `${scoreLabel(lang, String(unit.booking_rating).replace('.', ','))}/10 Booking.com`
+                : unit.airbnb_rating != null
+                  ? `${scoreLabel(lang, String(unit.airbnb_rating).replace('.', ','))}★ Airbnb`
+                  : undefined}
             />
           </div>
         </section>
@@ -316,18 +338,6 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
         </section>
       </div>
 
-      <div className="sticky-bar">
-        <div className="sb-price">
-          <b>{priceLabelLang(lang, unit.base_price_mad)}</b>
-          <small>{unit.base_price_mad != null ? t.common.priceNote : t.common.priceConfirmedAdmin}</small>
-        </div>
-        <a className="btn small-btn" href={`${p('/reservation')}?unit=${encodeURIComponent(unit.slug)}`}>
-          {t.unit.stickyReserve}
-        </a>
-        <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'sticky_bar', unit: slug }} className="btn wa small-btn" ariaLabel="WhatsApp">
-          <WhatsAppIcon size={17} />
-        </TrackLink>
-      </div>
     </Chrome>
   );
 }

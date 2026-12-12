@@ -65,9 +65,11 @@ export function pushEvent(event: string, params: Record<string, unknown> = {}): 
   w.dataLayer.push({ event, ...params });
 }
 
+// Sourced rating snapshots, each attributed to its listing (second
+// audit A9/A10). Google has no documented check date — never stamped.
 export const RATINGS = [
-  { source: 'Booking.com', score: '9,1', scale: '/10', count: '43 avis', note: 'Note des voyageurs sur Booking.com.' },
-  { source: 'Google', score: '4,8', scale: '/5', count: '28 avis', note: 'Note moyenne des avis Google.' },
-  { source: 'Airbnb', score: '4,97', scale: '★', count: '98 avis', note: 'Note d’une annonce Centrico sur Airbnb.' },
-  { source: 'Airbnb', score: '4,94', scale: '★', count: '109 avis', note: 'Note d’une autre annonce Centrico sur Airbnb.' },
+  { source: 'Booking.com', score: '9,1', scale: '/10', count: '43 avis', unit: 'Centrico 1', checked: true, note: 'Note des voyageurs sur Booking.com.' },
+  { source: 'Google', score: '4,8', scale: '/5', count: '28 avis', unit: '', checked: false, note: 'Note moyenne des avis Google.' },
+  { source: 'Airbnb', score: '4,97', scale: '★', count: '98 avis', unit: 'Centrico 1', checked: true, note: 'Note d’une annonce Centrico sur Airbnb.' },
+  { source: 'Airbnb', score: '4,94', scale: '★', count: '109 avis', unit: 'Centrico 3', checked: true, note: 'Note d’une autre annonce Centrico sur Airbnb.' },
 ] as const;

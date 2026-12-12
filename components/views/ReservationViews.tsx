@@ -8,6 +8,8 @@ import {
   CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, displayName,
 } from '@/components/format';
 import { getUnitBySlug } from '@/lib/booking';
+import { getPropertyBySlug } from '@/components/server-data';
+import { lux, orderUnitPhotos } from '@/lib/editorial';
 import { whatsappLink } from '@/lib/whatsapp';
 import {
   bookingWhatsappMessageLang, dict, formatDateLang, formatMadLang, guestsLabelLang,
@@ -38,7 +40,7 @@ export async function ReservationView({ lang, sp }: { lang: Lang; sp: Reservatio
     propertyName: u.property_name || '',
     capacity: u.capacity,
     basePriceMad: u.base_price_mad,
-    photo: photos.get(u.id)?.[0]?.url ?? null,
+    photo: orderUnitPhotos(u.slug, photos.get(u.id) ?? [])[0]?.url ?? null,
   }));
   const guests = Number.parseInt(sp.guests || '2', 10);
   const wa = await whatsappLink(bookingWhatsappMessageLang(lang, {}));
@@ -88,6 +90,7 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
   const t = dict(lang);
   const ref = sp.ref && /^CTR-[A-F0-9]{6}$/i.test(sp.ref) ? sp.ref.toUpperCase() : null;
   const unit = sp.unit ? await getUnitBySlug(sp.unit) : undefined;
+  const property = unit?.property_slug ? await getPropertyBySlug(unit.property_slug) : undefined;
   const unitName = unit ? localizeUnitName(lang, displayName(unit.name)) : undefined;
   const guests = Number.parseInt(sp.guests || '', 10);
   const nights = Number.parseInt(sp.nights || '', 10);
@@ -160,6 +163,18 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
                   <p>{tpl(step.text, { checkin: CHECKIN, checkout: CHECKOUT })}</p>
                 </div>
               ))}
+            </div>
+
+            <div className="arrival-box">
+              <h3>{lux(lang, 'arrivalTitle')}</h3>
+              <ul className="check-list">
+                <li>{tpl(t.common.checkInOut, { checkin: CHECKIN, checkout: CHECKOUT })}</li>
+                <li>{t.common.noPrepayment}</li>
+                {property && (
+                  <li>{lux(lang, 'addressLabel')} : {property.name} — {property.address}, {property.city}</li>
+                )}
+                <li>{t.common.petsOnRequest} · {t.common.noParking}</li>
+              </ul>
             </div>
 
             <p className="small">

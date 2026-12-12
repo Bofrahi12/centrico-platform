@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { pushEvent } from './format';
 import { WhatsAppIcon } from './Chrome';
 import {
-  dict, formatMadLang, guestsLabelLang, localePath, nightsLabelLang, tpl, type Lang,
+  dict, formatDateLang, formatMadLang, guestsLabelLang, localePath, nightsLabelLang, tpl, type Lang,
 } from '@/lib/i18n';
 
 interface Props {
@@ -15,6 +15,8 @@ interface Props {
   priceNote: string;
   whatsappHref: string;
   lang?: Lang;
+  /** Sourced rating line for the sticky bar, e.g. «9,2/10 Booking.com». */
+  ratingText?: string;
 }
 
 type Check =
@@ -24,12 +26,21 @@ type Check =
   | { state: 'unavailable'; message: string }
   | { state: 'error'; message: string };
 
-function iso(d: Date): string { return d.toISOString().slice(0, 10); }
+function iso(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T12:00:00`);
+  d.setDate(d.getDate() + days);
+  return iso(d);
+}
 
 /** Mini booking form on the apartment page: real availability check via
  *  /api/availability, then hand-off to /reservation with prefilled params. */
 export default function UnitBookingPanel({
-  unitSlug, unitName, capacity, priceText, priceNote, whatsappHref, lang = 'fr',
+  unitSlug, unitName, capacity, priceText, priceNote, whatsappHref, lang = 'fr', ratingText,
 }: Props) {
   const t = dict(lang);
   const [checkIn, setCheckIn] = useState('');
@@ -46,6 +57,16 @@ export default function UnitBookingPanel({
   }, []);
 
   const today = iso(new Date());
+  const nights = checkIn && checkOut && checkOut > checkIn
+    ? Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000)
+    : 0;
+  const onCheckIn = (v: string) => {
+    setCheckIn(v);
+    if (v && (!checkOut || checkOut <= v)) setCheckOut(addDays(v, 2));
+    setCheck({ state: 'idle' });
+  };
+  const reserveHref = `${localePath(lang, '/reservation')}?unit=${encodeURIComponent(unitSlug)}`
+    + (checkIn && checkOut ? `&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}` : '');
   const maxGuests = Math.max(1, Math.min(capacity, 10));
 
   async function onSubmit(e: FormEvent) {
@@ -91,6 +112,7 @@ export default function UnitBookingPanel({
   }
 
   return (
+    <>
     <aside className="booking-panel" aria-label={tpl(t.unit.panelAria, { name: unitName })}>
       <div>
         <div className="bp-price">{priceText}</div>
@@ -101,13 +123,20 @@ export default function UnitBookingPanel({
         <div className="two">
           <div className="field">
             <label htmlFor="u-in">{t.unit.panelCheckIn}</label>
-            <input id="u-in" type="date" required min={today} value={checkIn}
-              onChange={(e) => { setCheckIn(e.target.value); setCheck({ state: 'idle' }); }} />
+            <input id="u-in" type="date" required min={today} value={checkIn} lang={lang}
+              onChange={(e) => onCheckIn(e.target.value)} />
+            {checkIn && <span className="date-readback">{formatDateLang(lang, checkIn)}</span>}
           </div>
           <div className="field">
             <label htmlFor="u-out">{t.unit.panelCheckOut}</label>
-            <input id="u-out" type="date" required min={checkIn || today} value={checkOut}
+            <input id="u-out" type="date" required min={checkIn || today} value={checkOut} lang={lang}
               onChange={(e) => { setCheckOut(e.target.value); setCheck({ state: 'idle' }); }} />
+            {checkOut && (
+              <span className="date-readback">
+                {formatDateLang(lang, checkOut)}
+                {nights > 0 ? ` · ${nightsLabelLang(lang, nights)}` : ''}
+              </span>
+            )}
           </div>
         </div>
         <div className="field">
@@ -154,5 +183,21 @@ export default function UnitBookingPanel({
       </a>
       <p className="small">{t.unit.panelFootnote}</p>
     </aside>
+
+    {/* Smart sticky bar (mobile): carries the panel's dates/guests and
+        the unit's sourced rating — never a dead-end CTA. */}
+    <div className="sticky-bar">
+      <div className="sb-price">
+        <b>{priceText}</b>
+        <small>{ratingText ? `${ratingText} · ` : ''}{priceNote}</small>
+      </div>
+      <a className="btn small-btn" href={reserveHref}>{t.unit.stickyReserve}</a>
+      <a href={whatsappHref} className="btn wa small-btn" target="_blank" rel="noopener noreferrer"
+        aria-label="WhatsApp"
+        onClick={() => pushEvent('whatsapp_click', { location: 'sticky_bar', unit: unitSlug })}>
+        <WhatsAppIcon size={17} />
+      </a>
+    </div>
+    </>
   );
 }

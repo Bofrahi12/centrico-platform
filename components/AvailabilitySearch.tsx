@@ -14,18 +14,30 @@ interface Result {
 }
 
 function iso(d: Date): string {
-  return d.toISOString().slice(0, 10);
+  // Local calendar date (toISOString is UTC and can be off by one day
+  // near midnight in Morocco).
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T12:00:00`);
+  d.setDate(d.getDate() + days);
+  return iso(d);
 }
 
 /** Live availability search against POST /api/availability. Conflict details
  *  from the API are never shown publicly — only available / not available. */
-export default function AvailabilitySearch({ lang = 'fr' }: { lang?: Lang }) {
+export default function AvailabilitySearch({
+  lang = 'fr', defaultProperty = '',
+}: { lang?: Lang; defaultProperty?: string }) {
   const t = dict(lang);
   const p = (path: string) => localePath(lang, path);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(2);
-  const [propertySlug, setPropertySlug] = useState('');
+  const [propertySlug, setPropertySlug] = useState(defaultProperty);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [results, setResults] = useState<Result[] | null>(null);
@@ -84,6 +96,13 @@ export default function AvailabilitySearch({ lang = 'fr' }: { lang?: Lang }) {
   }
 
   const availableCount = results?.filter((r) => r.available).length ?? 0;
+  const nights = checkIn && checkOut && checkOut > checkIn
+    ? Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000)
+    : 0;
+  const onCheckIn = (v: string) => {
+    setCheckIn(v);
+    if (v && (!checkOut || checkOut <= v)) setCheckOut(addDays(v, 2));
+  };
 
   return (
     <div className="search-card" id="disponibilites">
@@ -91,13 +110,20 @@ export default function AvailabilitySearch({ lang = 'fr' }: { lang?: Lang }) {
         <div className="search-grid">
           <div className="field">
             <label htmlFor="s-in">{t.search.checkIn}</label>
-            <input id="s-in" type="date" required min={today} value={checkIn}
-              onChange={(e) => setCheckIn(e.target.value)} />
+            <input id="s-in" type="date" required min={today} value={checkIn} lang={lang}
+              onChange={(e) => onCheckIn(e.target.value)} />
+            {checkIn && <span className="date-readback">{formatDateLang(lang, checkIn)}</span>}
           </div>
           <div className="field">
             <label htmlFor="s-out">{t.search.checkOut}</label>
-            <input id="s-out" type="date" required min={checkIn || today} value={checkOut}
+            <input id="s-out" type="date" required min={checkIn || today} value={checkOut} lang={lang}
               onChange={(e) => setCheckOut(e.target.value)} />
+            {checkOut && (
+              <span className="date-readback">
+                {formatDateLang(lang, checkOut)}
+                {nights > 0 ? ` · ${nightsLabelLang(lang, nights)}` : ''}
+              </span>
+            )}
           </div>
           <div className="field">
             <label htmlFor="s-guests">{t.search.guests}</label>
@@ -144,6 +170,11 @@ export default function AvailabilitySearch({ lang = 'fr' }: { lang?: Lang }) {
           <div className="results">
             {results.map((r) => (
               <article key={r.unit.slug} className={`result ${r.available ? '' : 'unavailable'}`}>
+                <a className="r-thumb" href={p(`/appartements/${r.unit.slug}`)} aria-hidden="true" tabIndex={-1}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/media/units/${r.unit.slug}-1.jpg`} alt="" loading="lazy"
+                    onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = 'none'; }} />
+                </a>
                 <div className="r-main">
                   <span className={`badge ${r.available ? 'ok' : 'no'}`}>
                     {r.available ? t.search.available : t.search.unavailable}

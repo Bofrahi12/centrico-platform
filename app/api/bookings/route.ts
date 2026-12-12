@@ -13,6 +13,7 @@ const Body = z.object({
   phone: z.string().min(6).max(30),
   email: z.string().email().max(160).optional().or(z.literal('')),
   specialRequests: z.string().max(1000).optional().default(''),
+  consent: z.boolean().optional().default(false),
 });
 export async function POST(req: Request) {
   if (!rateLimit('booking:' + clientIp(req), 10, 3600_000))
@@ -20,6 +21,10 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success)
     return NextResponse.json({ error: 'Formulaire invalide', code: 'INVALID_FORM' }, { status: 400 });
+  if (!parsed.data.consent)
+    return NextResponse.json(
+      { error: 'Consentement requis pour traiter la demande.', code: 'CONSENT_REQUIRED' },
+      { status: 400 });
   const dateError = validateStayDates(parsed.data.checkIn, parsed.data.checkOut);
   if (dateError)
     return NextResponse.json(
@@ -36,6 +41,11 @@ export async function POST(req: Request) {
     }, { status: out.duplicate ? 200 : 201 });
   } catch (e: any) {
     const status = e.code === 'UNAVAILABLE' || e.code === 'CAPACITY' || e.code === 'MIN_STAY' ? 409 : 400;
-    return NextResponse.json({ error: e.message, code: e.code, conflicts: e.conflicts }, { status });
+    // Public endpoint: never leak conflict details (other guests'
+    // references, block reasons, external channels) to anonymous callers.
+    const error = e.code === 'UNAVAILABLE'
+      ? 'Dates non disponibles pour cet appartement.'
+      : e.message;
+    return NextResponse.json({ error, code: e.code }, { status });
   }
 }

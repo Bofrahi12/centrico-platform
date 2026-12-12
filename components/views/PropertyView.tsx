@@ -9,6 +9,8 @@ import Chrome, { WhatsAppIcon } from '@/components/Chrome';
 import LuxImage from '@/components/LuxImage';
 import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
+import AvailabilitySearch from '@/components/AvailabilitySearch';
+import SmartCta from '@/components/SmartCta';
 import { FacilitiesGrid, MapCard, UnitChapter, UnitIndexRow } from '@/components/Sections';
 import {
   getPhotosByUnit, getProperties, getPropertyBySlug, listUnits, toUnitCard, parseFacilities,
@@ -132,7 +134,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
               {' · '}{lux(lang, 'realPhotos')}
             </p>
             <div className="hero-ctas">
-              <a className="btn light" href={`${p('/')}#disponibilites`}>{t.common.checkAvailability}</a>
+              <a className="btn light" href="#disponibilites">{t.common.checkAvailability}</a>
               <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'property_hero', property: slug }} className="btn wa">
                 <WhatsAppIcon size={18} /> WhatsApp
               </TrackLink>
@@ -246,8 +248,11 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
                 </a>
               </p>
             )}
+            <div className="building-search">
+              <AvailabilitySearch lang={lang} defaultProperty={slug} />
+            </div>
             <div className="cta-row">
-              <a className="btn" href={`${p('/')}#disponibilites`}>{t.common.checkAvailability}</a>
+              <a className="btn" href="#disponibilites">{t.common.checkAvailability}</a>
               <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'property_bottom' }} className="btn ghost">
                 <span dir="ltr">{PHONE_FIXED_DISPLAY}</span>
               </TrackLink>
@@ -255,6 +260,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
           </div>
         </section>
       </div>
+      <SmartCta lang={lang} whatsappHref={wa} reserveHref="#disponibilites" location={`building_${slug}`} />
     </Chrome>
   );
 }

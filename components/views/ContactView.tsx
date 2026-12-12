@@ -5,7 +5,10 @@ import ContactForm from '@/components/ContactForm';
 import Reveal from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import { MapCard } from '@/components/Sections';
-import { getProperties } from '@/components/server-data';
+import { getProperties, listUnits } from '@/components/server-data';
+import LuxImage from '@/components/LuxImage';
+import { displayName } from '@/components/format';
+import { lux } from '@/lib/editorial';
 import {
   CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL,
   PHONE_MOBILE_DISPLAY, PHONE_MOBILE_TEL,
@@ -30,6 +33,9 @@ export function contactMetadata(lang: Lang): Metadata {
 export default async function ContactView({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const properties = await getProperties();
+  const units = (await listUnits()).map((u) => ({
+    slug: u.slug, name: displayName(u.name), propertyName: u.property_name || '',
+  }));
   const wa = await whatsappLink(bookingWhatsappMessageLang(lang, {}));
   const waNumber = await whatsappNumber();
 
@@ -85,7 +91,33 @@ export default async function ContactView({ lang }: { lang: Lang }) {
             <p className="small" style={{ marginTop: 20 }}>{t.contact.practicalNote}</p>
           </Reveal>
           <Reveal>
-            <ContactForm whatsappNumber={waNumber} lang={lang} />
+            <ContactForm whatsappNumber={waNumber} lang={lang} units={units} />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* romantic surprises — real photo, no invented packages/prices */}
+      <section className="section" id="surprises" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <Reveal variant="scale">
+            <div className="surprises contact-surprises">
+              <div className="lazy-video-poster">
+                <LuxImage src="/media/poster-romantic.jpg" alt={t.home.surprisesAlt} sizes="(max-width: 860px) 100vw, 1240px" />
+              </div>
+              <div className="sur-in">
+                <p className="eyebrow light">{t.home.surprisesEyebrow}</p>
+                <h2>{t.home.surprisesTitleA} <em>{t.home.surprisesTitleB}</em></h2>
+                <p>{t.home.surprisesText}</p>
+                <div className="chip-row">
+                  {t.home.surprisesChips.map((chip) => (
+                    <span className="chip" key={chip}>{chip}</span>
+                  ))}
+                </div>
+                <div>
+                  <a className="btn light" href="#contact-form">{t.home.surprisesCta}</a>
+                </div>
+              </div>
+            </div>
           </Reveal>
         </div>
       </section>

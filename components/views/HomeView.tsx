@@ -9,6 +9,7 @@ import LazyVideo from '@/components/LazyVideo';
 import LuxImage from '@/components/LuxImage';
 import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
+import SmartCta from '@/components/SmartCta';
 import {
   DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid,
   UnitChapter, UnitIndexRow,
@@ -82,12 +83,12 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     checkinTime: '14:00',
     checkoutTime: '12:00',
     currenciesAccepted: 'MAD',
-    amenityFeature: Array.from(new Set(properties.flatMap((prop) => parseFacilities(prop.facilities))))
-      .map((name) => ({ '@type': 'LocationFeatureSpecification', name: localizeFacility(lang, name) })),
     department: properties.map((prop) => ({
       '@type': 'LodgingBusiness',
       name: prop.name,
       telephone: '+212660021117',
+      amenityFeature: parseFacilities(prop.facilities)
+        .map((name) => ({ '@type': 'LocationFeatureSpecification', name: localizeFacility(lang, name) })),
       address: {
         '@type': 'PostalAddress',
         streetAddress: prop.address,
@@ -147,15 +148,24 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           <p className="hero-proof" aria-label={t.home.ratingsAria}>
             {RATINGS.map((r, i) => (
               <span key={i} className="hero-proof-item">
-                <b dir="ltr">{scoreLabel(lang, r.score)}{r.scale}</b> {r.source}
+                <b dir="ltr">{scoreLabel(lang, r.score)}{r.scale}</b> {r.source}{r.unit ? ` · ${r.unit}` : ''}
                 <span className="hero-proof-count"> · {tpl(t.ratings.count, { n: r.count.replace(/\D/g, '') })}</span>
               </span>
             ))}
             <span className="hero-proof-date">{lux(lang, 'heroProofDate')}</span>
           </p>
         </div>
+        <span className="hero-side" aria-hidden="true">{lux(lang, 'tangierMorocco')}</span>
+        <a className="scroll-cue" href="#maison" aria-label={lux(lang, 'scrollCue')}>
+          <span>{lux(lang, 'scrollCue')}</span><i aria-hidden="true" />
+        </a>
         <div className="hero-search">
           <AvailabilitySearch lang={lang} />
+          <p className="trust-strip">
+            <span>{t.common.payAtArrival}</span>
+            <span>{t.common.noPrepayment}</span>
+            <span>{tpl(t.common.checkInOut, { checkin: CHECKIN, checkout: CHECKOUT })}</span>
+          </p>
         </div>
       </section>
 
@@ -169,7 +179,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
             <div className="stats-row">
               <div className="stat"><b>{properties.length}</b><span>{t.home.statAddresses}</span></div>
               <div className="stat"><b>{units.length}</b><span>{t.home.statApartments}</span></div>
-              <div className="stat"><b dir="ltr">{scoreLabel(lang, '9,1')}/10</b><span>{t.home.statBooking}</span></div>
+              <div className="stat"><b dir="ltr">{scoreLabel(lang, '9,1')}/10</b><span>{t.home.statBooking} · Centrico 1</span></div>
             </div>
           </Reveal>
           <Reveal variant="clip">
@@ -422,6 +432,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           </div>
         </div>
       </section>
+      <SmartCta lang={lang} whatsappHref={wa} location="home" />
     </Chrome>
   );
 }

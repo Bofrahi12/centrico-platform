@@ -171,6 +171,9 @@ const PHASE2_COLUMNS: [string, string, string][] = [
   ['reservations', 'internal_notes', "TEXT NOT NULL DEFAULT ''"],
   ['reservations', 'payment_status', "TEXT NOT NULL DEFAULT 'unpaid'"],
   ['reservations', 'hold_expires_at', 'TEXT'],
+  // Consent proof (second audit D2): when + which policy version.
+  ['reservations', 'consent_at', 'TEXT'],
+  ['reservations', 'consent_version', 'TEXT'],
   ['reservations', 'checked_in_at', 'TEXT'],
   ['reservations', 'checked_out_at', 'TEXT'],
   ['reservations', 'completed_at', 'TEXT'],

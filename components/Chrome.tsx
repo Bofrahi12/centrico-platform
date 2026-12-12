@@ -72,13 +72,15 @@ export default function Chrome({
   const p = (path: string) => localePath(lang, path);
 
   const NAV = [
-    { href: p('/'), label: t.common.navHome },
-    { href: p('/proprietes/centrico-1'), label: 'Centrico 1' },
-    { href: p('/proprietes/centrico-2'), label: 'Centrico 2' },
-    { href: `${p('/')}#collection`, label: t.common.navApartments },
-    { href: `${p('/')}#surprises`, label: t.common.navSurprises },
-    { href: p('/contact'), label: t.common.navContact },
+    { href: p('/'), label: t.common.navHome, match: '/' },
+    { href: p('/proprietes/centrico-1'), label: 'Centrico 1', match: '/proprietes/centrico-1' },
+    { href: p('/proprietes/centrico-2'), label: 'Centrico 2', match: '/proprietes/centrico-2' },
+    { href: `${p('/')}#collection`, label: t.common.navApartments, match: '/appartements' },
+    { href: `${p('/')}#surprises`, label: t.common.navSurprises, match: '' },
+    { href: p('/contact'), label: t.common.navContact, match: '/contact' },
   ];
+  const isActive = (match: string) =>
+    match !== '' && (match === '/' ? currentPath === '/' : currentPath.startsWith(match));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -92,10 +94,22 @@ export default function Chrome({
     return () => { document.body.style.overflow = ''; };
   }, [menu]);
 
+  const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menu) return;
+    menuRef.current?.querySelector<HTMLElement>('.menu-close')?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setMenu(false); burgerRef.current?.focus(); }
+      if (e.key === 'Tab' && menuRef.current) {
+        const focusables = Array.from(
+          menuRef.current.querySelectorAll<HTMLElement>('a[href], button'),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -130,7 +144,13 @@ export default function Chrome({
             <b dir="ltr">CENTRICO</b><span>{t.common.brandSub}</span>
           </a>
           <nav className="main-nav" aria-label={t.common.navAria}>
-            {NAV.map((n) => <a key={n.href + n.label} href={n.href}>{n.label}</a>)}
+            {NAV.map((n) => (
+              <a key={n.href + n.label} href={n.href}
+                className={isActive(n.match) ? 'active' : undefined}
+                aria-current={isActive(n.match) ? 'page' : undefined}>
+                {n.label}
+              </a>
+            ))}
           </nav>
           <div className="header-cta">
             <LanguageSwitcher lang={lang} currentPath={currentPath} />
@@ -146,7 +166,7 @@ export default function Chrome({
       </header>
 
       {menu && (
-        <div className="mobile-menu" role="dialog" aria-modal="true" aria-label={t.common.menu}>
+        <div ref={menuRef} className="mobile-menu" role="dialog" aria-modal="true" aria-label={t.common.menu}>
           <button className="menu-close" aria-label={t.common.closeMenu} onClick={() => setMenu(false)}>×</button>
           {NAV.map((n) => (
             <a key={n.href + n.label} className="mlink" href={n.href} onClick={() => setMenu(false)}>{n.label}</a>
@@ -218,6 +238,8 @@ export default function Chrome({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t.common.whatsappWrite}
+        aria-hidden={waHidden}
+        tabIndex={waHidden ? -1 : 0}
         onClick={() => pushEvent('whatsapp_click', { location: 'floating_button' })}
       >
         <WhatsAppIcon size={24} /><span>WhatsApp</span>

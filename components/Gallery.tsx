@@ -10,7 +10,7 @@ import {
 } from 'react';
 import LuxImage from './LuxImage';
 import { displayName } from './format';
-import { lux, roomCaption, type OrderedPhoto } from '@/lib/editorial';
+import { ROOM_LABELS, lux, roomCaption, type OrderedPhoto, type RoomKey } from '@/lib/editorial';
 import { dict, localizeUnitName, tpl, type Lang } from '@/lib/i18n';
 
 export interface GalleryPhoto { url: string; alt: string; room?: OrderedPhoto['room'] }
@@ -21,6 +21,8 @@ export default function Gallery({
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [roomFilter, setRoomFilter] = useState<RoomKey | 'all'>('all');
+  const thumbsRef = useRef<HTMLDivElement>(null);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const t = dict(lang);
   const total = photos.length;
@@ -89,6 +91,27 @@ export default function Gallery({
   const counter = tpl(t.unit.galleryCounter, { n: active + 1, total });
   const mosaicSide = [photos[1], photos[2]].filter(Boolean);
 
+  const roomsPresent = Array.from(
+    new Set(photos.map((ph) => ph.room).filter(Boolean)),
+  ) as RoomKey[];
+  const pickRoom = (room: RoomKey | 'all') => {
+    setRoomFilter(room);
+    if (room !== 'all') {
+      const idx = photos.findIndex((ph) => ph.room === room);
+      if (idx >= 0) goTo(idx);
+    }
+  };
+
+  // Keep the active thumb visible in the strip — but never on mount:
+  // scrollIntoView would yank the whole page down to the gallery.
+  const firstThumbSync = useRef(true);
+  useEffect(() => {
+    if (firstThumbSync.current) { firstThumbSync.current = false; return; }
+    thumbsRef.current
+      ?.querySelector<HTMLElement>('button.active')
+      ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [active]);
+
   const toggleZoom = () => {
     if (zoom > 1) resetZoom();
     else setZoom(2);
@@ -140,6 +163,23 @@ export default function Gallery({
 
   return (
     <div className="gallery" role="group" aria-label={tpl(t.unit.galleryAria, { name })}>
+      {roomsPresent.length > 1 && (
+        <div className="room-tour">
+          <span className="room-tour-label">{lux(lang, 'roomTour')}</span>
+          <div className="room-chips" role="group" aria-label={lux(lang, 'roomTour')}>
+            <button type="button" className={roomFilter === 'all' ? 'active' : ''}
+              aria-pressed={roomFilter === 'all'} onClick={() => pickRoom('all')}>
+              {lux(lang, 'allRooms')}
+            </button>
+            {roomsPresent.map((room) => (
+              <button key={room} type="button" className={roomFilter === room ? 'active' : ''}
+                aria-pressed={roomFilter === room} onClick={() => pickRoom(room)}>
+                {ROOM_LABELS[room][lang]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="mosaic">
         <button
           type="button"
@@ -154,13 +194,21 @@ export default function Gallery({
             priority={active === 0}
           />
           <span className="mosaic-caption">{caption}</span>
-          <span className="gallery-count" dir="ltr">{counter}</span>
+          <span className="gallery-count" dir="ltr" aria-live="polite">{counter}</span>
           <span className="gallery-zoom" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
             </svg>
           </span>
         </button>
+        {total > 1 && (
+          <>
+            <button type="button" className="mosaic-nav prev" aria-label={t.unit.galleryPrev}
+              onClick={() => go(-1)}>‹</button>
+            <button type="button" className="mosaic-nav next" aria-label={t.unit.galleryNext}
+              onClick={() => go(1)}>›</button>
+          </>
+        )}
         {mosaicSide.length > 0 && (
           <div className="mosaic-side">
             {mosaicSide.map((photo, i) => {
@@ -187,13 +235,13 @@ export default function Gallery({
       </div>
 
       {total > 1 && (
-        <div className="thumbs" role="list" aria-label={tpl(t.unit.galleryAria, { name })}>
+        <div className="thumbs" role="list" ref={thumbsRef} aria-label={tpl(t.unit.galleryAria, { name })}>
           {photos.map((photo, i) => (
             <button
               key={`${photo.url}-${i}`}
               type="button"
               role="listitem"
-              className={i === active ? 'active' : ''}
+              className={`${i === active ? 'active' : ''} ${roomFilter !== 'all' && photo.room !== roomFilter ? 'dim' : ''}`}
               aria-label={`${tpl(t.unit.galleryPhotoAria, { n: i + 1, name })} — ${roomCaption(lang, photo.room ?? null, name)}`}
               aria-pressed={i === active}
               onClick={() => goTo(i)}
@@ -225,12 +273,18 @@ export default function Gallery({
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
             >
               <LuxImage src={current.url} alt={alt} sizes="100vw" priority />
+              {/* preload neighbours so lightbox navigation is instant */}
+              {total > 1 && [photos[(active + 1) % total], photos[(active - 1 + total) % total]].map((ph) => (
+                <span key={ph.url} className="lb-preload" aria-hidden="true">
+                  <LuxImage src={ph.url} alt="" sizes="100vw" />
+                </span>
+              ))}
             </div>
           </div>
 
           <div className="lb-top">
             <span className="lb-caption">{caption}</span>
-            <span className="lb-count" dir="ltr">{counter}</span>
+            <span className="lb-count" dir="ltr" aria-live="polite">{counter}</span>
             <div className="lb-tools">
               <button
                 type="button" className="lb-tool"

@@ -274,7 +274,11 @@ export interface BookingRequestInput {
   unitSlug: string; checkIn: string; checkOut: string; adults: number; children: number;
   fullName: string; phone: string; email?: string; specialRequests?: string;
   source?: 'website' | 'whatsapp' | 'walk_in';
+  /** Guest ticked the privacy/conditions consent box (website form). */
+  consent?: boolean;
 }
+
+export const CONSENT_POLICY_VERSION = '2026-12-12';
 
 /** Creates a PENDING request. Availability is rechecked inside the transaction.
  *  Never auto-confirms. Duplicate guard: same phone+unit+dates pending → returns existing. */
@@ -314,11 +318,13 @@ export async function createBookingRequest(input: BookingRequestInput) {
     const holdExpires = new Date(Date.now() + holdHours * 3600_000).toISOString();
     const res = await db.prepare(
       `INSERT INTO reservations(reference, unit_id, guest_id, check_in, check_out, adults, children,
-        nights, total_mad, status, source, special_requests, hold_expires_at)
-       VALUES(?,?,?,?,?,?,?,?,?,'PENDING_ADMIN_CONFIRMATION',?,?,?)`
+        nights, total_mad, status, source, special_requests, hold_expires_at, consent_at, consent_version)
+       VALUES(?,?,?,?,?,?,?,?,?,'PENDING_ADMIN_CONFIRMATION',?,?,?,?,?)`
     ).run(reference, unit.id, Number(guest.lastInsertRowid), input.checkIn, input.checkOut,
       input.adults, input.children, quote.nights, quote.totalMad,
-      input.source || 'website', input.specialRequests || '', holdExpires);
+      input.source || 'website', input.specialRequests || '', holdExpires,
+      input.consent ? new Date().toISOString() : null,
+      input.consent ? CONSENT_POLICY_VERSION : null);
     const reservationId = Number(res.lastInsertRowid);
     await db.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,NULL,?,?,?)')
       .run(reservationId, 'PENDING_ADMIN_CONFIRMATION', 'customer', 'Demande reçue via ' + (input.source || 'website'));

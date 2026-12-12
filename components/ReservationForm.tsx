@@ -27,7 +27,16 @@ interface QuoteState {
   message?: string;
 }
 
-function iso(d: Date): string { return d.toISOString().slice(0, 10); }
+function iso(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T12:00:00`);
+  d.setDate(d.getDate() + days);
+  return iso(d);
+}
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 
 /** Booking-request form → POST /api/bookings. A request is PENDING admin
@@ -124,7 +133,11 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
       setError(t.reservation.errDates); return;
     }
     if (fullName.trim().length < 2) { setError(t.reservation.errName); return; }
-    if (phone.trim().length < 6) { setError(t.reservation.errPhone); return; }
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phoneDigits.length < 9 || phoneDigits.length > 15) { setError(t.reservation.errPhone); return; }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError(t.reservation.errSend); return;
+    }
     if (!consent) { setError(t.reservation.errConsent); return; }
 
     setSubmitting(true);
@@ -137,6 +150,7 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
           fullName: fullName.trim(), phone: phone.trim(),
           ...(email.trim() ? { email: email.trim() } : {}),
           specialRequests: specialRequests.trim(),
+          consent,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -206,11 +220,19 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
           </div>
           <div className="field">
             <label htmlFor="r-in">{t.reservation.checkIn}</label>
-            <input id="r-in" type="date" required min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+            <input id="r-in" type="date" required min={today} value={checkIn} lang={lang}
+              onChange={(e) => {
+                setCheckIn(e.target.value);
+                if (e.target.value && (!checkOut || checkOut <= e.target.value)) {
+                  setCheckOut(addDays(e.target.value, 2));
+                }
+              }} />
+            {checkIn && <span className="date-readback">{formatDateLang(lang, checkIn)}</span>}
           </div>
           <div className="field">
             <label htmlFor="r-out">{t.reservation.checkOut}</label>
-            <input id="r-out" type="date" required min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
+            <input id="r-out" type="date" required min={checkIn || today} value={checkOut} lang={lang} onChange={(e) => setCheckOut(e.target.value)} />
+            {checkOut && <span className="date-readback">{formatDateLang(lang, checkOut)}</span>}
           </div>
           <div className="field">
             <label htmlFor="r-adults">{t.reservation.adults}</label>
@@ -231,7 +253,7 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
           </div>
           <div className="field">
             <label htmlFor="r-phone">{t.reservation.phone}</label>
-            <input id="r-phone" type="tel" required autoComplete="tel" placeholder="+212 6 …" dir="ltr"
+            <input id="r-phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="+212 6 …" dir="ltr"
               value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
           <div className="field full">
