@@ -80,8 +80,9 @@ function facilityKey(stored: string): FacilityKey | null {
   if (/wi-?fi/i.test(stored)) return 'wifi';
   if (/cuisine/i.test(stored)) return 'kitchen';
   if (/clim/i.test(stored)) return 'ac';
-  if (/sécurité|securite/i.test(stored)) return 'security';
-  if (/surprise|romantique/i.test(stored)) return 'surprises';
+  // «Sécurité 24h/24» is unattested and romantic surprises are an
+  // on-request service, not a building facility: neither is a filter
+  // (apartment audit 2026-12-12).
   return null;
 }
 
@@ -154,13 +155,19 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       bedroomsDisputed: DISPUTED_SPECS[u.slug]?.includes('bedrooms') ?? false,
       beds: card.beds,
       bedsDisputed: DISPUTED_SPECS[u.slug]?.includes('beds') ?? false,
-      sizeM2: card.size_m2,
+      // C2 surface is disputed (70 vs 45 m²): never shown as fact.
+      sizeM2: u.slug === 'centrico-2' ? null : card.size_m2,
       priceMad: card.base_price_mad,
       bookingRating: card.booking_rating,
       bookingReviews: card.booking_reviews,
       airbnbRating: card.airbnb_rating,
       airbnbReviews: card.airbnb_reviews,
-      facilities: facilitiesOf.get(card.property_slug) ?? [],
+      // C2 amenities are unconfirmed (no confirmed listing) and C16's
+      // air conditioning is unconfirmed: gate both (audit 2026-12-12).
+      facilities: u.slug === 'centrico-2'
+        ? []
+        : (facilitiesOf.get(card.property_slug) ?? [])
+            .filter((k) => !(u.slug === 'centrico-16' && k === 'ac')),
       rank: rankOf.get(u.slug) ?? 99,
     };
   });
@@ -372,7 +379,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           <LuxImage
             src="/media/units/centrico-14-1.jpg"
             alt={V3_HOME[lang].silenceCaption}
-            sizes="(max-width:700px) 170vw, 100vw"
+            sizes="100vw"
           />
         </Parallax>
         <div className="v3-silence-arch" aria-hidden="true" />

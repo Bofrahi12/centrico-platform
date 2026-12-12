@@ -10,7 +10,11 @@ const Body = z.object({
   lang: z.enum(['fr', 'ar', 'en']).optional(),
   adults: z.number().int().min(1).max(20), children: z.number().int().min(0).max(20).default(0),
   fullName: z.string().min(2).max(120),
-  phone: z.string().min(6).max(30),
+  // Parity with the client rule: 9–15 digits, formatting ignored.
+  phone: z.string().max(30).refine((v) => {
+    const d = v.replace(/\D/g, '');
+    return d.length >= 9 && d.length <= 15;
+  }),
   email: z.string().email().max(160).optional().or(z.literal('')),
   specialRequests: z.string().max(1000).optional().default(''),
   consent: z.boolean().optional().default(false),
@@ -85,9 +89,27 @@ export async function POST(req: Request) {
     const status = e.code === 'UNAVAILABLE' || e.code === 'CAPACITY' || e.code === 'MIN_STAY' ? 409 : 400;
     // Public endpoint: never leak conflict details (other guests'
     // references, block reasons, external channels) to anonymous callers.
-    const error = e.code === 'UNAVAILABLE'
-      ? 'Dates non disponibles pour cet appartement.'
-      : e.message;
-    return NextResponse.json({ error, code: e.code }, { status });
+    // CAPACITY / MIN_STAY / UNAVAILABLE are localized (audit 2026-12-12).
+    const localized: Record<string, Record<Lang, string>> = {
+      UNAVAILABLE: {
+        fr: 'Dates non disponibles pour cet appartement.',
+        en: 'These dates are not available for this apartment.',
+        ar: 'هذه التواريخ غير متوفرة لهذه الشقة.',
+      },
+      CAPACITY: {
+        fr: `Capacité maximale : ${e.capacity ?? ''} voyageurs pour cet appartement.`,
+        en: `Maximum capacity: ${e.capacity ?? ''} guests for this apartment.`,
+        ar: `السعة القصوى: ${e.capacity ?? ''} ضيوف لهذه الشقة.`,
+      },
+      MIN_STAY: {
+        fr: `Séjour minimum : ${e.minStay ?? ''} nuit(s) pour ces dates.`,
+        en: `Minimum stay: ${e.minStay ?? ''} night(s) for these dates.`,
+        ar: `الحد الأدنى للإقامة: ${e.minStay ?? ''} ليلة لهذه التواريخ.`,
+      },
+    };
+    const error = localized[e.code]?.[lang] ?? e.message;
+    return NextResponse.json(
+      { error, code: e.code, capacity: e.capacity, minStay: e.minStay },
+      { status });
   }
 }

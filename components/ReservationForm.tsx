@@ -62,6 +62,14 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
   const [quote, setQuote] = useState<QuoteState>({ status: 'idle', nights: null, totalMad: null });
 
   const unit = useMemo(() => units.find((u) => u.slug === unitSlug), [units, unitSlug]);
+  const capacity = Math.max(1, unit?.capacity ?? 10);
+  // Capacity-capped selectors (audit 2026-12-12): adults 1..capacity,
+  // children 0..capacity-1, total never exceeds the unit's capacity.
+  useEffect(() => {
+    setAdults((a) => Math.min(Math.max(1, a), capacity));
+    setChildren((c) => Math.min(c, Math.max(0, capacity - Math.min(adults, capacity))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [capacity]);
   const guests = adults + children;
   const today = iso(new Date());
 
@@ -136,7 +144,7 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
     const phoneDigits = phone.replace(/\D/g, '');
     if (phoneDigits.length < 9 || phoneDigits.length > 15) { setError(t.reservation.errPhone); return; }
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError(t.reservation.errSend); return;
+      setError(t.reservation.errEmail); return;
     }
     if (!consent) { setError(t.reservation.errConsent); return; }
 
@@ -174,6 +182,14 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
       // API error strings are FR (admin language); show localized generics.
       if (res.status === 400 && data?.error && ['PAST_CHECKIN','INVALID_RANGE','STAY_TOO_LONG','INVALID_DATE'].includes(data.code)) {
         setError(data.error); // server message already localized via lang
+      } else if (res.status === 409 && data?.code === 'CAPACITY') {
+        setError(tpl(t.reservation.capacityMax, {
+          guests: guestsLabelLang(lang, data.capacity ?? capacity),
+        }));
+      } else if (res.status === 409 && data?.code === 'MIN_STAY') {
+        setError(tpl(t.reservation.minStay, {
+          nights: nightsLabelLang(lang, data.minStay ?? 1),
+        }));
       } else if (res.status === 409 && data?.code === 'UNAVAILABLE') {
         setError(t.reservation.errUnavailable);
       } else if (res.status === 429) {
@@ -237,13 +253,13 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
           <div className="field">
             <label htmlFor="r-adults">{t.reservation.adults}</label>
             <select id="r-adults" value={adults} onChange={(e) => setAdults(Number(e.target.value))}>
-              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+              {Array.from({ length: capacity }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </div>
           <div className="field">
             <label htmlFor="r-children">{t.reservation.children}</label>
             <select id="r-children" value={children} onChange={(e) => setChildren(Number(e.target.value))}>
-              {Array.from({ length: 11 }, (_, i) => i).map((n) => <option key={n} value={n}>{n}</option>)}
+              {Array.from({ length: Math.max(1, capacity - adults + 1) }, (_, i) => i).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </div>
           <div className="field">
@@ -284,7 +300,8 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
           <div className="form-error" role="alert">{quote.message} {t.reservation.modifyDates}</div>
         )}
 
-        <button type="submit" className="btn" disabled={submitting} style={{ width: '100%' }}>
+        <button type="submit" className="btn"
+          disabled={submitting || quote.status === 'unavailable'} style={{ width: '100%' }}>
           {submitting ? t.reservation.submitting : t.reservation.submit}
         </button>
         <p className="small" style={{ textAlign: 'center' }}>{t.reservation.submitNote}</p>

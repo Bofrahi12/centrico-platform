@@ -48,6 +48,13 @@ export function LanguageSwitcher({
   className?: string;
 }) {
   const t = dict(lang);
+  // Preserve the query string (unit/dates/guests on /reservation,
+  // ref on confirmation): dropping it silently fell back to Centrico 1
+  // (audit P1). Read after mount; SSR href is the plain path.
+  const [suffix, setSuffix] = useState('');
+  useEffect(() => {
+    setSuffix(window.location.search + window.location.hash);
+  }, []);
   const remember = (l: Lang) => {
     document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
   };
@@ -56,7 +63,7 @@ export function LanguageSwitcher({
       {LANGS.map((l) => (
         <a
           key={l}
-          href={localePath(l, currentPath)}
+          href={`${localePath(l, currentPath)}${suffix}`}
           hrefLang={l === 'ar' ? 'ar-MA' : l === 'fr' ? 'fr-MA' : 'en'}
           lang={l}
           aria-label={LANG_LABELS[l]}

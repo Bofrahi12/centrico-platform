@@ -10,9 +10,21 @@ import './globals.css';
 const display = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['500', '600'],
-  style: ['normal', 'italic'],
+  style: ['normal'],
   variable: '--font-display',
   display: 'swap',
+});
+
+// Italic display face: same family look, but NOT preloaded (audit
+// 2026-12-12: fonts were 51% of transfer). Loads on first use via
+// --serif-italic in globals.css; display:swap keeps text visible.
+const displayItalic = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  style: ['italic'],
+  variable: '--font-display-italic',
+  display: 'swap',
+  preload: false,
 });
 
 const sans = Manrope({
@@ -29,6 +41,9 @@ const arabic = IBM_Plex_Sans_Arabic({
   weight: ['400', '600', '700'],
   variable: '--font-arabic',
   display: 'swap',
+  // Not preloaded: FR/EN pages were downloading ~103KB of Arabic font
+  // they never render. On /ar the @font-face triggers load on use.
+  preload: false,
 });
 
 async function currentLang(): Promise<Lang> {
@@ -54,6 +69,13 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [{ url: '/media/units/centrico-16-1.jpg', alt: t.meta.ogAlt }],
     },
     robots: { index: true, follow: true },
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: 'any' },
+        { url: '/icon.svg', type: 'image/svg+xml' },
+      ],
+      apple: [{ url: '/apple-icon.png', sizes: '180x180' }],
+    },
   };
 }
 
@@ -63,7 +85,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang={htmlLang(lang)}
       dir={dirOf(lang)}
-      className={`${display.variable} ${sans.variable} ${arabic.variable}`}
+      className={`${display.variable} ${displayItalic.variable} ${sans.variable} ${arabic.variable}`}
     >
       <body>{children}</body>
     </html>

@@ -7,7 +7,7 @@ import { getPhotosByUnit, listUnits } from '@/components/server-data';
 import {
   CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, displayName,
 } from '@/components/format';
-import { getUnitBySlug } from '@/lib/booking';
+import { getPublicReservationByReference, todayCasablanca } from '@/lib/booking';
 import { getPropertyBySlug } from '@/components/server-data';
 import { lux, orderUnitPhotos } from '@/lib/editorial';
 import { whatsappLink } from '@/lib/whatsapp';
@@ -44,6 +44,14 @@ export async function ReservationView({ lang, sp }: { lang: Lang; sp: Reservatio
   }));
   const guests = Number.parseInt(sp.guests || '2', 10);
   const wa = await whatsappLink(bookingWhatsappMessageLang(lang, {}));
+  // SSR default dates (today+7/+9 Casablanca) — panel/form never render
+  // empty date fields (audit 2026-12-12).
+  const addDays = (isoDate: string, days: number) => {
+    const d = new Date(`${isoDate}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+  const today = todayCasablanca();
 
   return (
     <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath="/reservation">
@@ -61,8 +69,8 @@ export async function ReservationView({ lang, sp }: { lang: Lang; sp: Reservatio
             lang={lang}
             initial={{
               unit: sp.unit || '',
-              checkIn: sp.checkIn || '',
-              checkOut: sp.checkOut || '',
+              checkIn: sp.checkIn || addDays(today, 7),
+              checkOut: sp.checkOut || addDays(today, 9),
               guests: Number.isFinite(guests) ? guests : 2,
             }}
           />
@@ -88,22 +96,26 @@ export function confirmationMetadata(lang: Lang): Metadata {
 
 export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: ConfirmationSearchParams }) {
   const t = dict(lang);
-  const ref = sp.ref && /^CTR-[A-F0-9]{6}$/i.test(sp.ref) ? sp.ref.toUpperCase() : null;
-  const unit = sp.unit ? await getUnitBySlug(sp.unit) : undefined;
-  const property = unit?.property_slug ? await getPropertyBySlug(unit.property_slug) : undefined;
-  const unitName = unit ? localizeUnitName(lang, displayName(unit.name)) : undefined;
-  const guests = Number.parseInt(sp.guests || '', 10);
-  const nights = Number.parseInt(sp.nights || '', 10);
-  const total = Number.parseInt(sp.total || '', 10);
+  // P1 (audit 2026-12-12): never trust URL params. Unit/dates/guests/
+  // nights/total render ONLY from the DB record found by reference;
+  // an unknown/fabricated reference shows the honest no-reference state.
+  const refParam = sp.ref && /^CTR-[A-F0-9]{6}$/i.test(sp.ref) ? sp.ref.toUpperCase() : null;
+  const record = refParam ? await getPublicReservationByReference(refParam) : null;
+  const ref = record?.reference ?? null;
+  const unitName = record ? localizeUnitName(lang, displayName(record.unitName)) : undefined;
+  const property = record ? await getPropertyBySlug(record.propertySlug) : undefined;
+  const guests = record?.guests;
+  const nights = record?.nights;
+  const total = record?.totalMad ?? undefined;
 
   const wa = await whatsappLink(
     bookingWhatsappMessageLang(lang, {
-      propertyName: unit?.property_name,
+      propertyName: record?.propertyName,
       unitName,
-      checkIn: sp.checkIn,
-      checkOut: sp.checkOut,
-      guests: Number.isFinite(guests) ? guests : undefined,
-      totalMad: Number.isFinite(total) ? total : undefined,
+      checkIn: record?.checkIn,
+      checkOut: record?.checkOut,
+      guests,
+      totalMad: total,
       reference: ref || undefined,
     }),
   );
@@ -137,20 +149,16 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
               <p className="lead">{t.confirmation.noRef}</p>
             )}
 
-            {(unitName || sp.checkIn || sp.checkOut) && (
+            {record && (
               <p>
-                {unitName && <><strong>{unitName}</strong>{unit?.property_name ? ` — ${unit.property_name}` : ''}<br /></>}
-                {sp.checkIn && sp.checkOut && (
-                  <>
-                    {tpl(t.confirmation.fromTo, {
-                      from: formatDateLang(lang, sp.checkIn),
-                      to: formatDateLang(lang, sp.checkOut),
-                    })}
-                    {Number.isFinite(nights) ? ` · ${nightsLabelLang(lang, nights)}` : ''}
-                    {Number.isFinite(guests) ? ` · ${guestsLabelLang(lang, guests)}` : ''}<br />
-                  </>
-                )}
-                {Number.isFinite(total) && (
+                <strong>{unitName}</strong>{record.propertyName ? ` — ${record.propertyName}` : ''}<br />
+                {tpl(t.confirmation.fromTo, {
+                  from: formatDateLang(lang, record.checkIn),
+                  to: formatDateLang(lang, record.checkOut),
+                })}
+                {nights != null ? ` · ${nightsLabelLang(lang, nights)}` : ''}
+                {guests != null ? ` · ${guestsLabelLang(lang, guests)}` : ''}<br />
+                {total != null && (
                   <>{tpl(t.confirmation.totalEstimated, { total: formatMadLang(lang, total) })}</>
                 )}
               </p>

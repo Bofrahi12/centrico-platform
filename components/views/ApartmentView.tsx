@@ -25,7 +25,7 @@ import {
   getPhotosByUnit, getPropertyBySlug, getUnitPhotos, listUnits, toUnitCard, parseFacilities,
 } from '@/components/server-data';
 import { CHECKIN, CHECKOUT, cleanDescription, displayName } from '@/components/format';
-import { getUnitBySlug } from '@/lib/booking';
+import { getUnitBySlug, todayCasablanca } from '@/lib/booking';
 import { whatsappLink } from '@/lib/whatsapp';
 import {
   BALCONY_TO_CONFIRM, DISPUTED_SPECS, ROOM_LABELS, buildingEditorial, lux,
@@ -35,6 +35,12 @@ import {
   bookingWhatsappMessageLang, dict, localePath, localizeCity, localizeFacility, scoreLabel,
   localizeUnitDescription, localizeUnitName, pageMetadata, priceLabelLang, tpl, type Lang,
 } from '@/lib/i18n';
+
+function addDaysIso(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
 /* ---------------------------------------------------- local V3 strings */
 type Tri = Record<Lang, string>;
@@ -260,7 +266,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     { label: lux(lang, 'bedrooms'), value: unit.bedrooms != null && !disputed.includes('bedrooms') ? String(unit.bedrooms) : toConfirm },
     { label: lux(lang, 'beds'), value: unit.beds != null && !disputed.includes('beds') ? String(unit.beds) : toConfirm },
     { label: lux(lang, 'bathrooms'), value: unit.bathrooms != null ? String(unit.bathrooms) : toConfirm },
-    { label: lux(lang, 'surface'), value: unit.size_m2 != null ? `${unit.size_m2} m²` : toConfirm },
+    { label: lux(lang, 'surface'), value: unit.size_m2 != null && !disputed.includes('surface') ? `${unit.size_m2} m²` : toConfirm },
     { label: lux(lang, 'floor'), value: unit.floor != null ? String(unit.floor) : toConfirm },
     ...(unit.has_terrace
       ? [{ label: lux(lang, 'terrace'), value: lux(lang, 'yes') }]
@@ -293,7 +299,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               <LuxImage
                 src={cover.url}
                 alt={roomCaption(lang, cover.room, name)}
-                sizes="(max-width:700px) 170vw, 100vw"
+                sizes="100vw"
                 priority
                 className="v3-unit-hero-crop"
               />
@@ -333,9 +339,8 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
         <section className="section unit-main">
           <div className="wrap detail-grid">
             <div className="unit-content v3-unit-content">
-              {/* Gallery starts on the second photo: the cover already
-                  carries the hero, so the tour opens on a new room. */}
-              <Gallery photos={photos} name={name} lang={lang} initialIndex={photos.length > 3 ? 1 : 0} />
+              {/* Gallery counter starts at 1/N (audit 2026-12-12). */}
+              <Gallery photos={photos} name={name} lang={lang} initialIndex={0} />
 
               {/* story — documented strengths only */}
               <Reveal variant="up"><div className="unit-story v3-unit-story">
@@ -426,6 +431,11 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                   <h3 className="eyebrow v3-block-title"><span className="v3-chapter-num" aria-hidden="true">{nextNum()}</span>{t.unit.facilitiesTitle}</h3>
                   <ul className="facility-chips v3-facility-chips">
                     {facilities
+                      // C2 amenities unconfirmed → no chips; C16 AC
+                      // unconfirmed → chip withheld (audit 2026-12-12).
+                      .filter((f) => unit.slug !== 'centrico-2')
+                      .filter((f) => !(unit.slug === 'centrico-16' && /clim/i.test(f)))
+                      .filter((f) => !/sécurité|securite/i.test(f))
                       .filter((f) => unit.has_terrace || !/terrasse/i.test(f))
                       .map((f) => (
                         <li key={f}><span className="chip-ic">{facilityIcon(f, 16)}</span>{localizeFacility(lang, f)}</li>
@@ -505,6 +515,8 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               priceNote={unit.base_price_mad != null ? t.common.priceNote : t.common.priceConfirmedAdmin}
               whatsappHref={wa}
               lang={lang}
+              initialCheckIn={addDaysIso(todayCasablanca(), 7)}
+              initialCheckOut={addDaysIso(todayCasablanca(), 9)}
               ratingText={unit.booking_rating != null
                 ? `${scoreLabel(lang, String(unit.booking_rating).replace('.', ','))}/10 Booking.com`
                 : unit.airbnb_rating != null

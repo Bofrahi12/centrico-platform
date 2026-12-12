@@ -163,6 +163,26 @@ export async function applyAuditFixes(db: Db): Promise<void> {
     .run('Centrico 7 et Centrico 10 détectés en ligne sur Airbnb (audit 2026-12-11), bâtiment inconnu — en attente de confirmation de l’administration avant ajout à l’inventaire. Numéros 6/8/11/13 également mentionnés par des sources tierces.');
 }
 
+/** Apartment audit 2026-12-12 truth fixes, idempotent, runs every boot:
+ *  «Sécurité 24h/24» is unattested and romantic surprises are an
+ *  on-request service (not a building facility) — strip both from the
+ *  stored property facilities so the live DB stops claiming them.
+ *  Bookings, guests and admin accounts are never touched. */
+export async function applyTruthFixes(db: Db): Promise<void> {
+  const props = await db.prepare('SELECT id, facilities FROM properties').all() as any[];
+  for (const prop of props) {
+    let list: unknown;
+    try { list = JSON.parse(prop.facilities); } catch { continue; }
+    if (!Array.isArray(list)) continue;
+    const cleaned = list.filter((f) =>
+      typeof f === 'string' && !/sécurité|securite|surprise/i.test(f));
+    if (cleaned.length !== list.length) {
+      await db.prepare('UPDATE properties SET facilities = ? WHERE id = ?')
+        .run(JSON.stringify(cleaned), prop.id);
+    }
+  }
+}
+
 export async function ensureSeeded(): Promise<void> {
   await ensurePhase2Schema();
   const token = () => randomBytes(16).toString('hex');
@@ -179,7 +199,7 @@ export async function ensureSeeded(): Promise<void> {
       VALUES(?,?,?,?,?,?,?,?,1)`).run(
       'centrico-1', 'CENTRICO 1', 'Av Tarik Ibn Ziad N°64, Idrissia', 'Tanger', '90000',
       'Appart-hôtel de luxe au cœur de Tanger, quartier Idrissia. Appartements spacieux et lumineux, décorés avec soin, à quelques minutes de la plage et de la médina.',
-      JSON.stringify(['Wi-Fi haut débit', 'Cuisine équipée', 'Climatisation', 'Sécurité 24h/24', 'Surprises romantiques sur demande']),
+      JSON.stringify(['Wi-Fi haut débit', 'Cuisine équipée', 'Climatisation']),
       '/media/DSpymrjjEJn-s1.jpg');
     const p2 = await db.prepare(`INSERT INTO properties(slug,name,address,city,postal_code,description,facilities,photo,verified)
       VALUES(?,?,?,?,?,?,?,?,1)`).run(
@@ -246,6 +266,7 @@ export async function ensureSeeded(): Promise<void> {
   // Audit 2026-12-11 corrections: fresh DBs get ratings/IDs/notes, existing
   // DBs get assignment/specs fixed in place (unverified rows only).
   await applyAuditFixes(db);
+  await applyTruthFixes(db);
   await applyUnitPhotos(db);
   }, { lockKey: 727_274 });
 }

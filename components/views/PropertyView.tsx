@@ -53,9 +53,9 @@ const V3 = {
   proofNoCount: tri('nombre d’avis non publié', 'review count not published', 'عدد التقييمات غير منشور'),
   practicalsEyebrow: tri('À savoir avant de choisir', 'Before you choose', 'قبل أن تختاروا'),
   idrissiaPractical: tri(
-    'Quatre appartements de 70 m², deux chambres, cinq voyageurs. Les étages élevés (4e et 5e) se rejoignent par les escaliers, sans ascenseur signalé — dites-le-nous si c’est un point important pour vous.',
-    'Four 70 m² apartments, two bedrooms, five guests. The upper floors (4th and 5th) are reached by stairs, with no lift reported — tell us if that matters to you.',
-    'أربع شقق بمساحة 70 مترًا مربعًا، غرفتا نوم، خمسة ضيوف. الطابقان العلويان (الرابع والخامس) يُبلغان بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا لكم.',
+    'Quatre grands appartements, deux chambres, cinq voyageurs. Les étages élevés (4e et 5e) se rejoignent par les escaliers, sans ascenseur signalé — dites-le-nous si c’est un point important pour vous.',
+    'Four generous apartments, two bedrooms, five guests. The upper floors (4th and 5th) are reached by stairs, with no lift reported — tell us if that matters to you.',
+    'أربع شقق واسعة، غرفتا نوم، خمسة ضيوف. الطابقان العلويان (الرابع والخامس) يُبلغان بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا لكم.',
   ),
   bendibanPractical: tri(
     'Des pieds-à-terre d’une chambre pour trois voyageurs, et un grand deux-chambres de 65 m² pour cinq. Balcons face au jardin, baies vitrées face au vert, patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
@@ -274,7 +274,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
             <LuxImage
               src={heroPhoto}
               alt={heroCaption}
-              sizes="(max-width:700px) 170vw, 100vw"
+              sizes="100vw"
               priority
               className={treatment?.cropClass ?? ''}
             />

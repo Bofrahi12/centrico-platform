@@ -23,7 +23,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import LuxImage from './LuxImage';
 
 export type CollectionLang = 'fr' | 'ar' | 'en';
-export type FacilityKey = 'wifi' | 'kitchen' | 'ac' | 'security' | 'surprises';
+export type FacilityKey = 'wifi' | 'kitchen' | 'ac';
 
 export interface CollectionUnit {
   slug: string;
@@ -72,7 +72,6 @@ const STR = {
     amenitiesNote: 'Équipements au niveau de l’établissement, confirmés par l’administration selon l’appartement.',
     facility: {
       wifi: 'Wi-Fi haut débit', kitchen: 'Cuisine équipée', ac: 'Climatisation',
-      security: 'Sécurité 24h/24', surprises: 'Surprises romantiques',
     } as Record<FacilityKey, string>,
     sort: 'Trier',
     sortRecommended: 'Recommandés',
@@ -112,7 +111,6 @@ const STR = {
     amenitiesNote: 'Building-level facilities, confirmed by our team for each apartment.',
     facility: {
       wifi: 'High-speed Wi-Fi', kitchen: 'Fitted kitchen', ac: 'Air conditioning',
-      security: '24/7 security', surprises: 'Romantic surprises',
     } as Record<FacilityKey, string>,
     sort: 'Sort',
     sortRecommended: 'Recommended',
@@ -152,7 +150,6 @@ const STR = {
     amenitiesNote: 'تجهيزات على مستوى المؤسسة، يؤكدها فريق الإدارة حسب كل شقة.',
     facility: {
       wifi: 'واي فاي عالي السرعة', kitchen: 'مطبخ مجهز', ac: 'تكييف الهواء',
-      security: 'أمن على مدار الساعة', surprises: 'مفاجآت رومانسية',
     } as Record<FacilityKey, string>,
     sort: 'الترتيب',
     sortRecommended: 'الموصى بها',
@@ -179,7 +176,7 @@ const STR = {
   },
 } as const;
 
-const FACILITY_ORDER: FacilityKey[] = ['wifi', 'kitchen', 'ac', 'security', 'surprises'];
+const FACILITY_ORDER: FacilityKey[] = ['wifi', 'kitchen', 'ac'];
 /** Asymmetric desktop rhythm (12-col spans); mobile collapses to one column. */
 const SPANS = [7, 5, 4, 4, 4, 5, 7, 4, 4, 4, 12];
 
@@ -209,7 +206,6 @@ export default function Collection({
     () => FACILITY_ORDER.filter((k) => units.some((u) => u.facilities.includes(k))),
     [units],
   );
-  const pricedCount = units.filter((u) => u.priceMad != null).length;
 
   const shown = useMemo(() => {
     const filtered = units.filter((u) => {
@@ -327,7 +323,7 @@ export default function Collection({
       </div>
       {sort === 'price' && (
         <p className="v3-price-note">
-          {fill(t.priceSortNote, { priced: pricedCount, unpriced: units.length - pricedCount })}
+          {fill(t.priceSortNote, { priced: shown.filter((u) => u.priceMad != null).length, unpriced: shown.filter((u) => u.priceMad == null).length })}
         </p>
       )}
 

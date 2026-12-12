@@ -40,6 +40,8 @@ export default function Gallery({
   const t = dict(lang);
   const total = photos.length;
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inViewRef = useRef(true);
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -48,12 +50,23 @@ export default function Gallery({
   const swipeX = useRef<number | null>(null);
 
   const resetZoom = useCallback(() => { setZoom(1); setPan({ x: 0, y: 0 }); }, []);
+  // Room chips truly filter navigation: next/prev/auto-advance cycle
+  // only through the selected room's photos ('all' = whole gallery).
+  const visibleIdx = roomFilter === 'all'
+    ? photos.map((_, i) => i)
+    : photos.flatMap((ph, i) => (ph.room === roomFilter ? [i] : []));
+  const stepIn = useCallback((a: number, d: number) => {
+    if (visibleIdx.length === 0) return a;
+    const pos = visibleIdx.indexOf(a);
+    if (pos === -1) return visibleIdx[0];
+    return visibleIdx[(pos + d + visibleIdx.length) % visibleIdx.length];
+  }, [visibleIdx.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = useCallback((d: number) => {
     lastInteract.current = Date.now();
     setDir(d >= 0 ? 1 : -1);
-    setActive((a) => (a + d + total) % total);
+    setActive((a) => stepIn(a, d));
     resetZoom();
-  }, [total, resetZoom]);
+  }, [stepIn, resetZoom]);
   const goTo = useCallback((i: number) => {
     lastInteract.current = Date.now();
     setDir(i >= active ? 1 : -1);
@@ -102,12 +115,11 @@ export default function Gallery({
     };
   }, [open, go, close]);
 
-  if (total === 0) return null;
-  const current = photos[Math.min(active, total - 1)];
-  const caption = roomCaption(lang, current.room ?? null, name);
-  const alt = current.room
+  const current = photos[Math.min(active, Math.max(total - 1, 0))] as GalleryPhoto | undefined;
+  const caption = roomCaption(lang, current?.room ?? null, name);
+  const alt = current?.room
     ? caption
-    : localizeUnitName(lang, displayName(current.alt || name));
+    : localizeUnitName(lang, displayName(current?.alt || name));
   const counter = tpl(t.unit.galleryCounter, { n: active + 1, total });
   const mosaicSide = total > 1
     ? [1, 2].slice(0, Math.min(2, total - 1)).map((off) => {
@@ -142,18 +154,34 @@ export default function Gallery({
       ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   }, [active]);
 
+  // Pause auto-advance while the gallery is offscreen (IO gate).
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { inViewRef.current = e.isIntersecting; }),
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     if (total < 2 || open) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => {
       if (document.visibilityState !== 'visible' || hoverRef.current) return;
+      if (!inViewRef.current) return;
       if (Date.now() - lastInteract.current < 20000) return;
       setDir(1);
-      setActive((a) => (a + 1) % total);
+      setActive((a) => stepIn(a, 1));
       setAutoCycle((c) => c + 1);
     }, 5500);
     return () => window.clearInterval(id);
-  }, [total, open, autoCycle]);
+  }, [total, open, autoCycle, stepIn]);
+
+  // Early return AFTER all hooks (rules of hooks).
+  if (total === 0 || !current) return null;
 
   const toggleZoom = () => {
     if (zoom > 1) resetZoom();
@@ -206,6 +234,7 @@ export default function Gallery({
 
   return (
     <div
+      ref={rootRef}
       className="gallery v3-gallery"
       role="group"
       aria-label={tpl(t.unit.galleryAria, { name })}
@@ -251,7 +280,7 @@ export default function Gallery({
           </span>
           {neighbourIdx.map((idx) => (
             <span key={`preload-${photos[idx].url}`} className="lb-preload v3-preload" aria-hidden="true">
-              <LuxImage src={photos[idx].url} alt="" sizes="100vw" />
+              <LuxImage src={photos[idx].url} alt="" sizes="(max-width: 960px) 100vw, 780px" />
             </span>
           ))}
           <span className="mosaic-caption">{caption}</span>
@@ -346,7 +375,7 @@ export default function Gallery({
               {/* preload neighbours so lightbox navigation is instant */}
               {neighbourIdx.map((idx) => (
                 <span key={`lb-preload-${photos[idx].url}`} className="lb-preload v3-preload" aria-hidden="true">
-                  <LuxImage src={photos[idx].url} alt="" sizes="100vw" />
+                  <LuxImage src={photos[idx].url} alt="" sizes="(max-width: 960px) 100vw, 1280px" />
                 </span>
               ))}
             </div>

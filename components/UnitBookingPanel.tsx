@@ -4,7 +4,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { pushEvent } from './format';
 import { WhatsAppIcon } from './Chrome';
 import {
-  dict, formatDateLang, formatMadLang, guestsLabelLang, localePath, nightsLabelLang, tpl, type Lang,
+  bookingWhatsappMessageLang, dict, formatDateLang, formatMadLang, guestsLabelLang,
+  localePath, nightsLabelLang, tpl, type Lang,
 } from '@/lib/i18n';
 
 interface Props {
@@ -17,6 +18,10 @@ interface Props {
   lang?: Lang;
   /** Sourced rating line for the sticky bar, e.g. «9,2/10 Booking.com». */
   ratingText?: string;
+  /** Server-rendered default dates (today+7/+9, Casablanca) so the SSR
+   *  panel never shows empty date fields (audit 2026-12-12). */
+  initialCheckIn?: string;
+  initialCheckOut?: string;
 }
 
 type Check =
@@ -41,19 +46,22 @@ function addDays(isoDate: string, days: number): string {
  *  /api/availability, then hand-off to /reservation with prefilled params. */
 export default function UnitBookingPanel({
   unitSlug, unitName, capacity, priceText, priceNote, whatsappHref, lang = 'fr', ratingText,
+  initialCheckIn = '', initialCheckOut = '',
 }: Props) {
   const t = dict(lang);
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
-  const [guests, setGuests] = useState(2);
+  const [checkIn, setCheckIn] = useState(initialCheckIn);
+  const [checkOut, setCheckOut] = useState(initialCheckOut);
+  const [guests, setGuests] = useState(Math.min(2, Math.max(1, capacity)));
   const [check, setCheck] = useState<Check>({ state: 'idle' });
 
   useEffect(() => {
+    if (checkIn && checkOut) return;
     const now = new Date();
     const inD = new Date(now); inD.setDate(inD.getDate() + 7);
     const outD = new Date(now); outD.setDate(outD.getDate() + 9);
-    setCheckIn(iso(inD));
-    setCheckOut(iso(outD));
+    if (!checkIn) setCheckIn(iso(inD));
+    if (!checkOut) setCheckOut(iso(outD));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const today = iso(new Date());
@@ -67,6 +75,16 @@ export default function UnitBookingPanel({
   };
   const reserveHref = `${localePath(lang, '/reservation')}?unit=${encodeURIComponent(unitSlug)}`
     + (checkIn && checkOut ? `&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}` : '');
+  // WhatsApp carries the chosen dates/guests (audit 2026-12-12): rebuild
+  // the message client-side from the number in the server-built href.
+  const waNumber = whatsappHref.match(/wa\.me\/(\d+)/)?.[1];
+  const waHref = waNumber
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
+        bookingWhatsappMessageLang(lang, {
+          unitName, checkIn: checkIn || undefined,
+          checkOut: checkOut || undefined, guests,
+        }))}`
+    : whatsappHref;
   const maxGuests = Math.max(1, Math.min(capacity, 10));
 
   async function onSubmit(e: FormEvent) {
@@ -150,6 +168,11 @@ export default function UnitBookingPanel({
         <button type="submit" className="btn" disabled={check.state === 'loading'}>
           {check.state === 'loading' ? t.unit.panelVerifying : t.unit.panelVerify}
         </button>
+        {/* Direct reservation link always visible (desktop too), not
+            only after a successful availability check. */}
+        <a className="btn ghost" style={{ width: '100%', textAlign: 'center' }} href={reserveHref}>
+          {t.unit.panelRequestThis}
+        </a>
       </form>
 
       {check.state === 'available' && (
@@ -173,7 +196,7 @@ export default function UnitBookingPanel({
 
       <div className="divider" />
       <a
-        href={whatsappHref}
+        href={waHref}
         className="btn wa"
         target="_blank"
         rel="noopener noreferrer"
@@ -192,7 +215,7 @@ export default function UnitBookingPanel({
         <small>{ratingText ? `${ratingText} · ` : ''}{priceNote}</small>
       </div>
       <a className="btn small-btn" href={reserveHref}>{t.unit.stickyReserve}</a>
-      <a href={whatsappHref} className="btn wa small-btn" target="_blank" rel="noopener noreferrer"
+      <a href={waHref} className="btn wa small-btn" target="_blank" rel="noopener noreferrer"
         aria-label="WhatsApp"
         onClick={() => pushEvent('whatsapp_click', { location: 'sticky_bar', unit: unitSlug })}>
         <WhatsAppIcon size={17} />

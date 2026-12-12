@@ -8,12 +8,42 @@ const Body = z.object({
   guests: z.number().int().min(1).max(30), propertySlug: z.string().optional(),
   lang: z.enum(['fr', 'ar', 'en']).optional(),
 });
+
+type Lang = 'fr' | 'ar' | 'en';
+const MESSAGES: Record<'rate' | 'invalid' | 'conflict', Record<Lang, string>> = {
+  rate: {
+    fr: 'Trop de requêtes', en: 'Too many requests',
+    ar: 'طلبات كثيرة جدًا',
+  },
+  invalid: {
+    fr: 'Dates invalides', en: 'Invalid dates', ar: 'تواريخ غير صالحة',
+  },
+  conflict: {
+    fr: 'Non disponible sur ces dates',
+    en: 'Not available on these dates',
+    ar: 'غير متوفرة في هذه التواريخ',
+  },
+};
+
+function errorLang(payload: unknown, req: Request): Lang {
+  const fromPayload = (payload as { lang?: unknown } | null)?.lang;
+  if (fromPayload === 'fr' || fromPayload === 'ar' || fromPayload === 'en') return fromPayload;
+  const accept = req.headers.get('accept-language') ?? '';
+  for (const part of accept.split(',')) {
+    const tag = part.trim().split(';')[0].toLowerCase().split('-')[0];
+    if (tag === 'fr' || tag === 'ar' || tag === 'en') return tag;
+  }
+  return 'fr';
+}
+
 export async function POST(req: Request) {
+  const payload: unknown = await req.json().catch(() => null);
+  const lang = errorLang(payload, req);
   if (!rateLimit('avail:' + clientIp(req), 60, 60_000))
-    return NextResponse.json({ error: 'Trop de requêtes' }, { status: 429 });
-  const parsed = Body.safeParse(await req.json().catch(() => null));
+    return NextResponse.json({ error: MESSAGES.rate[lang] }, { status: 429 });
+  const parsed = Body.safeParse(payload);
   if (!parsed.success)
-    return NextResponse.json({ error: 'Dates invalides', code: 'INVALID_DATE' }, { status: 400 });
+    return NextResponse.json({ error: MESSAGES.invalid[lang], code: 'INVALID_DATE' }, { status: 400 });
   const dateError = validateStayDates(parsed.data.checkIn, parsed.data.checkOut);
   if (dateError)
     return NextResponse.json(
@@ -31,7 +61,7 @@ export async function POST(req: Request) {
       photo: photos.get(r.unit.id) || null },
     available: r.available,
     // Sanitized: never leak other guests' reservation references publicly.
-    conflicts: r.available ? [] : ['Non disponible sur ces dates'],
+    conflicts: r.available ? [] : [MESSAGES.conflict[lang]],
     quote: { nights: r.quote.nights, totalMad: r.quote.totalMad,
       priceVerified: r.quote.priceVerified, minStay: r.quote.minStay, breakdown: r.quote.breakdown },
   }));

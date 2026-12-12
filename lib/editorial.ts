@@ -128,9 +128,9 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
       'غرفتا نوم وركن للعمل والبالكون ليلًا.',
     ),
     story: tri(
-      'Au troisième étage d’Idrissia, Centrico 2 déploie 70 m² et deux chambres pour cinq voyageurs. Ses photos montrent un coin bureau dédié — précieux pour travailler au calme — et un balcon photographié à la tombée de la nuit, face aux lumières de la ville.',
-      'On Idrissia’s third floor, Centrico 2 offers 70 m² and two bedrooms for five guests. Its photos show a dedicated work corner — precious for working in peace — and a balcony photographed at nightfall, facing the city lights.',
-      'في الطابق الثالث بالإدريسية، تقدم سنتريكو 2 مساحة 70 مترًا مربعًا وغرفتي نوم لخمسة ضيوف. تُظهر صورها ركنًا مخصصًا للعمل — مثاليًا للعمل بهدوء — وبالكونًا مصورًا عند حلول الليل، في مواجهة أضواء المدينة.',
+      'Au troisième étage d’Idrissia, Centrico 2 déploie deux chambres pour cinq voyageurs. Ses photos montrent un coin bureau dédié — précieux pour travailler au calme — et un balcon photographié à la tombée de la nuit, face aux lumières de la ville.',
+      'On Idrissia’s third floor, Centrico 2 offers two bedrooms for five guests. Its photos show a dedicated work corner — precious for working in peace — and a balcony photographed at nightfall, facing the city lights.',
+      'في الطابق الثالث بالإدريسية، تقدم سنتريكو 2 غرفتي نوم لخمسة ضيوف. تُظهر صورها ركنًا مخصصًا للعمل — مثاليًا للعمل بهدوء — وبالكونًا مصورًا عند حلول الليل، في مواجهة أضواء المدينة.',
     ),
     bestFor: tri('Séjours en famille ou télétravail à Tanger', 'Family stays or working from Tangier', 'الإقامات العائلية أو العمل عن بُعد من طنجة'),
   },
@@ -221,14 +221,14 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
   'centrico-15': {
     accent: '#8c5a44',
     character: tri(
-      'Le compact bien pensé : 40 m², trois couchages.',
-      'The well-thought compact: 40 m², sleeps three.',
-      'الشقة المدمجة المدروسة: 40 مترًا مربعًا، لثلاثة أشخاص.',
+      'Le compact bien pensé : 40 m² à Bendiban.',
+      'The well-thought compact: 40 m² in Bendiban.',
+      'الشقة المدمجة المدروسة: 40 مترًا مربعًا في بندبان.',
     ),
     story: tri(
-      '40 m² au deuxième étage de Bendiban, et tout y est : séjour à la banquette d’angle, cuisine avec table de repas, chambre double et trois couchages au total. Centrico 15 prouve qu’un petit appartement peut être un grand séjour.',
-      '40 m² on Bendiban’s second floor, and everything is there: corner-sofa living room, kitchen with dining table, double bedroom and three beds in total. Centrico 15 proves a small apartment can make a great stay.',
-      '40 مترًا مربعًا في الطابق الثاني ببندبان، وكل شيء موجود: صالون بأريكة زاوية، ومطبخ بطاولة طعام، وغرفة مزدوجة وثلاثة أسرّة في المجموع. تثبت سنتريكو 15 أن الشقة الصغيرة يمكن أن تصنع إقامة كبيرة.',
+      '40 m² au deuxième étage de Bendiban, et tout y est : séjour à la banquette d’angle, cuisine avec table de repas, chambre double. Centrico 15 prouve qu’un petit appartement peut être un grand séjour.',
+      '40 m² on Bendiban’s second floor, and everything is there: corner-sofa living room, kitchen with dining table, double bedroom. Centrico 15 proves a small apartment can make a great stay.',
+      '40 مترًا مربعًا في الطابق الثاني ببندبان، وكل شيء موجود: صالون بأريكة زاوية، ومطبخ بطاولة طعام، وغرفة مزدوجة. تثبت سنتريكو 15 أن الشقة الصغيرة يمكن أن تصنع إقامة كبيرة.',
     ),
     bestFor: tri('Séjours à trois, en toute simplicité', 'Stays for three, in all simplicity', 'إقامات لثلاثة أشخاص، بكل بساطة'),
   },
@@ -296,9 +296,9 @@ export const BUILDING_EDITORIAL: Record<string, BuildingEditorial> = {
       'الإقامة — أربع شقق واسعة بغرفتين.',
     ),
     intro: tri(
-      'Avenue Tarik Ibn Ziad, à Idrissia, CENTRICO 1 réunit quatre appartements de 70 m², chacun avec deux chambres pour cinq voyageurs. C’est l’adresse des familles et des séjours qui prennent leur temps — jusqu’à la terrasse du cinquième étage, signature de la maison.',
-      'On Avenue Tarik Ibn Ziad, in Idrissia, CENTRICO 1 brings together four 70 m² apartments, each with two bedrooms for five guests. It is the address for families and unhurried stays — up to the fifth-floor terrace, the house’s signature.',
-      'في شارع طارق بن زياد، بالإدريسية، تجمع سنتريكو 1 أربع شقق بمساحة 70 مترًا مربعًا، كل منها بغرفتي نوم لخمسة ضيوف. إنها عنوان العائلات والإقامات على مهل — حتى تراس الطابق الخامس، بصمة البيت.',
+      'Avenue Tarik Ibn Ziad, à Idrissia, CENTRICO 1 réunit quatre grands appartements, chacun avec deux chambres pour cinq voyageurs. C’est l’adresse des familles et des séjours qui prennent leur temps — jusqu’à la terrasse du cinquième étage, signature de la maison.',
+      'On Avenue Tarik Ibn Ziad, in Idrissia, CENTRICO 1 brings together four generous apartments, each with two bedrooms for five guests. It is the address for families and unhurried stays — up to the fifth-floor terrace, the house’s signature.',
+      'في شارع طارق بن زياد، بالإدريسية، تجمع سنتريكو 1 أربع شقق واسعة، كل منها بغرفتي نوم لخمسة ضيوف. إنها عنوان العائلات والإقامات على مهل — حتى تراس الطابق الخامس، بصمة البيت.',
     ),
     heroPhoto: '/media/units/centrico-4-2.jpg',
     heroUnitSlug: 'centrico-4',
@@ -399,9 +399,13 @@ export function lux(lang: Lang, key: LuxKey): string {
 
 /** Specs disputed between Booking/Airbnb (second audit A3): rendered
  *  «à confirmer», never as settled fact, until management confirms. */
-export const DISPUTED_SPECS: Record<string, ('bedrooms' | 'beds')[]> = {
+export const DISPUTED_SPECS: Record<string, ('bedrooms' | 'beds' | 'surface')[]> = {
   'centrico-12': ['bedrooms', 'beds'],
   'centrico-14': ['beds'],
+  // C15 beds: 3 shown as fact vs 2 + sofa-bed in sources (audit 2026-12-12).
+  'centrico-15': ['beds'],
+  // C2 surface: 70 m² (individual page) vs 45 m² (grouped page).
+  'centrico-2': ['surface'],
 };
 
 /** Units whose photos/docs show a balcony/patio but has_terrace is not

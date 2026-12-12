@@ -280,6 +280,47 @@ export interface BookingRequestInput {
 
 export const CONSENT_POLICY_VERSION = '2026-12-12';
 
+/** Digit-normalized phone for duplicate detection: strips formatting,
+ *  00 international prefix and Moroccan trunk 0 so +212 6 60…,
+ *  00212660… and 0660… compare equal. */
+export function normalizePhone(phone: string): string {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('212') && d.length === 12) return d;
+  if (d.startsWith('0') && d.length === 10) return '212' + d.slice(1);
+  return d;
+}
+
+/** Public confirmation lookup by reference ONLY (audit P1: the
+ *  confirmation page must never trust URL params for unit/dates/total).
+ *  Returns display-safe fields, no guest PII. Null = unknown reference. */
+export async function getPublicReservationByReference(reference: string) {
+  const db = getDb();
+  const r = await db.prepare(
+    `SELECT r.reference, r.status, r.check_in, r.check_out, r.adults,
+            r.children, r.nights, r.total_mad,
+            u.slug AS unit_slug, u.name AS unit_name,
+            p.slug AS property_slug, p.name AS property_name
+     FROM reservations r
+     JOIN accommodation_units u ON u.id = r.unit_id
+     JOIN properties p ON p.id = u.property_id
+     WHERE r.reference = ?`).get(reference) as any;
+  if (!r) return null;
+  return {
+    reference: r.reference as string,
+    status: r.status as string,
+    checkIn: r.check_in as string,
+    checkOut: r.check_out as string,
+    guests: Number(r.adults || 0) + Number(r.children || 0),
+    nights: r.nights as number,
+    totalMad: (r.total_mad ?? null) as number | null,
+    unitSlug: r.unit_slug as string,
+    unitName: r.unit_name as string,
+    propertySlug: r.property_slug as string,
+    propertyName: r.property_name as string,
+  };
+}
+
 /** Creates a PENDING request. Availability is rechecked inside the transaction.
  *  Never auto-confirms. Duplicate guard: same phone+unit+dates pending → returns existing. */
 export async function createBookingRequest(input: BookingRequestInput) {
@@ -295,17 +336,28 @@ export async function createBookingRequest(input: BookingRequestInput) {
     if (!unit) throw Object.assign(new Error('Appartement introuvable'), { code: 'UNIT_NOT_FOUND' });
     const guests = input.adults + input.children;
     if (guests > unit.capacity)
-      throw Object.assign(new Error(`Capacité maximale : ${unit.capacity} voyageurs`), { code: 'CAPACITY' });
+      throw Object.assign(new Error(`Capacité maximale : ${unit.capacity} voyageurs`),
+        { code: 'CAPACITY', capacity: unit.capacity });
     const quote = await quotePrice(db, unit, input.checkIn, input.checkOut);
     if (quote.nights < quote.minStay)
-      throw Object.assign(new Error(`Séjour minimum : ${quote.minStay} nuit(s)`), { code: 'MIN_STAY' });
+      throw Object.assign(new Error(`Séjour minimum : ${quote.minStay} nuit(s)`),
+        { code: 'MIN_STAY', minStay: quote.minStay });
 
-    const dup = await db.prepare(
-      `SELECT r.reference FROM reservations r JOIN guests g ON g.id = r.guest_id
-       WHERE r.unit_id = ? AND r.check_in = ? AND r.check_out = ? AND g.phone = ?
+    // Duplicate guard: same guest (phone compared digit-normalized, so
+    // +212 6… / 06… / 00212… match) + unit + dates in a live status.
+    // Returns the EXISTING record's real status/total, never a hardcoded
+    // PENDING (audit 2026-12-12).
+    const candidates = await db.prepare(
+      `SELECT r.reference, r.status, r.nights, r.total_mad, g.phone
+       FROM reservations r JOIN guests g ON g.id = r.guest_id
+       WHERE r.unit_id = ? AND r.check_in = ? AND r.check_out = ?
        AND r.status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','CONFIRMED','CHECKED_IN')`
-    ).get(unit.id, input.checkIn, input.checkOut, input.phone) as { reference: string } | undefined;
-    if (dup) return { reference: dup.reference, duplicate: true, status: 'PENDING_ADMIN_CONFIRMATION' as const, quote };
+    ).all(unit.id, input.checkIn, input.checkOut) as any[];
+    const dup = candidates.find((c) => normalizePhone(c.phone) === normalizePhone(input.phone));
+    if (dup) return {
+      reference: dup.reference, duplicate: true, status: dup.status,
+      quote: { ...quote, nights: dup.nights ?? quote.nights, totalMad: dup.total_mad ?? quote.totalMad },
+    };
 
     const conflicts = await findConflicts(db, unit.id, input.checkIn, input.checkOut);
     if (conflicts.length)

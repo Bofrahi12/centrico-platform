@@ -23,14 +23,12 @@ const csp = [
 ].join('; ');
 
 export default {
-  // Responsive real photography: AVIF/WebP, right-sized per viewport
-  // (thumbnails no longer download full-size files).
-  images: {
-    formats: ['image/avif', 'image/webp'],
-    deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 1920],
-    imageSizes: [96, 160, 220, 380, 480],
-    minimumCacheTTL: 86400,
-  },
+  // Photos are PRE-GENERATED static WebP variants (scripts/gen-webp.mjs,
+  // widths 480/828/1280/1600) served via LuxImage srcset. Runtime
+  // AVIF/WebP transcoding in next/image collapsed the Render free
+  // instance (8–20s CPU per cold image, 502s — audit 2026-12-12), so
+  // the optimizer is disabled entirely.
+  images: { unoptimized: true },
   experimental: { serverActions: { bodySizeLimit: '5mb' } },
   async headers() {
     return [
@@ -38,7 +36,7 @@ export default {
     // Filenames are stable (not hashed), so keep max-age modest and allow
     // stale-while-revalidate instead of immutable.
     { source: '/media/:path*', headers: [
-      { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+      { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' },
     ]},
     { source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

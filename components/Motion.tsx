@@ -14,15 +14,22 @@ const SLIDE_MS = 6000;
 
 export function HeroSlideshow({ slides, label }: { slides: HeroSlide[]; label: string }) {
   const [active, setActive] = useState(0);
+  // Only slide 1 mounts (and downloads) up front; the rest lazy-mount
+  // after idle so the hero LCP never competes with 4 more full-screen
+  // photos (audit 2026-12-12). Crossfade identity is unchanged.
+  const [mounted, setMounted] = useState(1);
   const [paused, setPaused] = useState(false);
   const [cycle, setCycle] = useState(0); // restarts the progress fill
   const reduced = useRef(false);
 
   useEffect(() => {
     reduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }, []);
+    const t = window.setTimeout(() => setMounted(slides.length), 2500);
+    return () => window.clearTimeout(t);
+  }, [slides.length]);
 
   const go = useCallback((i: number) => {
+    setMounted(slides.length);
     setActive(((i % slides.length) + slides.length) % slides.length);
     setCycle((c) => c + 1);
   }, [slides.length]);
@@ -50,7 +57,7 @@ export function HeroSlideshow({ slides, label }: { slides: HeroSlide[]; label: s
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      {slides.map((s, i) => (
+      {slides.slice(0, Math.max(mounted, active + 1)).map((s, i) => (
         <div
           key={s.src}
           className={`mx-slide${i === active ? ' is-active' : ''}`}
@@ -59,7 +66,7 @@ export function HeroSlideshow({ slides, label }: { slides: HeroSlide[]; label: s
           <LuxImage
             src={s.src}
             alt={i === active ? s.caption : ''}
-            sizes="(max-width:700px) 170vw, 100vw"
+            sizes="100vw"
             priority={i === 0}
           />
         </div>

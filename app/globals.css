@@ -1967,3 +1967,27 @@ html[dir="rtl"] .mx-slideshow::after{
   .mx-slide-bar{height:16px;width:30px}
 }
 @media(max-width:700px){.mx-slide-ui{top:122px}}
+
+/* ===== Apartment audit 2026-12-12: performance + design excellence =====
+   Italic display face is a separate, non-preloaded next/font instance. */
+:root{--serif-italic:var(--font-display-italic),"Cormorant Garamond",Georgia,serif}
+h1 em,h2 em,h3 em,.chapter .num,.step b,.prop-character,.chapter-character,
+.ph-character,.v3-num,.v3-count,.v3-section-num,.v3-chapter-num,
+.v3-signature-text,.v3-room-num,.v3-detail-confirm dd{
+  font-family:var(--serif-italic);font-style:italic}
+/* Mobile: backdrop-filter is the most expensive paint on low-end phones
+   (17 blurred surfaces). Same classy look, solid higher-opacity fills
+   instead — desktop keeps the glass blur. */
+@media(max-width:700px){
+  .site-header.solid,.site-header.scrolled{backdrop-filter:none;background:rgba(247,242,233,.98)}
+  .chip,.gallery-count,.gallery-zoom,.mosaic-caption,.unit-badge.on-dark,
+  .chapter-rating,.mosaic-nav,.lazy-video-play{
+    backdrop-filter:none;background:rgba(20,17,13,.82)}
+  .hero-proof{backdrop-filter:none;background:transparent}
+  .sticky-bar,.smart-cta{backdrop-filter:none;background:rgba(251,248,241,.99)}
+  .search-card,.booking-panel,.v3-hero-caption,.mx-slide-caption,
+  .hg-caption,.v3-room-caption{backdrop-filter:none}
+}
+/* LuxImage now renders a plain <img> (static WebP srcset): replicate
+   next/image `fill` positioning for every usage. */
+.lux-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
