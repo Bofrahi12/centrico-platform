@@ -195,6 +195,9 @@ const PHASE2_COLUMNS: [string, string, string][] = [
   ['accommodation_units', 'airbnb_reviews', 'INTEGER'],
   ['accommodation_units', 'airbnb_listing_id', 'TEXT'],
   ['accommodation_units', 'booking_ref', 'TEXT'],
+  // Booking extranet hotel_id (management file 2026-12-13; account-level
+  // mapping only — NOT an iCal URL, no session tokens stored).
+  ['accommodation_units', 'booking_hotel_id', 'TEXT'],
   ['accommodation_units', 'ratings_checked_at', 'TEXT'],
   ['accommodation_units', 'floor', 'INTEGER'],
   ['accommodation_units', 'has_terrace', "INTEGER NOT NULL DEFAULT 0"],

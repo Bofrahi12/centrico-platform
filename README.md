@@ -9,7 +9,7 @@ Frankfurt). Production `centrico.ma` is NOT connected — domain linking is the
 last step, after client approval/deposit/verified inventory.
 
 ## Verified facts only
-2 properties (CENTRICO 1 Idrissia, CENTRICO 2 Bendiban), 11 **provisional**
+2 properties (CENTRICO 1 Idrissia, CENTRICO 2 Bendiban), 17 **provisional**
 units (`verified=0`), indicative prices only where known (C1 685 / C2 629 /
 C4 679 MAD, `price_verified=0`; other units have no price and show
 «Selon les dates»). WhatsApp +212 6 60 02 11 17. Payment at arrival only.
@@ -25,7 +25,7 @@ npm run test:phase2  # 48-scenario Phase 2 backend suite
 npm run build && npm start
 npm run backup     # SQLite backup (local backend only)
 ```
-Seed-on-boot creates the 2 properties + 11 provisional units and **never**
+Seed-on-boot creates the 2 properties + 17 provisional units and **never**
 creates an admin: the first admin is created at `/admin/setup` (first run
 only, then permanently disabled), or via `npm run seed` with
 `ADMIN_EMAIL`/`ADMIN_PASSWORD` env vars.

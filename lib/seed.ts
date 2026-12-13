@@ -1,4 +1,4 @@
-// Seed: verified facts only. All 11 units are PROVISIONAL (verified=0),
+// Seed: verified facts only. All 17 units are PROVISIONAL (verified=0),
 // prices indicative (price_verified=0) until the administrator confirms them.
 // ensureSeeded() is idempotent and runs on server boot (instrumentation.ts)
 // so a fresh/ephemeral staging database comes up populated. It never creates
@@ -12,7 +12,10 @@ import { ensurePhase2Schema } from './notify';
 // Listings audit 2026-12-11 (docs/LISTINGS-AUDIT-2026-12-11.md, read-only
 // audit of Centrico's public Booking.com/Airbnb listings). Corrections:
 //   Idrissia (property centrico-1) = units 1, 2, 3, 4 ONLY
-//   Bendiban (property centrico-2) = units 5, 9, 12, 14, 15, 16, 17
+//   Bendiban (property centrico-2) = units 5, 6, 7, 8, 9, 10, 11, 12, 13,
+//   14, 15, 16, 17 (13 units; building of 6/7/8/10/11 is PROVISIONAL —
+//   «bâtiment à confirmer», see their audit notes; 13 = Bendiban
+//   confirmed on its Airbnb page 2026-12-13)
 // (previous DB assignment was wrong for 2/5/12/15/17), plus capacity /
 // bedrooms / beds / surface and public rating snapshots per unit.
 // Everything stays verified=0 / «à vérifier»: source is public listings,
@@ -26,62 +29,99 @@ export interface AuditUnit {
   bookingRating: number | null; bookingReviews: number | null;
   airbnbRating: number | null; airbnbReviews: number | null;
   airbnbListingId: string | null; bookingRef: string | null;
+  /** Booking extranet hotel_id (management file 2026-12-13; null = NONE
+   *  on Booking for C7/C12). Mapping only — never an iCal URL. */
+  bookingHotelId: string | null;
+  /** Date the public rating snapshot was checked (per unit). */
+  ratingsCheckedAt: string;
   floor: number | null; terrace: boolean;
   note: string;
 }
 const SRC = 'Audit annonces publiques 2026-12-11 — à confirmer par l’administration.';
+const SRC13 = 'Annonce Airbnb publique relevée le 2026-12-13, IDs Airbnb/Booking fournis par l’administration le 2026-12-13 — à confirmer par l’administration.';
+const PROV_BENDIBAN = 'Bâtiment à confirmer — affectation provisoire Bendiban.';
 export const AUDIT_UNITS: AuditUnit[] = [
   { slug: 'centrico-1', propertySlug: 'centrico-1', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 70,
     bookingRating: 9.1, bookingReviews: 43, airbnbRating: 4.97, airbnbReviews: 98,
-    airbnbListingId: '1030220269655303619', bookingRef: null, note: `Idrissia, 2e étage. ${SRC}`, floor: 2, terrace: false, },
+    airbnbListingId: '1030220269655303619', bookingRef: null, bookingHotelId: '11110013', ratingsCheckedAt: '2026-12-11', note: `Idrissia, 2e étage. ${SRC}`, floor: 2, terrace: false, },
   { slug: 'centrico-2', propertySlug: 'centrico-1', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 70,
     bookingRating: null, bookingReviews: null, airbnbRating: null, airbnbReviews: null,
-    airbnbListingId: null, bookingRef: null,
+    airbnbListingId: '1047717781784594152', bookingRef: null, bookingHotelId: '11236947', ratingsCheckedAt: '2026-12-11',
     floor: 3, terrace: false,
-    note: `Idrissia, 3e étage (était classé Bendiban). Identité double sur Booking (page individuelle Idrissia + page groupée Bendiban) ; annonce Airbnb non confirmée le 2026-12-11. ${SRC}` },
+    note: `Idrissia, 3e étage (était classé Bendiban). Identité double sur Booking (page individuelle Idrissia + page groupée Bendiban) ; ID Airbnb 1047717781784594152 fourni par l’administration le 2026-12-13 (note Airbnb non relevée). ${SRC}` },
   { slug: 'centrico-3', propertySlug: 'centrico-1', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 70,
     bookingRating: 8.8, bookingReviews: 68, airbnbRating: 4.94, airbnbReviews: 109,
-    airbnbListingId: '821472724532405067', bookingRef: null,
+    airbnbListingId: '821472724532405067', bookingRef: null, bookingHotelId: '9592037', ratingsCheckedAt: '2026-12-11',
     floor: 4, terrace: false,
     note: `Idrissia, 4e étage (escaliers, pas d’ascenseur signalé). Note Booking en baisse (9,3 → 8,8). ${SRC}` },
   { slug: 'centrico-4', propertySlug: 'centrico-1', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 70,
     bookingRating: 9.5, bookingReviews: 44, airbnbRating: 4.93, airbnbReviews: 106,
-    airbnbListingId: '871619374408040223', bookingRef: null,
+    airbnbListingId: '871619374408040223', bookingRef: null, bookingHotelId: '9918367', ratingsCheckedAt: '2026-12-11',
     floor: 5, terrace: true,
     note: `Idrissia, 5e étage, terrasse. ${SRC}` },
   { slug: 'centrico-5', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: 50,
     bookingRating: 9.2, bookingReviews: 24, airbnbRating: 4.94, airbnbReviews: 16,
-    airbnbListingId: '1303694838290505055', bookingRef: null,
+    airbnbListingId: '1303694838290505055', bookingRef: null, bookingHotelId: '13201492', ratingsCheckedAt: '2026-12-11',
     floor: 2, terrace: false,
     note: `Bendiban, 2e étage (était classé Idrissia). ${SRC}` },
+  { slug: 'centrico-6', propertySlug: 'centrico-2', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: null,
+    bookingRating: null, bookingReviews: null, airbnbRating: 4.96, airbnbReviews: 46,
+    airbnbListingId: '1261691898657848181', bookingRef: null, bookingHotelId: '12903070', ratingsCheckedAt: '2026-12-13',
+    floor: 2, terrace: false,
+    note: `${PROV_BENDIBAN} 2e étage sans ascenseur (Airbnb) ; balcon mentionné sur un miroir Airbnb seulement — à confirmer. Prix non publié («selon les dates»). ${SRC13}` },
+  { slug: 'centrico-7', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
+    bookingRating: null, bookingReviews: null, airbnbRating: 5.0, airbnbReviews: 4,
+    airbnbListingId: '1581268771725546611', bookingRef: null, bookingHotelId: null, ratingsCheckedAt: '2026-12-13',
+    floor: 2, terrace: false,
+    note: `${PROV_BENDIBAN} Ancien titre Airbnb «Centrico 7 Tanger Bendiban» (preuve historique) ; page actuelle sans adresse. 2e étage sans ascenseur (ancien instantané : 3e — à confirmer). Aucun hotel_id Booking (NONE, fichier administration). Prix non publié («selon les dates»). ${SRC13}` },
+  { slug: 'centrico-8', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
+    bookingRating: null, bookingReviews: null, airbnbRating: 4.8, airbnbReviews: 5,
+    airbnbListingId: '1581251805480374149', bookingRef: null, bookingHotelId: '15494163', ratingsCheckedAt: '2026-12-13',
+    floor: 2, terrace: false,
+    note: `${PROV_BENDIBAN} 2e étage sans ascenseur (Airbnb) ; patio/balcon listé sur Airbnb — à confirmer. Prix non publié («selon les dates»). ${SRC13}` },
   { slug: 'centrico-9', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
     bookingRating: null, bookingReviews: null, airbnbRating: 4.8, airbnbReviews: 15,
-    airbnbListingId: '1589380787070976491', bookingRef: null,
+    airbnbListingId: '1589380787070976491', bookingRef: null, bookingHotelId: '17251971', ratingsCheckedAt: '2026-12-11',
     floor: 2, terrace: false,
     note: `Bendiban, 2e étage. Sur Booking, l’ancien slug centrico-9 affiche aujourd’hui le n°14 (renumérotation) — correspondance à confirmer avant tout iCal. ${SRC}` },
+  { slug: 'centrico-10', propertySlug: 'centrico-2', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: null,
+    bookingRating: null, bookingReviews: null, airbnbRating: 4.92, airbnbReviews: 12,
+    airbnbListingId: '1589363304488283977', bookingRef: null, bookingHotelId: '15650107', ratingsCheckedAt: '2026-12-13',
+    floor: 2, terrace: false,
+    note: `${PROV_BENDIBAN} 2e étage sans ascenseur (Airbnb) ; patio/balcon listé sur Airbnb — à confirmer. Prix non publié («selon les dates»). ${SRC13}` },
+  { slug: 'centrico-11', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 1, bathrooms: 1, sizeM2: null,
+    bookingRating: null, bookingReviews: null, airbnbRating: 4.8, airbnbReviews: 5,
+    airbnbListingId: '1589385052289211556', bookingRef: null, bookingHotelId: '15650866', ratingsCheckedAt: '2026-12-13',
+    floor: 2, terrace: false,
+    note: `${PROV_BENDIBAN} Extraits externes «Florencia» seulement ; page Airbnb sans adresse. 2e étage sans ascenseur (Airbnb) ; patio/balcon listé — à confirmer. Prix non publié («selon les dates»). ${SRC13}` },
   { slug: 'centrico-12', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 1, bathrooms: 1, sizeM2: null,
     bookingRating: null, bookingReviews: null, airbnbRating: 4.94, airbnbReviews: 51,
-    airbnbListingId: '1274098224862567787', bookingRef: null,
+    airbnbListingId: '1274098224862567787', bookingRef: null, bookingHotelId: null, ratingsCheckedAt: '2026-12-11',
     floor: null, terrace: false,
     note: `Bendiban (était classé Idrissia). CONFLIT à confirmer : Airbnb = 1 chambre / 1 lit ; ancienne page Booking = 2 chambres. Version Airbnb retenue. Slug Booking centrico-12 affiche aujourd’hui le n°17. ${SRC}` },
+  { slug: 'centrico-13', propertySlug: 'centrico-2', capacity: 5, bedrooms: 2, beds: 3, bathrooms: 1, sizeM2: null,
+    bookingRating: null, bookingReviews: null, airbnbRating: 4.87, airbnbReviews: 38,
+    airbnbListingId: '1260911509077691156', bookingRef: null, bookingHotelId: '12898028', ratingsCheckedAt: '2026-12-13',
+    floor: 2, terrace: false,
+    note: `Bendiban confirmé sur la page Airbnb («In Bendiban… Florencia Street») ; reste verified=0. 2e étage sans ascenseur ; balcon privé listé sur Airbnb — à confirmer. Prix non publié («selon les dates»). ${SRC13}` },
   { slug: 'centrico-14', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
     bookingRating: null, bookingReviews: null, airbnbRating: 4.93, airbnbReviews: 30,
-    airbnbListingId: '1285649449462996365', bookingRef: 'BG.501238',
+    airbnbListingId: '1285649449462996365', bookingRef: 'BG.501238', bookingHotelId: '13071981', ratingsCheckedAt: '2026-12-11',
     floor: null, terrace: false,
     note: `Bendiban. Lits : 2 (Airbnb) / 3 (Booking) — valeur prudente 2, à confirmer. Animaux «acceptés» sur cette annonce seulement. Réf. partenaire observée BG.501238 (non vérifiée). ${SRC}` },
   { slug: 'centrico-15', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 3, bathrooms: 1, sizeM2: 40,
     bookingRating: 9.7, bookingReviews: null, airbnbRating: 4.82, airbnbReviews: 22,
-    airbnbListingId: '1306692174033122560', bookingRef: 'BG.537289',
+    airbnbListingId: '1306692174033122560', bookingRef: 'BG.537289', bookingHotelId: '13224464', ratingsCheckedAt: '2026-12-11',
     floor: 2, terrace: false,
     note: `Bendiban, 2e étage (était classé Idrissia). Départ affiché 00:00 sur Booking (erreur à corriger par l’administration). Réf. partenaire observée BG.537289 (non vérifiée). ${SRC}` },
   { slug: 'centrico-16', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
     bookingRating: 9.4, bookingReviews: null, airbnbRating: 4.94, airbnbReviews: 17,
-    airbnbListingId: '1315921820051083140', bookingRef: null,
+    airbnbListingId: '1315921820051083140', bookingRef: null, bookingHotelId: '13294618', ratingsCheckedAt: '2026-12-11',
     floor: 2, terrace: false,
     note: `Bendiban, 2e étage. Note Booking vue via partenaire (donnée la plus ancienne de l’audit). ${SRC}` },
   { slug: 'centrico-17', propertySlug: 'centrico-2', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 65,
     bookingRating: 9.8, bookingReviews: 4, airbnbRating: 4.8, airbnbReviews: 25,
-    airbnbListingId: '1313221951507494549', bookingRef: null,
+    airbnbListingId: '1313221951507494549', bookingRef: null, bookingHotelId: '13272016', ratingsCheckedAt: '2026-12-11',
     floor: 2, terrace: false,
     note: `Bendiban, 2e étage (était classé Idrissia). ${SRC}` },
 ];
@@ -99,14 +139,23 @@ export const AUDIT_UNITS: AuditUnit[] = [
 // in centrico-1's gallery, removed from centrico-3 (was #3) and centrico-4
 // (was #7), and those two duplicate files deleted from public/media/units.
 // Counts: C1=8, C2=12, C3=7, C4=7, others=8 → 90 wired photos (was 92).
+// 2026-12-13: +6 units (6,7,8,10,11,13) × 8 own-listing Airbnb photos
+// (MD5 dedup vs existing = 0 duplicates; cover order per contact sheet)
+// → 138 wired photos total.
 export const UNIT_PHOTO_FILES: Record<string, number[]> = {
   'centrico-1': [1, 2, 3, 4, 5, 6, 7, 8],
   'centrico-2': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
   'centrico-3': [1, 2, 4, 5, 6, 7, 8],
   'centrico-4': [1, 2, 3, 4, 5, 6, 8],
   'centrico-5': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-6': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-7': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-8': [2, 4, 7, 5, 8, 3, 6, 1],
   'centrico-9': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-10': [3, 5, 4, 7, 1, 6, 8, 2],
+  'centrico-11': [1, 6, 2, 3, 7, 4, 8, 5],
   'centrico-12': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-13': [1, 2, 6, 8, 5, 4, 3, 7],
   'centrico-14': [1, 2, 3, 4, 5, 6, 7, 8],
   'centrico-15': [1, 2, 3, 4, 5, 6, 7, 8],
   'centrico-16': [1, 2, 3, 4, 5, 6, 7, 8],
@@ -148,19 +197,54 @@ export async function applyAuditFixes(db: Db): Promise<void> {
         size_m2 = COALESCE(?, size_m2),
         booking_rating = ?, booking_reviews = ?,
         airbnb_rating = ?, airbnb_reviews = ?,
-        airbnb_listing_id = ?, booking_ref = ?,
-        ratings_checked_at = '2026-12-11', audit_note = ?,
+        airbnb_listing_id = ?, booking_ref = ?, booking_hotel_id = ?,
+        ratings_checked_at = ?, audit_note = ?,
         floor = ?, has_terrace = ?,
         updated_at = datetime('now')
       WHERE slug = ? AND verified = 0`)
       .run(propId.get(u.propertySlug), u.capacity, u.bedrooms, u.beds, u.bathrooms, u.sizeM2,
         u.bookingRating, u.bookingReviews, u.airbnbRating, u.airbnbReviews,
-        u.airbnbListingId, u.bookingRef, u.note, u.floor, u.terrace ? 1 : 0, u.slug);
+        u.airbnbListingId, u.bookingRef, u.bookingHotelId, u.ratingsCheckedAt,
+        u.note, u.floor, u.terrace ? 1 : 0, u.slug);
   }
-  // Units 7 and 10 are live on Airbnb (audit) but their building is unknown:
-  // NOT added to inventory (no invented building) — surfaced for management.
-  await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('detected_units_pending',?)")
-    .run('Centrico 7 et Centrico 10 détectés en ligne sur Airbnb (audit 2026-12-11), bâtiment inconnu — en attente de confirmation de l’administration avant ajout à l’inventaire. Numéros 6/8/11/13 également mentionnés par des sources tierces.');
+  // 2026-12-13: units 6,7,8,10,11,13 added (17 total). Building of
+  // 6/7/8/10/11 stays PROVISIONAL Bendiban — surfaced for management
+  // until the physical-unit map confirms it. Upsert (not INSERT OR
+  // IGNORE) so the live DB note actually updates.
+  await db.prepare(`INSERT INTO settings(key,value) VALUES('detected_units_pending',?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value`)
+    .run('17 unités en inventaire (Idrissia 4 : 1,2,3,4 — Bendiban 13 : 5,6,7,8,9,10,11,12,13,14,15,16,17). Bâtiment à confirmer pour 6,7,8,10,11 (affectation provisoire Bendiban) ; 13 = Bendiban confirmé sur Airbnb. Prix des 6 nouvelles non publiés («selon les dates») ; surfaces inconnues. Booking hotel_id absent pour 7 et 12 (NONE) ; hotel_id 12990362 non attribué dans le fichier administration.');
+}
+
+/** Units added 2026-12-13 (6,7,8,10,11,13): insert-missing on every
+ *  boot so the LIVE database (already seeded with 11) gains them —
+ *  fresh-DB tuples alone would not. Idempotent: INSERT OR IGNORE on
+ *  the UNIQUE slug (→ ON CONFLICT DO NOTHING on Postgres); existing
+ *  rows, bookings, admin edits and export tokens are never touched.
+ *  Specs/ratings/IDs/photos are then filled by applyAuditFixes() +
+ *  applyUnitPhotos() in the same boot. All verified=0, price NULL
+ *  («selon les dates»). */
+export const NEW_UNIT_SLUGS_20261213 = [
+  'centrico-6', 'centrico-7', 'centrico-8',
+  'centrico-10', 'centrico-11', 'centrico-13',
+] as const;
+export async function applyNewUnits(db: Db): Promise<void> {
+  const props = await db.prepare('SELECT id, slug FROM properties').all() as any[];
+  const propId = new Map(props.map((p) => [p.slug, p.id]));
+  if (!propId.has('centrico-1') || !propId.has('centrico-2')) return;
+  for (const slug of NEW_UNIT_SLUGS_20261213) {
+    const u = AUDIT_UNITS.find((a) => a.slug === slug);
+    if (!u) continue;
+    const n = slug.replace('centrico-', '');
+    await db.prepare(`INSERT OR IGNORE INTO accommodation_units
+      (property_id,slug,name,description,capacity,bedrooms,beds,bathrooms,size_m2,base_price_mad,
+       price_verified,min_stay,verified,ical_export_token)
+      VALUES(?,?,?,?,?,?,?,?,?,NULL,0,1,0,?)`)
+      .run(propId.get(u.propertySlug), slug, `Centrico ${n} (à vérifier)`,
+        'Appartement de luxe à Tanger — photos réelles. Informations à confirmer par l\'administration.',
+        u.capacity, u.bedrooms, u.beds, u.bathrooms, u.sizeM2,
+        randomBytes(16).toString('hex'));
+  }
 }
 
 /** Apartment audit 2026-12-12 truth fixes, idempotent, runs every boot:
@@ -174,7 +258,9 @@ export async function applyTruthFixes(db: Db): Promise<void> {
   // replace ONLY the exact seeded strings — admin edits are untouched.
   const DESCRIPTION_FIXES: Record<string, string> = {
     'Appart-hôtel de luxe au cœur de Tanger, quartier Idrissia. Appartements spacieux et lumineux, décorés avec soin, à quelques minutes de la plage et de la médina.': 'Appart-hôtel à Idrissia, Tanger : quatre appartements meublés de deux chambres, jusqu’à cinq voyageurs chacun. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
-    'Résidence moderne dans le quartier Bendiban, appartements confort et luxe au centre de Tanger.': 'Appart-hôtel à Bendiban, Tanger : sept appartements meublés, surtout d’une chambre pour trois voyageurs, plus un grand deux-chambres familial. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+    'Résidence moderne dans le quartier Bendiban, appartements confort et luxe au centre de Tanger.': 'Appart-hôtel à Bendiban, Tanger : treize appartements meublés, surtout d’une chambre pour trois voyageurs, plus quatre grands deux-chambres familiaux (affectation de certaines unités à confirmer). Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+    // 2026-12-13 (11 → 17 units): live DB carries the «sept» string.
+    'Appart-hôtel à Bendiban, Tanger : sept appartements meublés, surtout d’une chambre pour trois voyageurs, plus un grand deux-chambres familial. Réservation directe, confirmation par l’administration, paiement à l’arrivée.': 'Appart-hôtel à Bendiban, Tanger : treize appartements meublés, surtout d’une chambre pour trois voyageurs, plus quatre grands deux-chambres familiaux (affectation de certaines unités à confirmer). Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
   };
   const props = await db.prepare('SELECT id, facilities, description FROM properties').all() as any[];
   for (const prop of props) {
@@ -216,7 +302,7 @@ export async function ensureSeeded(): Promise<void> {
     const p2 = await db.prepare(`INSERT INTO properties(slug,name,address,city,postal_code,description,facilities,photo,verified)
       VALUES(?,?,?,?,?,?,?,?,1)`).run(
       'centrico-2', 'CENTRICO 2', 'Rue Florencia Lt 74, Bendiban', 'Tanger', '90000',
-      'Appart-hôtel à Bendiban, Tanger : sept appartements meublés, surtout d’une chambre pour trois voyageurs, plus un grand deux-chambres familial. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+      'Appart-hôtel à Bendiban, Tanger : treize appartements meublés, surtout d’une chambre pour trois voyageurs, plus quatre grands deux-chambres familiaux (affectation de certaines unités à confirmer). Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
       JSON.stringify(['Wi-Fi haut débit', 'Cuisine équipée', 'Climatisation', 'Terrasse (certains appartements)']),
       '/media/DTEXS4cjNRn-s1.jpg');
     const P1 = Number(p1.lastInsertRowid), P2 = Number(p2.lastInsertRowid);
@@ -224,19 +310,25 @@ export async function ensureSeeded(): Promise<void> {
     // [slug, name, property, capacity, bedrooms, beds, bathrooms, size, price|null, photo]
     // Assignment/specs corrected by the 2026-12-11 listings audit (public
     // Booking/Airbnb listings): Idrissia = 1,2,3,4 ; Bendiban = 5,9,12,14,
-    // 15,16,17. Still PROVISIONAL (verified=0) until management confirms.
+    // 15,16,17. 2026-12-13: +6,7,8,10,11,13 (Airbnb public specs; building
+    // of 6/7/8/10/11 provisional Bendiban, 13 Bendiban confirmed) → 17.
+    // Still PROVISIONAL (verified=0) until management confirms.
     // Only C1/C2/C4 carry indicative prices (685/629/679 MAD,
-    // price_verified=0); the other 8 have NO price («selon les dates»).
-    // Units 7/10 detected live on Airbnb, building unknown → not seeded
-    // (see settings.detected_units_pending + docs/LISTINGS-AUDIT-2026-12-11.md).
+    // price_verified=0); the other 14 have NO price («selon les dates»).
     const units: any[] = [
       ['centrico-1', 'Centrico 1 — Confort & Luxe au Centre', P1, 5, 2, 4, 1, 70, 685, '/media/DSpymrjjEJn-s3.jpg'],
       ['centrico-2', 'Centrico 2 — Confort & Luxe au Centre', P1, 5, 2, 4, 1, 70, 629, '/media/DTEXS4cjNRn-s2.jpg'],
       ['centrico-3', 'Centrico 3 — Idrissia', P1, 5, 2, 4, 1, 70, null, '/media/DTV9fHaDhpH-s1.jpg'],
       ['centrico-4', 'Centrico 4 — Terrasse', P1, 5, 2, 4, 1, 70, 679, '/media/DTV9fHaDhpH-s2.jpg'],
       ['centrico-5', 'Centrico 5 (à vérifier)', P2, 3, 1, 2, 1, 50, null, '/media/DGWd4mpsM5U-s1.jpg'],
+      ['centrico-6', 'Centrico 6 (à vérifier)', P2, 5, 2, 4, 1, null, null, '/media/units/centrico-6-1.jpg'],
+      ['centrico-7', 'Centrico 7 (à vérifier)', P2, 3, 1, 2, 1, null, null, '/media/units/centrico-7-1.jpg'],
+      ['centrico-8', 'Centrico 8 (à vérifier)', P2, 3, 1, 2, 1, null, null, '/media/units/centrico-8-1.jpg'],
       ['centrico-9', 'Centrico 9 (à vérifier)', P2, 3, 1, 2, 1, null, null, '/media/DTV9fHaDhpH-s3.jpg'],
+      ['centrico-10', 'Centrico 10 (à vérifier)', P2, 5, 2, 4, 1, null, null, '/media/units/centrico-10-1.jpg'],
+      ['centrico-11', 'Centrico 11 (à vérifier)', P2, 3, 1, 1, 1, null, null, '/media/units/centrico-11-1.jpg'],
       ['centrico-12', 'Centrico 12 (à vérifier)', P2, 3, 1, 1, 1, null, null, '/media/ig-p1-s3-living.jpg'],
+      ['centrico-13', 'Centrico 13 (à vérifier)', P2, 5, 2, 3, 1, null, null, '/media/units/centrico-13-1.jpg'],
       ['centrico-14', 'Centrico 14 (à vérifier)', P2, 3, 1, 2, 1, null, null, '/media/ig-p1-s1-kitchen.jpg'],
       ['centrico-15', 'Centrico 15 (à vérifier)', P2, 3, 1, 3, 1, 40, null, '/media/booking-507937677-dining.jpg'],
       ['centrico-16', 'Centrico 16 (à vérifier)', P2, 3, 1, 2, 1, null, null, '/media/DSpymrjjEJn-s4.jpg'],
@@ -271,12 +363,13 @@ export async function ensureSeeded(): Promise<void> {
     await setSetting('cancellation_policy', 'À confirmer par l\'administration.', db);
     await setSetting('ga4_id', 'G-XXXXXXXXXX', db);
     await setSetting('google_ads_id', 'AW-XXXXXXXXXX', db);
-    console.log('Seeded 2 properties, 11 provisional units (verified=0).');
+    console.log('Seeded 2 properties, 17 provisional units (verified=0).');
   } else {
     console.log('Database already seeded, skipping.');
   }
   // Audit 2026-12-11 corrections: fresh DBs get ratings/IDs/notes, existing
   // DBs get assignment/specs fixed in place (unverified rows only).
+  await applyNewUnits(db);
   await applyAuditFixes(db);
   await applyTruthFixes(db);
   await applyUnitPhotos(db);

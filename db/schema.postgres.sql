@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS accommodation_units (
   airbnb_rating REAL, airbnb_reviews INTEGER,
   airbnb_listing_id TEXT,                          -- public Airbnb listing ID (iCal mapping prep)
   booking_ref TEXT,                                -- observed partner ref (BG.*), unverified
+  booking_hotel_id TEXT,                           -- Booking extranet hotel_id (management 2026-12-13), not iCal
   ratings_checked_at TEXT,
   floor INTEGER, has_terrace INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS'),

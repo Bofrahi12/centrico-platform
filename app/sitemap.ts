@@ -5,8 +5,8 @@ import { LANGS, languageAlternates, localeUrl } from '@/lib/i18n';
 export const dynamic = 'force-dynamic';
 
 /** Every public page in FR (unprefixed) + AR (/ar) + EN (/en) + ES (/es),
- *  each entry carrying its hreflang alternates. 25 canonical paths
- *  (21 original + 4 segment landings) × 4 languages = 100 URLs. */
+ *  each entry carrying its hreflang alternates. 31 canonical paths
+ *  (12 static + 2 properties + 17 units) × 4 languages = 124 URLs. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }[] = [
     { path: '/', changeFrequency: 'weekly', priority: 1 },

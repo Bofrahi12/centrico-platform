@@ -86,7 +86,7 @@ async function main() {
   scanTri(BUILDING_EDITORIAL, 'BUILDING_EDITORIAL');
   scanTri(LUX, 'LUX');
   check('editorial tri objects all have ES', triMissing.length === 0, triMissing.join(','));
-  check('11 units editorial', Object.keys(UNIT_EDITORIAL).length === 11);
+  check('17 units editorial', Object.keys(UNIT_EDITORIAL).length === 17);
 
   const KW = await import('../lib/seo-keywords');
   const kwMissing: string[] = [];
@@ -127,14 +127,14 @@ async function main() {
     }
   }
 
-  // Sitemap: 25 canonical paths × 4 languages = 100, reservation excluded.
+  // Sitemap: 31 canonical paths × 4 languages = 124, reservation excluded.
   const sitemapSrc = readFileSync(join(root, 'app/sitemap.ts'), 'utf8');
-  // 12 static + 2 properties + 11 units = 25 canonical paths.
+  // 12 static + 2 properties + 17 units = 31 canonical paths.
   const pathCount = (sitemapSrc.match(/\{ path: '/g) ?? []).length
     + (sitemapSrc.includes('getProperties()') ? 2 : 0)
-    + (sitemapSrc.includes('listUnits()') ? 11 : 0);
-  check('sitemap canonical paths = 25', pathCount === 25, `got ${pathCount}`);
-  check('sitemap URLs = 100 (25×4)', pathCount * LANGS.length === 100);
+    + (sitemapSrc.includes('listUnits()') ? 17 : 0);
+  check('sitemap canonical paths = 31', pathCount === 31, `got ${pathCount}`);
+  check('sitemap URLs = 124 (31×4)', pathCount * LANGS.length === 124);
   for (const slug of LANDING_SLUGS) {
     check(`sitemap has /${slug}`, sitemapSrc.includes(`'/${slug}'`));
   }

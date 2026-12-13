@@ -24,7 +24,7 @@ import { getPhotosByUnit, getProperties, listUnits, toUnitCard, fullAddress, par
 import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, RATINGS } from '@/components/format';
 import { whatsappLink, whatsappLinkFor, whatsappNumber } from '@/lib/whatsapp';
 import {
-  DISPUTED_SPECS, buildingEditorial, lux, orderUnitPhotos, roomCaption, unitEditorial,
+  BUILDING_TO_CONFIRM, DISPUTED_SPECS, buildingEditorial, lux, orderUnitPhotos, roomCaption, unitEditorial,
 } from '@/lib/editorial';
 import { HOME_SECTIONS } from '@/lib/i18n/home-sections';
 import { LANDINGS } from '@/lib/i18n/landings';
@@ -52,7 +52,7 @@ export function homeMetadata(lang: Lang): Metadata {
 /** Vision 3.0: editorial head of the «recommended» collection order —
  *  terrace (C4), large Bendiban (C17), patio pied-à-terre (C5), Idrissia
  *  family flat (C1); the remaining units follow in property/id order.
- *  All 11 units render as editorial cards (components/Collection.tsx). */
+ *  All 17 units render as editorial cards (components/Collection.tsx). */
 const SELECTED = ['centrico-4', 'centrico-17', 'centrico-5', 'centrico-1'];
 
 /** Vision 3.0 home strings (local — dict untouched by design). */
@@ -162,15 +162,15 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     return {
       slug: u.slug,
       name,
-      buildingLabel: ed ? `${card.property_name} · ${ed.district[lang]}` : card.property_name,
-      // Street address verbatim from the property record (audit: 0/11
+      buildingLabel: ed ? `${card.property_name} · ${ed.district[lang]}${BUILDING_TO_CONFIRM.has(u.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}` : card.property_name,
+      // Street address verbatim from the property record (audit: 0/17
       // cards showed it) + localized city name.
-      address: prop ? `${prop.address} · ${t.common.tangier}` : '',
+      address: prop ? `${prop.address} · ${t.common.tangier}${BUILDING_TO_CONFIRM.has(u.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}` : '',
       propertySlug: card.property_slug,
       href: p(`/appartements/${u.slug}`),
       reserveHref: `${p('/reservation')}?unit=${encodeURIComponent(u.slug)}`,
       cover: coverOf(u) ?? null,
-      coverAlt: ed ? `${name} — ${ed.district[lang]}, ${t.common.tangier}` : name,
+      coverAlt: ed && !BUILDING_TO_CONFIRM.has(u.slug) ? `${name} — ${ed.district[lang]}, ${t.common.tangier}` : name,
       character: unitEditorial(u.slug)?.character[lang] ?? '',
       accent: unitEditorial(u.slug)?.accent ?? null,
       capacity: card.capacity,
@@ -460,7 +460,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      {/* ---------- the collection: all 11 units, editorial cards ---------- */}
+      {/* ---------- the collection: all 17 units, editorial cards ---------- */}
       <section className="section v3-collection-section" id="collection">
         <div className="wrap">
           <div className="sec-head v3-collection-head">

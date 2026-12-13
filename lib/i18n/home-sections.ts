@@ -36,7 +36,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
     featuredLead:
       'Quatre adresses dans l’adresse : la terrasse signature d’Idrissia, le grand format de Bendiban, le patio jaune et le grand deux-chambres familial. Photos réelles, notes sourcées quand elles existent.',
     featuredNote:
-      'La collection complète — onze appartements — se parcourt juste en dessous, avec filtres et tri.',
+      'La collection complète — dix-sept appartements — se parcourt juste en dessous, avec filtres et tri.',
     guideEyebrow: 'Guide local',
     guideTitleA: 'Tanger, avant',
     guideTitleB: 'de réserver',
@@ -47,7 +47,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
       'Les lieux qui comptent, le rythme de la ville et comment choisir un appartement meublé pour le séjour.',
     compareCardTitle: 'Idrissia ou Bendiban ?',
     compareCardText:
-      'Quatre grands deux-chambres pour cinq voyageurs, ou six pieds-à-terre et un grand familial : le choix selon votre voyage.',
+      'Quatre grands deux-chambres pour cinq voyageurs, ou neuf pieds-à-terre et quatre grands familiaux : le choix selon votre voyage.',
     guideCta: 'Lire le guide',
     landingsLabel: 'Choisir selon votre séjour',
     experiencesEyebrow: 'Expériences voyageurs',
@@ -65,7 +65,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
     featuredLead:
       'Four addresses within the address: Idrissia’s signature terrace, Bendiban’s large format, the yellow patio and the generous family two-bedroom. Real photos, sourced ratings where they exist.',
     featuredNote:
-      'The full collection — eleven apartments — follows just below, with filters and sorting.',
+      'The full collection — seventeen apartments — follows just below, with filters and sorting.',
     guideEyebrow: 'Local guide',
     guideTitleA: 'Tangier, before',
     guideTitleB: 'you book',
@@ -76,7 +76,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
       'The places that matter, the rhythm of the city and how to choose a furnished apartment for the stay.',
     compareCardTitle: 'Idrissia or Bendiban?',
     compareCardText:
-      'Four generous two-bedrooms for five guests, or six pieds-à-terre and one large family apartment: the choice depends on your trip.',
+      'Four generous two-bedrooms for five guests, or nine pieds-à-terre and four large family apartments: the choice depends on your trip.',
     guideCta: 'Read the guide',
     landingsLabel: 'Choose by your stay',
     experiencesEyebrow: 'Guest experiences',
@@ -94,7 +94,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
     featuredLead:
       'أربعة عناوين داخل العنوان: تراس الإدريسية البصمة، والصيغة الكبيرة في بندبان، والفناء الأصفر، والشقة العائلية الواسعة بغرفتين. صور حقيقية وتقييمات موثقة المصدر حيث توجد.',
     featuredNote:
-      'المجموعة الكاملة — إحدى عشرة شقة — تأتي مباشرة في الأسفل، مع عوامل التصفية والترتيب.',
+      'المجموعة الكاملة — سبع عشرة شقة — تأتي مباشرة في الأسفل، مع عوامل التصفية والترتيب.',
     guideEyebrow: 'دليل محلي',
     guideTitleA: 'طنجة، قبل',
     guideTitleB: 'الحجز',
@@ -105,7 +105,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
       'الأماكن التي تهم، وإيقاع المدينة، وكيف تختارون شقة مفروشة للإقامة.',
     compareCardTitle: 'الإدريسية أم بندبان؟',
     compareCardText:
-      'أربع شقق واسعة بغرفتين لخمسة ضيوف، أو ست شقق صغيرة وشقة عائلية كبيرة: الاختيار حسب رحلتكم.',
+      'أربع شقق واسعة بغرفتين لخمسة ضيوف، أو تسع شقق صغيرة وأربع شقق عائلية كبيرة: الاختيار حسب رحلتكم.',
     guideCta: 'اقرأوا الدليل',
     landingsLabel: 'اختاروا حسب إقامتكم',
     experiencesEyebrow: 'تجارب الضيوف',
@@ -123,7 +123,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
     featuredLead:
       'Cuatro direcciones dentro de la dirección: la terraza firma de Idrissia, el formato grande de Bendiban, el patio amarillo y el amplio apartamento familiar de dos dormitorios. Fotos reales y valoraciones con fuente cuando existen.',
     featuredNote:
-      'La colección completa — once apartamentos — se recorre justo debajo, con filtros y ordenación.',
+      'La colección completa — diecisiete apartamentos — se recorre justo debajo, con filtros y ordenación.',
     guideEyebrow: 'Guía local',
     guideTitleA: 'Tánger, antes',
     guideTitleB: 'de reservar',
@@ -134,7 +134,7 @@ export const HOME_SECTIONS: Record<Lang, HomeSectionsCopy> = {
       'Los lugares que importan, el ritmo de la ciudad y cómo elegir un apartamento amueblado para la estancia.',
     compareCardTitle: '¿Idrissia o Bendiban?',
     compareCardText:
-      'Cuatro amplios apartamentos de dos dormitorios para cinco huéspedes, o seis refugios y un amplio apartamento familiar: la elección según su viaje.',
+      'Cuatro amplios apartamentos de dos dormitorios para cinco huéspedes, o nueve refugios y cuatro amplios apartamentos familiares: la elección según su viaje.',
     guideCta: 'Leer la guía',
     landingsLabel: 'Elija según su estancia',
     experiencesEyebrow: 'Experiencias de huéspedes',

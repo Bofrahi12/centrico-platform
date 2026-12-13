@@ -3,7 +3,8 @@ import type { Lang } from './index';
 
 // About CENTRICO (SEO Addendum 2026-12-12): one factual entity page
 // for guests and AI/search systems. Only verified facts: two
-// addresses, 11 units with their real distribution/capacities,
+// addresses, 17 units with their real distribution/capacities
+// (building of 6/7/8/10/11 provisional, stated as such),
 // booking process, payment on arrival, check-in/out windows, no
 // on-site parking, approximate distances, contact numbers. No
 // invented history, ratings, prices or landmarks.
@@ -11,16 +12,16 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
   fr: {
     metaTitle: 'À propos de CENTRICO Hospitality à Tanger | CENTRICO',
     metaDescription:
-      'CENTRICO Hospitality : 11 appartements meublés à Tanger, à Idrissia et Bendiban. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+      'CENTRICO Hospitality : 17 appartements meublés à Tanger, à Idrissia et Bendiban. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
     eyebrow: 'La maison Centrico',
     titleA: 'À propos de',
     titleB: 'CENTRICO Hospitality',
     intro:
       'CENTRICO Hospitality accueille ses voyageurs dans des appartements meublés en location courte durée à Tanger, au Maroc — le confort d’un appartement, avec une réservation directe auprès de la maison, sans intermédiaire.',
     blocks: [
-      { h: 'Deux adresses, onze appartements' },
+      { h: 'Deux adresses, dix-sept appartements' },
       { p: '[CENTRICO 1 — Idrissia](/proprietes/centrico-1), avenue Tarik Ibn Ziad N°64, réunit quatre appartements de deux chambres pour cinq voyageurs chacun : [Centrico 1](/appartements/centrico-1), [Centrico 2](/appartements/centrico-2), [Centrico 3](/appartements/centrico-3) et [Centrico 4](/appartements/centrico-4), dont la terrasse au cinquième étage est la signature de la maison.' },
-      { p: '[CENTRICO 2 — Bendiban](/proprietes/centrico-2), rue Florencia Lt 74, décline sept appartements : des pieds-à-terre pour trois voyageurs — [Centrico 5](/appartements/centrico-5), [Centrico 9](/appartements/centrico-9), [Centrico 12](/appartements/centrico-12) (chambres à confirmer), [Centrico 14](/appartements/centrico-14), [Centrico 15](/appartements/centrico-15) et [Centrico 16](/appartements/centrico-16) — plus un grand deux-chambres familial de 65 m² pour cinq voyageurs, [Centrico 17](/appartements/centrico-17). Chaque appartement a ses photos réelles et son caractère propre.' },
+      { p: '[CENTRICO 2 — Bendiban](/proprietes/centrico-2), rue Florencia Lt 74, décline treize appartements : des pieds-à-terre pour trois voyageurs — [Centrico 5](/appartements/centrico-5), [Centrico 7](/appartements/centrico-7), [Centrico 8](/appartements/centrico-8), [Centrico 9](/appartements/centrico-9), [Centrico 11](/appartements/centrico-11), [Centrico 12](/appartements/centrico-12) (chambres à confirmer), [Centrico 14](/appartements/centrico-14), [Centrico 15](/appartements/centrico-15) et [Centrico 16](/appartements/centrico-16) — plus quatre grands deux-chambres familiaux pour cinq voyageurs : [Centrico 6](/appartements/centrico-6), [Centrico 10](/appartements/centrico-10), [Centrico 13](/appartements/centrico-13) et [Centrico 17](/appartements/centrico-17) (65 m²). Affectation de Centrico 6, 7, 8, 10 et 11 à ce bâtiment à confirmer par l’administration. Chaque appartement a ses photos réelles et son caractère propre.' },
       { h: 'Comment réserver en direct' },
       { ul: [
         'Choisissez votre appartement et vérifiez vos dates en ligne, ou écrivez-nous sur WhatsApp.',
@@ -44,16 +45,16 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
   en: {
     metaTitle: 'About CENTRICO Hospitality in Tangier | CENTRICO',
     metaDescription:
-      'CENTRICO Hospitality: 11 furnished apartments in Tangier, in Idrissia and Bendiban. Direct booking, team confirmation, payment on arrival.',
+      'CENTRICO Hospitality: 17 furnished apartments in Tangier, in Idrissia and Bendiban. Direct booking, team confirmation, payment on arrival.',
     eyebrow: 'The Centrico house',
     titleA: 'About',
     titleB: 'CENTRICO Hospitality',
     intro:
       'CENTRICO Hospitality welcomes guests to furnished short-stay apartments in Tangier, Morocco — the comfort of an apartment, booked directly with the house, with no intermediary.',
     blocks: [
-      { h: 'Two addresses, eleven apartments' },
+      { h: 'Two addresses, seventeen apartments' },
       { p: '[CENTRICO 1 — Idrissia](/proprietes/centrico-1), Avenue Tarik Ibn Ziad N°64, brings together four two-bedroom apartments for five guests each: [Centrico 1](/appartements/centrico-1), [Centrico 2](/appartements/centrico-2), [Centrico 3](/appartements/centrico-3) and [Centrico 4](/appartements/centrico-4), whose fifth-floor terrace is the house’s signature.' },
-      { p: '[CENTRICO 2 — Bendiban](/proprietes/centrico-2), Rue Florencia Lt 74, offers seven apartments: pieds-à-terre for three guests — [Centrico 5](/appartements/centrico-5), [Centrico 9](/appartements/centrico-9), [Centrico 12](/appartements/centrico-12) (bedrooms to be confirmed), [Centrico 14](/appartements/centrico-14), [Centrico 15](/appartements/centrico-15) and [Centrico 16](/appartements/centrico-16) — plus one large 65 m² family two-bedroom for five guests, [Centrico 17](/appartements/centrico-17). Every apartment has its own real photos and character.' },
+      { p: '[CENTRICO 2 — Bendiban](/proprietes/centrico-2), Rue Florencia Lt 74, offers thirteen apartments: pieds-à-terre for three guests — [Centrico 5](/appartements/centrico-5), [Centrico 7](/appartements/centrico-7), [Centrico 8](/appartements/centrico-8), [Centrico 9](/appartements/centrico-9), [Centrico 11](/appartements/centrico-11), [Centrico 12](/appartements/centrico-12) (bedrooms to be confirmed), [Centrico 14](/appartements/centrico-14), [Centrico 15](/appartements/centrico-15) and [Centrico 16](/appartements/centrico-16) — plus four large family two-bedrooms for five guests: [Centrico 6](/appartements/centrico-6), [Centrico 10](/appartements/centrico-10), [Centrico 13](/appartements/centrico-13) and [Centrico 17](/appartements/centrico-17) (65 m²). Assignment of Centrico 6, 7, 8, 10 and 11 to this building to be confirmed by the team. Every apartment has its own real photos and character.' },
       { h: 'How direct booking works' },
       { ul: [
         'Choose your apartment and check your dates online, or message us on WhatsApp.',
@@ -77,16 +78,16 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
   ar: {
     metaTitle: 'حول سنتريكو للضيافة في طنجة | CENTRICO',
     metaDescription:
-      'سنتريكو للضيافة: 11 شقة مفروشة في طنجة، في الإدريسية وبندبان. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
+      'سنتريكو للضيافة: 17 شقة مفروشة في طنجة، في الإدريسية وبندبان. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
     eyebrow: 'بيت سنتريكو',
     titleA: 'حول',
     titleB: 'سنتريكو للضيافة',
     intro:
       'تستقبل سنتريكو للضيافة ضيوفها في شقق مفروشة للإقامة القصيرة في طنجة بالمغرب — راحة الشقة، مع حجز مباشر لدى البيت، دون وسيط.',
     blocks: [
-      { h: 'عنوانان، إحدى عشرة شقة' },
+      { h: 'عنوانان، سبع عشرة شقة' },
       { p: 'تجمع [CENTRICO 1 — الإدريسية](/proprietes/centrico-1)، بشارع طارق بن زياد رقم 64، أربع شقق بغرفتي نوم لخمسة ضيوف لكل منها: [سنتريكو 1](/appartements/centrico-1)، [سنتريكو 2](/appartements/centrico-2)، [سنتريكو 3](/appartements/centrico-3) و[سنتريكو 4](/appartements/centrico-4) التي يشكّل تراسها في الطابق الخامس بصمة البيت.' },
-      { p: 'تقدم [CENTRICO 2 — بندبان](/proprietes/centrico-2)، بشارع فلورنسيا رقم 74، سبع شقق: شقق صغيرة لثلاثة ضيوف — [سنتريكو 5](/appartements/centrico-5)، [سنتريكو 9](/appartements/centrico-9)، [سنتريكو 12](/appartements/centrico-12) (عدد الغرف قيد التأكيد)، [سنتريكو 14](/appartements/centrico-14)، [سنتريكو 15](/appartements/centrico-15) و[سنتريكو 16](/appartements/centrico-16) — إضافة إلى شقة عائلية كبيرة بغرفتين بمساحة 65 مترًا مربعًا لخمسة ضيوف، [سنتريكو 17](/appartements/centrico-17). لكل شقة صورها الحقيقية وطابعها الخاص.' },
+      { p: 'تقدم [CENTRICO 2 — بندبان](/proprietes/centrico-2)، بشارع فلورنسيا رقم 74، ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف — [سنتريكو 5](/appartements/centrico-5)، [سنتريكو 7](/appartements/centrico-7)، [سنتريكو 8](/appartements/centrico-8)، [سنتريكو 9](/appartements/centrico-9)، [سنتريكو 11](/appartements/centrico-11)، [سنتريكو 12](/appartements/centrico-12) (عدد الغرف قيد التأكيد)، [سنتريكو 14](/appartements/centrico-14)، [سنتريكو 15](/appartements/centrico-15) و[سنتريكو 16](/appartements/centrico-16) — إضافة إلى أربع شقق عائلية كبيرة بغرفتين لخمسة ضيوف: [سنتريكو 6](/appartements/centrico-6)، [سنتريكو 10](/appartements/centrico-10)، [سنتريكو 13](/appartements/centrico-13) و[سنتريكو 17](/appartements/centrico-17) (65 مترًا مربعًا). انتماء سنتريكو 6 و7 و8 و10 و11 إلى هذا المبنى قيد تأكيد الإدارة. لكل شقة صورها الحقيقية وطابعها الخاص.' },
       { h: 'كيف يعمل الحجز المباشر' },
       { ul: [
         'اختاروا شقتكم وتحققوا من تواريخكم عبر الإنترنت، أو راسلونا عبر واتساب.',
@@ -110,16 +111,16 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
   es: {
     metaTitle: 'Acerca de CENTRICO Hospitality en Tánger | CENTRICO',
     metaDescription:
-      'CENTRICO Hospitality: 11 apartamentos amueblados en Tánger, en Idrissia y Bendiban. Reserva directa, confirmación de la administración, pago a la llegada.',
+      'CENTRICO Hospitality: 17 apartamentos amueblados en Tánger, en Idrissia y Bendiban. Reserva directa, confirmación de la administración, pago a la llegada.',
     eyebrow: 'La casa Centrico',
     titleA: 'Acerca de',
     titleB: 'CENTRICO Hospitality',
     intro:
       'CENTRICO Hospitality acoge a sus huéspedes en apartamentos amueblados de corta estancia en Tánger, Marruecos — el confort de un apartamento, con reserva directa con la casa, sin intermediarios.',
     blocks: [
-      { h: 'Dos direcciones, once apartamentos' },
+      { h: 'Dos direcciones, diecisiete apartamentos' },
       { p: '[CENTRICO 1 — Idrissia](/proprietes/centrico-1), avenida Tarik Ibn Ziad N.º 64, reúne cuatro apartamentos de dos dormitorios para cinco huéspedes cada uno: [Centrico 1](/appartements/centrico-1), [Centrico 2](/appartements/centrico-2), [Centrico 3](/appartements/centrico-3) y [Centrico 4](/appartements/centrico-4), cuya terraza en la quinta planta es la firma de la casa.' },
-      { p: '[CENTRICO 2 — Bendiban](/proprietes/centrico-2), calle Florencia Lt 74, ofrece siete apartamentos: refugios para tres huéspedes — [Centrico 5](/appartements/centrico-5), [Centrico 9](/appartements/centrico-9), [Centrico 12](/appartements/centrico-12) (dormitorios por confirmar), [Centrico 14](/appartements/centrico-14), [Centrico 15](/appartements/centrico-15) y [Centrico 16](/appartements/centrico-16) — además de un amplio apartamento familiar de dos dormitorios y 65 m² para cinco huéspedes, [Centrico 17](/appartements/centrico-17). Cada apartamento tiene sus fotos reales y su propio carácter.' },
+      { p: '[CENTRICO 2 — Bendiban](/proprietes/centrico-2), calle Florencia Lt 74, ofrece trece apartamentos: refugios para tres huéspedes — [Centrico 5](/appartements/centrico-5), [Centrico 7](/appartements/centrico-7), [Centrico 8](/appartements/centrico-8), [Centrico 9](/appartements/centrico-9), [Centrico 11](/appartements/centrico-11), [Centrico 12](/appartements/centrico-12) (dormitorios por confirmar), [Centrico 14](/appartements/centrico-14), [Centrico 15](/appartements/centrico-15) y [Centrico 16](/appartements/centrico-16) — además de cuatro amplios apartamentos familiares de dos dormitorios para cinco huéspedes: [Centrico 6](/appartements/centrico-6), [Centrico 10](/appartements/centrico-10), [Centrico 13](/appartements/centrico-13) y [Centrico 17](/appartements/centrico-17) (65 m²). La asignación de Centrico 6, 7, 8, 10 y 11 a este edificio está por confirmar por la administración. Cada apartamento tiene sus fotos reales y su propio carácter.' },
       { h: 'Cómo reservar directamente' },
       { ul: [
         'Elija su apartamento y compruebe sus fechas en línea, o escríbanos por WhatsApp.',

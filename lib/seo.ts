@@ -47,12 +47,12 @@ export function organizationLd(lang: Lang) {
     logo: `${SITE}/apple-icon.png`,
     image: `${SITE}/media/units/centrico-16-1.jpg`,
     description: lang === 'ar'
-      ? 'سنتريكو للضيافة: 11 شقة مفروشة للإقامة القصيرة في طنجة، في الإدريسية وبندبان. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.'
+      ? 'سنتريكو للضيافة: 17 شقة مفروشة للإقامة القصيرة في طنجة، في الإدريسية وبندبان. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.'
       : lang === 'en'
-        ? 'CENTRICO Hospitality: 11 furnished short-stay apartments in Tangier, in Idrissia and Bendiban. Direct booking, team confirmation, payment on arrival.'
+        ? 'CENTRICO Hospitality: 17 furnished short-stay apartments in Tangier, in Idrissia and Bendiban. Direct booking, team confirmation, payment on arrival.'
         : lang === 'es'
-          ? 'CENTRICO Hospitality: 11 apartamentos amueblados de corta estancia en Tánger, en Idrissia y Bendiban. Reserva directa, confirmación de la administración, pago a la llegada.'
-          : 'CENTRICO Hospitality : 11 appartements meublés en location courte durée à Tanger, à Idrissia et Bendiban. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+          ? 'CENTRICO Hospitality: 17 apartamentos amueblados de corta estancia en Tánger, en Idrissia y Bendiban. Reserva directa, confirmación de la administración, pago a la llegada.'
+          : 'CENTRICO Hospitality : 17 appartements meublés en location courte durée à Tanger, à Idrissia et Bendiban. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
     telephone: [PHONE_E164, FIXED_E164],
     areaServed: { '@type': 'City', name: 'Tangier' },
     contactPoint: [
@@ -107,6 +107,8 @@ export interface UnitFaqInput {
   name: string; propertyName: string; address: string; city: string;
   capacity: number; bedrooms: number | null; bedroomsDisputed: boolean;
   hasTerrace: boolean; balconyToConfirm: boolean;
+  /** Building assignment provisional — where-answer must say so. */
+  buildingToConfirm?: boolean;
   priceMad: number | null;
 }
 /** Unit-unique FAQs built only from that unit's verified fields. */
@@ -125,9 +127,9 @@ export function unitFaqs(lang: Lang, u: UnitFaqInput): Faq[] {
       `Where is ${shortName} in Tangier?`,
       `أين تقع ${shortName} في طنجة؟`, `¿Dónde está ${shortName} en Tánger?`),
     whereA: tri(
-      `${shortName} se trouve à ${u.propertyName}, ${u.address}, ${u.city}. L’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km (distances approximatives).`,
-      `${shortName} is at ${u.propertyName}, ${u.address}, ${u.city}. Tangier airport is about 11 km away and Tangier beach about 2.5 km (approximate distances).`,
-      `تقع ${shortName} في ${u.propertyName}، ${u.address}، ${u.city}. يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم (مسافات تقريبية).`, `${shortName} está en ${u.propertyName}, ${u.address}, ${u.city}. El aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km (distancias aproximadas).`),
+      `${shortName} se trouve à ${u.propertyName}, ${u.address}, ${u.city}${u.buildingToConfirm ? ' (affectation à ce bâtiment à confirmer par l’administration)' : ''}. L’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km (distances approximatives).`,
+      `${shortName} is at ${u.propertyName}, ${u.address}, ${u.city}${u.buildingToConfirm ? ' (assignment to this building to be confirmed by the team)' : ''}. Tangier airport is about 11 km away and Tangier beach about 2.5 km (approximate distances).`,
+      `تقع ${shortName} في ${u.propertyName}، ${u.address}، ${u.city}${u.buildingToConfirm ? ' (انتماؤها إلى هذا المبنى قيد تأكيد الإدارة)' : ''}. يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم (مسافات تقريبية).`, `${shortName} está en ${u.propertyName}, ${u.address}, ${u.city}${u.buildingToConfirm ? ' (asignación a este edificio por confirmar por la administración)' : ''}. El aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km (distancias aproximadas).`),
     bookQ: tri(`Comment réserver ${shortName} en direct, et quand paie-t-on ?`,
       `How do I book ${shortName} direct, and when do I pay?`,
       `كيف أحجز ${shortName} مباشرة، ومتى أدفع؟`, `¿Cómo reservo ${shortName} directamente y cuándo pago?`),
@@ -203,9 +205,9 @@ export function buildingFaqs(lang: Lang, b: BuildingFaqInput): Faq[] {
       `What is the difference between ${b.name} (${b.district}) and ${b.otherName} (${b.otherDistrict})?`,
       `ما الفرق بين ${b.name} (${b.district}) و${b.otherName} (${b.otherDistrict})؟`, `¿Qué diferencia hay entre ${b.name} (${b.district}) y ${b.otherName} (${b.otherDistrict})?`),
     diffA: tri(
-      `CENTRICO 1, à Idrissia, réunit quatre grands appartements de deux chambres pour cinq voyageurs, dont l’appartement-terrasse du cinquième étage. CENTRICO 2, à Bendiban, propose sept appartements : surtout des pieds-à-terre d’une chambre pour trois voyageurs, plus un grand deux-chambres de 65 m². Dans les deux cas : réservation directe, confirmation par l’administration, paiement à l’arrivée.`,
-      `CENTRICO 1, in Idrissia, brings together four generous two-bedroom apartments for five guests, including the fifth-floor terrace apartment. CENTRICO 2, in Bendiban, offers seven apartments: mostly one-bedroom apartments for three guests, plus one large 65 m² two-bedroom. Either way: direct booking, team confirmation, payment on arrival.`,
-      `تجمع سنتريكو 1، في الإدريسية، أربع شقق واسعة بغرفتي نوم لخمسة ضيوف، منها شقة التراس في الطابق الخامس. وتقدم سنتريكو 2، في بندبان، سبع شقق: أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف، إضافة إلى شقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا. وفي الحالتين: حجز مباشر، تأكيد من الإدارة، دفع عند الوصول.`, `CENTRICO 1, en Idrissia, reúne cuatro amplios apartamentos de dos dormitorios para cinco huéspedes, entre ellos el apartamento-terraza de la quinta planta. CENTRICO 2, en Bendiban, ofrece siete apartamentos: sobre todo refugios de un dormitorio para tres huéspedes, además de un amplio apartamento de dos dormitorios y 65 m². En ambos casos: reserva directa, confirmación de la administración, pago a la llegada.`),
+      `CENTRICO 1, à Idrissia, réunit quatre grands appartements de deux chambres pour cinq voyageurs, dont l’appartement-terrasse du cinquième étage. CENTRICO 2, à Bendiban, propose treize appartements : surtout des pieds-à-terre d’une chambre pour trois voyageurs, plus quatre grands deux-chambres familiaux, dont Centrico 17 (65 m²) — affectation de certaines unités à confirmer. Dans les deux cas : réservation directe, confirmation par l’administration, paiement à l’arrivée.`,
+      `CENTRICO 1, in Idrissia, brings together four generous two-bedroom apartments for five guests, including the fifth-floor terrace apartment. CENTRICO 2, in Bendiban, offers thirteen apartments: mostly one-bedroom apartments for three guests, plus four large family two-bedrooms, including Centrico 17 (65 m²) — some units’ assignment to be confirmed. Either way: direct booking, team confirmation, payment on arrival.`,
+      `تجمع سنتريكو 1، في الإدريسية، أربع شقق واسعة بغرفتي نوم لخمسة ضيوف، منها شقة التراس في الطابق الخامس. وتقدم سنتريكو 2، في بندبان، ثلاث عشرة شقة: أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف، إضافة إلى أربع شقق عائلية كبيرة بغرفتين، منها سنتريكو 17 (65 مترًا مربعًا) — انتماء بعض الوحدات قيد التأكيد. وفي الحالتين: حجز مباشر، تأكيد من الإدارة، دفع عند الوصول.`, `CENTRICO 1, en Idrissia, reúne cuatro amplios apartamentos de dos dormitorios para cinco huéspedes, entre ellos el apartamento-terraza de la quinta planta. CENTRICO 2, en Bendiban, ofrece trece apartamentos: sobre todo refugios de un dormitorio para tres huéspedes, además de cuatro amplios apartamentos familiares de dos dormitorios, entre ellos Centrico 17 (65 m²) — asignación de algunas unidades por confirmar. En ambos casos: reserva directa, confirmación de la administración, pago a la llegada.`),
     bookQ: tri(`Comment réserver à ${b.name} en direct ?`,
       `How do I book at ${b.name} direct?`,
       `كيف أحجز في ${b.name} مباشرة؟`, `¿Cómo reservo en ${b.name} directamente?`),

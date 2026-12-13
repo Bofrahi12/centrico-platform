@@ -31,7 +31,7 @@ import { CHECKIN, CHECKOUT, cleanDescription, displayName } from '@/components/f
 import { getUnitBySlug, todayCasablanca } from '@/lib/booking';
 import { whatsappLink } from '@/lib/whatsapp';
 import {
-  BALCONY_TO_CONFIRM, DISPUTED_SPECS, ROOM_LABELS, buildingEditorial, lux,
+  BALCONY_TO_CONFIRM, BUILDING_TO_CONFIRM, DISPUTED_SPECS, ROOM_LABELS, buildingEditorial, lux,
   orderUnitPhotos, roomCaption, unitEditorial, unitVariant, type RoomKey,
 } from '@/lib/editorial';
 import {
@@ -168,7 +168,8 @@ export async function apartmentMetadata(lang: Lang, slug: string): Promise<Metad
     ? ed.character[lang]
     : localizeUnitDescription(lang, cleanDescription(unit.description));
   const photos = orderUnitPhotos(unit.slug, await getUnitPhotos(unit.id));
-  const district = unit.property_slug
+  // Provisional building (6/7/8/10/11): meta must not claim Bendiban.
+  const district = unit.property_slug && !BUILDING_TO_CONFIRM.has(unit.slug)
     ? buildingEditorial(unit.property_slug)?.district[lang] : undefined;
   const shortName = lang === 'ar'
     ? name.replace(/^سنتريكو (\d+).*$/, 'سنتريكو $1')
@@ -268,6 +269,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     bedroomsDisputed: disputedEarly.includes('bedrooms'),
     hasTerrace: !!unit.has_terrace,
     balconyToConfirm: BALCONY_TO_CONFIRM.has(unit.slug),
+    buildingToConfirm: BUILDING_TO_CONFIRM.has(unit.slug),
     priceMad: unit.base_price_mad,
   });
   // Apartment (not LodgingBusiness) per unit; no ratings/prices/geo in
@@ -365,7 +367,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
             </nav>
             <p className="eyebrow light v3-accent-eyebrow">
               {unit.property_name}
-              {building ? ` · ${building.district[lang]}` : ''} · {t.common.tangier}
+              {building ? ` · ${building.district[lang]}${BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}` : ''} · {t.common.tangier}
             </p>
             <h1>{name}</h1>
             {ed && <p className="ph-character v3-accent-rule">{ed.character[lang]}</p>}

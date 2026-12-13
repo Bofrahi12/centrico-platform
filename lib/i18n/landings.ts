@@ -47,7 +47,7 @@ export const LANDINGS: Landing[] = [
         titleA: 'Appartements de luxe',
         titleB: 'à Tanger',
         intro:
-          'Le luxe, chez Centrico, n’est pas un décor : c’est l’espace d’un vrai appartement, la lumière de ses pièces et le calme d’une adresse privée. Onze appartements meublés à Idrissia et Bendiban, chacun photographié tel qu’il est — voici ceux qui portent le mieux la signature de la maison.',
+          'Le luxe, chez Centrico, n’est pas un décor : c’est l’espace d’un vrai appartement, la lumière de ses pièces et le calme d’une adresse privée. Dix-treize appartements meublés à Idrissia et Bendiban, chacun photographié tel qu’il est — voici ceux qui portent le mieux la signature de la maison.',
         sections: [
           {
             h: 'La terrasse signature d’Idrissia',
@@ -80,7 +80,7 @@ export const LANDINGS: Landing[] = [
         titleA: 'Luxury apartments',
         titleB: 'in Tangier',
         intro:
-          'Luxury at Centrico is not a décor: it is the space of a real apartment, the light in its rooms and the calm of a private address. Eleven furnished apartments in Idrissia and Bendiban, each photographed as it is — here are the ones that carry the house’s signature best.',
+          'Luxury at Centrico is not a décor: it is the space of a real apartment, the light in its rooms and the calm of a private address. Seventeen furnished apartments in Idrissia and Bendiban, each photographed as it is — here are the ones that carry the house’s signature best.',
         sections: [
           {
             h: 'Idrissia’s signature terrace',
@@ -113,7 +113,7 @@ export const LANDINGS: Landing[] = [
         titleA: 'شقق فاخرة',
         titleB: 'في طنجة',
         intro:
-          'الفخامة لدى سنتريكو ليست ديكورًا: إنها فضاء شقة حقيقية، وضوء غرفها، وهدوء عنوان خاص. إحدى عشرة شقة مفروشة في الإدريسية وبندبان، كل منها مصورة كما هي — وهذه هي التي تحمل بصمة البيت على أفضل وجه.',
+          'الفخامة لدى سنتريكو ليست ديكورًا: إنها فضاء شقة حقيقية، وضوء غرفها، وهدوء عنوان خاص. سبع عشرة شقة مفروشة في الإدريسية وبندبان، كل منها مصورة كما هي — وهذه هي التي تحمل بصمة البيت على أفضل وجه.',
         sections: [
           {
             h: 'تراس الإدريسية البصمة',
@@ -146,7 +146,7 @@ export const LANDINGS: Landing[] = [
         titleA: 'Apartamentos de lujo',
         titleB: 'en Tánger',
         intro:
-          'El lujo, en Centrico, no es un decorado: es el espacio de un apartamento de verdad, la luz de sus habitaciones y la calma de una dirección privada. Once apartamentos amueblados en Idrissia y Bendiban, cada uno fotografiado tal como es — estos son los que mejor llevan la firma de la casa.',
+          'El lujo, en Centrico, no es un decorado: es el espacio de un apartamento de verdad, la luz de sus habitaciones y la calma de una dirección privada. Diecisiete apartamentos amueblados en Idrissia y Bendiban, cada uno fotografiado tal como es — estos son los que mejor llevan la firma de la casa.',
         sections: [
           {
             h: 'La terraza firma de Idrissia',
@@ -462,12 +462,12 @@ export const LANDINGS: Landing[] = [
       fr: {
         metaTitle: 'Appartements au centre de Tanger | CENTRICO Hospitality',
         metaDescription:
-          'Appartements meublés à Tanger, à Idrissia et Bendiban : deux adresses, onze appartements, réservation directe, confirmation personnelle et paiement à l’arrivée.',
+          'Appartements meublés à Tanger, à Idrissia et Bendiban : deux adresses, dix-sept appartements, réservation directe, confirmation personnelle et paiement à l’arrivée.',
         eyebrow: 'Deux adresses en ville',
         titleA: 'Appartements au centre',
         titleB: 'de Tanger',
         intro:
-          'Séjourner à Tanger, c’est choisir son quartier. Centrico vous accueille à deux adresses de la ville — Idrissia, avenue Tarik Ibn Ziad, et Bendiban, rue Florencia — avec onze appartements meublés, du pied-à-terre d’une chambre au grand deux-chambres familial.',
+          'Séjourner à Tanger, c’est choisir son quartier. Centrico vous accueille à deux adresses de la ville — Idrissia, avenue Tarik Ibn Ziad, et Bendiban, rue Florencia — avec dix-sept appartements meublés, du pied-à-terre d’une chambre au grand deux-chambres familial.',
         sections: [
           {
             h: 'Idrissia — CENTRICO 1',
@@ -475,7 +475,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Rue Florencia Lt 74, sept appartements à taille humaine : surtout des pieds-à-terre d’une chambre pour trois voyageurs — balcons face au jardin, baies vitrées face au vert, patio au mur jaune — plus un grand deux-chambres de 65 m² pour cinq voyageurs. L’adresse des courts séjours et des couples.',
+            p: 'Rue Florencia Lt 74, treize appartements à taille humaine : surtout des pieds-à-terre d’une chambre pour trois voyageurs — balcons face au jardin, baies vitrées face au vert, patio au mur jaune — plus quatre grands deux-chambres familiaux pour cinq voyageurs (affectation de certaines unités à confirmer). L’adresse des courts séjours et des couples.',
           },
           {
             h: 'Ce qu’il faut savoir, en toute honnêteté',
@@ -483,7 +483,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Un aperçu des deux adresses',
-        unitsLead: 'Quatre appartements, deux quartiers. La collection complète compte onze appartements.',
+        unitsLead: 'Quatre appartements, deux quartiers. La collection complète compte dix-sept appartements.',
         faqs: [
           { q: 'Où se trouvent les appartements Centrico à Tanger ?', a: 'À deux adresses : CENTRICO 1, avenue Tarik Ibn Ziad N°64 à Idrissia, et CENTRICO 2, rue Florencia Lt 74 à Bendiban. Chaque fiche indique l’adresse exacte et la carte.' },
           { q: 'Idrissia ou Bendiban, quel quartier choisir ?', a: 'Idrissia pour les grands deux-chambres familiaux (cinq voyageurs) ; Bendiban pour les pieds-à-terre d’une chambre (trois voyageurs) et un grand format familial. Notre guide comparatif détaille le choix.' },
@@ -495,12 +495,12 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Central Apartments in Tangier | CENTRICO Hospitality',
         metaDescription:
-          'Furnished apartments in Tangier, in Idrissia and Bendiban: two addresses, eleven apartments, direct booking, personal confirmation and payment on arrival.',
+          'Furnished apartments in Tangier, in Idrissia and Bendiban: two addresses, seventeen apartments, direct booking, personal confirmation and payment on arrival.',
         eyebrow: 'Two city addresses',
         titleA: 'Central apartments',
         titleB: 'in Tangier',
         intro:
-          'Staying in Tangier means choosing your district. Centrico welcomes you at two city addresses — Idrissia, Avenue Tarik Ibn Ziad, and Bendiban, Rue Florencia — with eleven furnished apartments, from one-bedroom pieds-à-terre to the large family two-bedroom.',
+          'Staying in Tangier means choosing your district. Centrico welcomes you at two city addresses — Idrissia, Avenue Tarik Ibn Ziad, and Bendiban, Rue Florencia — with seventeen furnished apartments, from one-bedroom pieds-à-terre to the large family two-bedroom.',
         sections: [
           {
             h: 'Idrissia — CENTRICO 1',
@@ -508,7 +508,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Rue Florencia Lt 74: seven human-scale apartments, mostly one-bedroom pieds-à-terre for three guests — garden balconies, picture windows facing the green, a yellow-walled patio — plus one large 65 m² two-bedroom for five guests. The address for short stays and couples.',
+            p: 'Rue Florencia Lt 74: thirteen human-scale apartments, mostly one-bedroom pieds-à-terre for three guests — garden balconies, picture windows facing the green, a yellow-walled patio — plus four large family two-bedrooms for five guests (some units’ assignment to be confirmed). The address for short stays and couples.',
           },
           {
             h: 'What to know, honestly',
@@ -516,10 +516,10 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'A glimpse of both addresses',
-        unitsLead: 'Four apartments, two districts. The full collection counts eleven apartments.',
+        unitsLead: 'Four apartments, two districts. The full collection counts seventeen apartments.',
         faqs: [
           { q: 'Where are the Centrico apartments in Tangier?', a: 'At two addresses: CENTRICO 1, Avenue Tarik Ibn Ziad N°64 in Idrissia, and CENTRICO 2, Rue Florencia Lt 74 in Bendiban. Each page shows the exact address and map.' },
-          { q: 'Idrissia or Bendiban, which district to choose?', a: 'Idrissia for the generous family two-bedrooms (five guests); Bendiban for one-bedroom pieds-à-terre (three guests) and one large family format. Our comparison guide details the choice.' },
+          { q: 'Idrissia or Bendiban, which district to choose?', a: 'Idrissia for the generous family two-bedrooms (five guests); Bendiban for one-bedroom pieds-à-terre (three guests) and large family formats. Our comparison guide details the choice.' },
           { q: 'Is there parking in the centre?', a: 'No on-site parking in Idrissia or Bendiban. Message us before arrival and we will guide you to nearby options.' },
           { q: 'How far are the airport and the beach?', a: 'Indicatively, Tangier airport is about 11 km and Tangier beach about 2.5 km from our addresses. Journey times vary with traffic.' },
         ],
@@ -528,12 +528,12 @@ export const LANDINGS: Landing[] = [
       ar: {
         metaTitle: 'شقق في وسط طنجة | CENTRICO Hospitality',
         metaDescription:
-          'شقق مفروشة في طنجة، في الإدريسية وبندبان: عنوانان، إحدى عشرة شقة، حجز مباشر، تأكيد شخصي ودفع عند الوصول.',
+          'شقق مفروشة في طنجة، في الإدريسية وبندبان: عنوانان، سبع عشرة شقة، حجز مباشر، تأكيد شخصي ودفع عند الوصول.',
         eyebrow: 'عنوانان في المدينة',
         titleA: 'شقق في وسط',
         titleB: 'طنجة',
         intro:
-          'الإقامة في طنجة تعني اختيار حيكم. تستقبلكم سنتريكو في عنوانين بالمدينة — الإدريسية، بشارع طارق بن زياد، وبندبان، بشارع فلورنسيا — مع إحدى عشرة شقة مفروشة، من الشقة الصغيرة بغرفة واحدة إلى الشقة العائلية الكبيرة بغرفتين.',
+          'الإقامة في طنجة تعني اختيار حيكم. تستقبلكم سنتريكو في عنوانين بالمدينة — الإدريسية، بشارع طارق بن زياد، وبندبان، بشارع فلورنسيا — مع سبع عشرة شقة مفروشة، من الشقة الصغيرة بغرفة واحدة إلى الشقة العائلية الكبيرة بغرفتين.',
         sections: [
           {
             h: 'الإدريسية — سنتريكو 1',
@@ -541,7 +541,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'بندبان — سنتريكو 2',
-            p: 'شارع فلورنسيا رقم 74: سبع شقق على مقاس الإنسان، أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر — إضافة إلى شقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا لخمسة ضيوف. عنوان الإقامات القصيرة والأزواج.',
+            p: 'شارع فلورنسيا رقم 74: ثلاث عشرة شقة على مقاس الإنسان، أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر — إضافة إلى أربع شقق عائلية كبيرة بغرفتين لخمسة ضيوف (انتماء بعض الوحدات قيد التأكيد). عنوان الإقامات القصيرة والأزواج.',
           },
           {
             h: 'ما يجب معرفته، بكل صدق',
@@ -549,7 +549,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'لمحة عن العنوانين',
-        unitsLead: 'أربع شقق وحيّان. المجموعة الكاملة تضم إحدى عشرة شقة.',
+        unitsLead: 'أربع شقق وحيّان. المجموعة الكاملة تضم سبع عشرة شقة.',
         faqs: [
           { q: 'أين تقع شقق سنتريكو في طنجة؟', a: 'في عنوانين: سنتريكو 1، شارع طارق بن زياد رقم 64 في الإدريسية، وسنتريكو 2، شارع فلورنسيا رقم 74 في بندبان. كل صفحة تُظهر العنوان الدقيق والخريطة.' },
           { q: 'الإدريسية أم بندبان، أي حي تختارون؟', a: 'الإدريسية للشقق العائلية الواسعة بغرفتين (خمسة ضيوف)؛ وبندبان للشقق الصغيرة بغرفة واحدة (ثلاثة ضيوف) وصيغة عائلية كبيرة. دليلنا المقارن يفصّل الاختيار.' },
@@ -561,12 +561,12 @@ export const LANDINGS: Landing[] = [
       es: {
         metaTitle: 'Apartamentos céntricos en Tánger | CENTRICO Hospitality',
         metaDescription:
-          'Apartamentos amueblados en Tánger, en Idrissia y Bendiban: dos direcciones, once apartamentos, reserva directa, confirmación personal y pago a la llegada.',
+          'Apartamentos amueblados en Tánger, en Idrissia y Bendiban: dos direcciones, diecisiete apartamentos, reserva directa, confirmación personal y pago a la llegada.',
         eyebrow: 'Dos direcciones en la ciudad',
         titleA: 'Apartamentos céntricos',
         titleB: 'en Tánger',
         intro:
-          'Alojarse en Tánger es elegir barrio. Centrico le acoge en dos direcciones de la ciudad — Idrissia, avenida Tarik Ibn Ziad, y Bendiban, calle Florencia — con once apartamentos amueblados, del refugio de un dormitorio al amplio apartamento familiar de dos dormitorios.',
+          'Alojarse en Tánger es elegir barrio. Centrico le acoge en dos direcciones de la ciudad — Idrissia, avenida Tarik Ibn Ziad, y Bendiban, calle Florencia — con diecisiete apartamentos amueblados, del refugio de un dormitorio al amplio apartamento familiar de dos dormitorios.',
         sections: [
           {
             h: 'Idrissia — CENTRICO 1',
@@ -574,7 +574,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Calle Florencia Lt 74: siete apartamentos a escala humana, sobre todo refugios de un dormitorio para tres huéspedes — balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — además de un amplio apartamento de dos dormitorios y 65 m² para cinco huéspedes. La dirección de las cortas estancias y las parejas.',
+            p: 'Calle Florencia Lt 74: trece apartamentos a escala humana, sobre todo refugios de un dormitorio para tres huéspedes — balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — además de cuatro amplios apartamentos familiares de dos dormitorios para cinco huéspedes (asignación de algunas unidades por confirmar). La dirección de las cortas estancias y las parejas.',
           },
           {
             h: 'Lo que conviene saber, con honestidad',
@@ -582,7 +582,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Un vistazo a ambas direcciones',
-        unitsLead: 'Cuatro apartamentos, dos barrios. La colección completa cuenta con once apartamentos.',
+        unitsLead: 'Cuatro apartamentos, dos barrios. La colección completa cuenta con diecisiete apartamentos.',
         faqs: [
           { q: '¿Dónde están los apartamentos Centrico en Tánger?', a: 'En dos direcciones: CENTRICO 1, avenida Tarik Ibn Ziad N.º 64 en Idrissia, y CENTRICO 2, calle Florencia Lt 74 en Bendiban. Cada ficha indica la dirección exacta y el mapa.' },
           { q: '¿Idrissia o Bendiban, qué barrio elegir?', a: 'Idrissia para los amplios apartamentos familiares de dos dormitorios (cinco huéspedes); Bendiban para los refugios de un dormitorio (tres huéspedes) y un formato familiar grande. Nuestra guía comparativa detalla la elección.' },

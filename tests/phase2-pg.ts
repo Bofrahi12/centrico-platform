@@ -27,8 +27,8 @@ async function main() {
   const db = getDb();
   const props = await db.prepare('SELECT COUNT(*) AS n FROM properties').get() as any;
   const units = await db.prepare('SELECT COUNT(*) AS n FROM accommodation_units').get() as any;
-  check('seed applied once (2 properties, 11 units, COUNT as number)',
-    props.n === 2 && units.n === 11, JSON.stringify({ props, units }));
+  check('seed applied once (2 properties, 17 units, COUNT as number)',
+    props.n === 2 && units.n === 17, JSON.stringify({ props, units }));
 
   const stamp = Date.now().toString().slice(-6);
   const base = {

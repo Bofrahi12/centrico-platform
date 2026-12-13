@@ -16,7 +16,7 @@ interface Unit {
   ical_booking_url?: string | null; ical_airbnb_url?: string | null;
   audit_note?: string | null; booking_rating?: number | null; booking_reviews?: number | null;
   airbnb_rating?: number | null; airbnb_reviews?: number | null;
-  airbnb_listing_id?: string | null; booking_ref?: string | null; ratings_checked_at?: string | null;
+  airbnb_listing_id?: string | null; booking_ref?: string | null; booking_hotel_id?: string | null; ratings_checked_at?: string | null;
   photos?: UnitPhoto[];
   ical_export_token: string; photo: string | null;
 }
@@ -212,6 +212,7 @@ export default function UnitsPage() {
                     </div>)}
                   {u.airbnb_listing_id && <div className="adm-muted adm-mono">Airbnb ID {u.airbnb_listing_id}</div>}
                   {u.booking_ref && <div className="adm-muted adm-mono">Réf. Booking observée {u.booking_ref} (non vérifiée)</div>}
+                  {u.booking_hotel_id && <div className="adm-muted adm-mono">Booking hotel_id {u.booking_hotel_id}</div>}
                 </td>
                 <td>{u.property_name}</td>
                 <td>{u.capacity} pers.{u.bedrooms != null ? <div className="adm-muted">{u.bedrooms} ch. · {u.bathrooms ?? '—'} sdb{u.size_m2 ? ` · ${u.size_m2} m²` : ''}</div> : null}</td>

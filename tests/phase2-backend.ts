@@ -40,9 +40,9 @@ async function main() {
   // ---- seed / inventory audit facts ----
   const units = await db.prepare('SELECT * FROM accommodation_units ORDER BY id').all() as any[];
   const props = await db.prepare('SELECT * FROM properties ORDER BY id').all() as any[];
-  check('seed: 2 properties, 11 provisional units, no dup slugs/names',
-    props.length === 2 && units.length === 11 && units.every((u) => u.verified === 0) &&
-    new Set(units.map((u) => u.slug)).size === 11 && new Set(units.map((u) => u.name)).size === 11);
+  check('seed: 2 properties, 17 provisional units, no dup slugs/names',
+    props.length === 2 && units.length === 17 && units.every((u) => u.verified === 0) &&
+    new Set(units.map((u) => u.slug)).size === 17 && new Set(units.map((u) => u.name)).size === 17);
   const priced = units.filter((u) => u.base_price_mad != null)
     .map((u) => `${u.slug}:${u.base_price_mad}`).join(',');
   check('seed: only indicative C1 685 / C2 629 / C4 679 prices, none verified',
@@ -56,9 +56,9 @@ async function main() {
     .map((u: any) => u.slug).sort().join(',');
   const bendiban = units.filter((u: any) => propSlug.get(u.property_id) === 'centrico-2')
     .map((u: any) => u.slug).sort().join(',');
-  check('audit: Idrissia = 1,2,3,4 and Bendiban = 5,9,12,14,15,16,17',
+  check('audit: Idrissia = 1,2,3,4 and Bendiban = 5,6,7,8,9,10,11,12,13,14,15,16,17 (13)',
     idrissia === 'centrico-1,centrico-2,centrico-3,centrico-4' &&
-    bendiban === 'centrico-12,centrico-14,centrico-15,centrico-16,centrico-17,centrico-5,centrico-9',
+    bendiban === 'centrico-10,centrico-11,centrico-12,centrico-13,centrico-14,centrico-15,centrico-16,centrico-17,centrico-5,centrico-6,centrico-7,centrico-8,centrico-9',
     `${idrissia} | ${bendiban}`);
   check('audit: capacity/bedrooms/beds/surface from public listings',
     bySlug.get('centrico-17').capacity === 5 && bySlug.get('centrico-17').size_m2 === 65 &&
@@ -66,15 +66,42 @@ async function main() {
     bySlug.get('centrico-15').beds === 3 && bySlug.get('centrico-15').size_m2 === 40 &&
     bySlug.get('centrico-12').bedrooms === 1 && bySlug.get('centrico-12').beds === 1 &&
     bySlug.get('centrico-4').has_terrace === 1 && bySlug.get('centrico-3').floor === 4);
-  check('audit: ratings + Airbnb IDs stored, C2 unconfirmed, BG refs only 14/15',
+  check('audit: ratings + Airbnb IDs stored, C2 ID from management, BG refs only 14/15',
     bySlug.get('centrico-1').booking_rating === 9.1 && bySlug.get('centrico-1').airbnb_reviews === 98 &&
     bySlug.get('centrico-3').booking_rating === 8.8 &&
     bySlug.get('centrico-15').airbnb_listing_id === '1306692174033122560' &&
-    bySlug.get('centrico-2').airbnb_listing_id == null &&
+    bySlug.get('centrico-2').airbnb_listing_id === '1047717781784594152' &&
     bySlug.get('centrico-14').booking_ref === 'BG.501238' &&
     bySlug.get('centrico-15').booking_ref === 'BG.537289' &&
     units.filter((u: any) => u.booking_ref).length === 2 &&
-    units.every((u: any) => u.ratings_checked_at === '2026-12-11' && u.audit_note));
+    units.every((u: any) => u.audit_note &&
+      u.ratings_checked_at === (['centrico-6','centrico-7','centrico-8','centrico-10','centrico-11','centrico-13'].includes(u.slug) ? '2026-12-13' : '2026-12-11')));
+  check('audit 2026-12-13: new units specs/ratings/IDs, price+size null, provisional building notes',
+    bySlug.get('centrico-6').capacity === 5 && bySlug.get('centrico-6').bedrooms === 2 &&
+    bySlug.get('centrico-6').beds === 4 && bySlug.get('centrico-6').airbnb_rating === 4.96 &&
+    bySlug.get('centrico-6').airbnb_reviews === 46 &&
+    bySlug.get('centrico-7').capacity === 3 && bySlug.get('centrico-7').airbnb_rating === 5 &&
+    bySlug.get('centrico-8').airbnb_listing_id === '1581251805480374149' &&
+    bySlug.get('centrico-10').capacity === 5 && bySlug.get('centrico-10').airbnb_reviews === 12 &&
+    bySlug.get('centrico-11').beds === 1 && bySlug.get('centrico-11').airbnb_rating === 4.8 &&
+    bySlug.get('centrico-13').beds === 3 && bySlug.get('centrico-13').airbnb_rating === 4.87 &&
+    ['centrico-6','centrico-7','centrico-8','centrico-10','centrico-11','centrico-13'].every((slug) => {
+      const u = bySlug.get(slug);
+      return u.base_price_mad == null && u.size_m2 == null && u.floor === 2 &&
+        u.has_terrace === 0 && u.bathrooms === 1 && u.verified === 0;
+    }) &&
+    ['centrico-6','centrico-7','centrico-8','centrico-10','centrico-11'].every((slug) =>
+      bySlug.get(slug).audit_note.includes('Bâtiment à confirmer — affectation provisoire Bendiban')) &&
+    bySlug.get('centrico-13').audit_note.includes('Bendiban confirmé'));
+  check('audit: Booking hotel_ids stored for 15/17 (C7/C12 NONE), no session tokens',
+    units.filter((u: any) => u.booking_hotel_id).length === 15 &&
+    bySlug.get('centrico-7').booking_hotel_id == null &&
+    bySlug.get('centrico-12').booking_hotel_id == null &&
+    bySlug.get('centrico-1').booking_hotel_id === '11110013' &&
+    bySlug.get('centrico-6').booking_hotel_id === '12903070' &&
+    bySlug.get('centrico-13').booking_hotel_id === '12898028' &&
+    bySlug.get('centrico-17').booking_hotel_id === '13272016' &&
+    units.every((u: any) => !u.booking_hotel_id || /^\d+$/.test(u.booking_hotel_id)));
   // Migration path: corrupt assignment/specs like the pre-audit DB, re-apply,
   // and confirm verified rows are never clobbered.
   const { applyAuditFixes } = await import('../lib/seed');
@@ -94,10 +121,10 @@ async function main() {
     `SELECT u.slug, COUNT(*) AS n FROM unit_photos p JOIN accommodation_units u ON u.id=p.unit_id
      WHERE p.url LIKE '/media/units/%' GROUP BY u.slug`).all() as any[];
   const photoMap = new Map(photoRows.map((r: any) => [r.slug, r.n]));
-  check('photos: real listing photos wired per unit (C2=12, C3/C4=7 after exterior dedup, others 8, total 90)',
-    photoRows.length === 11 && photoMap.get('centrico-2') === 12 &&
+  check('photos: real listing photos wired per unit (C2=12, C3/C4=7 after exterior dedup, others 8, total 138)',
+    photoRows.length === 17 && photoMap.get('centrico-2') === 12 &&
     photoMap.get('centrico-3') === 7 && photoMap.get('centrico-4') === 7 &&
-    [...photoMap.values()].reduce((a, b) => a + b, 0) === 90 &&
+    [...photoMap.values()].reduce((a, b) => a + b, 0) === 138 &&
     [...photoMap.entries()].every(([slug, n]) =>
       slug === 'centrico-2' ? n === 12 : (slug === 'centrico-3' || slug === 'centrico-4') ? n === 7 : n === 8));
   const dupUrls = await db.prepare(
@@ -105,9 +132,29 @@ async function main() {
      ('/media/units/centrico-1-3.jpg','/media/units/centrico-3-3.jpg','/media/units/centrico-4-7.jpg')`).all() as any[];
   check('photos: identical Idrissia exterior kept only in centrico-1 gallery',
     dupUrls.length === 1 && dupUrls[0].url === '/media/units/centrico-1-3.jpg');
+  // Insert-missing (live DB path): simulate the pre-2026-12-13 live DB by
+  // deleting a new unit, re-run the boot steps, expect it back exactly
+  // once; a second run must not duplicate or rotate export tokens.
+  const { applyNewUnits, applyUnitPhotos } = await import('../lib/seed');
+  const c13 = bySlug.get('centrico-13');
+  await db.prepare('DELETE FROM unit_photos WHERE unit_id = ?').run(c13.id);
+  await db.prepare('DELETE FROM accommodation_units WHERE slug = ?').run('centrico-13');
+  await applyNewUnits(db); await applyAuditFixes(db); await applyUnitPhotos(db);
+  const restored = await db.prepare("SELECT * FROM accommodation_units WHERE slug='centrico-13'").get() as any;
+  const restoredPhotos = await db.prepare(
+    'SELECT COUNT(*) AS n FROM unit_photos WHERE unit_id = ?').get(restored.id) as any;
+  const tokenBefore = restored.ical_export_token;
+  await applyNewUnits(db); await applyNewUnits(db);
+  const afterTwice = await db.prepare('SELECT COUNT(*) AS n FROM accommodation_units').get() as any;
+  const tokenAfter = (await db.prepare(
+    "SELECT ical_export_token FROM accommodation_units WHERE slug='centrico-13'").get() as any).ical_export_token;
+  check('insert-missing: deleted new unit restored once, idempotent, token stable',
+    restored.capacity === 5 && restored.airbnb_listing_id === '1260911509077691156' &&
+    restored.booking_hotel_id === '12898028' && restored.base_price_mad == null &&
+    restoredPhotos.n === 8 && afterTwice.n === 17 && tokenBefore === tokenAfter);
   // ---- MASTER V2 fixes: bathrooms / rate-limit XFF / date validation ----
   const bathRows = await db.prepare('SELECT slug, bathrooms FROM accommodation_units').all() as any[];
-  check('bathrooms: all 11 units = 1 (Bendiban filled from Airbnb, was null)',
+  check('bathrooms: all 17 units = 1 (Bendiban filled from Airbnb, was null)',
     bathRows.every((u) => u.bathrooms === 1));
   await db.prepare("UPDATE accommodation_units SET bathrooms=NULL WHERE slug='centrico-9'").run();
   await db.prepare("UPDATE accommodation_units SET bathrooms=2 WHERE slug='centrico-14'").run();
@@ -156,8 +203,10 @@ async function main() {
     await throwsCode(async () => B.searchAvailability('2027-02-31', '2027-03-02', 2), 'INVALID_DATE') &&
     await throwsCode(async () => B.searchAvailability('2020-01-10', '2020-01-12', 2), 'PAST_CHECKIN'));
 
-  check('audit: units 7/10 surfaced as detected-pending, not in inventory',
-    !!detected && detected.value.includes('Centrico 7') && !bySlug.has('centrico-7') && !bySlug.has('centrico-10'));
+  check('audit: 17 units in inventory, provisional building surfaced for management',
+    !!detected && detected.value.includes('17 unités') &&
+    detected.value.includes('Bâtiment à confirmer') &&
+    bySlug.has('centrico-7') && bySlug.has('centrico-10'));
 
   // ---- dashboard aggregates first (controlled payment dates) ----
   const today = new Date().toISOString().slice(0, 10);
@@ -176,7 +225,7 @@ async function main() {
   await B.decideReservation(d3.reference, 'check_in', 'admin@test.local');
   const stats = await B.dashboardStats(db, today);
   check('dashboard: total apartments + current guests list',
-    stats.totalApartments === 11 && stats.currentGuests.count === 1 &&
+    stats.totalApartments === 17 && stats.currentGuests.count === 1 &&
     stats.currentGuests.list[0].reference === d3.reference);
   check('dashboard: monthly revenue current vs previous (recorded payments)',
     stats.monthlyRevenue.currentMad === 1000 && stats.monthlyRevenue.previousMad === 500 &&

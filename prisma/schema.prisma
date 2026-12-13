@@ -46,6 +46,7 @@ model AccommodationUnit {
   airbnbRating Float? @map("airbnb_rating") airbnbReviews Int? @map("airbnb_reviews")
   airbnbListingId String? @map("airbnb_listing_id") // public Airbnb ID (iCal mapping prep)
   bookingRef String? @map("booking_ref") // observed partner ref (BG.*), unverified
+  bookingHotelId String? @map("booking_hotel_id") // Booking extranet hotel_id (management 2026-12-13), not iCal
   ratingsCheckedAt String? @map("ratings_checked_at")
   floor Int? hasTerrace Boolean @default(false) @map("has_terrace")
   photos UnitPhoto[] reservations Reservation[]

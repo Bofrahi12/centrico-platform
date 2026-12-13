@@ -35,8 +35,15 @@ export const PHOTO_ROOMS: Record<string, Record<number, RoomKey>> = {
   'centrico-3': { 1: 'living', 2: 'bedroom', 4: 'living', 5: 'bedroom', 6: 'kitchen', 7: 'bathroom', 8: 'kitchen' },
   'centrico-4': { 1: 'living', 2: 'terrace', 3: 'bedroom', 4: 'kitchen', 5: 'bathroom', 6: 'bedroom', 8: 'living' },
   'centrico-5': { 1: 'kitchen', 2: 'living', 3: 'bedroom', 4: 'kitchen', 5: 'terrace', 6: 'kitchen', 7: 'bedroom', 8: 'bedroom' },
+  // 2026-12-13 units: visual classification from the labelled contact sheet.
+  'centrico-6': { 1: 'living', 2: 'bedroom', 3: 'other', 4: 'entrance', 5: 'entrance', 6: 'living', 7: 'terrace', 8: 'other' },
+  'centrico-7': { 1: 'living', 2: 'bedroom', 3: 'terrace', 4: 'kitchen', 5: 'kitchen', 6: 'kitchen', 7: 'bathroom', 8: 'other' },
+  'centrico-8': { 1: 'terrace', 2: 'living', 3: 'kitchen', 4: 'living', 5: 'bedroom', 6: 'kitchen', 7: 'living', 8: 'bedroom' },
   'centrico-9': { 1: 'living', 2: 'other', 3: 'bathroom', 4: 'living', 5: 'kitchen', 6: 'bedroom', 7: 'entrance', 8: 'entrance' },
+  'centrico-10': { 1: 'kitchen', 2: 'terrace', 3: 'living', 4: 'bedroom', 5: 'living', 6: 'kitchen', 7: 'bedroom', 8: 'bathroom' },
+  'centrico-11': { 1: 'living', 2: 'bedroom', 3: 'other', 4: 'kitchen', 5: 'terrace', 6: 'living', 7: 'other', 8: 'kitchen' },
   'centrico-12': { 1: 'terrace', 2: 'living', 3: 'kitchen', 4: 'bedroom', 5: 'bathroom', 6: 'bedroom', 7: 'kitchen', 8: 'kitchen' },
+  'centrico-13': { 1: 'living', 2: 'living', 3: 'terrace', 4: 'other', 5: 'kitchen', 6: 'bedroom', 7: 'entrance', 8: 'bedroom' },
   'centrico-14': { 1: 'terrace', 2: 'living', 3: 'kitchen', 4: 'bedroom', 5: 'bathroom', 6: 'living', 7: 'living', 8: 'living' },
   'centrico-15': { 1: 'living', 2: 'bedroom', 3: 'kitchen', 4: 'kitchen', 5: 'bathroom', 6: 'bedroom', 7: 'entrance', 8: 'entrance' },
   'centrico-16': { 1: 'living', 2: 'bedroom', 3: 'terrace', 4: 'living', 5: 'bathroom', 6: 'kitchen', 7: 'entrance', 8: 'entrance' },
@@ -260,6 +267,93 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
      '65 m², dos dormitorios, cinco huéspedes: Centrico 17 es el formato grande de Bendiban. Su balcón fotografiado al atardecer, frente a la ciudad, y su dormitorio de camas gemelas lo convierten en la dirección de las familias que quieren Bendiban sin renunciar al espacio.',),
     bestFor: tri('Familles et groupes jusqu’à 5 voyageurs', 'Families and groups of up to 5 guests', 'العائلات والمجموعات حتى 5 ضيوف', 'Familias y grupos de hasta 5 huéspedes'),
   },
+
+  // 2026-12-13 units (Airbnb public facts; building of 6/7/8/10/11
+  // provisional — editorial deliberately does not claim a district).
+  'centrico-6': {
+    accent: '#8a6a42',
+    character: tri(
+      'Deux chambres pour cinq voyageurs, au deuxième étage.',
+      'Two bedrooms for five guests, on the second floor.',
+      'غرفتا نوم لخمسة ضيوف، في الطابق الثاني.',
+     'Dos dormitorios para cinco huéspedes, en la segunda planta.',),
+    story: tri(
+      'Centrico 6 accueille jusqu’à cinq voyageurs dans deux chambres, avec un séjour lumineux et un coin repas photographiés tels quels. Au deuxième étage, sans ascenseur — les photos réelles montrent l’appartement, pièce par pièce.',
+      'Centrico 6 hosts up to five guests in two bedrooms, with a bright living room and dining corner photographed as they are. On the second floor, without a lift — the real photos show the apartment, room by room.',
+      'تستقبل سنتريكو 6 ما يصل إلى خمسة ضيوف في غرفتي نوم، مع صالون مشرق وركن للطعام مصورين كما هما. في الطابق الثاني، دون مصعد — الصور الحقيقية تُظهر الشقة، غرفة بغرفة.',
+     'Centrico 6 acoge hasta cinco huéspedes en dos dormitorios, con un salón luminoso y un rincón de comedor fotografiados tal cual. En la segunda planta, sin ascensor — las fotos reales muestran el apartamento, estancia por estancia.',),
+    bestFor: tri('Familles et groupes jusqu’à 5 voyageurs', 'Families and groups of up to 5 guests', 'العائلات والمجموعات حتى 5 ضيوف', 'Familias y grupos de hasta 5 huéspedes'),
+  },
+  'centrico-7': {
+    accent: '#9a4a3a',
+    character: tri(
+      'Le pied-à-terre à la cuisine rouge, pour trois voyageurs.',
+      'The pied-à-terre with the red kitchen, for three guests.',
+      'الشقة الصغيرة ذات المطبخ الأحمر، لثلاثة ضيوف.',
+     'El refugio de la cocina roja, para tres huéspedes.',),
+    story: tri(
+      'Une chambre, trois voyageurs, et une cuisine au plafond rouge que les photos ne cachent pas : Centrico 7 a du caractère. Balcon photographié face au vert, séjour ouvert, au deuxième étage sans ascenseur.',
+      'One bedroom, three guests, and a red-ceilinged kitchen the photos do not hide: Centrico 7 has character. Balcony photographed facing the green, open living room, on the second floor without a lift.',
+      'غرفة نوم واحدة وثلاثة ضيوف ومطبخ بسقف أحمر لا تخفيه الصور: لسنتريكو 7 طابع خاص. بالكون مصور في مواجهة الخضرة، وصالون مفتوح، في الطابق الثاني دون مصعد.',
+     'Un dormitorio, tres huéspedes y una cocina de techo rojo que las fotos no esconden: Centrico 7 tiene carácter. Balcón fotografiado frente al verde, salón abierto, en la segunda planta sin ascensor.',),
+    bestFor: tri('Couples et séjours à trois', 'Couples and stays for three', 'الأزواج والإقامات لثلاثة أشخاص', 'Parejas y estancias para tres'),
+  },
+  'centrico-8': {
+    accent: '#4e7052',
+    character: tri(
+      'Séjour ouvert et balcon face au jardin, pour trois voyageurs.',
+      'Open living room and garden-facing balcony, for three guests.',
+      'صالون مفتوح وبالكون على الحديقة، لثلاثة ضيوف.',
+     'Salón abierto y balcón al jardín, para tres huéspedes.',),
+    story: tri(
+      'Centrico 8 ouvre son séjour sur la cuisine et son balcon photographié face au jardin. Une chambre, trois voyageurs, au deuxième étage sans ascenseur — chaque pièce en photo réelle.',
+      'Centrico 8 opens its living room onto the kitchen and its balcony photographed facing the garden. One bedroom, three guests, on the second floor without a lift — every room in real photos.',
+      'تفتح سنتريكو 8 صالونها على المطبخ وبالكونها المصور في مواجهة الحديقة. غرفة نوم واحدة وثلاثة ضيوف، في الطابق الثاني دون مصعد — كل غرفة بصورة حقيقية.',
+     'Centrico 8 abre su salón a la cocina y su balcón fotografiado frente al jardín. Un dormitorio, tres huéspedes, en la segunda planta sin ascensor — cada estancia en fotos reales.',),
+    bestFor: tri('Couples et séjours à trois', 'Couples and stays for three', 'الأزواج والإقامات لثلاثة أشخاص', 'Parejas y estancias para tres'),
+  },
+  'centrico-10': {
+    accent: '#5a6e4e',
+    character: tri(
+      'Deux chambres pour cinq voyageurs, séjour généreux.',
+      'Two bedrooms for five guests, generous living room.',
+      'غرفتا نوم لخمسة ضيوف، وصالون واسع.',
+     'Dos dormitorios para cinco huéspedes, salón generoso.',),
+    story: tri(
+      'Centrico 10 reçoit jusqu’à cinq voyageurs dans deux chambres, autour d’un grand séjour photographié sous plusieurs angles. Balcon face au vert, cuisine équipée, au deuxième étage sans ascenseur.',
+      'Centrico 10 hosts up to five guests in two bedrooms, around a large living room photographed from several angles. Balcony facing the green, equipped kitchen, on the second floor without a lift.',
+      'تستقبل سنتريكو 10 ما يصل إلى خمسة ضيوف في غرفتي نوم، حول صالون كبير مصور من زوايا متعددة. بالكون على الخضرة، ومطبخ مجهز، في الطابق الثاني دون مصعد.',
+     'Centrico 10 acoge hasta cinco huéspedes en dos dormitorios, en torno a un amplio salón fotografiado desde varios ángulos. Balcón frente al verde, cocina equipada, en la segunda planta sin ascensor.',),
+    bestFor: tri('Familles et groupes jusqu’à 5 voyageurs', 'Families and groups of up to 5 guests', 'العائلات والمجموعات حتى 5 ضيوف', 'Familias y grupos de hasta 5 huéspedes'),
+  },
+  'centrico-11': {
+    accent: '#a05a3c',
+    character: tri(
+      'Séjour aux tons chauds, une chambre pour trois voyageurs.',
+      'Warm-toned living room, one bedroom for three guests.',
+      'صالون بألوان دافئة، وغرفة نوم لثلاثة ضيوف.',
+     'Salón de tonos cálidos, un dormitorio para tres huéspedes.',),
+    story: tri(
+      'Le canapé rouille de Centrico 11 donne le ton : un séjour chaleureux, une chambre, trois voyageurs. Coin repas et cuisine photographiés tels quels, au deuxième étage sans ascenseur.',
+      'Centrico 11’s rust-coloured sofa sets the tone: a warm living room, one bedroom, three guests. Dining corner and kitchen photographed as they are, on the second floor without a lift.',
+      'أريكة سنتريكو 11 بلون الصدأ تحدد الطابع: صالون دافئ وغرفة نوم واحدة وثلاثة ضيوف. ركن الطعام والمطبخ مصوران كما هما، في الطابق الثاني دون مصعد.',
+     'El sofá color óxido de Centrico 11 marca el tono: un salón cálido, un dormitorio, tres huéspedes. Rincón de comedor y cocina fotografiados tal cual, en la segunda planta sin ascensor.',),
+    bestFor: tri('Couples et séjours à trois', 'Couples and stays for three', 'الأزواج والإقامات لثلاثة أشخاص', 'Parejas y estancias para tres'),
+  },
+  'centrico-13': {
+    accent: '#8c6a3c',
+    character: tri(
+      'Deux chambres à Bendiban, pour cinq voyageurs.',
+      'Two bedrooms in Bendiban, for five guests.',
+      'غرفتا نوم في بندبان، لخمسة ضيوف.',
+     'Dos dormitorios en Bendiban, para cinco huéspedes.',),
+    story: tri(
+      'À Bendiban, Centrico 13 accueille jusqu’à cinq voyageurs dans deux chambres — dont une aux lits jumeaux photographiée telle quelle. Séjour ouvert sur la cuisine, au deuxième étage sans ascenseur.',
+      'In Bendiban, Centrico 13 hosts up to five guests in two bedrooms — including a twin bedroom photographed as it is. Living room open to the kitchen, on the second floor without a lift.',
+      'في بندبان، تستقبل سنتريكو 13 ما يصل إلى خمسة ضيوف في غرفتي نوم — منها غرفة بسريرين منفصلين مصورة كما هي. صالون مفتوح على المطبخ، في الطابق الثاني دون مصعد.',
+     'En Bendiban, Centrico 13 acoge hasta cinco huéspedes en dos dormitorios — incluido uno de camas gemelas fotografiado tal cual. Salón abierto a la cocina, en la segunda planta sin ascensor.',),
+    bestFor: tri('Familles et groupes jusqu’à 5 voyageurs', 'Families and groups of up to 5 guests', 'العائلات والمجموعات حتى 5 ضيوف', 'Familias y grupos de hasta 5 huéspedes'),
+  },
 };
 
 export function unitEditorial(slug: string): UnitEditorial | null {
@@ -308,15 +402,15 @@ export const BUILDING_EDITORIAL: Record<string, BuildingEditorial> = {
     accent: '#4e7052',
     district: tri('Bendiban', 'Bendiban', 'بندبان', 'Bendiban'),
     character: tri(
-      'Six pieds-à-terre et un grand familial — sept appartements à taille humaine.',
-      'Six pieds-à-terre and one large family apartment — seven human-scale apartments.',
-      'ست شقق صغيرة أنيقة وشقة عائلية كبيرة — سبع شقق على مقاس الإنسان.',
-     'Seis refugios y un amplio apartamento familiar — siete apartamentos a escala humana.',),
+      'Neuf pieds-à-terre et quatre grands familiaux — treize appartements à taille humaine.',
+      'Nine pieds-à-terre and four large family apartments — thirteen human-scale apartments.',
+      'تسع شقق صغيرة أنيقة وأربع شقق عائلية كبيرة — ثلاث عشرة شقة على مقاس الإنسان.',
+     'Nueve refugios y cuatro amplios apartamentos familiares — trece apartamentos a escala humana.',),
     intro: tri(
-      'Rue Florencia, à Bendiban, CENTRICO 2 décline sept appartements : des pieds-à-terre pour trois voyageurs (chambres de Centrico 12 à confirmer), et un grand deux-chambres de 65 m². Balcons face au jardin, baies vitrées face au vert, patio au mur jaune — chaque appartement y a son caractère.',
-      'On Rue Florencia, in Bendiban, CENTRICO 2 offers seven apartments: pieds-à-terre for three guests (Centrico 12 bedrooms to be confirmed), and one large 65 m² two-bedroom. Balconies facing the garden, picture windows facing the green, a yellow-walled patio — every apartment has its own character.',
-      'في شارع فلورنسيا، ببندبان، تقدم سنتريكو 2 سبع شقق: شقق صغيرة لثلاثة ضيوف (عدد غرف سنتريكو 12 قيد التأكيد)، وشقة كبيرة بغرفتين بمساحة 65 مترًا مربعًا. بالكونات تطل على الحديقة، ونوافذ واسعة تطل على الخضرة، وفناء بجدار أصفر — لكل شقة طابعها الخاص.',
-     'En la calle Florencia, en Bendiban, CENTRICO 2 ofrece siete apartamentos: refugios para tres huéspedes (dormitorios de Centrico 12 por confirmar) y un amplio apartamento de dos dormitorios y 65 m². Balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — cada apartamento tiene su carácter.',),
+      'Rue Florencia, à Bendiban, CENTRICO 2 décline treize appartements : des pieds-à-terre pour trois voyageurs (chambres de Centrico 12 à confirmer), et quatre grands deux-chambres familiaux — affectation de certaines unités à confirmer. Balcons face au jardin, baies vitrées face au vert, patio au mur jaune — chaque appartement y a son caractère.',
+      'On Rue Florencia, in Bendiban, CENTRICO 2 offers thirteen apartments: pieds-à-terre for three guests (Centrico 12 bedrooms to be confirmed), and four large family two-bedrooms — some units’ building assignment to be confirmed. Balconies facing the garden, picture windows facing the green, a yellow-walled patio — every apartment has its own character.',
+      'في شارع فلورنسيا، ببندبان، تقدم سنتريكو 2 ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف (عدد غرف سنتريكو 12 قيد التأكيد)، وأربع شقق عائلية كبيرة بغرفتين — انتماء بعض الوحدات إلى هذا المبنى قيد التأكيد. بالكونات تطل على الحديقة، ونوافذ واسعة تطل على الخضرة، وفناء بجدار أصفر — لكل شقة طابعها الخاص.',
+     'En la calle Florencia, en Bendiban, CENTRICO 2 ofrece trece apartamentos: refugios para tres huéspedes (dormitorios de Centrico 12 por confirmar) y cuatro amplios apartamentos familiares de dos dormitorios — la asignación de algunas unidades a este edificio está por confirmar. Balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — cada apartamento tiene su carácter.',),
     heroPhoto: '/media/units/centrico-16-1.jpg',
     heroUnitSlug: 'centrico-16',
     cardPhoto: '/media/units/centrico-17-2.jpg',
@@ -411,7 +505,17 @@ export const DISPUTED_SPECS: Record<string, ('bedrooms' | 'beds' | 'surface')[]>
 
 /** Units whose photos/docs show a balcony/patio but has_terrace is not
  *  confirmed in the DB (second audit A2): show «à confirmer», not silence. */
+/** Units whose building assignment is provisional (2026-12-13):
+ *  guest copy must not present Bendiban as confirmed fact for them. */
+export const BUILDING_TO_CONFIRM = new Set([
+  'centrico-6', 'centrico-7', 'centrico-8', 'centrico-10', 'centrico-11',
+]);
+
 export const BALCONY_TO_CONFIRM = new Set([
   'centrico-1', 'centrico-2', 'centrico-5', 'centrico-12',
   'centrico-14', 'centrico-16', 'centrico-17',
+  // 2026-12-13 units: balcony/patio listed or photographed, has_terrace
+  // unconfirmed (C6: mirror-only mention).
+  'centrico-6', 'centrico-7', 'centrico-8',
+  'centrico-10', 'centrico-11', 'centrico-13',
 ]);

@@ -1,6 +1,6 @@
 'use client';
 
-// Vision 3.0 — the Collection: all 11 units as large editorial cards with
+// Vision 3.0 — the Collection: all 17 units as large editorial cards with
 // honest client-side filters/sort (2026-12-12).
 //
 // DATA HONESTY (binding):

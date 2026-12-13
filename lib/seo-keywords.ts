@@ -33,7 +33,7 @@ export const PAGE_KEYWORDS: PageKeyword[] = [
       ar: ['شقق فندقية طنجة', 'إقامة قصيرة طنجة', 'حجز مباشر طنجة'],
       es: ['apartahotel Tánger', 'corta estancia Tánger', 'reserva directa Tánger'],
     },
-    intent: 'Transactional — compare all 11 furnished apartments in Tangier and start a direct booking request.',
+    intent: 'Transactional — compare all 17 furnished apartments in Tangier and start a direct booking request.',
   },
   {
     path: '/proprietes/centrico-1',
@@ -63,7 +63,7 @@ export const PAGE_KEYWORDS: PageKeyword[] = [
       ar: ['شقة صغيرة بندبان', 'شقة بغرفة واحدة طنجة', 'شقق فندقية بندبان'],
       es: ['refugio Bendiban', 'apartamento de un dormitorio Tánger', 'apartahotel Bendiban'],
     },
-    intent: 'Local transactional — furnished apartments in Bendiban, mostly one-bedroom for 3 guests plus one large family unit.',
+    intent: 'Local transactional — 13 furnished apartments at the Bendiban address (some units’ assignment to be confirmed), mostly one-bedroom for 3 guests plus four large family two-bedrooms.',
   },
   {
     path: '/a-propos',
@@ -271,6 +271,36 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     missingFacts: 'No bathroom photo; official direct price.',
   },
   {
+    slug: 'centrico-6', propertySlug: 'centrico-2',
+    primary: tri('appartement meublé 2 chambres 5 voyageurs Tanger', 'two-bedroom furnished apartment 5 guests Tangier', 'شقة مفروشة بغرفتين 5 ضيوف طنجة', 'apartamento amueblado de 2 dormitorios 5 huéspedes Tánger'),
+    secondary: {
+      fr: ['appartement familial Tanger centre', 'deux chambres court séjour Tanger'], en: ['family apartment central Tangier', 'two-bedroom short stay Tangier'], ar: ['شقة عائلية وسط طنجة', 'إقامة قصيرة بغرفتين طنجة'], es: ['apartamento familiar centro Tánger', 'corta estancia de dos dormitorios Tánger'],
+    },
+    intent: 'Transactional — two-bedroom stay for up to 5 guests in Tangier (building assignment provisional, not claimed).',
+    differentiator: tri('deux chambres pour cinq voyageurs', 'two bedrooms for five guests', 'غرفتا نوم لخمسة ضيوف', 'dos dormitorios para cinco huéspedes'),
+    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony mirror-only mention; official direct price.',
+  },
+  {
+    slug: 'centrico-7', propertySlug: 'centrico-2',
+    primary: tri('appartement meublé cuisine rouge Tanger', 'furnished apartment red kitchen Tangier', 'شقة مفروشة بمطبخ أحمر طنجة', 'apartamento amueblado cocina roja Tánger'),
+    secondary: {
+      fr: ['pied-à-terre Tanger 3 voyageurs', 'appartement une chambre centre Tanger'], en: ['Tangier pied-à-terre 3 guests', 'one-bedroom apartment central Tangier'], ar: ['شقة صغيرة طنجة 3 ضيوف', 'شقة بغرفة واحدة وسط طنجة'], es: ['refugio Tánger 3 huéspedes', 'apartamento de un dormitorio centro Tánger'],
+    },
+    intent: 'Transactional — one-bedroom pied-à-terre for up to 3 guests (building assignment provisional, not claimed).',
+    differentiator: tri('pied-à-terre à la cuisine rouge', 'pied-à-terre with red kitchen', 'شقة صغيرة بمطبخ أحمر', 'refugio de cocina roja'),
+    missingFacts: 'Building assignment provisional (Bendiban historical title only); surface unknown; no Booking hotel_id (NONE); official direct price.',
+  },
+  {
+    slug: 'centrico-8', propertySlug: 'centrico-2',
+    primary: tri('appartement meublé balcon jardin Tanger', 'furnished apartment garden balcony Tangier', 'شقة مفروشة ببالكون على الحديقة طنجة', 'apartamento amueblado balcón al jardín Tánger'),
+    secondary: {
+      fr: ['pied-à-terre balcon Tanger', 'appartement 3 voyageurs centre Tanger'], en: ['balcony pied-à-terre Tangier', 'apartment for 3 guests central Tangier'], ar: ['شقة صغيرة ببالكون طنجة', 'شقة لثلاثة ضيوف وسط طنجة'], es: ['refugio con balcón Tánger', 'apartamento para 3 huéspedes centro Tánger'],
+    },
+    intent: 'Transactional — one-bedroom stay for up to 3 guests with garden-facing balcony photo (building provisional).',
+    differentiator: tri('séjour ouvert et balcon jardin', 'open living room and garden balcony', 'صالون مفتوح وبالكون على الحديقة', 'salón abierto y balcón al jardín'),
+    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony status to confirm; official direct price.',
+  },
+  {
     slug: 'centrico-9', propertySlug: 'centrico-2',
     primary: tri('appartement meublé 1 chambre Bendiban', 'one-bedroom furnished apartment Bendiban', 'شقة مفروشة بغرفة واحدة بندبان', 'apartamento amueblado de 1 dormitorio Bendiban'),
     secondary: {
@@ -284,6 +314,26 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     missingFacts: 'Surface unknown; official direct price.',
   },
   {
+    slug: 'centrico-10', propertySlug: 'centrico-2',
+    primary: tri('grand appartement meublé 5 voyageurs Tanger', 'large furnished apartment 5 guests Tangier', 'شقة مفروشة كبيرة 5 ضيوف طنجة', 'gran apartamento amueblado 5 huéspedes Tánger'),
+    secondary: {
+      fr: ['deux chambres famille Tanger', 'appartement séjour généreux Tanger'], en: ['two bedrooms family Tangier', 'apartment generous living room Tangier'], ar: ['غرفتا نوم عائلة طنجة', 'شقة بصالون واسع طنجة'], es: ['dos dormitorios familia Tánger', 'apartamento salón generoso Tánger'],
+    },
+    intent: 'Transactional — two-bedroom family stay for up to 5 guests (building assignment provisional, not claimed).',
+    differentiator: tri('grand séjour, deux chambres', 'large living room, two bedrooms', 'صالون كبير وغرفتا نوم', 'salón amplio, dos dormitorios'),
+    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony status to confirm; official direct price.',
+  },
+  {
+    slug: 'centrico-11', propertySlug: 'centrico-2',
+    primary: tri('appartement meublé séjour chaleureux Tanger', 'furnished apartment warm living room Tangier', 'شقة مفروشة بصالون دافئ طنجة', 'apartamento amueblado salón cálido Tánger'),
+    secondary: {
+      fr: ['pied-à-terre une chambre Tanger', 'court séjour 3 voyageurs Tanger'], en: ['one-bedroom pied-à-terre Tangier', 'short stay 3 guests Tangier'], ar: ['شقة صغيرة بغرفة واحدة طنجة', 'إقامة قصيرة 3 ضيوف طنجة'], es: ['refugio de un dormitorio Tánger', 'corta estancia 3 huéspedes Tánger'],
+    },
+    intent: 'Transactional — one-bedroom stay for up to 3 guests (building assignment provisional, not claimed).',
+    differentiator: tri('séjour aux tons chauds', 'warm-toned living room', 'صالون بألوان دافئة', 'salón de tonos cálidos'),
+    missingFacts: 'Building assignment provisional (external Florencia snippets only); surface unknown; balcony status to confirm; official direct price.',
+  },
+  {
     slug: 'centrico-12', propertySlug: 'centrico-2',
     primary: tri('appartement meublé Bendiban 3 voyageurs', 'furnished apartment Bendiban 3 guests', 'شقة مفروشة بندبان 3 ضيوف', 'apartamento amueblado Bendiban 3 huéspedes'),
     secondary: {
@@ -295,6 +345,16 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     intent: 'Transactional — Bendiban stay for up to 3 guests (bedrooms/beds disputed, not claimed).',
     differentiator: tri('séjour pour trois voyageurs', 'stay for three guests', 'إقامة لثلاثة ضيوف', 'estancia para tres huéspedes'),
     missingFacts: 'Bedrooms/beds disputed between listings; official direct price.',
+  },
+  {
+    slug: 'centrico-13', propertySlug: 'centrico-2',
+    primary: tri('appartement meublé 2 chambres Bendiban', 'two-bedroom furnished apartment Bendiban', 'شقة مفروشة بغرفتين بندبان', 'apartamento amueblado de 2 dormitorios Bendiban'),
+    secondary: {
+      fr: ['appartement familial Bendiban 5 voyageurs', 'deux chambres lits jumeaux Tanger'], en: ['family apartment Bendiban 5 guests', 'two bedrooms twin beds Tangier'], ar: ['شقة عائلية بندبان 5 ضيوف', 'غرفتا نوم بسريرين منفصلين طنجة'], es: ['apartamento familiar Bendiban 5 huéspedes', 'dos dormitorios camas gemelas Tánger'],
+    },
+    intent: 'Transactional — two-bedroom Bendiban family stay for up to 5 guests (Bendiban confirmed on Airbnb).',
+    differentiator: tri('deux chambres familiales à Bendiban', 'family two-bedroom in Bendiban', 'شقة عائلية بغرفتين في بندبان', 'apartamento familiar de dos dormitorios en Bendiban'),
+    missingFacts: 'Surface unknown; balcony status to confirm; official direct price.',
   },
   {
     slug: 'centrico-14', propertySlug: 'centrico-2',

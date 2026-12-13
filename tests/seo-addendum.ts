@@ -19,14 +19,15 @@ async function main() {
   const A = await import('../lib/attribution');
   const { ABOUT_CENTRICO } = await import('../lib/i18n/about');
 
-  // Keyword mapping: 11 units, correct buildings, unique primaries.
-  check('keywords: 11 units mapped', UNIT_KEYWORDS.length === 11);
+  // Keyword mapping: 17 units, correct buildings, unique primaries.
+  check('keywords: 17 units mapped', UNIT_KEYWORDS.length === 17);
   const idrissia = UNIT_KEYWORDS.filter((u) => u.propertySlug === 'centrico-1').map((u) => u.slug);
   const bendiban = UNIT_KEYWORDS.filter((u) => u.propertySlug === 'centrico-2').map((u) => u.slug);
   check('keywords: Idrissia = 1,2,3,4', JSON.stringify(idrissia) ===
     JSON.stringify(['centrico-1', 'centrico-2', 'centrico-3', 'centrico-4']));
-  check('keywords: Bendiban = 5,9,12,14,15,16,17', JSON.stringify(bendiban) ===
-    JSON.stringify(['centrico-5', 'centrico-9', 'centrico-12', 'centrico-14',
+  check('keywords: Bendiban = 5,6,7,8,9,10,11,12,13,14,15,16,17', JSON.stringify(bendiban) ===
+    JSON.stringify(['centrico-5', 'centrico-6', 'centrico-7', 'centrico-8', 'centrico-9',
+      'centrico-10', 'centrico-11', 'centrico-12', 'centrico-13', 'centrico-14',
       'centrico-15', 'centrico-16', 'centrico-17']));
   for (const lang of ['fr', 'en', 'ar'] as const) {
     const primaries = UNIT_KEYWORDS.map((u) => u.primary[lang].toLowerCase());
@@ -86,7 +87,8 @@ async function main() {
     check(`about ${lang}: meta + both buildings + booking + no invented price/rating`,
       doc.metaTitle.includes('CENTRICO') && doc.metaDescription.length > 60 &&
       text.includes('/proprietes/centrico-1') && text.includes('/proprietes/centrico-2') &&
-      text.includes('/reservation') && text.includes('11') &&
+      text.includes('/reservation') && text.includes('17') &&
+      text.includes('/appartements/centrico-6') && text.includes('/appartements/centrico-13') &&
       !/\d+\s*(MAD|DH|€|\$)/.test(text) && !/aggregateRating/.test(text));
   }
 

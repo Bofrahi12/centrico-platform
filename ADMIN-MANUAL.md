@@ -51,7 +51,7 @@ janvier. Détails : `DEPLOYMENT.md`.
 
 ## Catalogue
 - **Appartements** : vérifiez chaque unité (capacité, lits, prix) puis
-  cochez « Vérifié » et « Prix vérifié ». Les 11 unités initiales sont
+  cochez « Vérifié » et « Prix vérifié ». Les 17 unités sont
   **provisoires** ; seuls C1 (685), C2 (629), C4 (679 MAD) ont un prix
   indicatif non vérifié, les autres affichent « Selon les dates ».
 - **Photos** : téléversement direct (stockées en base, servies via

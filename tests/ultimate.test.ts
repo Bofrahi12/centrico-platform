@@ -344,7 +344,7 @@ async function main() {
     failJob.job.status === 'failed' && Boolean(failJob.job.next_retry_at));
   const mapping = await CH.mappingCompleteness(db);
   check('mapping completeness reports missing channels',
-    mapping.totalUnits >= 11 && mapping.completeUnits < mapping.totalUnits &&
+    mapping.totalUnits === 17 && mapping.completeUnits < mapping.totalUnits &&
     mapping.units.some((u) => u.missing.length > 0));
   const alerts = await CH.listSyncAlerts(db, true);
   check('sync failure raised an open alert', alerts.length >= 1);
