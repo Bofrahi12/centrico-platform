@@ -24,6 +24,7 @@ export interface UnitCard {
   booking_rating: number | null; booking_reviews: number | null;
   airbnb_rating: number | null; airbnb_reviews: number | null;
   floor: number | null; has_terrace: number;
+  ratings_checked_at: string | null;
 }
 
 export function toUnitCard(u: UnitRow): UnitCard {
@@ -42,6 +43,7 @@ export function toUnitCard(u: UnitRow): UnitCard {
     booking_rating: u.booking_rating ?? null, booking_reviews: u.booking_reviews ?? null,
     airbnb_rating: u.airbnb_rating ?? null, airbnb_reviews: u.airbnb_reviews ?? null,
     floor: u.floor ?? null, has_terrace: u.has_terrace ?? 0,
+    ratings_checked_at: u.ratings_checked_at ?? null,
   };
 }
 
@@ -104,5 +106,6 @@ export type { UnitRow };
 export function fullAddress(p: PropertyRow, lang: Lang = 'fr'): string {
   const country = lang === 'ar' ? 'المغرب' : lang === 'en' ? 'Morocco'
     : lang === 'es' ? 'Marruecos' : 'Maroc';
-  return `${p.name}, ${p.address}, ${p.city}${p.postal_code ? ` ${p.postal_code}` : ''}, ${country}`;
+  // Postal code omitted: 90000 vs 90060 disputed (docs/units/*).
+  return `${p.name}, ${p.address}, ${p.city}, ${country}`;
 }

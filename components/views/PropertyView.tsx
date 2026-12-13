@@ -27,7 +27,7 @@ import {
 } from '@/components/server-data';
 import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL } from '@/components/format';
 import { whatsappLink } from '@/lib/whatsapp';
-import { buildingEditorial, lux, orderUnitPhotos, roomCaption, type RoomKey } from '@/lib/editorial';
+import { BUILDING_TO_CONFIRM, buildingEditorial, lux, orderUnitPhotos, roomCaption, type RoomKey } from '@/lib/editorial';
 import {
   bookingWhatsappMessageLang, dict, localePath, localizeCity, localizeFacility,
   localizePropertyDescription, localizeUnitName, pageMetadata, ratingScoreLabel, scoreLabel, tpl, type Lang,
@@ -42,10 +42,10 @@ const V3 = {
   proofTitleA: tri('Ce que les voyageurs ont noté', 'What guests rated', 'ما قيّمه الضيوف', 'Lo que valoraron los huéspedes'),
   proofTitleB: tri('à cette adresse', 'at this address', 'في هذا العنوان', 'en esta dirección'),
   proofLead: tri(
-    'Notes Booking.com et Airbnb relevées le 11/12/2026, appartement par appartement — uniquement ceux de cette adresse. Aucune note n’est inventée ni empruntée à l’autre adresse.',
-    'Booking.com and Airbnb ratings checked on 11 Dec 2026, apartment by apartment — only those at this address. No rating is invented or borrowed from the other address.',
-    'تقييمات Booking.com وAirbnb تم التحقق منها في 11/12/2026، شقة بشقة — شقق هذا العنوان فقط. لا تقييم مخترعًا ولا مستعارًا من العنوان الآخر.',
-   'Valoraciones de Booking.com y Airbnb consultadas el 11/12/2026, apartamento por apartamento — solo los de esta dirección. Ninguna nota es inventada ni tomada de la otra dirección.',),
+    'Notes Booking.com et Airbnb relevées les 11–13/12/2026, appartement par appartement — uniquement ceux de cette adresse. Aucune note n’est inventée ni empruntée à l’autre adresse.',
+    'Booking.com and Airbnb ratings checked on 11–13 Dec 2026, apartment by apartment — only those at this address. No rating is invented or borrowed from the other address.',
+    'تقييمات Booking.com وAirbnb تم التحقق منها في 11–13/12/2026، شقة بشقة — شقق هذا العنوان فقط. لا تقييم مخترعًا ولا مستعارًا من العنوان الآخر.',
+   'Valoraciones de Booking.com y Airbnb consultadas el 11–13/12/2026, apartamento por apartamento — solo los de esta dirección. Ninguna nota es inventada ni tomada de la otra dirección.',),
   proofNoRating: tri(
     'Aucune note publique confirmée à ce jour — nous préférons le dire plutôt que d’emprunter celle d’un autre appartement.',
     'No confirmed public rating to date — we would rather say so than borrow another apartment’s.',
@@ -166,13 +166,17 @@ export async function propertyMetadata(lang: Lang, slug: string): Promise<Metada
       : lang === 'es'
         ? `${prop.name} — Apartamento amueblado en ${district}, Tánger | CENTRICO`
         : `${prop.name} — Appartement meublé à ${district}, Tanger | CENTRICO`;
+  // Bendiban count includes 5 provisional assignments — meta must flag
+  // it, not assert 13 confirmed Bendiban units (senior audit lane C).
+  const provisional = prop.slug === 'centrico-2';
+  const place = provisional ? district : `${district} (${prop.address})`;
   const seoDescription = lang === 'ar'
-    ? `${units.length} شقق مفروشة في ${district} بطنجة (${prop.address})، حتى ${maxGuests} ضيوف. تحققوا من التوفر واطلبوا مباشرة — الدفع عند الوصول.`
+    ? `${units.length} شقق مفروشة في ${place} بطنجة، حتى ${maxGuests} ضيوف${provisional ? ' (انتماء بعض الوحدات قيد التأكيد)' : ''}. اطلبوا مباشرة — الدفع عند الوصول.`
     : lang === 'en'
-      ? `${units.length} furnished apartments in ${district}, Tangier (${prop.address}), up to ${maxGuests} guests. Check dates and book direct — payment on arrival.`
+      ? `${units.length} furnished apartments in ${place}, Tangier, up to ${maxGuests} guests${provisional ? ' (some units’ assignment to be confirmed)' : ''}. Book direct — payment on arrival.`
       : lang === 'es'
-        ? `${units.length} apartamentos amueblados en ${district}, Tánger (${prop.address}), hasta ${maxGuests} huéspedes. Compruebe sus fechas y reserve directamente — pago a la llegada.`
-        : `${units.length} appartements meublés à ${district}, Tanger (${prop.address}), jusqu’à ${maxGuests} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`;
+        ? `${units.length} apartamentos en ${place}, Tánger, hasta ${maxGuests} huéspedes${provisional ? ' (asignación de algunas unidades por confirmar)' : ''}. Reserva directa, pago a la llegada.`
+        : `${units.length} appartements meublés à ${place}, Tanger, jusqu’à ${maxGuests} voyageurs${provisional ? ' (affectation de certaines unités à confirmer)' : ''}. Demande directe, paiement à l’arrivée.`;
   return pageMetadata({
     lang,
     path: `/proprietes/${prop.slug}`,
@@ -285,7 +289,9 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     address: postalAddress({
       address: property.address, city: property.city, postalCode: property.postal_code, lang,
     }),
-    containsPlace: units.map((u) => ({
+    // Provisional units (6/7/8/10/11) omitted: schema cannot flag
+    // their building assignment as «à confirmer».
+    containsPlace: units.filter((u) => !BUILDING_TO_CONFIRM.has(u.slug)).map((u) => ({
       '@type': 'Apartment',
       '@id': `${SITE}/appartements/${u.slug}#apartment`,
       name: localizeUnitName(lang, toUnitCard(u).name),

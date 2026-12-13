@@ -130,9 +130,9 @@ const fr = {
   home: {
     metaTitle: 'Appartements meublés à Tanger | CENTRICO Hospitality',
     metaDescription:
-      'Découvrez les appartements CENTRICO à Tanger, à Idrissia et Bendiban. Consultez les logements, vérifiez les disponibilités et envoyez votre demande de réservation directe.',
+      '17 appartements meublés CENTRICO à Tanger, Idrissia et Bendiban. Vérifiez vos dates et envoyez votre demande de réservation directe.',
     ogTitle: 'Appartements meublés à Tanger | CENTRICO Hospitality',
-    ogDescription: 'Dix-treize appartements meublés à Idrissia et Bendiban, Tanger. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+    ogDescription: 'Dix-sept appartements meublés à Idrissia et Bendiban, Tanger. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
     keywords: ['appartements meublés Tanger', 'appart hôtel Tanger', 'location courte durée Tanger', 'Centrico Hospitality'],
     heroAlt: 'Séjour lumineux d’un appartement Centrico à Bendiban, baies vitrées face au vert',
     heroEyebrow: 'Apparthôtel de luxe · Tanger',
@@ -276,9 +276,9 @@ const fr = {
     galleryCounter: '{n} / {total}',
     stickyReserve: 'Réserver',
     ratingsTitle: 'Notes des voyageurs',
-    ratingBooking: '{score}/10 sur Booking.com ({count} avis, relevé le 11/12/2026)',
-    ratingBookingNoCount: '{score}/10 sur Booking.com (relevé le 11/12/2026)',
-    ratingAirbnb: '{score}★ sur Airbnb ({count} avis, relevé le 11/12/2026)',
+    ratingBooking: '{score}/10 sur Booking.com ({count} avis, relevé le {date})',
+    ratingBookingNoCount: '{score}/10 sur Booking.com (relevé le {date})',
+    ratingAirbnb: '{score}★ sur Airbnb ({count} avis, relevé le {date})',
   },
   property: {
     notFound: 'Établissement introuvable',
@@ -740,9 +740,9 @@ const en: Dict = {
     galleryCounter: '{n} / {total}',
     stickyReserve: 'Book',
     ratingsTitle: 'Guest ratings',
-    ratingBooking: '{score}/10 on Booking.com ({count} reviews, checked 11 Dec 2026)',
-    ratingBookingNoCount: '{score}/10 on Booking.com (checked 11 Dec 2026)',
-    ratingAirbnb: '{score}★ on Airbnb ({count} reviews, checked 11 Dec 2026)',
+    ratingBooking: '{score}/10 on Booking.com ({count} reviews, checked {date})',
+    ratingBookingNoCount: '{score}/10 on Booking.com (checked {date})',
+    ratingAirbnb: '{score}★ on Airbnb ({count} reviews, checked {date})',
   },
   property: {
     notFound: 'Property not found',
@@ -1193,9 +1193,9 @@ const ar: Dict = {
     galleryCounter: '{n} / {total}',
     stickyReserve: 'احجزوا',
     ratingsTitle: 'تقييمات الضيوف',
-    ratingBooking: '{score}/10 على Booking.com ({count} تقييمًا، تم التحقق في 11/12/2026)',
-    ratingBookingNoCount: '{score}/10 على Booking.com (تم التحقق في 11/12/2026)',
-    ratingAirbnb: '{score}★ على Airbnb ({count} تقييمًا، تم التحقق في 11/12/2026)',
+    ratingBooking: '{score}/10 على Booking.com ({count} تقييمًا، تم التحقق في {date})',
+    ratingBookingNoCount: '{score}/10 على Booking.com (تم التحقق في {date})',
+    ratingAirbnb: '{score}★ على Airbnb ({count} تقييمًا، تم التحقق في {date})',
   },
   property: {
     notFound: 'المؤسسة غير موجودة',
@@ -1506,7 +1506,7 @@ const es: Dict = {
   home: {
     metaTitle: 'Apartamentos amueblados en Tánger | CENTRICO Hospitality',
     metaDescription:
-      'Descubra los apartamentos CENTRICO en Tánger, en Idrissia y Bendiban. Consulte los alojamientos, compruebe la disponibilidad y envíe su solicitud de reserva directa.',
+      '17 apartamentos amueblados CENTRICO en Tánger, Idrissia y Bendiban. Compruebe sus fechas y envíe su solicitud de reserva directa.',
     ogTitle: 'Apartamentos amueblados en Tánger | CENTRICO Hospitality',
     ogDescription: 'Diecisiete apartamentos amueblados en Idrissia y Bendiban, Tánger. Reserva directa, confirmación de la administración, pago a la llegada.',
     keywords: ['apartamentos amueblados Tánger', 'apartahotel Tánger', 'alquiler corta estancia Tánger', 'Centrico Hospitality'],
@@ -1652,9 +1652,9 @@ const es: Dict = {
     galleryCounter: '{n} / {total}',
     stickyReserve: 'Reservar',
     ratingsTitle: 'Valoraciones de los huéspedes',
-    ratingBooking: '{score}/10 en Booking.com ({count} opiniones, consultado el 11/12/2026)',
-    ratingBookingNoCount: '{score}/10 en Booking.com (consultado el 11/12/2026)',
-    ratingAirbnb: '{score}★ en Airbnb ({count} opiniones, consultado el 11/12/2026)',
+    ratingBooking: '{score}/10 en Booking.com ({count} opiniones, consultado el {date})',
+    ratingBookingNoCount: '{score}/10 en Booking.com (consultado el {date})',
+    ratingAirbnb: '{score}★ en Airbnb ({count} opiniones, consultado el {date})',
   },
   property: {
     notFound: 'Establecimiento no encontrado',

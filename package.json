@@ -16,7 +16,9 @@
     "test:organic": "tsx tests/organic.ts",
     "test:seo": "tsx tests/seo-addendum.ts",
     "test:ultimate": "tsx tests/ultimate.test.ts",
-    "test:es": "tsx tests/es-seo.ts"
+    "test:es": "tsx tests/es-seo.ts",
+    "test:lane-a": "tsx tests/senior-audit-lane-a.ts",
+    "test:lane-c": "tsx tests/senior-audit-lane-c.ts"
   },
   "keywords": [],
   "author": "",

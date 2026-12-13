@@ -116,7 +116,7 @@ export default function AvailabilitySearch({
           </div>
           <div className="field">
             <label htmlFor="s-out">{t.search.checkOut}</label>
-            <input id="s-out" type="date" required min={checkIn || today} value={checkOut} lang={lang}
+            <input id="s-out" type="date" required min={checkIn ? addDays(checkIn, 1) : today} value={checkOut} lang={lang}
               onChange={(e) => setCheckOut(e.target.value)} />
             <span className="date-readback v3-date-readback" aria-hidden={!checkOut}>
               {checkOut ? `${formatDateLang(lang, checkOut)}${nights > 0 ? ` · ${nightsLabelLang(lang, nights)}` : ''}` : '\u00a0'}

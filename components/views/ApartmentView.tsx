@@ -36,7 +36,7 @@ import {
 } from '@/lib/editorial';
 import {
   bookingWhatsappMessageLang, dict, localePath, localizeCity, localizeFacility, ratingScoreLabel, scoreLabel,
-  localizeUnitDescription, localizeUnitName, pageMetadata, priceLabelLang, tpl, type Lang,
+  localizeUnitDescription, localizeUnitName, pageMetadata, priceLabelLang, ratingCheckedLabel, ratingDateLabel, tpl, type Lang,
 } from '@/lib/i18n';
 
 function addDaysIso(isoDate: string, days: number): string {
@@ -142,10 +142,10 @@ const V3 = {
     'الحمام غير مصور لهذه الشقة — ولا نستبدله بصورة شقة أخرى.',
    'El baño no está fotografiado en este apartamento — no lo sustituimos por la foto de otro.',),
   proofNote: tri(
-    'Notes relevées le 11/12/2026 sur les annonces publiques de cet appartement.',
-    'Ratings checked on 11 Dec 2026 on this apartment’s public listings.',
-    'تقييمات تم التحقق منها في 11/12/2026 على إعلانات هذه الشقة المنشورة.',
-   'Valoraciones consultadas el 11/12/2026 en los anuncios públicos de este apartamento.',),
+    'Notes relevées le {date} sur les annonces publiques de cet appartement.',
+    'Ratings checked on {date} on this apartment’s public listings.',
+    'تقييمات تم التحقق منها في {date} على إعلانات هذه الشقة المنشورة.',
+   'Valoraciones consultadas el {date} en los anuncios públicos de este apartamento.',),
 };
 
 /** Layout variant by unit character (documented traits only):
@@ -188,14 +188,17 @@ export async function apartmentMetadata(lang: Lang, slug: string): Promise<Metad
         : lang === 'es'
           ? `${shortName} — Apartamento amueblado en ${district ?? 'Tánger'}, Tánger | CENTRICO`
           : `${shortName} — Appartement meublé à ${district ?? 'Tanger'}, Tanger | CENTRICO`;
+  const place = district
+    ? { fr: `à ${district}, Tanger`, en: `in ${district}, Tangier`, ar: `في ${district}، طنجة`, es: `en ${district}, Tánger` }
+    : { fr: 'à Tanger', en: 'in Tangier', ar: 'في طنجة', es: 'en Tánger' };
   const seoDescription = kw
     ? lang === 'ar'
-      ? `${shortName}: ${kw.differentiator.ar} في ${district ?? 'طنجة'}، طنجة، حتى ${cap} ضيوف. تحققوا من التوفر واطلبوا مباشرة — الدفع عند الوصول.`
+      ? `${shortName}: ${kw.differentiator.ar} ${place.ar}، حتى ${cap} ضيوف. تحققوا من التوفر واطلبوا مباشرة — الدفع عند الوصول.`
       : lang === 'en'
-        ? `${shortName}: ${kw.differentiator.en} in ${district ?? 'Tangier'}, Tangier, up to ${cap} guests. Check dates and book direct — payment on arrival.`
+        ? `${shortName}: ${kw.differentiator.en} ${place.en}, up to ${cap} guests. Check dates and book direct — payment on arrival.`
         : lang === 'es'
-          ? `${shortName}: ${kw.differentiator.es} en ${district ?? 'Tánger'}, Tánger, hasta ${cap} huéspedes. Compruebe sus fechas y reserve directamente — pago a la llegada.`
-          : `${shortName} : ${kw.differentiator.fr} à ${district ?? 'Tanger'}, Tanger, jusqu’à ${cap} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`
+          ? `${shortName}: ${kw.differentiator.es} ${place.es}, hasta ${cap} huéspedes. Compruebe sus fechas y reserve directamente — pago a la llegada.`
+          : `${shortName} : ${kw.differentiator.fr} ${place.fr}, jusqu’à ${cap} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`
     : tpl(t.unit.metaDescription, { description, property: unit.property_name || '' });
   return pageMetadata({
     lang,
@@ -288,7 +291,9 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     ...(unit.bathrooms != null ? { numberOfBathroomsTotal: unit.bathrooms } : {}),
     ...(unit.size_m2 != null && !disputedEarly.includes('surface')
       ? { floorSize: { '@type': 'QuantitativeValue', value: unit.size_m2, unitCode: 'MTK' } } : {}),
-    ...(property
+    // Provisional building (6/7/8/10/11): schema must not assert the
+    // Bendiban address/containment as fact (senior audit lane C).
+    ...(property && !BUILDING_TO_CONFIRM.has(unit.slug)
       ? {
           address: postalAddress({
             address: property.address, city: property.city, postalCode: property.postal_code, lang,
@@ -375,12 +380,12 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               <div className="unit-badges v3-rating-pills">
                 {unit.booking_rating != null && (
                   <span className="unit-badge on-dark v3-rating-pill">
-                    <b dir="ltr">{ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10</b> Booking.com{unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}
+                    <b dir="ltr">{ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10</b> Booking.com{unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}
                   </span>
                 )}
                 {unit.airbnb_rating != null && (
                   <span className="unit-badge on-dark v3-rating-pill">
-                    <b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}
+                    <b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}
                   </span>
                 )}
               </div>
@@ -409,6 +414,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                         city: localizeCity(lang, property.city),
                       })
                     : tpl(t.unit.locatedNoAddress, { property: unit.property_name || '' })}
+                  {BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}
                 </p>
                 {ed && (
                   <p className="v3-signature">
@@ -516,6 +522,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                         <p>{tpl(unit.booking_reviews ? t.unit.ratingBooking : t.unit.ratingBookingNoCount, {
                           score: ratingScoreLabel(lang, unit.booking_rating, 'booking'),
                           count: unit.booking_reviews ?? '',
+                          date: ratingDateLabel(lang, unit.ratings_checked_at),
                         })}</p>
                       </div>
                     )}
@@ -528,11 +535,12 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                         <p>{tpl(t.unit.ratingAirbnb, {
                           score: ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb'),
                           count: unit.airbnb_reviews ?? '',
+                          date: ratingDateLabel(lang, unit.ratings_checked_at),
                         })}</p>
                       </div>
                     )}
                   </div>
-                  <p className="rating-checked v3-proof-note">{V3.proofNote[lang]}</p>
+                  <p className="rating-checked v3-proof-note">{tpl(V3.proofNote[lang], { date: ratingDateLabel(lang, unit.ratings_checked_at) })}</p>
                 </div>
               )}
 
@@ -572,9 +580,9 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               initialCheckIn={addDaysIso(todayCasablanca(), 7)}
               initialCheckOut={addDaysIso(todayCasablanca(), 9)}
               ratingText={unit.booking_rating != null
-                ? `${ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10 Booking.com${unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}`
+                ? `${ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10 Booking.com${unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}`
                 : unit.airbnb_rating != null
-                  ? `${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}`
+                  ? `${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}`
                   : undefined}
             />
           </div>

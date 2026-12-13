@@ -85,7 +85,7 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
 
       <section className="landing-hero">
         <div className="landing-hero-media" aria-hidden="true">
-          <LuxImage src={landing.heroPhoto} alt="" sizes="100vw" priority />
+          <LuxImage src={landing.heroPhoto} alt={`${c.titleA} ${c.titleB} — CENTRICO, ${t.common.tangier}`} sizes="100vw" priority />
         </div>
         <div className="wrap landing-hero-in">
           <p className="eyebrow light">{c.eyebrow}</p>

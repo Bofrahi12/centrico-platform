@@ -4,8 +4,9 @@
 > Morocco, booked directly: send a request, the administration confirms
 > personally, pay on arrival. No online prepayment, no instant
 > confirmation. Two buildings: CENTRICO 1 Idrissia
-> (Av. Tarik Ibn Ziad N°64, Tanger 90000) and CENTRICO 2 Bendiban
-> (Rue Florencia Lt 74, Tanger 90000).
+> (Av. Tarik Ibn Ziad N°64, Tanger) and CENTRICO 2 Bendiban
+> (Rue Florencia Lt 74, Tanger). Postal code to be confirmed
+> (90000 and 90060 both appear in records).
 > Units (17): Idrissia 1, 2, 3, 4 (two bedrooms, up to 5 guests each) —
 > Bendiban 5, 7, 8, 9, 11, 12, 14, 15, 16 (mostly one bedroom, up to
 > 3 guests) and 6, 10, 13, 17 (two bedrooms, up to 5 guests; 17 is
@@ -14,25 +15,30 @@
 > on Airbnb).
 > Site languages: French (default), Arabic (/ar), English (/en),
 > Spanish (/es).
-> Note: the staging host is noindex until centrico.ma launches;
-> canonical URLs below are the launch URLs.
+> centrico.ma is live and indexable (launched 2026-12-13);
+> staging hosts stay noindex. Sitemap: [sitemap.xml](https://centrico.ma/sitemap.xml)
 
 ## Key pages
-- Home / collection: https://centrico.ma/
-- Arabic: https://centrico.ma/ar — English: https://centrico.ma/en
-- Spanish: https://centrico.ma/es
-- Buildings: https://centrico.ma/proprietes/centrico-1 ,
-  https://centrico.ma/proprietes/centrico-2
-- Apartments: https://centrico.ma/appartements/centrico-1 … centrico-17
-  (all 17 units: 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17)
-- Booking request: https://centrico.ma/reservation
-- Tangier guide: https://centrico.ma/guide-tanger
-- Idrissia vs Bendiban guide: https://centrico.ma/guide-idrissia-bendiban
-- About CENTRICO: https://centrico.ma/a-propos (FR) · /ar/a-propos · /en/a-propos · /es/a-propos
+- [Home / collection](https://centrico.ma/)
+- [Arabic home](https://centrico.ma/ar)
+- [English home](https://centrico.ma/en)
+- [Spanish home](https://centrico.ma/es)
+- [CENTRICO 1 Idrissia](https://centrico.ma/proprietes/centrico-1)
+- [CENTRICO 2 Bendiban](https://centrico.ma/proprietes/centrico-2)
+- [All 17 apartments](https://centrico.ma/#collection) — unit pages
+  [Centrico 1](https://centrico.ma/appartements/centrico-1),
+  [Centrico 5](https://centrico.ma/appartements/centrico-5),
+  [Centrico 12](https://centrico.ma/appartements/centrico-12),
+  [Centrico 17](https://centrico.ma/appartements/centrico-17)
+  (same pattern centrico-1 … centrico-17)
+- [Booking request](https://centrico.ma/reservation)
+- [Tangier guide](https://centrico.ma/guide-tanger)
+- [Idrissia vs Bendiban guide](https://centrico.ma/guide-idrissia-bendiban)
+- [About CENTRICO](https://centrico.ma/a-propos)
 - Segment landings (FR/AR/EN/ES, same slugs): /appartements-luxe-tanger
   (luxury), /appartements-famille-tanger (family), /sejour-romantique-tanger
   (romantic stay), /appartements-centre-tanger (central / districts)
-- Contact: https://centrico.ma/contact
+- [Contact](https://centrico.ma/contact)
 - Terms / cancellation / privacy: /conditions , /annulation ,
   /confidentialite
 
@@ -49,14 +55,14 @@
 - Prices are shown per unit when confirmed (indicative, by dates);
   otherwise "price according to dates" — do not quote invented prices.
 - Ratings shown on unit pages are sourced snapshots from Booking.com /
-  Airbnb with their check date; attribute them to their platform.
+  Airbnb checked 2026-12-11 to 2026-12-13 (per-unit date on the page); attribute them to their platform.
   Do not present them as a house or Google rating.
 - WhatsApp / mobile: +212 6 60 02 11 17. Landline: 05 39 43 47 40.
 - Instagram: @centrico_hospitality_tanger
 
 ## Needs confirmation (do not state as fact)
-- Exact postal code for Idrissia (90000 shown; 90060 also seen in
-  records — management to confirm).
+- Exact postal code for both buildings (90000 and 90060 both seen
+  in records; omitted from schema/display until management confirms).
 - Centrico 2 surface (70 vs 45 m²) and amenities; Centrico 12
   bedrooms/beds; Centrico 14 and 15 beds; Centrico 16 air conditioning.
 - Balcony/terrace status where the unit page says "to be confirmed"

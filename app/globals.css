@@ -959,7 +959,7 @@ html[lang^="ar"] .rating-unit{letter-spacing:normal;font-size:14px}
 
 /* ---------- section numbering / eyebrow refinement ---------- */
 .v3-eyebrow{gap:16px}
-.v3-num{font-family:var(--serif);font-style:italic;font-weight:600;font-size:17px;letter-spacing:.04em;color:var(--bronze);line-height:1}
+.v3-num{font-family:var(--serif);font-style:italic;font-weight:600;font-size:17px;letter-spacing:.04em;color:var(--bronze-dark);line-height:1}
 html[lang^="ar"] .v3-num{font-family:var(--font-arabic),"IBM Plex Sans Arabic",Tahoma,sans-serif;font-style:normal;font-size:15px}
 .section.dark .v3-num,.surprises .v3-num{color:var(--champagne)}
 
@@ -2291,3 +2291,86 @@ html.mx-on .r26-rail-card.mx-io{transition-delay:calc(var(--v3-i,0)*60ms)}
 .v3-card-body .v3-rating-pill{position:static;justify-self:start;border:1px solid var(--line);box-shadow:none}
 .v3-card-address{font-size:13px;font-weight:600;color:var(--muted);margin-top:-4px}
 .panel-form .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+
+/* ===== SENIOR AUDIT LANE B 2026-12-13 (frontend/UX/mobile/nav) =====
+   Evidence: live Playwright sweep (docs/senior-audit-lane-b.md).
+   Append-only stratum; identity tokens unchanged except --muted. */
+/* B1 contrast: --muted #7d7263 was 4.22:1 on ivory / 4.44:1 on paper
+   (small text needs 4.5:1). #6f6353 = 5.25 / 5.52 / 4.77 on ivory-2. */
+:root{--muted:#6f6353}
+/* B2 CRITICAL mobile nav: at 360px the burger sat at left:350/right:394
+   (9.5px visible, effectively unreachable; AR mirrored -34px). Brand
+   114 + lang switch 190 + burger 44 + gaps/padding > 360. Compress the
+   header row on small phones: lang targets stay 44px tall, 32px wide
+   (WCAG 2.5.8 AA minimum is 24px). */
+@media(max-width:560px){
+  .v3-header-in{padding-inline:14px;gap:8px}
+  .v3-header-cta{gap:8px}
+  .v3-brand b{font-size:17px;letter-spacing:.14em}
+  .v3-brand span{font-size:7px;letter-spacing:.18em}
+  .v3-lang-switch{padding:2px}
+  .v3-lang-switch .v3-lang-link,.v3-lang-switch .v3-lang-active{
+    min-width:32px;min-height:44px;padding-inline:3px}
+}
+/* B3 header overlap 1021-1400px: nav ran under the language switcher
+   (1024: Contact 657-712 vs FR 695-739; 1280: Contact 839-899 vs FR
+   854-898 and Réserver clipped at right:1282). Tighten, then shed the
+   secondary nav items (still in burger menu + footer) below 1400
+   (1280 screenshot-verified: Contact still under the switcher). */
+@media(min-width:561px) and (max-width:1400px){
+  .v3-nav{gap:14px}
+  .v3-header-in{gap:14px;padding-inline:24px}
+  .v3-lang-switch .v3-lang-link,.v3-lang-switch .v3-lang-active{min-width:36px}
+}
+@media(max-width:1400px){
+  .v3-nav-secondary{display:none}
+}
+/* B4 sticky bar price truncated at 360 ("dès 685 MAD / …"): shrink the
+   price + button padding so price, Réserver and WhatsApp all fit. */
+@media(max-width:560px){
+  .sticky-bar{gap:8px;padding-inline:12px}
+  .sticky-bar .sb-price b{font-size:18px}
+  .sticky-bar .sb-price small{font-size:10.5px}
+  .sticky-bar .btn{padding-inline:14px}
+  .sticky-bar .btn.wa{padding-inline:12px}
+}
+/* B5 mobile menu: WhatsApp/call CTAs fell below the fold at 390x844
+   (7 links x 58px + brand card + lang). Compact on short/small screens
+   so the conversion actions are visible without scrolling the menu. */
+@media(max-width:560px){
+  .v3-mobile-menu{padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .v3-menu-brand{margin-bottom:10px;padding:12px 20px}
+  .v3-menu-brand b{font-size:22px}
+  .v3-menu-brand p{display:none}
+  .v3-menu-link{min-height:44px;font-size:26px;line-height:1.15;padding-block:4px}
+  .v3-menu-lang .v3-lang-switch{margin-top:10px}
+  .v3-menu-foot{padding-top:12px;gap:8px}
+  .v3-menu-foot .btn{min-height:50px}
+}
+/* B6 lightbox: page ghosted through the 97%-alpha backdrop (sticky bar
+   readable behind filmstrip) and the caption truncated to
+   "Chambre — Cent…" at 390. Opaque backdrop; caption may wrap. */
+.lightbox,.v3-lightbox{background:#100d0a}
+@media(max-width:700px){
+  .lb-top{gap:10px;padding-inline:12px}
+  .lb-caption{white-space:normal;line-height:1.25}
+  .lb-tools{gap:8px}
+  .lb-tool,.lb-close{width:44px;height:44px}
+}
+/* B7 touch targets below WCAG 2.5.8 AA (24px): hero slide bars were
+   44x22, footer nav links ~25px tall in a dense grid, .link-arrow 27px.
+   Grow hit areas without changing the visual rhythm. */
+.mx-slide-bar{height:32px}
+.site-footer .f-links:not(.v3-footer-buildings){gap:4px}
+.site-footer .f-links a:not(.v3-footer-building){display:inline-flex;align-items:center;min-height:36px}
+.link-arrow{padding-top:10px;padding-bottom:10px}
+/* B8 320/340px burger (regression 2026-12-13): B3 scoped to >=561px so
+   it no longer overrides B2 on phones; extra trim <=380px so brand +
+   lang pill + 44px burger fit a 320px viewport with margin. */
+@media(max-width:380px){
+  .v3-header-in{padding-inline:10px;gap:6px}
+  .v3-header-cta{gap:6px}
+  .v3-brand b{font-size:15px;letter-spacing:.1em}
+  .v3-brand span{font-size:6.5px;letter-spacing:.14em}
+  .v3-lang-switch .v3-lang-link,.v3-lang-switch .v3-lang-active{min-width:28px;padding-inline:2px}
+}

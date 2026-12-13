@@ -344,7 +344,9 @@ export default function Gallery({
               src={current.url}
               alt={alt}
               sizes="(max-width: 960px) 100vw, 780px"
-              priority={active === 0}
+              // No priority: the unit hero already preloads this same
+              // cover at 100vw — a second high-priority preload with
+              // different sizes double-downloads the LCP image.
             />
           </span>
           {neighbourIdx.map((idx) => (
@@ -397,13 +399,14 @@ export default function Gallery({
         )}
       </div>
 
+      {/* Thumbs use role="group": role="listitem" on a button would
+          override its button semantics for assistive tech (lane B). */}
       {total > 1 && (
-        <div className="thumbs" role="list" ref={thumbsRef} style={{ minWidth: 0, maxWidth: '100%' }} aria-label={tpl(t.unit.galleryAria, { name })}>
+        <div className="thumbs" role="group" ref={thumbsRef} style={{ minWidth: 0, maxWidth: '100%' }} aria-label={tpl(t.unit.galleryAria, { name })}>
           {photos.map((photo, i) => (
             <button
               key={`${photo.url}-${i}`}
               type="button"
-              role="listitem"
               className={`${i === active ? 'active' : ''} ${roomFilter !== 'all' && photo.room !== roomFilter ? 'dim' : ''}`}
               aria-label={`${tpl(t.unit.galleryPhotoAria, { n: i + 1, name })} — ${roomCaption(lang, photo.room ?? null, name)}`}
               aria-pressed={i === active}

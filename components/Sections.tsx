@@ -4,14 +4,14 @@ import { fullAddress, parseFacilities } from './server-data';
 import { CHECKIN, CHECKOUT, RATINGS, mapEmbedUrl, mapLinkUrl } from './format';
 import {
   dict, guestsLabelLang, localePath, localizeCity, localizeFacility,
-  localizeUnitDescription, localizeUnitName, priceLabelLang, ratingScoreLabel, scoreLabel, tpl, type Lang,
+  localizeUnitDescription, localizeUnitName, priceLabelLang, ratingCheckedLabel, ratingScoreLabel, scoreLabel, tpl, type Lang,
 } from '@/lib/i18n';
 import TrackLink from './TrackLink';
 import FaqItem from './FaqItem';
 import Reveal from './Reveal';
 import LuxImage from './LuxImage';
 import MapFacade from './MapFacade';
-import { DISPUTED_SPECS, lux, unitEditorial } from '@/lib/editorial';
+import { BUILDING_TO_CONFIRM, DISPUTED_SPECS, lux, unitEditorial } from '@/lib/editorial';
 
 const I = {
   users: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6" /></svg>,
@@ -71,17 +71,17 @@ export function UnitChapter({
           {(unit.booking_rating != null || unit.airbnb_rating != null) && (
             <span className="chapter-rating">
               {unit.booking_rating != null && (
-                <span><b dir="ltr">{ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10</b> Booking.com{unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}</span>
+                <span><b dir="ltr">{ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10</b> Booking.com{unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}</span>
               )}
               {unit.airbnb_rating != null && (
-                <span><b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}</span>
+                <span><b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}</span>
               )}
             </span>
           )}
         </a>
         </Reveal>
         <div>
-          <span className="num">— {String(index + 1).padStart(2, '0')} · {unit.property_name}</span>
+          <span className="num">— {String(index + 1).padStart(2, '0')} · {unit.property_name}{BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}</span>
           <h3>{name}</h3>
           {unitEditorial(unit.slug) ? (
             <>
@@ -121,7 +121,7 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
       <span>
         <h3>{name}</h3>
         <span className="meta">
-          {unit.property_name} · {tpl(t.specs.upTo, { guests: guestsLabelLang(lang, unit.capacity) }).toLowerCase()}
+          {unit.property_name}{BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''} · {tpl(t.specs.upTo, { guests: guestsLabelLang(lang, unit.capacity) }).toLowerCase()}
           {disputed.includes('bedrooms')
             ? ` · ${lux(lang, 'bedrooms')} : ${lux(lang, 'toConfirm')}`
             : unit.bedrooms != null
@@ -132,9 +132,9 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
             : ''}
           {unit.size_m2 != null && !disputed.includes('surface') ? ` · ${unit.size_m2} m²` : ''}
           {unit.booking_rating != null
-            ? ` · ${ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10 Booking.com${unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}`
+            ? ` · ${ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10 Booking.com${unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}`
             : unit.airbnb_rating != null
-              ? ` · ${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${lux(lang, 'ratingCheckedShort')}`}`
+              ? ` · ${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}`
               : ''}
         </span>
       </span>
@@ -227,7 +227,7 @@ export function RatingsGrid({ lang = 'fr' }: { lang?: Lang }) {
             <span className="rating-rule" aria-hidden="true" />
             <p>{t.ratings.notes[r.noteKey]} ({tpl(t.ratings.count, { n: r.count.replace(/\D/g, '') })})</p>
             {'unit' in r && r.unit && <p className="rating-unit">{r.unit}</p>}
-            {r.checked && <p className="rating-date">{lux(lang, 'ratingCheckedShort')}</p>}
+            {r.checked && <p className="rating-date">{ratingCheckedLabel(lang, '2026-12-11')}</p>}
           </div>
         </Reveal>
       ))}
@@ -249,7 +249,7 @@ export function MapCard({
       />
       <div className="map-in">
         <h3>{property.name}</h3>
-        <p className="addr">{property.address} · {localizeCity(lang, property.city)}{property.postal_code ? ` ${property.postal_code}` : ''}</p>
+        <p className="addr">{property.address} · {localizeCity(lang, property.city)}</p>
         <div className="row">
           <a className="btn ghost small-btn" href={mapLinkUrl(query)} target="_blank" rel="noopener noreferrer">
             {t.sections.mapDirections}

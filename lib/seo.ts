@@ -27,11 +27,13 @@ export function postalAddress(p: PostalInput) {
   const locality = p.city === 'Tanger'
     ? (p.lang === 'en' ? 'Tangier' : p.lang === 'ar' ? 'طنجة' : p.lang === 'es' ? 'Tánger' : 'Tanger')
     : p.city;
+  // postalCode deliberately omitted: records disagree (90000 vs 90060,
+  // docs/units/*) — schema must not assert a disputed code. Re-add once
+  // management confirms the official code.
   return {
     '@type': 'PostalAddress',
     streetAddress: p.address,
     addressLocality: locality,
-    ...(p.postalCode ? { postalCode: p.postalCode } : {}),
     addressCountry: 'MA',
   };
 }

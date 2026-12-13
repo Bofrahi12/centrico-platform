@@ -19,23 +19,44 @@ export function HeroSlideshow({ slides, label }: { slides: HeroSlide[]; label: s
   // photos (audit 2026-12-12). Crossfade identity is unchanged.
   const [mounted, setMounted] = useState(1);
   const [paused, setPaused] = useState(false);
+  const [manualPause, setManualPause] = useState(false);
   const [cycle, setCycle] = useState(0); // restarts the progress fill
   const reduced = useRef(false);
 
   useEffect(() => {
     reduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t = window.setTimeout(() => setMounted(slides.length), 2500);
+    // PageSpeed Phase 1 (2026-12-13): mount slides 2-5 on idle instead
+    // of a fixed 2.5s timer, so their downloads never compete with the
+    // LCP paint / first interaction on slow mobile. The 4.5s cap still
+    // lands before the first 6s crossfade; manual nav mounts instantly
+    // via go(). Reduced-motion never auto-advances, so skip the extra
+    // downloads entirely (manual dots still mount on demand).
+    if (reduced.current) return;
+    const mount = () => setMounted(slides.length);
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(mount, { timeout: 4500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(mount, 4500);
     return () => window.clearTimeout(t);
   }, [slides.length]);
 
   const go = useCallback((i: number) => {
+    // Manual navigation = guest took control: stop auto-advance
+    // (WCAG 2.2.2 pause mechanism; hover/focus already pause, touch
+    // had no way to stop the 6s rotation). Lane B audit.
+    setManualPause(true);
     setMounted(slides.length);
     setActive(((i % slides.length) + slides.length) % slides.length);
     setCycle((c) => c + 1);
   }, [slides.length]);
 
   useEffect(() => {
-    if (paused || slides.length < 2) return;
+    if (paused || manualPause || slides.length < 2) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
@@ -43,7 +64,7 @@ export function HeroSlideshow({ slides, label }: { slides: HeroSlide[]; label: s
       setCycle((c) => c + 1);
     }, SLIDE_MS);
     return () => window.clearInterval(id);
-  }, [paused, slides.length, cycle]);
+  }, [paused, manualPause, slides.length, cycle]);
 
   if (slides.length === 0) return null;
   return (
@@ -78,7 +99,7 @@ export function HeroSlideshow({ slides, label }: { slides: HeroSlide[]; label: s
             <button
               key={s.src}
               type="button"
-              className={`mx-slide-bar${i === active ? ' is-active' : ''}${paused ? ' is-paused' : ''}`}
+              className={`mx-slide-bar${i === active ? ' is-active' : ''}${paused || manualPause ? ' is-paused' : ''}`}
               aria-label={s.caption}
               aria-current={i === active ? 'true' : undefined}
               onClick={() => go(i)}

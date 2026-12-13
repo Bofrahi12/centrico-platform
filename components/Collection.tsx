@@ -55,10 +55,21 @@ export interface CollectionUnit {
   bookingReviews: number | null;
   airbnbRating: number | null;
   airbnbReviews: number | null;
+  ratingsCheckedAt: string | null;
   /** Building-level facility keys (property record), not unit amenities. */
   facilities: FacilityKey[];
   /** Editorial recommended rank (lower first). */
   rank: number;
+}
+
+function ratingDate(iso: string | null, lang: CollectionLang): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!m) return '11/12/2026';
+  if (lang === 'en') {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${m[1]}`;
+  }
+  return `${m[3]}/${m[2]}/${m[1]}`;
 }
 
 const STR = {
@@ -98,7 +109,7 @@ const STR = {
     priceOnDates: 'Selon les dates',
     priceConfirmedAdmin: 'tarif confirmé par l’administration',
     reviews: '{n} avis',
-    ratingChecked: 'relevé le 11/12/2026',
+    ratingChecked: 'relevé le {date}',
     discover: 'Découvrir',
     request: 'Demander',
   },
@@ -138,7 +149,7 @@ const STR = {
     priceOnDates: 'Depending on dates',
     priceConfirmedAdmin: 'rate confirmed by our team',
     reviews: '{n} reviews',
-    ratingChecked: 'checked 11 Dec 2026',
+    ratingChecked: 'checked {date}',
     discover: 'Discover',
     request: 'Request',
   },
@@ -178,7 +189,7 @@ const STR = {
     priceOnDates: 'حسب التواريخ',
     priceConfirmedAdmin: 'يؤكده فريق الإدارة',
     reviews: '{n} تقييمًا',
-    ratingChecked: 'تم التحقق في 11/12/2026',
+    ratingChecked: 'تم التحقق في {date}',
     discover: 'اكتشفوا',
     request: 'اطلبوا',
   },
@@ -218,7 +229,7 @@ const STR = {
     priceOnDates: 'Según las fechas',
     priceConfirmedAdmin: 'tarifa confirmada por la administración',
     reviews: '{n} opiniones',
-    ratingChecked: 'consultada el 11/12/2026',
+    ratingChecked: 'consultada el {date}',
     discover: 'Descubrir',
     request: 'Solicitar',
   },
@@ -466,13 +477,13 @@ export default function Collection({
                       {u.bookingRating != null && (
                         <span>
                           <b dir="ltr">{score(u.bookingRating, 'booking')}/10</b> Booking.com
-                          {u.bookingReviews != null ? <> · {fill(t.reviews, { n: u.bookingReviews })}</> : <> · {t.ratingChecked}</>}
+                          {u.bookingReviews != null ? <> · {fill(t.reviews, { n: u.bookingReviews })}</> : <> · {fill(t.ratingChecked, { date: ratingDate(u.ratingsCheckedAt, lang) })}</>}
                         </span>
                       )}
                       {u.airbnbRating != null && (
                         <span>
                           <b dir="ltr">{score(u.airbnbRating, 'airbnb')}★</b> Airbnb
-                          {u.airbnbReviews != null ? <> · {fill(t.reviews, { n: u.airbnbReviews })}</> : <> · {t.ratingChecked}</>}
+                          {u.airbnbReviews != null ? <> · {fill(t.reviews, { n: u.airbnbReviews })}</> : <> · {fill(t.ratingChecked, { date: ratingDate(u.ratingsCheckedAt, lang) })}</>}
                         </span>
                       )}
                     </span>

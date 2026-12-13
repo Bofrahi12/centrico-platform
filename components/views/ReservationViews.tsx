@@ -8,7 +8,7 @@ import { getPhotosByUnit, listUnits } from '@/components/server-data';
 import {
   CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, displayName,
 } from '@/components/format';
-import { getPublicReservationByReference, todayCasablanca } from '@/lib/booking';
+import { getPublicReservationByReference, parseBookingReference, todayCasablanca } from '@/lib/booking';
 import { getPropertyBySlug } from '@/components/server-data';
 import { lux, orderUnitPhotos } from '@/lib/editorial';
 import { whatsappLink } from '@/lib/whatsapp';
@@ -102,7 +102,7 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
   // P1 (audit 2026-12-12): never trust URL params. Unit/dates/guests/
   // nights/total render ONLY from the DB record found by reference;
   // an unknown/fabricated reference shows the honest no-reference state.
-  const refParam = sp.ref && /^CTR-[A-F0-9]{6}$/i.test(sp.ref) ? sp.ref.toUpperCase() : null;
+  const refParam = parseBookingReference(sp.ref);
   const record = refParam ? await getPublicReservationByReference(refParam) : null;
   const ref = record?.reference ?? null;
   const unitName = record ? localizeUnitName(lang, displayName(record.unitName)) : undefined;

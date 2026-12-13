@@ -185,6 +185,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       bookingReviews: card.booking_reviews,
       airbnbRating: card.airbnb_rating,
       airbnbReviews: card.airbnb_reviews,
+      ratingsCheckedAt: card.ratings_checked_at,
       // C2 amenities are unconfirmed (no confirmed listing) and C16's
       // air conditioning is unconfirmed: gate both (audit 2026-12-12).
       facilities: u.slug === 'centrico-2'
@@ -228,7 +229,6 @@ export default async function HomeView({ lang }: { lang: Lang }) {
         '@type': 'PostalAddress',
         streetAddress: prop.address,
         addressLocality: t.common.tangier,
-        postalCode: prop.postal_code || undefined,
         addressCountry: 'MA',
       },
     })),
@@ -237,7 +237,6 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           '@type': 'PostalAddress',
           streetAddress: properties[0].address,
           addressLocality: t.common.tangier,
-          postalCode: properties[0].postal_code || undefined,
           addressCountry: 'MA',
         }
       : undefined,

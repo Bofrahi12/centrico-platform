@@ -104,8 +104,13 @@ interface PageMetaOpts {
 /** Per-language metadata: canonical, hreflang alternates, OG locale. */
 export function pageMetadata(o: PageMetaOpts): Metadata {
   const url = localeUrl(o.lang, o.path);
+  // Senior audit lane C: absolute titles over 65 chars lose the brand
+  // suffix rather than truncating the keyword-bearing part in SERPs.
+  const title = o.absoluteTitle && o.title.length > 65
+    ? o.title.replace(/\s*\|\s*CENTRICO$/, '')
+    : o.title;
   return {
-    title: o.absoluteTitle ? { absolute: o.title } : o.title,
+    title: o.absoluteTitle ? { absolute: title } : title,
     description: o.description,
     ...(o.keywords ? { keywords: o.keywords } : {}),
     alternates: { canonical: url, languages: languageAlternates(o.path) },
@@ -114,14 +119,14 @@ export function pageMetadata(o: PageMetaOpts): Metadata {
       locale: ogLocale(o.lang),
       alternateLocale: LANGS.filter((l) => l !== o.lang).map(ogLocale),
       siteName: 'Centrico Hospitality',
-      title: o.ogTitle || o.title,
+      title: o.ogTitle || title,
       description: o.ogDescription || o.description,
       url,
       images: o.image ? [{ url: o.image, alt: o.imageAlt || o.title }] : undefined,
     },
     twitter: {
       card: 'summary_large_image',
-      title: o.ogTitle || o.title,
+      title: o.ogTitle || title,
       description: o.ogDescription || o.description,
       ...(o.image ? { images: [o.image] } : {}),
     },
@@ -140,8 +145,13 @@ export function formatMadLang(lang: Lang, amount: number): string {
 }
 
 export function formatDateLang(lang: Lang, iso: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
   const d = new Date(`${iso}T12:00:00Z`);
+  // Strict calendar day: 2027-02-31 must not silently display as 3 Mar
+  // (Date rollover) next to an empty/invalid date input.
+  if (d.getUTCFullYear() !== Number(m[1]) || d.getUTCMonth() !== Number(m[2]) - 1 ||
+      d.getUTCDate() !== Number(m[3])) return iso;
   return new Intl.DateTimeFormat(intlLocale(lang), {
     weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
   }).format(d);
@@ -167,6 +177,25 @@ export function priceLabelLang(lang: Lang, basePriceMad: number | null): string 
 }
 
 /** Rating score with the decimal separator of the language (9,1 / 9.1 / 9,1). */
+/** Rating snapshot date label per language (ISO yyyy-mm-dd from DB).
+ *  Units checked 2026-12-13 must not read 11/12 (senior audit lane C). */
+export function ratingDateLabel(lang: Lang, iso: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!m) return '11/12/2026';
+  if (lang === 'en') {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${m[1]}`;
+  }
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}
+export function ratingCheckedLabel(lang: Lang, iso: string | null | undefined): string {
+  const d = ratingDateLabel(lang, iso);
+  return lang === 'ar' ? `تم التحقق في ${d}`
+    : lang === 'en' ? `checked ${d}`
+    : lang === 'es' ? `consultada el ${d}`
+    : `relevé le ${d}`;
+}
+
 export function scoreLabel(lang: Lang, scoreFr: string): string {
   return lang === 'en' ? scoreFr.replace(',', '.') : scoreFr;
 }

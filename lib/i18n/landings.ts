@@ -42,12 +42,12 @@ export const LANDINGS: Landing[] = [
       fr: {
         metaTitle: 'Appartements de luxe à Tanger | CENTRICO Hospitality',
         metaDescription:
-          'Appartements meublés de luxe à Tanger : terrasse signature à Idrissia, grand format à Bendiban, photos réelles, notes Booking.com et Airbnb sourcées, réservation directe et paiement à l’arrivée.',
+          'Appartements de luxe à Tanger : terrasse signature à Idrissia, grand format à Bendiban, photos réelles, réservation directe, paiement à l’arrivée.',
         eyebrow: 'La collection signature',
         titleA: 'Appartements de luxe',
         titleB: 'à Tanger',
         intro:
-          'Le luxe, chez Centrico, n’est pas un décor : c’est l’espace d’un vrai appartement, la lumière de ses pièces et le calme d’une adresse privée. Dix-treize appartements meublés à Idrissia et Bendiban, chacun photographié tel qu’il est — voici ceux qui portent le mieux la signature de la maison.',
+          'Le luxe, chez Centrico, n’est pas un décor : c’est l’espace d’un vrai appartement, la lumière de ses pièces et le calme d’une adresse privée. Dix-sept appartements meublés à Idrissia et Bendiban, chacun photographié tel qu’il est — voici ceux qui portent le mieux la signature de la maison.',
         sections: [
           {
             h: 'La terrasse signature d’Idrissia',
@@ -66,7 +66,7 @@ export const LANDINGS: Landing[] = [
         unitsLead: 'Photos réelles et capacités indiquées, confirmées lors de la demande. Tarifs indicatifs selon les dates, prix définitif confirmé par l’administration.',
         faqs: [
           { q: 'Quel est l’appartement le plus luxueux de la collection ?', a: 'Centrico 4, à Idrissia, est notre signature : longue terrasse au cinquième étage, séjour au plafond de bois, deux chambres pour cinq voyageurs. À Bendiban, Centrico 17 (65 m²) est le grand format de la maison.' },
-          { q: 'Les notes affichées sont-elles vérifiables ?', a: 'Oui. Chaque note vient de l’annonce Booking.com ou Airbnb de l’appartement concerné, relevée le 11/12/2026, avec son nombre d’avis. Nous ne publions ni note de la maison, ni témoignage inventé.' },
+          { q: 'Les notes affichées sont-elles vérifiables ?', a: 'Oui. Chaque note vient de l’annonce Booking.com ou Airbnb de l’appartement concerné, relevée les 11–13/12/2026, avec son nombre d’avis. Nous ne publions ni note de la maison, ni témoignage inventé.' },
           { q: 'Comment réserver un appartement de luxe à Tanger en direct ?', a: 'Vérifiez vos dates en ligne ou écrivez-nous sur WhatsApp : notre administration confirme personnellement votre demande et vous payez à l’arrivée, sans prépaiement en ligne.' },
           { q: 'Peut-on demander une surprise romantique ?', a: 'Oui, sur demande via WhatsApp, dans les deux maisons. Le contenu et le tarif de la surprise sont confirmés par l’administration avant votre arrivée.' },
         ],
@@ -75,7 +75,7 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Luxury Apartments in Tangier | CENTRICO Hospitality',
         metaDescription:
-          'Luxury furnished apartments in Tangier: signature terrace in Idrissia, large format in Bendiban, real photos, sourced Booking.com and Airbnb ratings, direct booking and payment on arrival.',
+          'Luxury apartments in Tangier: signature terrace in Idrissia, large format in Bendiban, real photos, direct booking, payment on arrival.',
         eyebrow: 'The signature collection',
         titleA: 'Luxury apartments',
         titleB: 'in Tangier',
@@ -99,7 +99,7 @@ export const LANDINGS: Landing[] = [
         unitsLead: 'Real photos and stated capacities, confirmed when you enquire. Indicative rates depending on dates, final price confirmed by our team.',
         faqs: [
           { q: 'Which is the most luxurious apartment in the collection?', a: 'Centrico 4 in Idrissia is our signature: a long fifth-floor terrace, a wood-ceilinged living room, two bedrooms for five guests. In Bendiban, Centrico 17 (65 m²) is the house’s large format.' },
-          { q: 'Can the ratings shown be verified?', a: 'Yes. Each rating comes from that apartment’s Booking.com or Airbnb listing, checked on 11 Dec 2026, with its review count. We publish no house rating and no invented testimonial.' },
+          { q: 'Can the ratings shown be verified?', a: 'Yes. Each rating comes from that apartment’s Booking.com or Airbnb listing, checked on 11–13 Dec 2026, with its review count. We publish no house rating and no invented testimonial.' },
           { q: 'How do I book a luxury apartment in Tangier direct?', a: 'Check your dates online or message us on WhatsApp: our team confirms your request personally and you pay on arrival, with no online prepayment.' },
           { q: 'Can I request a romantic surprise?', a: 'Yes, on request via WhatsApp, in both houses. The content and price of the surprise are confirmed by our team before you arrive.' },
         ],
@@ -132,7 +132,7 @@ export const LANDINGS: Landing[] = [
         unitsLead: 'صور حقيقية وطاقة استيعابية مذكورة، تُؤكد عند الطلب. أسعار إرشادية حسب التواريخ، والثمن النهائي تؤكده الإدارة.',
         faqs: [
           { q: 'ما هي أفخم شقة في المجموعة؟', a: 'سنتريكو 4 في الإدريسية هي بصمتنا: تراس طويل في الطابق الخامس، صالون بسقف خشبي، غرفتا نوم لخمسة ضيوف. وفي بندبان، سنتريكو 17 (65 مترًا مربعًا) هي الصيغة الكبيرة للبيت.' },
-          { q: 'هل يمكن التحقق من التقييمات المعروضة؟', a: 'نعم. كل تقييم يأتي من إعلان الشقة المعنية على Booking.com أو Airbnb، تم التحقق منه في 11/12/2026، مع عدد آرائه. لا ننشر أي تقييم للبيت ولا أي شهادة مخترعة.' },
+          { q: 'هل يمكن التحقق من التقييمات المعروضة؟', a: 'نعم. كل تقييم يأتي من إعلان الشقة المعنية على Booking.com أو Airbnb، تم التحقق منه في 11–13/12/2026، مع عدد آرائه. لا ننشر أي تقييم للبيت ولا أي شهادة مخترعة.' },
           { q: 'كيف أحجز شقة فاخرة في طنجة مباشرة؟', a: 'تحققوا من تواريخكم عبر الإنترنت أو راسلونا عبر واتساب: تؤكد الإدارة طلبكم شخصيًا وتدفعون عند الوصول، دون دفع مسبق عبر الإنترنت.' },
           { q: 'هل يمكن طلب مفاجأة رومانسية؟', a: 'نعم، عند الطلب عبر واتساب، في البيتين. محتوى المفاجأة وسعرها تؤكدهما الإدارة قبل وصولكم.' },
         ],
@@ -141,7 +141,7 @@ export const LANDINGS: Landing[] = [
       es: {
         metaTitle: 'Apartamentos de lujo en Tánger | CENTRICO Hospitality',
         metaDescription:
-          'Apartamentos amueblados de lujo en Tánger: terraza firma en Idrissia, formato grande en Bendiban, fotos reales, valoraciones de Booking.com y Airbnb con fuente, reserva directa y pago a la llegada.',
+          'Apartamentos de lujo en Tánger: terraza firma en Idrissia, formato grande en Bendiban, fotos reales, reserva directa y pago a la llegada.',
         eyebrow: 'La colección firma',
         titleA: 'Apartamentos de lujo',
         titleB: 'en Tánger',
@@ -165,7 +165,7 @@ export const LANDINGS: Landing[] = [
         unitsLead: 'Fotos reales y capacidades indicadas, confirmadas al solicitar. Tarifas orientativas según las fechas, precio definitivo confirmado por la administración.',
         faqs: [
           { q: '¿Cuál es el apartamento más lujoso de la colección?', a: 'Centrico 4, en Idrissia, es nuestra firma: larga terraza en la quinta planta, salón con techo de madera, dos dormitorios para cinco huéspedes. En Bendiban, Centrico 17 (65 m²) es el formato grande de la casa.' },
-          { q: '¿Se pueden verificar las valoraciones mostradas?', a: 'Sí. Cada valoración procede del anuncio de Booking.com o Airbnb del apartamento correspondiente, consultado el 11/12/2026, con su número de opiniones. No publicamos ninguna nota de la casa ni testimonios inventados.' },
+          { q: '¿Se pueden verificar las valoraciones mostradas?', a: 'Sí. Cada valoración procede del anuncio de Booking.com o Airbnb del apartamento correspondiente, consultado el 11–13/12/2026, con su número de opiniones. No publicamos ninguna nota de la casa ni testimonios inventados.' },
           { q: '¿Cómo reservo directamente un apartamento de lujo en Tánger?', a: 'Compruebe sus fechas en línea o escríbanos por WhatsApp: nuestra administración confirma personalmente su solicitud y paga a la llegada, sin pago anticipado en línea.' },
           { q: '¿Puedo pedir una sorpresa romántica?', a: 'Sí, bajo petición por WhatsApp, en ambas casas. El contenido y la tarifa de la sorpresa los confirma la administración antes de su llegada.' },
         ],
@@ -182,12 +182,12 @@ export const LANDINGS: Landing[] = [
       fr: {
         metaTitle: 'Appartements familiaux à Tanger | CENTRICO Hospitality',
         metaDescription:
-          'Appartements familiaux meublés à Tanger : cinq deux-chambres pour cinq voyageurs à Idrissia et Bendiban, cuisine équipée, réservation directe, paiement à l’arrivée.',
+          'Appartements familiaux à Tanger : huit deux-chambres pour cinq voyageurs à Idrissia et Bendiban, cuisine équipée, réservation directe, paiement à l’arrivée.',
         eyebrow: 'Séjourner en famille',
         titleA: 'Appartements familiaux',
         titleB: 'à Tanger',
         intro:
-          'En famille, on ne cherche pas une chambre : on cherche un lieu de vie. Nos cinq appartements de deux chambres accueillent jusqu’à cinq voyageurs, avec un séjour où l’on se retrouve, une cuisine équipée et deux vraies chambres séparées — à Idrissia comme à Bendiban.',
+          'En famille, on ne cherche pas une chambre : on cherche un lieu de vie. Nos huit appartements de deux chambres accueillent jusqu’à cinq voyageurs, avec un séjour où l’on se retrouve, une cuisine équipée et deux vraies chambres séparées — à Idrissia comme à Bendiban.',
         sections: [
           {
             h: 'Idrissia, l’adresse des familles',
@@ -215,12 +215,12 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Family Apartments in Tangier | CENTRICO Hospitality',
         metaDescription:
-          'Furnished family apartments in Tangier: five two-bedrooms for five guests in Idrissia and Bendiban, equipped kitchen, direct booking, payment on arrival.',
+          'Family apartments in Tangier: eight two-bedrooms for five guests in Idrissia and Bendiban, equipped kitchen, direct booking, payment on arrival.',
         eyebrow: 'Staying as a family',
         titleA: 'Family apartments',
         titleB: 'in Tangier',
         intro:
-          'As a family, you are not looking for a room: you are looking for a place to live. Our five two-bedroom apartments host up to five guests, with a living room to gather in, an equipped kitchen and two real separate bedrooms — in Idrissia and Bendiban alike.',
+          'As a family, you are not looking for a room: you are looking for a place to live. Our eight two-bedroom apartments host up to five guests, with a living room to gather in, an equipped kitchen and two real separate bedrooms — in Idrissia and Bendiban alike.',
         sections: [
           {
             h: 'Idrissia, the family address',
@@ -248,12 +248,12 @@ export const LANDINGS: Landing[] = [
       ar: {
         metaTitle: 'شقق عائلية في طنجة | CENTRICO Hospitality',
         metaDescription:
-          'شقق عائلية مفروشة في طنجة: خمس شقق بغرفتين لخمسة ضيوف في الإدريسية وبندبان، مطبخ مجهز، حجز مباشر، دفع عند الوصول.',
+          'شقق عائلية مفروشة في طنجة: ثماني شقق بغرفتين لخمسة ضيوف في الإدريسية وبندبان، مطبخ مجهز، حجز مباشر، دفع عند الوصول.',
         eyebrow: 'الإقامة مع العائلة',
         titleA: 'شقق عائلية',
         titleB: 'في طنجة',
         intro:
-          'مع العائلة، لا تبحثون عن غرفة: تبحثون عن مكان للعيش. شققنا الخمس بغرفتي نوم تستقبل ما يصل إلى خمسة ضيوف، مع صالون تلتقون فيه ومطبخ مجهز وغرفتي نوم منفصلتين حقيقيتين — في الإدريسية كما في بندبان.',
+          'مع العائلة، لا تبحثون عن غرفة: تبحثون عن مكان للعيش. شققنا الثماني بغرفتي نوم تستقبل ما يصل إلى خمسة ضيوف، مع صالون تلتقون فيه ومطبخ مجهز وغرفتي نوم منفصلتين حقيقيتين — في الإدريسية كما في بندبان.',
         sections: [
           {
             h: 'الإدريسية، عنوان العائلات',
@@ -281,12 +281,12 @@ export const LANDINGS: Landing[] = [
       es: {
         metaTitle: 'Apartamentos familiares en Tánger | CENTRICO Hospitality',
         metaDescription:
-          'Apartamentos familiares amueblados en Tánger: cinco apartamentos de dos dormitorios para cinco huéspedes en Idrissia y Bendiban, cocina equipada, reserva directa, pago a la llegada.',
+          'Apartamentos familiares en Tánger: ocho de dos dormitorios para cinco huéspedes en Idrissia y Bendiban, cocina equipada, reserva directa, pago a la llegada.',
         eyebrow: 'Alojarse en familia',
         titleA: 'Apartamentos familiares',
         titleB: 'en Tánger',
         intro:
-          'En familia no se busca una habitación: se busca un lugar donde vivir. Nuestros cinco apartamentos de dos dormitorios acogen hasta cinco huéspedes, con un salón donde reunirse, una cocina equipada y dos dormitorios separados de verdad — tanto en Idrissia como en Bendiban.',
+          'En familia no se busca una habitación: se busca un lugar donde vivir. Nuestros ocho apartamentos de dos dormitorios acogen hasta cinco huéspedes, con un salón donde reunirse, una cocina equipada y dos dormitorios separados de verdad — tanto en Idrissia como en Bendiban.',
         sections: [
           {
             h: 'Idrissia, la dirección de las familias',
@@ -322,7 +322,7 @@ export const LANDINGS: Landing[] = [
       fr: {
         metaTitle: 'Séjour romantique à Tanger | CENTRICO Hospitality',
         metaDescription:
-          'Séjour romantique à Tanger en appartement meublé : terrasse signature, balcons face au jardin, surprises romantiques sur demande, réservation directe et paiement à l’arrivée.',
+          'Séjour romantique à Tanger : terrasse signature, balcons face au jardin, surprises sur demande, réservation directe, paiement à l’arrivée.',
         eyebrow: 'Notre signature',
         titleA: 'Séjour romantique',
         titleB: 'à Tanger',
@@ -421,7 +421,7 @@ export const LANDINGS: Landing[] = [
       es: {
         metaTitle: 'Estancia romántica en Tánger | CENTRICO Hospitality',
         metaDescription:
-          'Estancia romántica en Tánger en apartamento amueblado: terraza firma, balcones frente al jardín, sorpresas románticas bajo petición, reserva directa y pago a la llegada.',
+          'Estancia romántica en Tánger: terraza firma, balcones frente al jardín, sorpresas bajo petición, reserva directa y pago a la llegada.',
         eyebrow: 'Nuestra firma',
         titleA: 'Estancia romántica',
         titleB: 'en Tánger',
@@ -462,7 +462,7 @@ export const LANDINGS: Landing[] = [
       fr: {
         metaTitle: 'Appartements au centre de Tanger | CENTRICO Hospitality',
         metaDescription:
-          'Appartements meublés à Tanger, à Idrissia et Bendiban : deux adresses, dix-sept appartements, réservation directe, confirmation personnelle et paiement à l’arrivée.',
+          'Appartements meublés à Tanger : deux adresses, dix-sept appartements, réservation directe, confirmation personnelle, paiement à l’arrivée.',
         eyebrow: 'Deux adresses en ville',
         titleA: 'Appartements au centre',
         titleB: 'de Tanger',

@@ -28,13 +28,9 @@ export function policyMetadata(lang: Lang, path: string, doc: PolicyDoc): Metada
     description: doc.metaDescription,
     ogTitle: title,
     ogDescription: doc.metaDescription,
-    ...(isGuide || isAbout
-      ? {
-          ogType: 'article' as const,
-          image: GUIDE_IMAGES[path] ?? '/media/units/centrico-16-1.jpg',
-          imageAlt: doc.metaTitle,
-        }
-      : {}),
+    ...(isGuide || isAbout ? { ogType: 'article' as const } : {}),
+    image: GUIDE_IMAGES[path] ?? '/media/units/centrico-16-1.jpg',
+    imageAlt: doc.metaTitle,
   });
 }
 

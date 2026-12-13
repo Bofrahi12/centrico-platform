@@ -190,6 +190,7 @@ export interface UnitRow {
   booking_rating?: number | null; booking_reviews?: number | null;
   airbnb_rating?: number | null; airbnb_reviews?: number | null;
   floor?: number | null; has_terrace?: number | null;
+  ratings_checked_at?: string | null;
   property_name?: string; property_slug?: string;
 }
 
@@ -296,6 +297,18 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
  *  8 random bytes (64 bits, CTR-<16 hex>) — the old 24-bit form was
  *  enumerable. Existing shorter references keep working (lookup by value). */
 export const REFERENCE_RE = /^CTR-[0-9A-F]{16}$/;
+
+/** Parse a guest-supplied booking reference (confirmation page / lookup):
+ *  current 16-hex form, plus the legacy 6-hex form still present on old
+ *  reservations. Returns the normalized reference or null. (Senior audit
+ *  lane A 2026-12-13: the confirmation view matched ONLY the legacy
+ *  6-hex form, so every current reference rendered the no-reference
+ *  state and the guest never saw their booking summary.) */
+export function parseBookingReference(ref: string | null | undefined): string | null {
+  if (!ref) return null;
+  const normalized = ref.trim().toUpperCase();
+  return /^CTR-(?:[0-9A-F]{16}|[0-9A-F]{6})$/.test(normalized) ? normalized : null;
+}
 async function newReference(db: Db): Promise<string> {
   for (let i = 0; i < 20; i++) {
     const ref = 'CTR-' + randomBytes(8).toString('hex').toUpperCase();
@@ -599,7 +612,7 @@ export async function createBookingRequest(input: BookingRequestInput) {
       subject: status === 'CONFIRMED' ? `Réservation instantanée confirmée ${reference}`
         : status === 'AWAITING_PAYMENT' ? `Réservation instantanée en attente de paiement ${reference}`
         : isWhatsapp ? `Demande WhatsApp enregistrée ${reference}` : `Nouvelle demande ${reference}`,
-      body: `${input.fullName} — ${unit.name} — ${input.checkIn} → ${input.checkOut} (${quote.nights} nuits)` });
+      body: `${input.fullName} — ${unit.name} — ${input.checkIn} → ${input.checkOut} (${quote.nights} nuits, ${guests} voyageurs) — ${input.phone}` });
     if (input.email) {
       const lang = guestLang(input.lang);
       const vars = { name: input.fullName, reference, unit: guestUnitName(lang, unit.name),

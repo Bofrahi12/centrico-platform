@@ -36,6 +36,10 @@ export default {
     // Filenames are stable (not hashed), so keep max-age modest and allow
     // stale-while-revalidate instead of immutable.
     { source: '/media/:path*', headers: [
+      { key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=2592000' },
+    ]},
+    // Icons + llms.txt: stable names, week-long cache (PSI cache-lifetime audit).
+    { source: '/(favicon.ico|icon.svg|apple-icon.png|llms.txt)', headers: [
       { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' },
     ]},
     { source: '/(.*)', headers: [

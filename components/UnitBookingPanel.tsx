@@ -102,7 +102,10 @@ export default function UnitBookingPanel({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.results) {
-        setCheck({ state: 'error', message: t.unit.panelCheckFailed });
+        // Stay-date rejections come back localized (lang sent above):
+        // show the real reason (past / >90 nights), not a generic failure.
+        setCheck({ state: 'error',
+          message: res.status === 400 && data?.error ? data.error : t.unit.panelCheckFailed });
         return;
       }
       const mine = (data.results as { unit: { slug: string }; available: boolean; quote: { nights: number; totalMad: number | null; minStay: number } }[])
@@ -151,7 +154,7 @@ export default function UnitBookingPanel({
           </div>
           <div className="field">
             <label htmlFor="u-out">{t.unit.panelCheckOut}</label>
-            <input id="u-out" type="date" required min={checkIn || today} value={checkOut} lang={lang}
+            <input id="u-out" type="date" required min={checkIn ? addDays(checkIn, 1) : today} value={checkOut} lang={lang}
               style={{ minWidth: 0 }}
               onChange={(e) => { setCheckOut(e.target.value); setCheck({ state: 'idle' }); }} />
             {checkOut && (

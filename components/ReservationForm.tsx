@@ -37,7 +37,14 @@ function addDays(isoDate: string, days: number): string {
   d.setDate(d.getDate() + days);
   return iso(d);
 }
-const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+/** Strict calendar date (2027-02-31 is not a date — Date rolls it over). */
+const isDate = (s: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 &&
+    d.getUTCDate() === Number(m[3]);
+};
 
 /** Booking-request form → POST /api/bookings. A request is PENDING admin
  *  confirmation; this UI never claims a confirmed reservation. */
@@ -48,8 +55,16 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
   const [unitSlug, setUnitSlug] = useState(
     units.some((u) => u.slug === initial.unit) ? initial.unit : (units[0]?.slug ?? ''),
   );
-  const [checkIn, setCheckIn] = useState(isDate(initial.checkIn) ? initial.checkIn : '');
-  const [checkOut, setCheckOut] = useState(isDate(initial.checkOut) ? initial.checkOut : '');
+  // URL dates are untrusted: a past, impossible or reversed range (stale
+  // shared link) falls back to the +7/+9 defaults instead of rendering a
+  // form the server can only reject. Valid URL dates pass through.
+  const todayIso = iso(new Date());
+  const urlCheckInValid = isDate(initial.checkIn) && initial.checkIn >= todayIso;
+  const initialCheckIn = urlCheckInValid ? initial.checkIn : addDays(todayIso, 7);
+  const [checkIn, setCheckIn] = useState(initialCheckIn);
+  const [checkOut, setCheckOut] = useState(
+    urlCheckInValid && isDate(initial.checkOut) && initial.checkOut > initialCheckIn
+      ? initial.checkOut : addDays(initialCheckIn, 2));
   const [adults, setAdults] = useState(Math.max(1, Math.min(initial.guests || 2, 10)));
   const [children, setChildren] = useState(0);
   const [fullName, setFullName] = useState('');
@@ -95,17 +110,16 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
   const guests = adults + children;
   const today = iso(new Date());
 
+  // Raising adults must re-cap children: adults=capacity with children>0
+  // otherwise leaves guests > capacity (select shows a value outside its
+  // options) and the request only fails at the server with CAPACITY.
   useEffect(() => {
-    if (checkIn && checkOut) return;
-    const now = new Date();
-    const inD = new Date(now); inD.setDate(inD.getDate() + 7);
-    const outD = new Date(now); outD.setDate(outD.getDate() + 9);
-    if (!checkIn) setCheckIn(iso(inD));
-    if (!checkOut) setCheckOut(iso(outD));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    setChildren((c) => Math.min(c, Math.max(0, capacity - adults)));
+  }, [adults, capacity]);
 
+  const quoteSeq = useRef(0);
   const refreshQuote = useCallback(async () => {
+    const seq = ++quoteSeq.current;
     if (!unitSlug || !isDate(checkIn) || !isDate(checkOut) || checkOut <= checkIn) {
       setQuote({ status: 'idle', nights: null, totalMad: null });
       return;
@@ -118,8 +132,19 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
         body: JSON.stringify({ checkIn, checkOut, guests: Math.max(1, guests), lang, track: false }),
       });
       const data = await res.json().catch(() => null);
+      // A slow earlier response must not overwrite the quote for the
+      // dates/guests now on screen (live API answers in seconds).
+      if (seq !== quoteSeq.current) return;
       if (!res.ok || !data?.results) {
-        setQuote({ status: 'unknown', nights: null, totalMad: null });
+        // Localized stay-date rejection (past / >90 nights / reversed):
+        // show it and block submit until the dates change, instead of a
+        // silent "to verify" that only fails after the full form.
+        if (res.status === 400 && data?.error &&
+            ['PAST_CHECKIN', 'INVALID_RANGE', 'STAY_TOO_LONG', 'INVALID_DATE'].includes(data.code)) {
+          setQuote({ status: 'unavailable', nights: null, totalMad: null, message: data.error });
+        } else {
+          setQuote({ status: 'unknown', nights: null, totalMad: null });
+        }
         return;
       }
       const mine = (data.results as {
@@ -146,7 +171,8 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
             : t.reservation.unavailableDates,
       });
     } catch {
-      setQuote({ status: 'unknown', nights: null, totalMad: null });
+      if (seq === quoteSeq.current)
+        setQuote({ status: 'unknown', nights: null, totalMad: null });
     }
   }, [unitSlug, checkIn, checkOut, guests, unit, lang, t]);
 
@@ -159,7 +185,8 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
     e.preventDefault();
     setError('');
     if (!unitSlug) { setError(t.reservation.errApartment); return; }
-    if (!isDate(checkIn) || !isDate(checkOut) || checkOut <= checkIn) {
+    if (!isDate(checkIn) || !isDate(checkOut) || checkOut <= checkIn || checkIn < today ||
+        (Date.parse(checkOut) - Date.parse(checkIn)) / 86400000 > 90) {
       setError(t.reservation.errDates); return;
     }
     if (fullName.trim().length < 2) { setError(t.reservation.errName); return; }
@@ -280,7 +307,7 @@ export default function ReservationForm({ units, initial, lang = 'fr' }: Props) 
           </div>
           <div className="field">
             <label htmlFor="r-out">{t.reservation.checkOut}</label>
-            <input id="r-out" type="date" required min={checkIn || today} value={checkOut} lang={lang} onChange={(e) => setCheckOut(e.target.value)} />
+            <input id="r-out" type="date" required min={checkIn ? addDays(checkIn, 1) : today} value={checkOut} lang={lang} onChange={(e) => setCheckOut(e.target.value)} />
             {checkOut && <span className="date-readback">{formatDateLang(lang, checkOut)}</span>}
           </div>
           <div className="field">

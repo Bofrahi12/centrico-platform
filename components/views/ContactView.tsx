@@ -96,7 +96,7 @@ export default async function ContactView({ lang }: { lang: Lang }) {
         <div className="v3-contact-hero-media" aria-hidden="true">
           <LuxImage
             src="/media/poster-drone.jpg"
-            alt=""
+            alt={`CENTRICO Hospitality — ${t.common.tangier}`}
             sizes="100vw"
             priority
             className="v3-contact-hero-img"

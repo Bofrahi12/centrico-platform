@@ -6,6 +6,8 @@
 // Static files are served straight from disk/CDN cache. Parent must be
 // position:relative with a defined aspect/size (.lux-img fills it).
 // Non-/media/ URLs (admin uploads via /api/photos/…) keep plain <img>.
+// Priority (LCP) images decode synchronously so paint is not deferred
+// behind async decode; everything else stays async (Phase 1, 2026-12-13).
 interface Props {
   src: string;
   alt: string;
@@ -30,7 +32,7 @@ export default function LuxImage({ src, alt, sizes, priority = false, className 
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
-        decoding="async"
+        decoding={priority ? 'sync' : 'async'}
         className={`lux-img ${className}`}
       />
     );
@@ -45,7 +47,7 @@ export default function LuxImage({ src, alt, sizes, priority = false, className 
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
-      decoding="async"
+      decoding={priority ? 'sync' : 'async'}
       className={`lux-img ${className}`}
     />
   );
