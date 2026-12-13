@@ -113,7 +113,11 @@ export default function ImmersiveTour({
       const n = tour.rooms[(viewer + d + tour.rooms.length) % tour.rooms.length];
       if (n && n.url.startsWith('/media/')) {
         const img = new Image();
-        img.src = webpVariant(n.url, 1280);
+        // Highest real quality for this screen without forcing the
+        // largest file on mobile: pick by viewport × DPR (sources cap
+        // at 1440px wide; the 1600 descriptor is the clamped original).
+        const need = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
+        img.src = webpVariant(n.url, need > 1280 ? 1600 : need > 828 ? 1280 : 828);
       }
     }
     const onKey = (e: KeyboardEvent) => {

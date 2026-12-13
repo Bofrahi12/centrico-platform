@@ -2,7 +2,7 @@
 // Run: npx tsx tests/immersive-tour.ts
 import assert from 'node:assert';
 import { PHOTO_ROOMS, orderUnitPhotos } from '../lib/editorial';
-import { buildTour } from '../lib/tour';
+import { buildTour, TOUR_UNITS, tourEnabledForUnit } from '../lib/tour';
 
 let passed = 0;
 const check = (name: string, fn: () => void) => {
@@ -73,6 +73,20 @@ check('labels localize FR/AR/EN/ES', () => {
   assert.equal(ar.rooms[0].label, 'الصالون');
   assert.equal(en.rooms[0].label, 'Living room');
   assert.equal(es.rooms[0].label, 'Salón');
+});
+
+
+check('tour limited to best-5 complete units (user decision 2026-12-13)', () => {
+  assert.deepEqual([...TOUR_UNITS].sort(),
+    ['centrico-1', 'centrico-15', 'centrico-16', 'centrico-17', 'centrico-2']);
+  for (let n = 1; n <= 17; n += 1) {
+    const slug = `centrico-${n}`;
+    assert.equal(tourEnabledForUnit(slug), TOUR_UNITS.has(slug), slug);
+  }
+  // Dropped complete unit + incomplete units: no tour.
+  for (const slug of ['centrico-9', 'centrico-5', 'centrico-6', 'centrico-12']) {
+    assert.equal(tourEnabledForUnit(slug), false, slug);
+  }
 });
 
 console.log(`\n${passed} passed, 0 failed`);

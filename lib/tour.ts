@@ -78,3 +78,24 @@ export function buildTour(
 export function immersiveTourEnabled(): boolean {
   return process.env.IMMERSIVE_TOUR !== 'off';
 }
+
+/** User decision 2026-12-13: immersive tour ONLY on the best 5 complete
+ *  apartments, at the highest real photo quality available.
+ *  Selection from the six complete units (1, 2, 9, 15, 16, 17) by
+ *  documented evidence (docs/TOUR-TOP5-2026-12-13.md):
+ *  - C1: 6 room types, 8 photos 1440px, Booking 9.1/43, Airbnb 4.97/98
+ *  - C2: 7 room types, 12 photos (most complete set; 1152px sources)
+ *  - C15: 5 room types, 8 photos 1440px, Booking 9.7, Airbnb 4.82/22
+ *  - C16: 6 room types, 8 photos 1440px, Booking 9.4, Airbnb 4.94/17
+ *  - C17: 6 room types, 8 photos 1440px, Booking 9.8/4, Airbnb 4.8/25
+ *  C9 dropped: no terrace photo, lowest Airbnb rating of the six
+ *  (4.8/15) and no Booking rating. Other 12 units keep the existing
+ *  gallery/booking unchanged. No source photo exceeds 1440px wide —
+ *  never claim 4K/upscale. */
+export const TOUR_UNITS: ReadonlySet<string> = new Set([
+  'centrico-1', 'centrico-2', 'centrico-15', 'centrico-16', 'centrico-17',
+]);
+
+export function tourEnabledForUnit(slug: string): boolean {
+  return immersiveTourEnabled() && TOUR_UNITS.has(slug);
+}

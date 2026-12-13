@@ -16,7 +16,7 @@ import { notFound } from 'next/navigation';
 import Chrome, { WhatsAppIcon } from '@/components/Chrome';
 import Gallery from '@/components/Gallery';
 import ImmersiveTour from '@/components/ImmersiveTour';
-import { buildTour, immersiveTourEnabled } from '@/lib/tour';
+import { buildTour, tourEnabledForUnit } from '@/lib/tour';
 import LuxImage from '@/components/LuxImage';
 import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
@@ -266,7 +266,9 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
   const tourShortName = lang === 'ar'
     ? name.replace(/^سنتريكو (\d+).*$/, 'سنتريكو $1')
     : name.replace(/^(Centrico \d+).*$/, '$1');
-  const tour = immersiveTourEnabled() ? buildTour(photos, lang, tourShortName) : null;
+  // Tour only on the best-5 complete units (user decision 2026-12-13,
+  // lib/tour TOUR_UNITS); other units keep gallery/booking unchanged.
+  const tour = tourEnabledForUnit(unit.slug) ? buildTour(photos, lang, tourShortName) : null;
   const noBathroomPhoto = allClassified && !photos.some((ph) => ph.room === 'bathroom');
 
   const disputedEarly = DISPUTED_SPECS[unit.slug] ?? [];
