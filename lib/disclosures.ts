@@ -80,3 +80,51 @@ export const SAFETY_COPY: Tri = tri(
 export function safetyCopy(slug: string): Tri | null {
   return slug === 'centrico-2' ? null : SAFETY_COPY;
 }
+
+/** Floor/elevator as stated live on the unit's own Airbnb listing
+ *  2026-12-13 (docs/CORRECTION-REPORT-2026-12-13.md, safe item 1):
+ *  C9/C15 showed floor 2 with no elevator wording; C12/C14 floor was
+ *  «à confirmer». Attributed, so the à confirmer flags elsewhere stay. */
+export const FLOOR_ELEVATOR_UNITS = new Set([
+  'centrico-9', 'centrico-12', 'centrico-14', 'centrico-15',
+]);
+export const FLOOR_ELEVATOR_COPY: Tri = tri(
+  'Accès, selon l’annonce Airbnb de cet appartement : 2e étage sans ascenseur.',
+  'Access, according to this apartment’s Airbnb listing: 2nd floor without a lift.',
+  'الوصول، حسب إعلان Airbnb الخاص بهذه الشقة: الطابق الثاني دون مصعد.',
+  'Acceso, según el anuncio de Airbnb de este apartamento: segunda planta sin ascensor.');
+
+export function floorElevatorCopy(slug: string): Tri | null {
+  return FLOOR_ELEVATOR_UNITS.has(slug) ? FLOOR_ELEVATOR_COPY : null;
+}
+
+/** Per-unit amenities as listed live on each unit's own Airbnb listing
+ *  2026-12-13 (correction report safe item 4). Only the nine audited
+ *  units; Nespresso only where the listing highlight states it
+ *  (C7/C8/C9/C10/C11/C14). Kitchen wording stays generic («cuisine»)
+ *  because kitchenette-vs-cuisine terminology is an open conflict. */
+const AMENITIES_BASE: Tri = tri(
+  'Équipements indiqués sur l’annonce Airbnb de cet appartement : cuisine, Wi-Fi, espace de travail dédié, télévision, lave-linge, climatisation et caméras extérieures.',
+  'Amenities listed on this apartment’s Airbnb listing: kitchen, Wi-Fi, dedicated workspace, TV, washer, air conditioning and exterior cameras.',
+  'تجهيزات مذكورة في إعلان Airbnb الخاص بهذه الشقة: مطبخ، واي فاي، فضاء عمل مخصص، تلفاز، غسالة، تكييف وكاميرات خارجية.',
+  'Equipamiento indicado en el anuncio de Airbnb de este apartamento: cocina, wifi, espacio de trabajo dedicado, televisión, lavadora, aire acondicionado y cámaras exteriores.');
+const AMENITIES_NESPRESSO: Tri = tri(
+  'Équipements indiqués sur l’annonce Airbnb de cet appartement : cuisine, Wi-Fi, espace de travail dédié, télévision, lave-linge, climatisation, caméras extérieures et machine Nespresso.',
+  'Amenities listed on this apartment’s Airbnb listing: kitchen, Wi-Fi, dedicated workspace, TV, washer, air conditioning, exterior cameras and a Nespresso machine.',
+  'تجهيزات مذكورة في إعلان Airbnb الخاص بهذه الشقة: مطبخ، واي فاي، فضاء عمل مخصص، تلفاز، غسالة، تكييف، كاميرات خارجية وآلة Nespresso.',
+  'Equipamiento indicado en el anuncio de Airbnb de este apartamento: cocina, wifi, espacio de trabajo dedicado, televisión, lavadora, aire acondicionado, cámaras exteriores y máquina Nespresso.');
+export const AMENITIES_UNITS: Record<string, Tri> = {
+  'centrico-6': AMENITIES_BASE,
+  'centrico-7': AMENITIES_NESPRESSO,
+  'centrico-8': AMENITIES_NESPRESSO,
+  'centrico-9': AMENITIES_NESPRESSO,
+  'centrico-10': AMENITIES_NESPRESSO,
+  'centrico-11': AMENITIES_NESPRESSO,
+  'centrico-12': AMENITIES_BASE,
+  'centrico-14': AMENITIES_NESPRESSO,
+  'centrico-15': AMENITIES_BASE,
+};
+
+export function amenitiesCopy(slug: string): Tri | null {
+  return AMENITIES_UNITS[slug] ?? null;
+}

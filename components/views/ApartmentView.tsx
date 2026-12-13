@@ -32,7 +32,7 @@ import {
 import { CHECKIN, CHECKOUT, cleanDescription, displayName } from '@/components/format';
 import { getUnitBySlug, todayCasablanca } from '@/lib/booking';
 import { whatsappLink } from '@/lib/whatsapp';
-import { airbnbRatingCheckedAt, constructionCopy, houseRuleCopy, safetyCopy } from '@/lib/disclosures';
+import { airbnbRatingCheckedAt, amenitiesCopy, constructionCopy, floorElevatorCopy, houseRuleCopy, safetyCopy } from '@/lib/disclosures';
 import {
   BALCONY_TO_CONFIRM, BUILDING_TO_CONFIRM, DISPUTED_SPECS, ROOM_LABELS, buildingEditorial, lux,
   orderUnitPhotos, roomCaption, unitEditorial, unitVariant, type RoomKey,
@@ -580,6 +580,9 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                 <ul className="v3-accent-list">
                   <li>{tpl(t.unit.gkCheckInOut, { checkin: CHECKIN, checkout: CHECKOUT })}</li>
                   <li>{t.unit.gkPayment}</li>
+                  <li>{t.common.freeCancellation}</li>
+                  {floorElevatorCopy(unit.slug) && <li>{floorElevatorCopy(unit.slug)![lang]}</li>}
+                  {amenitiesCopy(unit.slug) && <li>{amenitiesCopy(unit.slug)![lang]}</li>}
                   <li>{t.unit.gkPets}</li>
                   <li>{t.unit.gkParking}</li>
                   <li>{unit.base_price_mad != null ? t.unit.gkPriceIndicative : t.unit.gkPriceOnDates}</li>
@@ -629,7 +632,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
             <div className="wrap">
               <div className="sec-head mx-io">
                 <p className="eyebrow">{t.unit.locationEyebrow}</p>
-                <h2>{property.name}, <em>{localizeCity(lang, property.city)}</em></h2>
+                <h2>{property.name}{BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}, <em>{localizeCity(lang, property.city)}</em></h2>
               </div>
               <DistanceChips lang={lang} />
               <div className="maps maps-single">
