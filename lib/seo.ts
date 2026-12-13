@@ -153,9 +153,9 @@ export function unitFaqs(lang: Lang, u: UnitFaqInput): Faq[] {
       `Is there parking at ${shortName}?`,
       `هل يوجد موقف سيارات لدى ${shortName}؟`, `¿Hay aparcamiento para ${shortName}?`),
     parkA: tri(
-      `Il n’y a pas de parking sur place à ${u.propertyName}. Écrivez-nous avant votre arrivée, nous vous guiderons vers les options à proximité.`,
-      `There is no on-site parking at ${u.propertyName}. Message us before arrival and we will guide you to nearby options.`,
-      `لا يوجد موقف سيارات في عين المكان لدى ${u.propertyName}. راسلونا قبل الوصول وسنرشدكم إلى الخيارات القريبة.`, `No hay aparcamiento en el establecimiento ${u.propertyName}. Escríbanos antes de llegar y le guiaremos hacia las opciones cercanas.`),
+      `Parking gratuit dans la rue à ${u.propertyName} ; pas de parking privé au bâtiment. Écrivez-nous avant votre arrivée, nous vous guiderons.`,
+      `Free street parking at ${u.propertyName}; no private parking at the building. Message us before arrival and we will guide you.`,
+      `موقف مجاني في الشارع لدى ${u.propertyName}؛ لا موقف خاص بالمبنى. راسلونا قبل الوصول وسنرشدكم.`, `Aparcamiento gratuito en la calle en ${u.propertyName}; sin aparcamiento privado del edificio. Escríbanos antes de llegar y le guiaremos.`),
     terrQ: tri(`${shortName} a-t-il une terrasse ou un balcon ?`,
       `Does ${shortName} have a terrace or balcony?`,
       `هل لدى ${shortName} تراس أو بالكون؟`, `¿Tiene ${shortName} terraza o balcón?`),
@@ -214,9 +214,9 @@ export function buildingFaqs(lang: Lang, b: BuildingFaqInput): Faq[] {
       `How do I book at ${b.name} direct?`,
       `كيف أحجز في ${b.name} مباشرة؟`, `¿Cómo reservo en ${b.name} directamente?`),
     bookA: tri(
-      `Choisissez vos dates sur cette page ou écrivez-nous sur WhatsApp : notre administration vérifie la disponibilité et confirme personnellement. Aucun prépaiement en ligne, paiement à l’arrivée. Arrivée 14:00–23:00, départ 08:00–12:00. Pas de parking sur place.`,
-      `Pick your dates on this page or message us on WhatsApp: our team checks availability and confirms personally. No online prepayment, payment on arrival. Check-in 14:00–23:00, check-out 08:00–12:00. No on-site parking.`,
-      `اختاروا تواريخكم في هذه الصفحة أو راسلونا عبر واتساب: تتحقق الإدارة من التوفر وتؤكد شخصيًا. لا دفع مسبق عبر الإنترنت، الدفع عند الوصول. الوصول 14:00–23:00 والمغادرة 08:00–12:00. لا موقف سيارات في عين المكان.`, `Elija sus fechas en esta página o escríbanos por WhatsApp: nuestra administración verifica la disponibilidad y confirma personalmente. Sin pago anticipado en línea, pago a la llegada. Llegada 14:00–23:00, salida 08:00–12:00. Sin aparcamiento en el establecimiento.`),
+      `Choisissez vos dates sur cette page ou écrivez-nous sur WhatsApp : notre administration vérifie la disponibilité et confirme personnellement. Aucun prépaiement en ligne, paiement à l’arrivée. Arrivée 14:00–23:00, départ 08:00–12:00. Parking gratuit dans la rue, pas de parking privé au bâtiment.`,
+      `Pick your dates on this page or message us on WhatsApp: our team checks availability and confirms personally. No online prepayment, payment on arrival. Check-in 14:00–23:00, check-out 08:00–12:00. Free street parking, no private parking at the building.`,
+      `اختاروا تواريخكم في هذه الصفحة أو راسلونا عبر واتساب: تتحقق الإدارة من التوفر وتؤكد شخصيًا. لا دفع مسبق عبر الإنترنت، الدفع عند الوصول. الوصول 14:00–23:00 والمغادرة 08:00–12:00. موقف مجاني في الشارع، ولا موقف خاص بالمبنى.`, `Elija sus fechas en esta página o escríbanos por WhatsApp: nuestra administración verifica la disponibilidad y confirma personalmente. Sin pago anticipado en línea, pago a la llegada. Llegada 14:00–23:00, salida 08:00–12:00. Aparcamiento gratuito en la calle, sin aparcamiento privado del edificio.`),
   };
   return [
     { q: L.whereQ[lang], a: L.whereA[lang] },

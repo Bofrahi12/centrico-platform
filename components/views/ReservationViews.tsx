@@ -186,6 +186,7 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
                   <li>{lux(lang, 'addressLabel')} : {property.name} — {property.address}, {property.city}</li>
                 )}
                 <li>{t.common.petsOnRequest} · {t.common.noParking}</li>
+                <li>{t.common.freeCancellation}</li>
               </ul>
             </div>
 

@@ -108,19 +108,19 @@ const TEMPLATES: Record<GuestNotificationEvent, Record<Lang, Template>> = {
   pre_arrival: {
     fr: {
       subject: 'Votre arrivée demain — {reference}',
-      body: 'Bonjour {name}, votre séjour {unit} commence demain {checkIn}. Arrivée entre 14:00 et 23:00, paiement à l’arrivée. Pas de parking sur place : écrivez-nous sur WhatsApp au +212 6 60 02 11 17 avant votre arrivée, nous vous guiderons. À demain à Tanger !',
+      body: 'Bonjour {name}, votre séjour {unit} commence demain {checkIn}. Arrivée entre 14:00 et 23:00, paiement à l’arrivée. Parking gratuit dans la rue (pas de parking privé) : écrivez-nous sur WhatsApp au +212 6 60 02 11 17 avant votre arrivée, nous vous guiderons. À demain à Tanger !',
     },
     en: {
       subject: 'Your arrival tomorrow — {reference}',
-      body: 'Hello {name}, your stay at {unit} begins tomorrow {checkIn}. Check-in 14:00–23:00, payment on arrival. No on-site parking: message us on WhatsApp at +212 6 60 02 11 17 before you arrive and we will guide you. See you tomorrow in Tangier!',
+      body: 'Hello {name}, your stay at {unit} begins tomorrow {checkIn}. Check-in 14:00–23:00, payment on arrival. Free street parking (no private parking): message us on WhatsApp at +212 6 60 02 11 17 before you arrive and we will guide you. See you tomorrow in Tangier!',
     },
     ar: {
       subject: 'وصولكم غدًا — {reference}',
-      body: 'مرحبًا {name}، تبدأ إقامتكم في {unit} غدًا {checkIn}. الوصول بين 14:00 و23:00 والدفع عند الوصول. لا موقف سيارات في عين المكان: راسلونا عبر واتساب على ‎+212 6 60 02 11 17‎ قبل وصولكم وسنرشدكم. إلى الغد في طنجة!',
+      body: 'مرحبًا {name}، تبدأ إقامتكم في {unit} غدًا {checkIn}. الوصول بين 14:00 و23:00 والدفع عند الوصول. موقف مجاني في الشارع (لا موقف خاص بالمبنى): راسلونا عبر واتساب على ‎+212 6 60 02 11 17‎ قبل وصولكم وسنرشدكم. إلى الغد في طنجة!',
     },
     es: {
       subject: 'Su llegada mañana — {reference}',
-      body: 'Hola {name}, su estancia en {unit} comienza mañana {checkIn}. Llegada entre las 14:00 y las 23:00, pago a la llegada. Sin aparcamiento en el establecimiento: escríbanos por WhatsApp al +212 6 60 02 11 17 antes de llegar y le guiaremos. ¡Hasta mañana en Tánger!',
+      body: 'Hola {name}, su estancia en {unit} comienza mañana {checkIn}. Llegada entre las 14:00 y las 23:00, pago a la llegada. Aparcamiento gratuito en la calle (sin aparcamiento privado): escríbanos por WhatsApp al +212 6 60 02 11 17 antes de llegar y le guiaremos. ¡Hasta mañana en Tánger!',
     },
   },
   post_stay: {

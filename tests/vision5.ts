@@ -114,7 +114,7 @@ async function main() {
     stats.funnel30d.searchToRequestPercent === 50);
   const c1 = stats.perUnit.find((u) => u.slug === 'centrico-1');
   check('bi: per-unit occupancy + ADR computed',
-    !!c1 && c1.confirmedStays === 1 && c1.adrMad === 685, JSON.stringify(c1));
+    !!c1 && c1.confirmedStays === 1 && c1.adrMad === 688, JSON.stringify(c1));
   check('bi: returning rate 100% for the single guest',
     stats.totals.returningRatePercent === 100);
 

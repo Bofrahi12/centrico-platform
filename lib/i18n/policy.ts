@@ -63,7 +63,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
           'Règle indiquée sur les annonces Airbnb de nos appartements (à l’exception de Centrico 2, à confirmer par l’administration) : séjour destiné uniquement aux familles, aux couples mariés et aux amis de même sexe ; pour Centrico 4, aux familles et aux couples mariés uniquement.',
           'Sécurité, selon les annonces Airbnb de nos appartements (à l’exception de Centrico 2, à confirmer par l’administration) : aucun détecteur de fumée ni détecteur de monoxyde de carbone n’est indiqué comme installé.',
           'Les animaux sont acceptés **sur demande** préalable ; les conditions éventuelles sont à confirmer par l’administration.',
-          'Il n’y a **pas de parking sur place**.',
+          '**Parking gratuit dans la rue** ; il n’y a pas de parking privé au bâtiment.',
           'Le voyageur s’engage à respecter l’appartement, son mobilier et le voisinage. Toute dégradation pourra être facturée ; les modalités (caution éventuelle, état des lieux) sont **à confirmer par l’administration**.',
         ],
       },
@@ -73,7 +73,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '7. Annulation et modification' },
       {
-        p: 'Voir notre [politique d’annulation et de modification](/annulation). Les délais et frais éventuels sont à confirmer par l’administration et précisés lors de la confirmation.',
+        p: 'Voir notre [politique d’annulation et de modification](/annulation). Annulation gratuite jusqu’à 7 jours avant l’arrivée ; passé ce délai, les conditions applicables sont précisées par l’administration lors de la confirmation.',
       },
       { h: '8. Données personnelles' },
       {
@@ -131,7 +131,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
           'Rule stated on our apartments’ Airbnb listings (except Centrico 2, to be confirmed by our team): stays are intended only for families, married couples and same-gender friends; for Centrico 4, for families and married couples only.',
           'Safety, according to our apartments’ Airbnb listings (except Centrico 2, to be confirmed by our team): no smoke alarm and no carbon-monoxide alarm are listed as installed.',
           'Pets are welcome **on prior request**; any conditions are to be confirmed by our team.',
-          'There is **no on-site parking**.',
+          '**Free street parking**; there is no private parking at the building.',
           'Guests undertake to respect the apartment, its furnishings and the neighbours. Any damage may be charged; the arrangements (any deposit, inventory) are **to be confirmed by our team**.',
         ],
       },
@@ -141,7 +141,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '7. Cancellation and changes' },
       {
-        p: 'See our [cancellation and change policy](/annulation). Any deadlines and fees are to be confirmed by our team and specified at confirmation.',
+        p: 'See our [cancellation and change policy](/annulation). Free cancellation up to 7 days before arrival; after that deadline, the applicable terms are specified by our team at confirmation.',
       },
       { h: '8. Personal data' },
       {
@@ -199,7 +199,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
           'قاعدة مذكورة في إعلانات Airbnb الخاصة بشققنا (باستثناء سنتريكو 2، قيد تأكيد فريق الإدارة): الإقامة مخصصة فقط للعائلات والأزواج المتزوجين والأصدقاء من نفس الجنس؛ وبالنسبة لسنتريكو 4، للعائلات والأزواج المتزوجين فقط.',
           'السلامة، حسب إعلانات Airbnb الخاصة بشققنا (باستثناء سنتريكو 2، قيد تأكيد فريق الإدارة): لا يُذكر وجود كاشف دخان ولا كاشف أول أكسيد الكربون مركّبًا.',
           'الحيوانات الأليفة مرحب بها **عند الطلب** المسبق؛ والشروط المحتملة قيد تأكيد فريق الإدارة.',
-          'لا يوجد **موقف سيارات في عين المكان**.',
+          '**موقف مجاني في الشارع**؛ لا يوجد موقف خاص بالمبنى.',
           'يلتزم الضيف باحترام الشقة وأثاثها والجيران. وقد تُفوتر أي أضرار؛ والإجراءات (الكفالة المحتملة، ومحضر المعاينة) **قيد تأكيد فريق الإدارة**.',
         ],
       },
@@ -209,7 +209,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '7. الإلغاء والتعديل' },
       {
-        p: 'انظروا [سياسة الإلغاء والتعديل](/annulation) لدينا. والآجال والرسوم المحتملة قيد تأكيد فريق الإدارة، وتُحدد عند التأكيد.',
+        p: 'انظروا [سياسة الإلغاء والتعديل](/annulation) لدينا. الإلغاء مجاني حتى 7 أيام قبل الوصول؛ وبعد هذا الأجل تُحدد الإدارة الشروط المطبقة عند التأكيد.',
       },
       { h: '8. المعطيات الشخصية' },
       {
@@ -267,7 +267,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
           'Regla indicada en los anuncios de Airbnb de nuestros apartamentos (excepto Centrico 2, por confirmar por la administración): la estancia está destinada únicamente a familias, parejas casadas y amigos del mismo sexo; para Centrico 4, solo a familias y parejas casadas.',
           'Seguridad, según los anuncios de Airbnb de nuestros apartamentos (excepto Centrico 2, por confirmar por la administración): no se indica ningún detector de humo ni de monóxido de carbono instalado.',
           'Las mascotas se admiten **bajo petición** previa; las posibles condiciones están por confirmar por la administración.',
-          'No hay **aparcamiento en el establecimiento**.',
+          '**Aparcamiento gratuito en la calle**; no hay aparcamiento privado del edificio.',
           'El huésped se compromete a respetar el apartamento, su mobiliario y al vecindario. Cualquier deterioro podrá facturarse; las modalidades (posible fianza, inventario) están **por confirmar por la administración**.',
         ],
       },
@@ -277,7 +277,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '7. Cancelación y modificación' },
       {
-        p: 'Consulte nuestra [política de cancelación y modificación](/annulation). Los plazos y posibles gastos están por confirmar por la administración y se precisarán en la confirmación.',
+        p: 'Consulte nuestra [política de cancelación y modificación](/annulation). Cancelación gratuita hasta 7 días antes de la llegada; pasado ese plazo, la administración precisará las condiciones aplicables en la confirmación.',
       },
       { h: '8. Datos personales' },
       {
@@ -319,7 +319,7 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
         p: 'Pour annuler ou modifier une réservation confirmée (changement de dates, d’appartement ou de nombre de voyageurs), contactez-nous dès que possible sur WhatsApp au {mobile} ou par téléphone au {fixed}, avec votre référence de réservation. Toute modification reste soumise à la disponibilité de l’appartement.',
       },
       {
-        note: 'Les délais d’annulation gratuite, les éventuels frais d’annulation tardive et les conditions en cas de non-présentation (no-show) sont **à confirmer par l’administration** : ils vous seront précisés lors de la confirmation de votre réservation. En l’absence de prépaiement, aucun remboursement en ligne n’est à prévoir.',
+        note: '**Annulation gratuite jusqu’à 7 jours avant l’arrivée.** Passé ce délai, les conditions applicables (frais éventuels, non-présentation) vous sont précisées par l’administration lors de la confirmation de votre réservation. En l’absence de prépaiement, aucun remboursement en ligne n’est à prévoir.',
       },
       { h: 'Réservations via d’autres plateformes' },
       {
@@ -350,7 +350,7 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
         p: 'To cancel or change a confirmed booking (different dates, apartment or number of guests), contact us as soon as possible on WhatsApp at {mobile} or by phone at {fixed}, with your booking reference. Any change remains subject to the apartment’s availability.',
       },
       {
-        note: 'Free-cancellation deadlines, any late-cancellation fees and the conditions in the event of a no-show are **to be confirmed by our team**: they will be specified when your booking is confirmed. As there is no prepayment, no online refund applies.',
+        note: '**Free cancellation up to 7 days before arrival.** After that deadline, the applicable terms (any fees, no-show) are specified by our team when your booking is confirmed. As there is no prepayment, no online refund applies.',
       },
       { h: 'Bookings through other platforms' },
       {
@@ -381,7 +381,7 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
         p: 'لإلغاء حجز مؤكد أو تعديله (تغيير التواريخ أو الشقة أو عدد الضيوف)، اتصلوا بنا في أقرب وقت عبر واتساب على {mobile} أو بالهاتف على {fixed}، مع مرجع حجزكم. ويبقى أي تعديل خاضعًا لتوفر الشقة.',
       },
       {
-        note: 'آجال الإلغاء المجاني، ورسوم الإلغاء المتأخر المحتملة، والشروط في حال عدم الحضور، هي **قيد تأكيد فريق الإدارة**: وستُحدد لكم عند تأكيد حجزكم. وفي غياب الدفع المسبق، لا يوجد أي استرداد عبر الإنترنت.',
+        note: '**الإلغاء مجاني حتى 7 أيام قبل الوصول.** وبعد هذا الأجل، تُحدد الإدارة الشروط المطبقة (الرسوم المحتملة وعدم الحضور) عند تأكيد حجزكم. وفي غياب الدفع المسبق، لا يوجد أي استرداد عبر الإنترنت.',
       },
       { h: 'الحجوزات عبر منصات أخرى' },
       {
@@ -412,7 +412,7 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
         p: 'Para cancelar o modificar una reserva confirmada (cambio de fechas, de apartamento o de número de huéspedes), contáctenos lo antes posible por WhatsApp al {mobile} o por teléfono al {fixed}, con su referencia de reserva. Toda modificación queda sujeta a la disponibilidad del apartamento.',
       },
       {
-        note: 'Los plazos de cancelación gratuita, los posibles gastos de cancelación tardía y las condiciones en caso de no presentación están **por confirmar por la administración**: se le precisarán al confirmar su reserva. Al no haber pago anticipado, no procede ningún reembolso en línea.',
+        note: '**Cancelación gratuita hasta 7 días antes de la llegada.** Pasado ese plazo, la administración le precisará las condiciones aplicables (posibles gastos, no presentación) al confirmar su reserva. Al no haber pago anticipado, no procede ningún reembolso en línea.',
       },
       { h: 'Reservas a través de otras plataformas' },
       {

@@ -32,7 +32,7 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
       { h: 'Bon à savoir avant l’arrivée' },
       { ul: [
         'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00.',
-        'Il n’y a pas de parking sur place, ni à Idrissia ni à Bendiban : écrivez-nous avant votre arrivée, nous vous guiderons.',
+        'Parking gratuit dans la rue à Idrissia comme à Bendiban, sans parking privé au bâtiment : écrivez-nous avant votre arrivée, nous vous guiderons.',
         'À titre indicatif, l’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km de nos adresses.',
         'Les tarifs affichés sont indicatifs et selon les dates ; le prix définitif est confirmé par l’administration. Quand aucun tarif n’est confirmé, la fiche indique « prix selon les dates ».',
         'Les notes affichées sur les fiches appartements sont des relevés datés des annonces Booking.com et Airbnb de chaque appartement — jamais une note de la maison.',
@@ -65,7 +65,7 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
       { h: 'Good to know before arrival' },
       { ul: [
         'Check-in 14:00–23:00, check-out 08:00–12:00.',
-        'There is no on-site parking in Idrissia or Bendiban: message us before arrival and we will guide you.',
+        'Free street parking in both Idrissia and Bendiban, with no private parking at the building: message us before arrival and we will guide you.',
         'Indicatively, Tangier airport is about 11 km and Tangier beach about 2.5 km from our addresses.',
         'Displayed rates are indicative and depend on dates; the final price is confirmed by our team. When no rate is confirmed, the page says “price according to dates”.',
         'Ratings on apartment pages are dated snapshots from each apartment’s Booking.com and Airbnb listings — never a house rating.',
@@ -98,7 +98,7 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
       { h: 'من المفيد معرفته قبل الوصول' },
       { ul: [
         'الوصول بين 14:00 و23:00، والمغادرة بين 08:00 و12:00.',
-        'لا يوجد موقف سيارات في عين المكان، لا في الإدريسية ولا في بندبان: راسلونا قبل الوصول وسنرشدكم.',
+        'موقف مجاني في الشارع في الإدريسية وبندبان، دون موقف خاص بالمبنى: راسلونا قبل الوصول وسنرشدكم.',
         'على سبيل الإرشاد، يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم عن عنوانينا.',
         'الأسعار المعروضة استرشادية وحسب التواريخ؛ وتؤكد الإدارة الثمن النهائي. وعندما لا يكون أي سعر مؤكدًا، تذكر الصفحة «السعر حسب التواريخ».',
         'التقييمات في صفحات الشقق هي لقطات مؤرخة من إعلانات كل شقة على Booking.com وAirbnb — وليست أبدًا تقييمًا للبيت.',
@@ -131,7 +131,7 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
       { h: 'Conviene saber antes de llegar' },
       { ul: [
         'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00.',
-        'No hay aparcamiento en el establecimiento, ni en Idrissia ni en Bendiban: escríbanos antes de llegar y le guiaremos.',
+        'Aparcamiento gratuito en la calle tanto en Idrissia como en Bendiban, sin aparcamiento privado del edificio: escríbanos antes de llegar y le guiaremos.',
         'A título orientativo, el aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km de nuestras direcciones.',
         'Las tarifas mostradas son orientativas y según las fechas; el precio definitivo lo confirma la administración. Cuando ninguna tarifa está confirmada, la ficha indica «precio según las fechas».',
         'Las valoraciones mostradas en las fichas de los apartamentos son registros fechados de los anuncios de Booking.com y Airbnb de cada apartamento — nunca una nota de la casa.',

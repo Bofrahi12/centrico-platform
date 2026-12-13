@@ -45,8 +45,8 @@ async function main() {
     new Set(units.map((u) => u.slug)).size === 17 && new Set(units.map((u) => u.name)).size === 17);
   const priced = units.filter((u) => u.base_price_mad != null)
     .map((u) => `${u.slug}:${u.base_price_mad}`).join(',');
-  check('seed: only indicative C1 685 / C2 629 / C4 679 prices, none verified',
-    priced === 'centrico-1:685,centrico-2:629,centrico-4:679' &&
+  check('seed: Airbnb snapshot prices 16/17 (C10 null), none verified',
+    priced === 'centrico-1:688,centrico-2:669,centrico-3:616,centrico-4:569,centrico-5:540,centrico-6:669,centrico-7:658,centrico-8:513,centrico-9:474,centrico-11:508,centrico-12:658,centrico-13:669,centrico-14:658,centrico-15:488,centrico-16:578,centrico-17:620' &&
     units.every((u) => u.price_verified === 0), priced);
 
   // ---- listings audit 2026-12-11 corrections ----
@@ -76,7 +76,7 @@ async function main() {
     units.filter((u: any) => u.booking_ref).length === 2 &&
     units.every((u: any) => u.audit_note &&
       u.ratings_checked_at === (['centrico-6','centrico-7','centrico-8','centrico-9','centrico-10','centrico-11','centrico-12','centrico-13','centrico-14'].includes(u.slug) ? '2026-12-13' : '2026-12-11')));
-  check('audit 2026-12-13: new units specs/ratings/IDs, price+size null, provisional building notes',
+  check('audit 2026-12-13: new units specs/ratings/IDs, Airbnb prices (C10 null), size null, provisional building notes',
     bySlug.get('centrico-6').capacity === 5 && bySlug.get('centrico-6').bedrooms === 2 &&
     bySlug.get('centrico-6').beds === 4 && bySlug.get('centrico-6').airbnb_rating === 4.96 &&
     bySlug.get('centrico-6').airbnb_reviews === 46 &&
@@ -87,7 +87,7 @@ async function main() {
     bySlug.get('centrico-13').beds === 3 && bySlug.get('centrico-13').airbnb_rating === 4.87 &&
     ['centrico-6','centrico-7','centrico-8','centrico-10','centrico-11','centrico-13'].every((slug) => {
       const u = bySlug.get(slug);
-      return u.base_price_mad == null && u.size_m2 == null && u.floor === 2 &&
+      return (slug === 'centrico-10' ? u.base_price_mad == null : u.base_price_mad > 0) && u.size_m2 == null && u.floor === 2 &&
         u.has_terrace === 0 && u.bathrooms === 1 && u.verified === 0;
     }) &&
     ['centrico-6','centrico-7','centrico-8','centrico-10','centrico-11'].every((slug) =>
@@ -284,28 +284,28 @@ async function main() {
     await throwsCode(async () => B.decideReservation(rj.reference, 'approve', 'a'), 'INVALID_TRANSITION'));
 
   // ---- payments: partial -> paid -> refund math ----
-  const p1 = await mk('centrico-1', '+212600000301', '2027-07-01', '2027-07-03'); // 685x2=1370
+  const p1 = await mk('centrico-1', '+212600000301', '2027-07-01', '2027-07-03'); // 688x2=1376
   await B.decideReservation(p1.reference, 'approve', 'admin@test.local');
   let sum = await B.recordPayment(p1.reference,
     { kind: 'payment', amountMad: 400, method: 'cash', date: '2027-07-01', note: 'acompte' }, 'admin@test.local');
   check('payment partial: balance + status',
-    sum.paidNetMad === 400 && sum.balanceDueMad === 970 && sum.paymentStatus === 'partially_paid' &&
+    sum.paidNetMad === 400 && sum.balanceDueMad === 976 && sum.paymentStatus === 'partially_paid' &&
     (await statusOf(p1.reference)).payment_status === 'partially_paid');
   sum = await B.recordPayment(p1.reference,
-    { kind: 'payment', amountMad: 970, method: 'card', date: '2027-07-01' }, 'admin@test.local');
+    { kind: 'payment', amountMad: 976, method: 'card', date: '2027-07-01' }, 'admin@test.local');
   check('payment full: paid_at_arrival, balance 0',
     sum.balanceDueMad === 0 && sum.paymentStatus === 'paid_at_arrival');
   sum = await B.recordPayment(p1.reference,
     { kind: 'refund', amountMad: 370, method: 'cash', date: '2027-07-02', note: 'geste' }, 'admin@test.local');
   check('refund partial: net/balance/status, stored negative',
-    sum.paidNetMad === 1000 && sum.balanceDueMad === 370 && sum.refundedMad === 370 &&
+    sum.paidNetMad === 1006 && sum.balanceDueMad === 370 && sum.refundedMad === 370 &&
     sum.paymentStatus === 'partially_paid' &&
     ((await db.prepare(`SELECT amount_mad FROM payments WHERE kind='refund' ORDER BY id DESC LIMIT 1`).get()) as any).amount_mad === -370);
   check('refund exceeding paid rejected',
     await throwsCode(async () => B.recordPayment(p1.reference,
-      { kind: 'refund', amountMad: 1001, method: 'cash' }, 'a'), 'REFUND_EXCEEDS_PAID'));
+      { kind: 'refund', amountMad: 1007, method: 'cash' }, 'a'), 'REFUND_EXCEEDS_PAID'));
   sum = await B.recordPayment(p1.reference,
-    { kind: 'refund', amountMad: 1000, method: 'transfer' }, 'admin@test.local');
+    { kind: 'refund', amountMad: 1006, method: 'transfer' }, 'admin@test.local');
   check('refund full: refunded status, net 0',
     sum.paidNetMad === 0 && sum.paymentStatus === 'refunded' &&
     (await statusOf(p1.reference)).payment_status === 'refunded');

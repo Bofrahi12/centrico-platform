@@ -287,6 +287,49 @@ export async function applyTruthFixes(db: Db): Promise<void> {
   }
 }
 
+
+
+/** Airbnb nightly-price snapshot read live 2026-12-13 (management: «les
+ *  prix sont ceux d’Airbnb»). Each value = Airbnb displayed total for
+ *  2 nights / 2 guests ÷ 2, rounded, MAD, currency=MAD:
+ *  2027-01-12→14 for C1 1376 (discounted, orig. 1866), C2 1338, C3 1232,
+ *  C4 1138, C5 1079, C6 1338, C8 1026 (orig. 1355), C9 947 (orig. 1242),
+ *  C12 1315, C13 1338, C15 975, C16 1155; 2027-01-19→21 for C7 1315,
+ *  C11 1015, C14 1315; 2027-03-09→11 for C17 1240. C10 showed «dates
+ *  not available» on every sampled range → null («Selon les dates»).
+ *  Totals may include Airbnb fees/discounts, so values stay INDICATIVE
+ *  (price_verified=0, «tarif indicatif, selon les dates») until admin
+ *  confirms a direct nightly rate. Never compare across snapshot dates. */
+export const AIRBNB_PRICE_SNAPSHOT: Record<string, number | null> = {
+  'centrico-1': 688, 'centrico-2': 669, 'centrico-3': 616,
+  'centrico-4': 569, 'centrico-5': 540, 'centrico-6': 669,
+  'centrico-7': 658, 'centrico-8': 513, 'centrico-9': 474,
+  'centrico-10': null, 'centrico-11': 508, 'centrico-12': 658,
+  'centrico-13': 669, 'centrico-14': 658, 'centrico-15': 488,
+  'centrico-16': 578, 'centrico-17': 620,
+};
+
+/** Management-confirmed facts relayed by the user 2026-12-13:
+ *  cancellation free until 7 days before arrival (refund % after the
+ *  deadline still unspecified — late/no-show fees stay unconfigured, so
+ *  the platform charges nothing), parking free on the street (copy-only,
+ *  lib/i18n), prices = Airbnb prices (snapshot in AIRBNB_PRICE_SNAPSHOT).
+ *  Idempotent; only replaces placeholder/unset settings so admin edits
+ *  are never clobbered. */
+export async function applyManagementFacts(db: Db): Promise<void> {
+  const policy = 'Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, les conditions applicables sont précisées par l’administration lors de la confirmation.';
+  await db.prepare(`INSERT INTO settings(key,value) VALUES('cancellation_policy',?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value
+      WHERE settings.value LIKE 'À confirmer%'`).run(policy);
+  await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('cancellation_free_days','7')").run();
+  for (const [slug, price] of Object.entries(AIRBNB_PRICE_SNAPSHOT)) {
+    if (price == null) continue;
+    await db.prepare(`UPDATE accommodation_units
+        SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+        WHERE slug = ? AND verified = 0`).run(price, slug);
+  }
+}
+
 export async function ensureSeeded(): Promise<void> {
   await ensurePhase2Schema();
   const token = () => randomBytes(16).toString('hex');
@@ -366,7 +409,8 @@ export async function ensureSeeded(): Promise<void> {
     await setSetting('timezone', 'Africa/Casablanca', db);
     await setSetting('checkin_window', '14:00–23:00', db);
     await setSetting('checkout_window', '08:00–12:00', db);
-    await setSetting('cancellation_policy', 'À confirmer par l\'administration.', db);
+    await setSetting('cancellation_policy', 'Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, les conditions applicables sont précisées par l’administration lors de la confirmation.', db);
+    await setSetting('cancellation_free_days', '7', db);
     await setSetting('ga4_id', 'G-XXXXXXXXXX', db);
     await setSetting('google_ads_id', 'AW-XXXXXXXXXX', db);
     console.log('Seeded 2 properties, 17 provisional units (verified=0).');
@@ -378,6 +422,7 @@ export async function ensureSeeded(): Promise<void> {
   await applyNewUnits(db);
   await applyAuditFixes(db);
   await applyTruthFixes(db);
+  await applyManagementFacts(db);
   await applyUnitPhotos(db);
   }, { lockKey: 727_274 });
 }

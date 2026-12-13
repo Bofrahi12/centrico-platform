@@ -20,7 +20,8 @@
     "test:lane-a": "tsx tests/senior-audit-lane-a.ts",
     "test:lane-c": "tsx tests/senior-audit-lane-c.ts",
     "test:tour": "tsx tests/immersive-tour.ts",
-    "test:safe": "tsx tests/safe-corrections.ts"
+    "test:safe": "tsx tests/safe-corrections.ts",
+    "test:mgmt": "tsx tests/management-facts.ts"
   },
   "keywords": [],
   "author": "",

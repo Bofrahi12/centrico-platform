@@ -199,7 +199,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Le pratique, sans surprise',
-            p: 'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Aucun prépaiement en ligne : vous payez à l’arrivée, après confirmation personnelle de notre administration. Pas de parking sur place — écrivez-nous avant l’arrivée, nous vous guiderons. Les animaux sont acceptés sur demande, à confirmer. L’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km, à titre indicatif.',
+            p: 'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Aucun prépaiement en ligne : vous payez à l’arrivée, après confirmation personnelle de notre administration. Parking gratuit dans la rue, pas de parking privé au bâtiment — écrivez-nous avant l’arrivée, nous vous guiderons. Les animaux sont acceptés sur demande, à confirmer. L’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km, à titre indicatif.',
           },
         ],
         unitsTitle: 'Nos deux-chambres familiaux',
@@ -232,7 +232,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'The practical side, no surprises',
-            p: 'Check-in 14:00–23:00, check-out 08:00–12:00. No online prepayment: you pay on arrival, after personal confirmation by our team. No on-site parking — message us before arrival and we will guide you. Pets are welcome on request, to be confirmed. Tangier airport is about 11 km away and the beach about 2.5 km, indicatively.',
+            p: 'Check-in 14:00–23:00, check-out 08:00–12:00. No online prepayment: you pay on arrival, after personal confirmation by our team. Free street parking (no private parking) — message us before arrival and we will guide you. Pets are welcome on request, to be confirmed. Tangier airport is about 11 km away and the beach about 2.5 km, indicatively.',
           },
         ],
         unitsTitle: 'Our family two-bedrooms',
@@ -265,7 +265,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'الجانب العملي، دون مفاجآت',
-            p: 'الوصول بين 14:00 و23:00 والمغادرة بين 08:00 و12:00. لا دفع مسبق عبر الإنترنت: تدفعون عند الوصول، بعد تأكيد شخصي من الإدارة. لا موقف سيارات في عين المكان — راسلونا قبل الوصول وسنرشدكم. الحيوانات الأليفة مرحب بها عند الطلب، قيد التأكيد. يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم، على سبيل الإرشاد.',
+            p: 'الوصول بين 14:00 و23:00 والمغادرة بين 08:00 و12:00. لا دفع مسبق عبر الإنترنت: تدفعون عند الوصول، بعد تأكيد شخصي من الإدارة. موقف مجاني في الشارع، ولا موقف خاص بالمبنى — راسلونا قبل الوصول وسنرشدكم. الحيوانات الأليفة مرحب بها عند الطلب، قيد التأكيد. يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم، على سبيل الإرشاد.',
           },
         ],
         unitsTitle: 'شققنا العائلية بغرفتين',
@@ -298,7 +298,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Lo práctico, sin sorpresas',
-            p: 'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Sin pago anticipado en línea: paga a la llegada, tras la confirmación personal de nuestra administración. Sin aparcamiento en el establecimiento — escríbanos antes de llegar y le guiaremos. Las mascotas se admiten bajo petición, por confirmar. El aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km, a título orientativo.',
+            p: 'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Sin pago anticipado en línea: paga a la llegada, tras la confirmación personal de nuestra administración. Aparcamiento gratuito en la calle, sin aparcamiento privado del edificio — escríbanos antes de llegar y le guiaremos. Las mascotas se admiten bajo petición, por confirmar. El aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km, a título orientativo.',
           },
         ],
         unitsTitle: 'Nuestros apartamentos familiares de dos dormitorios',
@@ -479,7 +479,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Ce qu’il faut savoir, en toute honnêteté',
-            p: 'Nous ne promettons ni distances inventées ni parking que nous n’avons pas : pas de parking sur place aux deux adresses, écrivez-nous avant l’arrivée et nous vous guiderons. À titre indicatif, l’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km. Arrivée 14:00–23:00, départ 08:00–12:00, réservation directe confirmée personnellement, paiement à l’arrivée.',
+            p: 'Nous ne promettons ni distances inventées ni parking privé que nous n’avons pas : parking gratuit dans la rue aux deux adresses, écrivez-nous avant l’arrivée et nous vous guiderons. À titre indicatif, l’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km. Arrivée 14:00–23:00, départ 08:00–12:00, réservation directe confirmée personnellement, paiement à l’arrivée.',
           },
         ],
         unitsTitle: 'Un aperçu des deux adresses',
@@ -487,7 +487,7 @@ export const LANDINGS: Landing[] = [
         faqs: [
           { q: 'Où se trouvent les appartements Centrico à Tanger ?', a: 'À deux adresses : CENTRICO 1, avenue Tarik Ibn Ziad N°64 à Idrissia, et CENTRICO 2, rue Florencia Lt 74 à Bendiban. Chaque fiche indique l’adresse exacte et la carte.' },
           { q: 'Idrissia ou Bendiban, quel quartier choisir ?', a: 'Idrissia pour les grands deux-chambres familiaux (cinq voyageurs) ; Bendiban pour les pieds-à-terre d’une chambre (trois voyageurs) et un grand format familial. Notre guide comparatif détaille le choix.' },
-          { q: 'Y a-t-il un parking au centre ?', a: 'Pas de parking sur place, ni à Idrissia ni à Bendiban. Écrivez-nous avant votre arrivée, nous vous guiderons vers les options à proximité.' },
+          { q: 'Y a-t-il un parking au centre ?', a: 'Parking gratuit dans la rue, à Idrissia comme à Bendiban ; pas de parking privé au bâtiment. Écrivez-nous avant votre arrivée, nous vous guiderons.' },
           { q: 'À quelle distance sont l’aéroport et la plage ?', a: 'À titre indicatif, l’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km de nos adresses. Les temps de trajet varient selon le trafic.' },
         ],
         navLabel: 'Appartements au centre',
@@ -512,7 +512,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'What to know, honestly',
-            p: 'We promise neither invented distances nor parking we do not have: no on-site parking at either address — message us before arrival and we will guide you. Indicatively, Tangier airport is about 11 km away and the beach about 2.5 km. Check-in 14:00–23:00, check-out 08:00–12:00, direct booking confirmed personally, payment on arrival.',
+            p: 'We promise neither invented distances nor private parking we do not have: free street parking at both addresses — message us before arrival and we will guide you. Indicatively, Tangier airport is about 11 km away and the beach about 2.5 km. Check-in 14:00–23:00, check-out 08:00–12:00, direct booking confirmed personally, payment on arrival.',
           },
         ],
         unitsTitle: 'A glimpse of both addresses',
@@ -520,7 +520,7 @@ export const LANDINGS: Landing[] = [
         faqs: [
           { q: 'Where are the Centrico apartments in Tangier?', a: 'At two addresses: CENTRICO 1, Avenue Tarik Ibn Ziad N°64 in Idrissia, and CENTRICO 2, Rue Florencia Lt 74 in Bendiban. Each page shows the exact address and map.' },
           { q: 'Idrissia or Bendiban, which district to choose?', a: 'Idrissia for the generous family two-bedrooms (five guests); Bendiban for one-bedroom pieds-à-terre (three guests) and large family formats. Our comparison guide details the choice.' },
-          { q: 'Is there parking in the centre?', a: 'No on-site parking in Idrissia or Bendiban. Message us before arrival and we will guide you to nearby options.' },
+          { q: 'Is there parking in the centre?', a: 'Free street parking in Idrissia and Bendiban; no private parking at the building. Message us before arrival and we will guide you.' },
           { q: 'How far are the airport and the beach?', a: 'Indicatively, Tangier airport is about 11 km and Tangier beach about 2.5 km from our addresses. Journey times vary with traffic.' },
         ],
         navLabel: 'Central apartments',
@@ -545,7 +545,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'ما يجب معرفته، بكل صدق',
-            p: 'لا نعد بمسافات مخترعة ولا بموقف لا نملكه: لا موقف سيارات في عين المكان في العنوانين — راسلونا قبل الوصول وسنرشدكم. على سبيل الإرشاد، يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم. الوصول 14:00–23:00 والمغادرة 08:00–12:00، حجز مباشر يؤكد شخصيًا، ودفع عند الوصول.',
+            p: 'لا نعد بمسافات مخترعة ولا بموقف خاص لا نملكه: موقف مجاني في الشارع في العنوانين — راسلونا قبل الوصول وسنرشدكم. على سبيل الإرشاد، يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم. الوصول 14:00–23:00 والمغادرة 08:00–12:00، حجز مباشر يؤكد شخصيًا، ودفع عند الوصول.',
           },
         ],
         unitsTitle: 'لمحة عن العنوانين',
@@ -553,7 +553,7 @@ export const LANDINGS: Landing[] = [
         faqs: [
           { q: 'أين تقع شقق سنتريكو في طنجة؟', a: 'في عنوانين: سنتريكو 1، شارع طارق بن زياد رقم 64 في الإدريسية، وسنتريكو 2، شارع فلورنسيا رقم 74 في بندبان. كل صفحة تُظهر العنوان الدقيق والخريطة.' },
           { q: 'الإدريسية أم بندبان، أي حي تختارون؟', a: 'الإدريسية للشقق العائلية الواسعة بغرفتين (خمسة ضيوف)؛ وبندبان للشقق الصغيرة بغرفة واحدة (ثلاثة ضيوف) وصيغة عائلية كبيرة. دليلنا المقارن يفصّل الاختيار.' },
-          { q: 'هل يوجد موقف سيارات في الوسط؟', a: 'لا موقف سيارات في عين المكان، لا في الإدريسية ولا في بندبان. راسلونا قبل الوصول وسنرشدكم إلى الخيارات القريبة.' },
+          { q: 'هل يوجد موقف سيارات في الوسط؟', a: 'موقف مجاني في الشارع في الإدريسية وبندبان؛ لا موقف خاص بالمبنى. راسلونا قبل الوصول وسنرشدكم.' },
           { q: 'ما مسافة المطار والشاطئ؟', a: 'على سبيل الإرشاد، يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم عن عنوانينا. تختلف أوقات التنقل حسب حركة المرور.' },
         ],
         navLabel: 'شقق في الوسط',
@@ -578,7 +578,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Lo que conviene saber, con honestidad',
-            p: 'No prometemos distancias inventadas ni un aparcamiento que no tenemos: sin aparcamiento en el establecimiento en ninguna de las dos direcciones — escríbanos antes de llegar y le guiaremos. A título orientativo, el aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km. Llegada 14:00–23:00, salida 08:00–12:00, reserva directa confirmada personalmente, pago a la llegada.',
+            p: 'No prometemos distancias inventadas ni un aparcamiento privado que no tenemos: aparcamiento gratuito en la calle en ambas direcciones — escríbanos antes de llegar y le guiaremos. A título orientativo, el aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km. Llegada 14:00–23:00, salida 08:00–12:00, reserva directa confirmada personalmente, pago a la llegada.',
           },
         ],
         unitsTitle: 'Un vistazo a ambas direcciones',
@@ -586,7 +586,7 @@ export const LANDINGS: Landing[] = [
         faqs: [
           { q: '¿Dónde están los apartamentos Centrico en Tánger?', a: 'En dos direcciones: CENTRICO 1, avenida Tarik Ibn Ziad N.º 64 en Idrissia, y CENTRICO 2, calle Florencia Lt 74 en Bendiban. Cada ficha indica la dirección exacta y el mapa.' },
           { q: '¿Idrissia o Bendiban, qué barrio elegir?', a: 'Idrissia para los amplios apartamentos familiares de dos dormitorios (cinco huéspedes); Bendiban para los refugios de un dormitorio (tres huéspedes) y un formato familiar grande. Nuestra guía comparativa detalla la elección.' },
-          { q: '¿Hay aparcamiento en el centro?', a: 'Sin aparcamiento en el establecimiento, ni en Idrissia ni en Bendiban. Escríbanos antes de llegar y le guiaremos hacia las opciones cercanas.' },
+          { q: '¿Hay aparcamiento en el centro?', a: 'Aparcamiento gratuito en la calle en Idrissia y Bendiban; sin aparcamiento privado del edificio. Escríbanos antes de llegar y le guiaremos.' },
           { q: '¿A qué distancia están el aeropuerto y la playa?', a: 'A título orientativo, el aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km de nuestras direcciones. Los tiempos de trayecto varían según el tráfico.' },
         ],
         navLabel: 'Apartamentos céntricos',
