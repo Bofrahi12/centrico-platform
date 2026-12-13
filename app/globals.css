@@ -2275,12 +2275,6 @@ html.mx-on .r26-rail-card.mx-io{transition-delay:calc(var(--v3-i,0)*60ms)}
 .mx-marquee{padding:13px 0}
 .mx-marquee-item{font-size:12px;letter-spacing:.3em}
 
-/* ---------- hero film (2026-12-13): poster-first video background ---------- */
-.hero-film{position:absolute;inset:0;overflow:hidden}
-.hero-film-poster,.hero-film-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
-.hero-film-video{opacity:0;transition:opacity 1.2s ease}
-.hero-film-video.is-ready{opacity:1}
-@media (prefers-reduced-motion:reduce){.hero-film-video{display:none}}
 /* gallery lane CSS (audit-fix): overflow min-content + pan/swipe */
 @media(max-width:960px){.detail-grid{grid-template-columns:minmax(0,1fr)}}
 .unit-content{grid-template-columns:minmax(0,1fr)}
@@ -2291,7 +2285,9 @@ html.mx-on .r26-rail-card.mx-io{transition-delay:calc(var(--v3-i,0)*60ms)}
 .lb-stage img,.mosaic-main img{-webkit-user-drag:none;user-select:none}
 .lb-stage.zoomed .lb-imgwrap{transition:none}
 .mosaic-main{touch-action:pan-y}
-/* film frames are brighter than the old slideshow: deepen hero scrim */
-.r26-hero::after{background:linear-gradient(180deg,rgba(20,17,13,.62) 0%,rgba(20,17,13,.38) 34%,rgba(20,17,13,.66) 68%,rgba(20,17,13,.9) 100%)}
-.r26-hero::after{z-index:1}
-.r26-hero .hero-search,.r26-hero .scroll-cue,.r26-hero .hero-side{z-index:2}
+/* lane2 CSS (audit-fix): header 1024 + card address/labels */
+@media(max-width:1100px){.v3-nav-district{display:none}}
+.v3-card-body .v3-card-building{position:static;color:var(--bronze-dark);text-shadow:none}
+.v3-card-body .v3-rating-pill{position:static;justify-self:start;border:1px solid var(--line);box-shadow:none}
+.v3-card-address{font-size:13px;font-weight:600;color:var(--muted);margin-top:-4px}
+.panel-form .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}

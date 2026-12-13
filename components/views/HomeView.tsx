@@ -1,5 +1,5 @@
 // Home page view, rendered in FR (/) , AR (/ar) and EN (/en).
-// Luxury redesign 2026-12-11: cinematic hero film (poster-first, reduced-motion safe), docked availability search, two distinct building chapters,
+// Luxury redesign 2026-12-11: cinematic hero slideshow (real photos, Ken Burns), docked availability search, two distinct building chapters,
 // selected apartments, real-photo gallery, click-to-play surprises film.
 import type { Metadata } from 'next';
 import Chrome, { WhatsAppIcon } from '@/components/Chrome';
@@ -15,8 +15,7 @@ import {
   DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid, UnitChapter,
 } from '@/components/Sections';
 import Collection, { type CollectionUnit, type FacilityKey } from '@/components/Collection';
-import { Counter } from '@/components/Motion';
-import HeroVideo from '@/components/HeroVideo';
+import { Counter, HeroSlideshow } from '@/components/Motion';
 import Marquee from '@/components/Marquee';
 import Magnetic from '@/components/Magnetic';
 import Tilt from '@/components/Tilt';
@@ -268,7 +267,16 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       {/* ---------- cinematic hero: real interior, no autoplay video ---------- */}
       <section className="hero hero-v3 r26-hero">
         <Parallax className="hero-media" strength={30}>
-          <HeroVideo poster="/media/units/centrico-16-1-1600.webp" label={V3_HOME[lang].heroSlides} />
+          <HeroSlideshow
+            label={V3_HOME[lang].heroSlides}
+            slides={[
+              { src: '/media/units/centrico-16-1.jpg', caption: roomCaption(lang, 'living', localizeUnitName(lang, 'Centrico 16')) },
+              { src: '/media/units/centrico-14-1.jpg', caption: roomCaption(lang, 'terrace', localizeUnitName(lang, 'Centrico 14')) },
+              { src: '/media/units/centrico-4-1.jpg', caption: roomCaption(lang, 'living', localizeUnitName(lang, 'Centrico 4')) },
+              { src: '/media/units/centrico-17-2.jpg', caption: roomCaption(lang, 'terrace', localizeUnitName(lang, 'Centrico 17')) },
+              { src: '/media/units/centrico-5-2.jpg', caption: roomCaption(lang, 'living', localizeUnitName(lang, 'Centrico 5')) },
+            ]}
+          />
         </Parallax>
         <div className="hero-arch" aria-hidden="true" />
         <div className="hero-in r26-hero-in">
