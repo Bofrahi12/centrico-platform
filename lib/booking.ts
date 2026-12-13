@@ -694,8 +694,12 @@ export async function decideReservation(reference: string, decision: AdminDecisi
     let feeMad = 0;
     if (decision === 'cancel' || decision === 'no_show') {
       const rules = await getCancellationRules(db);
+      const nights = Math.max(1, Math.round(
+        (Date.parse(r.check_out + 'T00:00:00Z') -
+         Date.parse(r.check_in + 'T00:00:00Z')) / 86400_000));
       feeMad = cancellationFeeMad(rules, r.total_mad, r.check_in,
-        todayCasablanca(), decision === 'no_show' ? 'no_show' : 'cancel');
+        todayCasablanca(), decision === 'no_show' ? 'no_show' : 'cancel',
+        nights);
     }
     const stampCol = { CHECKED_IN: 'checked_in_at', CHECKED_OUT: 'checked_out_at',
       COMPLETED: 'completed_at', CANCELLED: 'cancelled_at', NO_SHOW: 'no_show_at' }[target as string];

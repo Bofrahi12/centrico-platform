@@ -9,7 +9,7 @@ const ALLOWED = ['whatsapp_number','phone_display','phone_fixed','currency','tim
   'smtp_host','smtp_user','smtp_from','smtp_port','pending_hold_hours',
   // Ultimate: deposit / payment hold / cancellation-rules config.
   'deposit_percent','payment_hold_hours',
-  'cancellation_free_days','cancellation_late_fee_percent','no_show_fee_percent'];
+  'cancellation_free_days','cancellation_late_fee_percent','no_show_fee_percent','cancellation_late_fee_mode'];
 export async function GET() {
   try { await requirePermission('settings:read'); } catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const rows = await getDb().prepare('SELECT key, value FROM settings').all() as any[];

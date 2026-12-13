@@ -4,6 +4,7 @@
 import { AIRBNB_PRICE_SNAPSHOT } from '../lib/seed';
 import { CONDITIONS, ANNULATION } from '../lib/i18n/policy';
 import { fr, en, ar, es } from '../lib/i18n/dict';
+import { cancellationFeeMad } from '../lib/flags';
 const DICT = { fr, en, ar, es };
 
 let passed = 0, failed = 0;
@@ -39,6 +40,24 @@ for (const l of LANGS) {
   check(`${l}: freeCancellation booking copy present`,
     sevenDays.test(DICT[l].common.freeCancellation));
 }
+
+// Late terms: first night due (standard hotel practice).
+const firstNight = /première nuit est due|first night is due|تُستحق الليلة الأولى|se deberá la primera noche/;
+for (const l of LANGS) {
+  check(`${l}: first-night late terms in dict+policy`,
+    firstNight.test(dictText(l)) && firstNight.test(policyText(l)));
+  check(`${l}: no unspecified-terms wording left`,
+    !/conditions applicables sont précisées|applicable terms are specified|تُحدد الإدارة الشروط المطبقة|precisará las condiciones aplicables/
+      .test(dictText(l) + policyText(l)));
+}
+const rules = { freeCancellationDays: 7, lateFeePercent: 0,
+  noShowFeePercent: 0, lateFeeMode: 'first_night' as const, configured: true };
+check('fee: free at >=7 days',
+  cancellationFeeMad(rules, 2000, '2027-01-20', '2027-01-13', 'cancel', 4) === 0);
+check('fee: late cancel = first night (2000/4)',
+  cancellationFeeMad(rules, 2000, '2027-01-20', '2027-01-14', 'cancel', 4) === 500);
+check('fee: no-show = first night',
+  cancellationFeeMad(rules, 2000, '2027-01-20', '2027-01-20', 'no_show', 4) === 500);
 
 console.log(`\nmanagement-facts: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

@@ -54,3 +54,6 @@ street parking available 2–3 minutes' walk away»).
 `tests/management-facts.ts` 19/19; full suites green; build clean.
 Backup: `~/workspace/backups/centrico-mgmt-facts-2026-12-13/files/`
 (modified-files checkpoint; full-tree tar hit disk quota).
+
+## Late-cancellation terms (user decision 2026-12-13, standard hotel practice)
+Free cancellation until 7 days before arrival; late cancellation or no-show = first night due. Payment is at arrival (no online prepayment), so the amount remains due and is confirmed by administration — recorded in history, never auto-charged. Implemented as setting `cancellation_late_fee_mode=first_night`; fee = total ÷ nights. Copy updated FR/AR/EN/ES (Conditions §7, Annulation, FAQ, booking flow).

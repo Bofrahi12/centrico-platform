@@ -310,18 +310,21 @@ export const AIRBNB_PRICE_SNAPSHOT: Record<string, number | null> = {
 };
 
 /** Management-confirmed facts relayed by the user 2026-12-13:
- *  cancellation free until 7 days before arrival (refund % after the
- *  deadline still unspecified — late/no-show fees stay unconfigured, so
- *  the platform charges nothing), parking free on the street (copy-only,
+ *  cancellation free until 7 days before arrival; late cancellation /
+ *  no-show = first night due (standard hotel practice, user decision
+ *  2026-12-13; payment at arrival so the amount stays due, confirmed by
+ *  admin — never auto-charged), parking free on the street (copy-only,
  *  lib/i18n), prices = Airbnb prices (snapshot in AIRBNB_PRICE_SNAPSHOT).
  *  Idempotent; only replaces placeholder/unset settings so admin edits
  *  are never clobbered. */
 export async function applyManagementFacts(db: Db): Promise<void> {
-  const policy = 'Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, les conditions applicables sont précisées par l’administration lors de la confirmation.';
+  const policy = 'Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, en cas d’annulation tardive ou de non-présentation, la première nuit est due. Le paiement s’effectuant à l’arrivée, ce montant reste dû et est confirmé par l’administration.';
   await db.prepare(`INSERT INTO settings(key,value) VALUES('cancellation_policy',?)
       ON CONFLICT(key) DO UPDATE SET value = excluded.value
-      WHERE settings.value LIKE 'À confirmer%'`).run(policy);
+      WHERE settings.value LIKE 'À confirmer%'
+         OR settings.value LIKE '%les conditions applicables sont précisées par l’administration%'`).run(policy);
   await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('cancellation_free_days','7')").run();
+  await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('cancellation_late_fee_mode','first_night')").run();
   for (const [slug, price] of Object.entries(AIRBNB_PRICE_SNAPSHOT)) {
     if (price == null) continue;
     await db.prepare(`UPDATE accommodation_units
@@ -409,8 +412,9 @@ export async function ensureSeeded(): Promise<void> {
     await setSetting('timezone', 'Africa/Casablanca', db);
     await setSetting('checkin_window', '14:00–23:00', db);
     await setSetting('checkout_window', '08:00–12:00', db);
-    await setSetting('cancellation_policy', 'Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, les conditions applicables sont précisées par l’administration lors de la confirmation.', db);
+    await setSetting('cancellation_policy', 'Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, en cas d’annulation tardive ou de non-présentation, la première nuit est due. Le paiement s’effectuant à l’arrivée, ce montant reste dû et est confirmé par l’administration.', db);
     await setSetting('cancellation_free_days', '7', db);
+    await setSetting('cancellation_late_fee_mode', 'first_night', db);
     await setSetting('ga4_id', 'G-XXXXXXXXXX', db);
     await setSetting('google_ads_id', 'AW-XXXXXXXXXX', db);
     console.log('Seeded 2 properties, 17 provisional units (verified=0).');

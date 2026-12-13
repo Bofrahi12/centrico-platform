@@ -91,13 +91,16 @@ export async function paymentHoldHours(db: Db = getDb()): Promise<number> {
 }
 
 // --- Cancellation rules (config, not invented policy) ----------------------
-// Stored as settings so management owns the numbers. Defaults are neutral
-// placeholders (free cancellation, no no-show fee) until management sets
-// real policy — the platform never charges a fee that was not configured.
+// Stored as settings so management owns the numbers. Management policy
+// (2026-12-13, standard hotel practice): free until 7 days before arrival;
+// late cancellation / no-show = first night due (mode 'first_night').
+// Percent mode remains available if management reconfigures it. The fee
+// is recorded as due — payment is at arrival, never auto-charged.
 export interface CancellationRules {
   freeCancellationDays: number;   // cancel >= this many days before check-in: free
   lateFeePercent: number;         // % of total charged for late cancellation
   noShowFeePercent: number;       // % of total charged on no-show
+  lateFeeMode: 'percent' | 'first_night'; // first_night = first night due
   configured: boolean;            // false while still on neutral defaults
 }
 
@@ -106,6 +109,7 @@ export async function getCancellationRules(db: Db = getDb()): Promise<Cancellati
     free: await getSetting('cancellation_free_days', '', db),
     late: await getSetting('cancellation_late_fee_percent', '', db),
     noShow: await getSetting('no_show_fee_percent', '', db),
+    mode: await getSetting('cancellation_late_fee_mode', '', db),
   };
   const clamp = (v: string, fallback: number, max: number) => {
     const n = Number(v);
@@ -115,7 +119,8 @@ export async function getCancellationRules(db: Db = getDb()): Promise<Cancellati
     freeCancellationDays: clamp(raw.free, 0, 365),
     lateFeePercent: clamp(raw.late, 0, 100),
     noShowFeePercent: clamp(raw.noShow, 0, 100),
-    configured: raw.free !== '' || raw.late !== '' || raw.noShow !== '',
+    lateFeeMode: raw.mode === 'first_night' ? 'first_night' : 'percent',
+    configured: raw.free !== '' || raw.late !== '' || raw.noShow !== '' || raw.mode !== '',
   };
 }
 
@@ -124,12 +129,18 @@ export async function getCancellationRules(db: Db = getDb()): Promise<Cancellati
 export function cancellationFeeMad(
   rules: CancellationRules, totalMad: number | null,
   checkIn: string, today: string, kind: 'cancel' | 'no_show' = 'cancel',
+  nights = 1,
 ): number {
   if (totalMad == null || totalMad <= 0) return 0;
+  const firstNight = Math.round(totalMad / Math.max(1, nights));
   if (kind === 'no_show')
-    return Math.round((totalMad * rules.noShowFeePercent) / 100);
+    return rules.lateFeeMode === 'first_night'
+      ? firstNight
+      : Math.round((totalMad * rules.noShowFeePercent) / 100);
   const daysBefore = Math.round(
     (Date.parse(checkIn + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400_000);
   if (daysBefore >= rules.freeCancellationDays) return 0;
-  return Math.round((totalMad * rules.lateFeePercent) / 100);
+  return rules.lateFeeMode === 'first_night'
+    ? firstNight
+    : Math.round((totalMad * rules.lateFeePercent) / 100);
 }
