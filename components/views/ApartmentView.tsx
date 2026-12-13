@@ -15,6 +15,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Chrome, { WhatsAppIcon } from '@/components/Chrome';
 import Gallery from '@/components/Gallery';
+import ImmersiveTour from '@/components/ImmersiveTour';
+import { buildTour, immersiveTourEnabled } from '@/lib/tour';
 import LuxImage from '@/components/LuxImage';
 import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
@@ -259,6 +261,12 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     return photo ? [{ room, photo }] : [];
   }).slice(0, 5);
   const allClassified = photos.length > 0 && photos.every((ph) => ph.room != null);
+  // Immersive tour (feature-flagged, real classified photos only;
+  // admin uploads → null → section hidden, Gallery unchanged).
+  const tourShortName = lang === 'ar'
+    ? name.replace(/^سنتريكو (\d+).*$/, 'سنتريكو $1')
+    : name.replace(/^(Centrico \d+).*$/, '$1');
+  const tour = immersiveTourEnabled() ? buildTour(photos, lang, tourShortName) : null;
   const noBathroomPhoto = allClassified && !photos.some((ph) => ph.room === 'bathroom');
 
   const disputedEarly = DISPUTED_SPECS[unit.slug] ?? [];
@@ -394,6 +402,16 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
           {cover && <span className="v3-hero-caption">{roomCaption(lang, cover.room, name)}</span>}
         </section>
         <Marquee items={[name.toUpperCase(), (unit.property_name ?? '').toUpperCase(), 'THE ART OF STAYING', lux(lang, 'tangierMorocco').toUpperCase()]} />
+
+        {tour && (
+          <ImmersiveTour
+            tour={tour}
+            lang={lang}
+            unitName={tourShortName}
+            whatsappHref={wa}
+            priceText={priceLabelLang(lang, unit.base_price_mad)}
+          />
+        )}
 
         <section className="section unit-main">
           <div className="wrap detail-grid">

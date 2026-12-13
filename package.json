@@ -18,7 +18,8 @@
     "test:ultimate": "tsx tests/ultimate.test.ts",
     "test:es": "tsx tests/es-seo.ts",
     "test:lane-a": "tsx tests/senior-audit-lane-a.ts",
-    "test:lane-c": "tsx tests/senior-audit-lane-c.ts"
+    "test:lane-c": "tsx tests/senior-audit-lane-c.ts",
+    "test:tour": "tsx tests/immersive-tour.ts"
   },
   "keywords": [],
   "author": "",
