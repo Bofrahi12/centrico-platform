@@ -1310,9 +1310,9 @@ html[dir="rtl"] .v3-reveal-right{transform:translateX(-36px)}
 .v3-reveal-text.in .v3-text-line{transform:none;opacity:1}
 /* image: clip wipe from the inline-start edge + inner media settle. */
 .v3-reveal-image,.v3-image-reveal{opacity:1;transform:none;
-  clip-path:inset(0 100% 0 0 round var(--radius-l));
+  clip-path:inset(0 99.9% 0 0 round var(--radius-l));
   transition:clip-path 1.2s var(--ease);transition-delay:inherit}
-html[dir="rtl"] .v3-reveal-image,html[dir="rtl"] .v3-image-reveal{clip-path:inset(0 0 0 100% round var(--radius-l))}
+html[dir="rtl"] .v3-reveal-image,html[dir="rtl"] .v3-image-reveal{clip-path:inset(0 0 0 99.9% round var(--radius-l))}
 .v3-reveal-image.in,.v3-image-reveal.in{clip-path:inset(0 0 0 0 round var(--radius-l))}
 .v3-image-reveal-inner{display:block;transform:scale(1.1);
   transition:transform 1.5s var(--ease);transition-delay:inherit}
@@ -2233,3 +2233,65 @@ html.mx-on .r26-rail-card.mx-io{transition-delay:calc(var(--v3-i,0)*60ms)}
   .r26-rail-track{scroll-snap-type:x proximity}
   .r26-tilt>*{transform:none}
 }
+
+/* ===== AUDIT-FIX 2026-12-13 (live audit findings) ===== */
+/* Wordmark letter-spacing animation was dead: .r26-hero-in>* won
+   specificity over .r26-wordmark's animation-name. Restore it. */
+.r26-hero .r26-hero-in>.r26-wordmark{animation-name:r26WordmarkIn}
+/* Card hover lift dead: html.mx-on .v3-card.mx-io{transform:none}
+   out-specified .v3-card:hover. Restore lift on fine pointers. */
+@media(hover:hover) and (pointer:fine){
+  html.mx-on .v3-card.mx-io.mx-in:hover{transform:translateY(-9px)}
+  /* Tilt easing dead: card transition overrode tilt transitions. */
+  .r26-tilt>.v3-card{transition:transform .5s var(--ease)}
+  .r26-tilt-active>.v3-card{transition:transform .16s ease-out}
+}
+/* Scroll cue sat 34px below fold at 1440x900: lift into view. */
+.scroll-cue{bottom:calc(clamp(26px,4vw,44px) + 196px)}
+/* Hero booking bar entrance (was unanimated). */
+.r26-hero .hero-search{animation:heroUp var(--dur-3) var(--ease) both;animation-delay:.85s}
+@media (prefers-reduced-motion:reduce){
+  .r26-hero .hero-search{animation:none!important}
+}
+@media (scripting:none){
+  .r26-hero .hero-search{animation:none!important;opacity:1;transform:none}
+}
+/* Unit gallery overflow (body 424px @360): never exceed viewport. */
+.gallery,.v3-gallery{max-width:100%;min-width:0}
+.gallery img,.v3-gallery img{max-width:100%}
+.detail-grid>*{min-width:0}
+/* Header clip at 1024: tighten nav before burger breakpoint. */
+@media(max-width:1100px){
+  .v3-nav{gap:14px}
+  .v3-header-in{gap:12px}
+}
+/* Booking date fields overlap at 390: stack + allow shrink. */
+.booking-panel input,.booking-panel select{min-width:0;width:100%}
+@media(max-width:480px){
+  .booking-panel{padding:22px}
+  .bp-dates,.booking-dates{grid-template-columns:1fr!important}
+}
+/* Restraint (light): quieter marquee + hero proof density. */
+.mx-marquee{padding:13px 0}
+.mx-marquee-item{font-size:12px;letter-spacing:.3em}
+
+/* ---------- hero film (2026-12-13): poster-first video background ---------- */
+.hero-film{position:absolute;inset:0;overflow:hidden}
+.hero-film-poster,.hero-film-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.hero-film-video{opacity:0;transition:opacity 1.2s ease}
+.hero-film-video.is-ready{opacity:1}
+@media (prefers-reduced-motion:reduce){.hero-film-video{display:none}}
+/* gallery lane CSS (audit-fix): overflow min-content + pan/swipe */
+@media(max-width:960px){.detail-grid{grid-template-columns:minmax(0,1fr)}}
+.unit-content{grid-template-columns:minmax(0,1fr)}
+.gallery>*{min-width:0}
+.mosaic{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+@media(max-width:700px){.mosaic{grid-template-columns:minmax(0,1fr)}}
+.room-chips,.gallery .thumbs{max-width:100%}
+.lb-stage img,.mosaic-main img{-webkit-user-drag:none;user-select:none}
+.lb-stage.zoomed .lb-imgwrap{transition:none}
+.mosaic-main{touch-action:pan-y}
+/* film frames are brighter than the old slideshow: deepen hero scrim */
+.r26-hero::after{background:linear-gradient(180deg,rgba(20,17,13,.62) 0%,rgba(20,17,13,.38) 34%,rgba(20,17,13,.66) 68%,rgba(20,17,13,.9) 100%)}
+.r26-hero::after{z-index:1}
+.r26-hero .hero-search,.r26-hero .scroll-cue,.r26-hero .hero-side{z-index:2}

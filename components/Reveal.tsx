@@ -44,7 +44,7 @@ export default function Reveal({
   className = '',
   variant = 'up',
   delay = 0,
-  depthStrength = 18,
+  depthStrength = 30,
 }: {
   children: ReactNode;
   className?: string;
@@ -64,16 +64,34 @@ export default function Reveal({
     }
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect(); } }),
-      { threshold: 0.02, rootMargin: '0px 0px 12% 0px' },
+      { threshold: 0, rootMargin: '0px 0px 12% 0px' },
     );
     io.observe(el);
-    // Safety: never leave content hidden if the observer misses a fast
-    // anchor jump — reveal anything already inside the viewport.
-    const fallback = window.setTimeout(() => {
+    // Safety net (audit 2026-12-13 P0): Chromium clips IO intersection
+    // by the target's own clip-path, so a fully-clipped reveal-image
+    // never intersected and photos stayed invisible live. CSS now
+    // leaves a 0.1% sliver, and this rect check (scroll/resize,
+    // rAF-throttled, self-removing) guarantees reveal regardless.
+    let raf = 0;
+    const check = () => {
+      raf = 0;
       const r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('in');
-    }, 2600);
-    return () => { io.disconnect(); window.clearTimeout(fallback); };
+      if (r.top < window.innerHeight * 0.92 && r.bottom > 0) {
+        el.classList.add('in');
+        cleanup();
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    const cleanup = () => {
+      io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    const fallback = window.setTimeout(check, 2600);
+    return () => { cleanup(); window.clearTimeout(fallback); };
   }, []);
 
   // Depth drift (variant="depth" only): scroll-linked, transform-only via
@@ -164,7 +182,7 @@ export function DepthReveal(props: {
  *  rAF-throttled, disabled for reduced-motion. Coarse pointers get a
  *  gentle half-strength drift (Vision 3.0) instead of none; the child
  *  media is oversized via CSS scale so edges never show. */
-export function Parallax({ children, className = '', strength = 26 }: {
+export function Parallax({ children, className = '', strength = 52 }: {
   children: ReactNode; className?: string; strength?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);

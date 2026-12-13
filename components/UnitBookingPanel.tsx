@@ -138,16 +138,21 @@ export default function UnitBookingPanel({
       </div>
       <div className="divider" />
       <form className="panel-form" onSubmit={onSubmit}>
-        <div className="two">
+        {/* bp-dates: globals.css stacks this row to 1 column ≤480px —
+            without the class the two native date inputs (intrinsic
+            min-content ~160px each) overlapped at 390px. */}
+        <div className="two bp-dates">
           <div className="field">
             <label htmlFor="u-in">{t.unit.panelCheckIn}</label>
             <input id="u-in" type="date" required min={today} value={checkIn} lang={lang}
+              style={{ minWidth: 0 }}
               onChange={(e) => onCheckIn(e.target.value)} />
             {checkIn && <span className="date-readback">{formatDateLang(lang, checkIn)}</span>}
           </div>
           <div className="field">
             <label htmlFor="u-out">{t.unit.panelCheckOut}</label>
             <input id="u-out" type="date" required min={checkIn || today} value={checkOut} lang={lang}
+              style={{ minWidth: 0 }}
               onChange={(e) => { setCheckOut(e.target.value); setCheck({ state: 'idle' }); }} />
             {checkOut && (
               <span className="date-readback">

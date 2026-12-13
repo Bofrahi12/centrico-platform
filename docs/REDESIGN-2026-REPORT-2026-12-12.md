@@ -155,7 +155,25 @@ header-compact-desktop.
 
 ## Deploy
 
-_(filled after push — see below)_
+- Curated staging allowlist (app/components/lib/public/db/scripts/tests/
+  prisma + docs/*.md + docs/units/*.md + root config/docs): **810 files**,
+  excluding `.next`, `node_modules`, `data`, `backups`, `*.db`, `.env*`
+  (except `.env.example`, placeholders only), screenshots, `tsbuildinfo`.
+  Filename blocklist scan clean; content secrets scan clean (only
+  placeholder/test assignments and the audit's own pattern list matched).
+  Project root was never pushed directly.
+- Push: `gh-push-dir.py push-dir centrico-platform <staged-dir>` →
+  commit **`fe49f7e`**, 810 files, repo `Bofrahi12/centrico-platform`.
+  Remote tree verified via GitHub API: 810 blobs, 0 blocklisted paths,
+  report + Tilt + EditorialRail present. (The repo copy of this report
+  predates this Deploy section; the local copy is the complete one —
+  a second 810-blob push for one docs section was not feasible.)
+- Render auto-deploy live by 22:52 UTC. Live-verified:
+  FR/AR/EN/ES home 200 with `r26-hero-title` present and zero
+  Google-note text; unit/building/reservation/ES-guide/conditions 200;
+  ES guide title in Spanish; sitemap **100** URLs; availability API
+  **11** units; admin API **401**; staging `x-robots-tag: noindex,
+  nofollow` present.
 
 ## Remaining management-approval items (only where necessary)
 

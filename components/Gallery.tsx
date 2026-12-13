@@ -48,6 +48,11 @@ export default function Gallery({
   const pinchDist = useRef<number | null>(null);
   const dragStart = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const swipeX = useRef<number | null>(null);
+  // Mosaic swipe: start point of the active pointer on the main image
+  // plus a click-suppression flag so a swipe never also opens the
+  // lightbox (tap-to-open stays intact below the threshold).
+  const mosaicSwipe = useRef<{ id: number; x: number; y: number; fired: boolean } | null>(null);
+  const suppressMosaicClickUntil = useRef(0);
 
   const resetZoom = useCallback(() => { setZoom(1); setPan({ x: 0, y: 0 }); }, []);
   // Room chips truly filter navigation: next/prev/auto-advance cycle
@@ -190,10 +195,17 @@ export default function Gallery({
   };
 
   const onPointerDown = (e: RPointerEvent) => {
+    // Capture the pointer on the stage: without it the browser starts
+    // a native image drag on the first real-mouse move, pointermove
+    // stops firing, and pan freezes after one step. Capture also
+    // keeps move/up flowing to the stage outside its bounds.
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* noop */ }
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
       const [a, b] = Array.from(pointers.current.values());
       pinchDist.current = Math.hypot(a.x - b.x, a.y - b.y);
+      dragStart.current = null;
+      swipeX.current = null;
     } else if (zoom > 1) {
       dragStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
     } else {
@@ -202,6 +214,13 @@ export default function Gallery({
   };
   const onPointerMove = (e: RPointerEvent) => {
     if (!pointers.current.has(e.pointerId)) return;
+    // Mouse released outside capture (missed pointerup): end the drag
+    // instead of panning on hover.
+    if (e.pointerType === 'mouse' && e.buttons === 0 && dragStart.current) {
+      dragStart.current = null;
+      pointers.current.delete(e.pointerId);
+      return;
+    }
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2 && pinchDist.current) {
       const [a, b] = Array.from(pointers.current.values());
@@ -216,14 +235,51 @@ export default function Gallery({
     }
   };
   const onPointerUp = (e: RPointerEvent) => {
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* noop */ }
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinchDist.current = null;
+    // One finger left after a pinch: rebase the pan drag on it so
+    // panning continues from the current pan instead of jumping.
+    if (pointers.current.size === 1 && zoom > 1) {
+      const [rest] = Array.from(pointers.current.values());
+      dragStart.current = { x: rest.x, y: rest.y, panX: pan.x, panY: pan.y };
+      return;
+    }
     if (dragStart.current) { dragStart.current = null; return; }
     if (swipeX.current != null && zoom === 1) {
       const dx = e.clientX - swipeX.current;
       if (Math.abs(dx) > 56) go(dx < 0 ? 1 : -1);
     }
     swipeX.current = null;
+  };
+
+  // Mosaic main-image swipe (touch + mouse drag): horizontal-dominant
+  // movement past the threshold steps prev/next via go() — which also
+  // stamps lastInteract, pausing auto-advance for 20s. A plain tap
+  // (below threshold) still opens the lightbox; the click that follows
+  // a fired swipe is suppressed. touch-action:pan-y (inline below)
+  // leaves vertical page scroll to the browser while horizontal
+  // moves keep arriving as pointer events.
+  const onMosaicPointerDown = (e: RPointerEvent) => {
+    if (total < 2 || !e.isPrimary) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* noop */ }
+    mosaicSwipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
+  };
+  const onMosaicPointerMove = (e: RPointerEvent) => {
+    const s = mosaicSwipe.current;
+    if (!s || s.id !== e.pointerId || s.fired) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      s.fired = true;
+      suppressMosaicClickUntil.current = Date.now() + 400;
+      go(dx < 0 ? 1 : -1);
+    }
+  };
+  const onMosaicPointerEnd = (e: RPointerEvent) => {
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* noop */ }
+    if (mosaicSwipe.current?.id === e.pointerId) mosaicSwipe.current = null;
   };
 
   const requestFullscreen = () => {
@@ -237,6 +293,9 @@ export default function Gallery({
     <div
       ref={rootRef}
       className="gallery v3-gallery"
+      // min-content of the nowrap chips/thumbs rows must never widen
+      // the gallery past its column on mobile (406px overflow audit).
+      style={{ minWidth: 0, maxWidth: '100%' }}
       role="group"
       aria-label={tpl(t.unit.galleryAria, { name })}
       onMouseEnter={() => { hoverRef.current = true; }}
@@ -245,7 +304,7 @@ export default function Gallery({
       onBlur={() => { hoverRef.current = false; }}
     >
       {roomsPresent.length > 1 && (
-        <div className="room-tour">
+        <div className="room-tour" style={{ minWidth: 0, maxWidth: '100%' }}>
           <span className="room-tour-label">{lux(lang, 'roomTour')}</span>
           <div className="room-chips" role="group" aria-label={lux(lang, 'roomTour')}>
             <button type="button" className={roomFilter === 'all' ? 'active' : ''}
@@ -261,12 +320,21 @@ export default function Gallery({
           </div>
         </div>
       )}
-      <div className="mosaic">
+      <div className="mosaic" style={{ minWidth: 0, maxWidth: '100%' }}>
         <button
           type="button"
           className="mosaic-main"
+          style={{ minWidth: 0, touchAction: 'pan-y' }}
           aria-label={`${t.unit.galleryOpen} — ${caption}`}
-          onClick={(e) => openAt(active, e.currentTarget)}
+          onPointerDown={onMosaicPointerDown}
+          onPointerMove={onMosaicPointerMove}
+          onPointerUp={onMosaicPointerEnd}
+          onPointerCancel={onMosaicPointerEnd}
+          onDragStart={(e) => e.preventDefault()}
+          onClick={(e) => {
+            if (Date.now() < suppressMosaicClickUntil.current) return;
+            openAt(active, e.currentTarget);
+          }}
         >
           <span
             key={current.url}
@@ -330,7 +398,7 @@ export default function Gallery({
       </div>
 
       {total > 1 && (
-        <div className="thumbs" role="list" ref={thumbsRef} aria-label={tpl(t.unit.galleryAria, { name })}>
+        <div className="thumbs" role="list" ref={thumbsRef} style={{ minWidth: 0, maxWidth: '100%' }} aria-label={tpl(t.unit.galleryAria, { name })}>
           {photos.map((photo, i) => (
             <button
               key={`${photo.url}-${i}`}
@@ -361,6 +429,10 @@ export default function Gallery({
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
+            // LuxImage renders a plain <img> with no draggable prop:
+            // block the native HTML5 image drag here (it steals the
+            // pointer stream and freezes pan after the first move).
+            onDragStart={(e) => e.preventDefault()}
             onDoubleClick={toggleZoom}
           >
             <div

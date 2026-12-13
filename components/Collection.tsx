@@ -33,6 +33,9 @@ export interface CollectionUnit {
   name: string;
   /** «CENTRICO 1 · Idrissia» (localized district). */
   buildingLabel: string;
+  /** Street address from the property record, e.g.
+   *  «Av Tarik Ibn Ziad N°64, Idrissia · Tanger» (DB verbatim + city). */
+  address: string;
   propertySlug: string;
   href: string;
   reserveHref: string;
@@ -405,30 +408,33 @@ export default function Collection({
                     />
                   )}
                   <span className="v3-card-shade" aria-hidden="true" />
-                  <span className="v3-card-building">{u.buildingLabel}</span>
-                  {hasRating && (
-                    <span className="v3-rating-pill">
-                      {u.bookingRating != null && (
-                        <span>
-                          <b dir="ltr">{score(u.bookingRating, 'booking')}/10</b> Booking.com
-                          {u.bookingReviews != null ? <> · {fill(t.reviews, { n: u.bookingReviews })}</> : <> · {t.ratingChecked}</>}
-                        </span>
-                      )}
-                      {u.airbnbRating != null && (
-                        <span>
-                          <b dir="ltr">{score(u.airbnbRating, 'airbnb')}★</b> Airbnb
-                          {u.airbnbReviews != null ? <> · {fill(t.reviews, { n: u.airbnbReviews })}</> : <> · {t.ratingChecked}</>}
-                        </span>
-                      )}
-                    </span>
-                  )}
+                  {/* Building label + rating pill live in the card body,
+                      NOT overlaid here: the arch mask (170px top radius +
+                      overflow:hidden) clipped both at the top corners. */}
                   <span className="v3-card-cta" aria-hidden="true">
                     {t.discover} <span className="v3-arrow">→</span>
                   </span>
                 </a>
                 </Tilt>
                 <div className="v3-card-body">
+                  {/* Static overrides: .v3-card-building is styled as an
+                      absolute ivory overlay (arch-clipped, see above). */}
+                  <span
+                    className="v3-card-building"
+                    style={{ position: 'static', color: 'var(--bronze-dark)', textShadow: 'none' }}
+                  >
+                    {u.buildingLabel}
+                  </span>
                   <h3><a href={u.href}>{u.name}</a></h3>
+                  {u.address && (
+                    <p
+                      className="v3-card-address"
+                      dir="auto"
+                      style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', marginTop: -4 }}
+                    >
+                      {u.address}
+                    </p>
+                  )}
                   {u.character && <p className="v3-card-character">{u.character}</p>}
                   <ul className="v3-specs">
                     <li>{fill(t.upTo, { n: u.capacity })}</li>
@@ -446,6 +452,30 @@ export default function Collection({
                   </ul>
                   {(u.bedroomsDisputed || u.bedsDisputed) && (
                     <p className="v3-card-note">{t.toConfirmNote}</p>
+                  )}
+                  {hasRating && (
+                    /* Static override: .v3-rating-pill is styled absolute
+                       (arch-clipped over the media, see above). */
+                    <span
+                      className="v3-rating-pill"
+                      style={{
+                        position: 'static', justifySelf: 'start',
+                        border: '1px solid var(--line)', boxShadow: 'none',
+                      }}
+                    >
+                      {u.bookingRating != null && (
+                        <span>
+                          <b dir="ltr">{score(u.bookingRating, 'booking')}/10</b> Booking.com
+                          {u.bookingReviews != null ? <> · {fill(t.reviews, { n: u.bookingReviews })}</> : <> · {t.ratingChecked}</>}
+                        </span>
+                      )}
+                      {u.airbnbRating != null && (
+                        <span>
+                          <b dir="ltr">{score(u.airbnbRating, 'airbnb')}★</b> Airbnb
+                          {u.airbnbReviews != null ? <> · {fill(t.reviews, { n: u.airbnbReviews })}</> : <> · {t.ratingChecked}</>}
+                        </span>
+                      )}
+                    </span>
                   )}
                   <div className="v3-card-foot">
                     <p className="v3-price">

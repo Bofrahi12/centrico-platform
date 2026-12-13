@@ -307,11 +307,20 @@ export default function Chrome({
           <nav className="main-nav v3-nav" aria-label={t.common.navAria}>
             {NAV.map((n) => {
               const state = navState(n);
+              /* Header clips at ~1024px (Réserver pushed +28px out):
+                 secondary items + building district suffixes carry
+                 hooks so globals.css can shed them ≤1100px — both stay
+                 reachable via the burger menu / footer. */
+              const secondary = n.key === 'surprises' || n.key === 'contact';
+              const [head, ...rest] = n.label.split(' · ');
               return (
                 <a key={n.key} href={n.href}
-                  className={`v3-nav-link ${state ? 'active v3-nav-link-active' : ''}`}
+                  className={`v3-nav-link ${secondary ? 'v3-nav-secondary ' : ''}${state ? 'active v3-nav-link-active' : ''}`}
                   aria-current={state}>
-                  {n.label}
+                  {head}
+                  {rest.length > 0 && (
+                    <span className="v3-nav-district">{` · ${rest.join(' · ')}`}</span>
+                  )}
                   <span className="v3-nav-indicator" aria-hidden="true" />
                 </a>
               );
