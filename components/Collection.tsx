@@ -23,6 +23,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import LuxImage from './LuxImage';
 import Tilt from './Tilt';
 import { trackFirstPartyEvent } from './format';
+import { airbnbRatingCheckedAt } from '@/lib/disclosures';
 
 export type CollectionLang = 'fr' | 'ar' | 'en' | 'es';
 export type FacilityKey = 'wifi' | 'kitchen' | 'ac';
@@ -483,7 +484,7 @@ export default function Collection({
                       {u.airbnbRating != null && (
                         <span>
                           <b dir="ltr">{score(u.airbnbRating, 'airbnb')}★</b> Airbnb
-                          {u.airbnbReviews != null ? <> · {fill(t.reviews, { n: u.airbnbReviews })}</> : <> · {fill(t.ratingChecked, { date: ratingDate(u.ratingsCheckedAt, lang) })}</>}
+                          {u.airbnbReviews != null ? <> · {fill(t.reviews, { n: u.airbnbReviews })}</> : <> · {fill(t.ratingChecked, { date: ratingDate(airbnbRatingCheckedAt(u.slug, u.ratingsCheckedAt) ?? null, lang) })}</>}
                         </span>
                       )}
                     </span>

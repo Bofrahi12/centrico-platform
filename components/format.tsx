@@ -172,17 +172,18 @@ export function trackPaymentStart(params: Record<string, unknown> = {}): void {
   trackFirstPartyEvent('payment_start', params);
 }
 
-// Sourced rating snapshots, each attributed to its listing and checked
-// 11/12/2026 (second audit A9/A10). The undated, unattributed Google
+// Sourced rating snapshots, each attributed to its listing. Booking.com
+// checked 11/12/2026; Airbnb re-checked live 13/12/2026 with identical
+// scores/counts (verification audit 2026-12-13) — dates stay per-platform. The undated, unattributed Google
 // rating snapshot was removed in the SEO addendum: it could not be
 // tied to a building or a check date, so it is not published.
 export type RatingNoteKey = 'bookingC1' | 'bookingC4' | 'airbnbC1' | 'airbnbC3';
 export const RATINGS: readonly {
   source: string; score: string; scale: string; count: string;
-  unit: string; checked: boolean; noteKey: RatingNoteKey;
+  unit: string; checked: boolean; checkedAt: string; noteKey: RatingNoteKey;
 }[] = [
-  { source: 'Booking.com', score: '9,1', scale: '/10', count: '43 avis', unit: 'Centrico 1', checked: true, noteKey: 'bookingC1' },
-  { source: 'Booking.com', score: '9,5', scale: '/10', count: '44 avis', unit: 'Centrico 4', checked: true, noteKey: 'bookingC4' },
-  { source: 'Airbnb', score: '4,97', scale: '★', count: '98 avis', unit: 'Centrico 1', checked: true, noteKey: 'airbnbC1' },
-  { source: 'Airbnb', score: '4,94', scale: '★', count: '109 avis', unit: 'Centrico 3', checked: true, noteKey: 'airbnbC3' },
+  { source: 'Booking.com', score: '9,1', scale: '/10', count: '43 avis', unit: 'Centrico 1', checked: true, checkedAt: '2026-12-11', noteKey: 'bookingC1' },
+  { source: 'Booking.com', score: '9,5', scale: '/10', count: '44 avis', unit: 'Centrico 4', checked: true, checkedAt: '2026-12-11', noteKey: 'bookingC4' },
+  { source: 'Airbnb', score: '4,97', scale: '★', count: '98 avis', unit: 'Centrico 1', checked: true, checkedAt: '2026-12-13', noteKey: 'airbnbC1' },
+  { source: 'Airbnb', score: '4,94', scale: '★', count: '109 avis', unit: 'Centrico 3', checked: true, checkedAt: '2026-12-13', noteKey: 'airbnbC3' },
 ];

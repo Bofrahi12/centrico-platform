@@ -75,7 +75,7 @@ async function main() {
     bySlug.get('centrico-15').booking_ref === 'BG.537289' &&
     units.filter((u: any) => u.booking_ref).length === 2 &&
     units.every((u: any) => u.audit_note &&
-      u.ratings_checked_at === (['centrico-6','centrico-7','centrico-8','centrico-10','centrico-11','centrico-13'].includes(u.slug) ? '2026-12-13' : '2026-12-11')));
+      u.ratings_checked_at === (['centrico-6','centrico-7','centrico-8','centrico-9','centrico-10','centrico-11','centrico-12','centrico-13','centrico-14'].includes(u.slug) ? '2026-12-13' : '2026-12-11')));
   check('audit 2026-12-13: new units specs/ratings/IDs, price+size null, provisional building notes',
     bySlug.get('centrico-6').capacity === 5 && bySlug.get('centrico-6').bedrooms === 2 &&
     bySlug.get('centrico-6').beds === 4 && bySlug.get('centrico-6').airbnb_rating === 4.96 &&

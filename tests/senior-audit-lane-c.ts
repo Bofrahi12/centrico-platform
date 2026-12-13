@@ -55,9 +55,9 @@ async function main() {
   check('rating date en', I.ratingDateLabel('en', '2026-12-13') === '13 Dec 2026');
   check('rating checked label es', I.ratingCheckedLabel('es', '2026-12-13') === 'consultada el 13/12/2026');
   const checked13 = AUDIT_UNITS.filter((u) => u.ratingsCheckedAt === '2026-12-13').map((u) => u.slug);
-  check('seed: 6 units checked 2026-12-13',
+  check('seed: Airbnb-only units checked 2026-12-13 (Booking-rated keep 11/12)',
     JSON.stringify(checked13) === JSON.stringify(
-      ['centrico-6', 'centrico-7', 'centrico-8', 'centrico-10', 'centrico-11', 'centrico-13']),
+      ['centrico-6', 'centrico-7', 'centrico-8', 'centrico-9', 'centrico-10', 'centrico-11', 'centrico-12', 'centrico-13', 'centrico-14']),
     checked13.join(','));
   for (const rel of ['components/views/ApartmentView.tsx', 'components/Sections.tsx']) {
     check(`${rel}: no hardcoded ratingCheckedShort`, !src(rel).includes("lux(lang, 'ratingCheckedShort')"));

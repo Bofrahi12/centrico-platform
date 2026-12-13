@@ -12,6 +12,7 @@ import Reveal from './Reveal';
 import LuxImage from './LuxImage';
 import MapFacade from './MapFacade';
 import { BUILDING_TO_CONFIRM, DISPUTED_SPECS, lux, unitEditorial } from '@/lib/editorial';
+import { airbnbRatingCheckedAt } from '@/lib/disclosures';
 
 const I = {
   users: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6" /></svg>,
@@ -74,7 +75,7 @@ export function UnitChapter({
                 <span><b dir="ltr">{ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10</b> Booking.com{unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}</span>
               )}
               {unit.airbnb_rating != null && (
-                <span><b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}</span>
+                <span><b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, airbnbRatingCheckedAt(unit.slug, unit.ratings_checked_at))}`}</span>
               )}
             </span>
           )}
@@ -134,7 +135,7 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
           {unit.booking_rating != null
             ? ` · ${ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10 Booking.com${unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}`
             : unit.airbnb_rating != null
-              ? ` · ${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}`
+              ? ` · ${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, airbnbRatingCheckedAt(unit.slug, unit.ratings_checked_at))}`}`
               : ''}
         </span>
       </span>
@@ -227,7 +228,7 @@ export function RatingsGrid({ lang = 'fr' }: { lang?: Lang }) {
             <span className="rating-rule" aria-hidden="true" />
             <p>{t.ratings.notes[r.noteKey]} ({tpl(t.ratings.count, { n: r.count.replace(/\D/g, '') })})</p>
             {'unit' in r && r.unit && <p className="rating-unit">{r.unit}</p>}
-            {r.checked && <p className="rating-date">{ratingCheckedLabel(lang, '2026-12-11')}</p>}
+            {r.checked && <p className="rating-date">{ratingCheckedLabel(lang, r.checkedAt)}</p>}
           </div>
         </Reveal>
       ))}

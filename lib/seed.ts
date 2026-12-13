@@ -39,6 +39,12 @@ export interface AuditUnit {
 }
 const SRC = 'Audit annonces publiques 2026-12-11 — à confirmer par l’administration.';
 const SRC13 = 'Annonce Airbnb publique relevée le 2026-12-13, IDs Airbnb/Booking fournis par l’administration le 2026-12-13 — à confirmer par l’administration.';
+// Rating-date split (verification audit 2026-12-13): Airbnb scores/counts
+// for the 16 accessible listings were re-checked live 2026-12-13 and
+// matched; Booking.com was not re-checked that day. Units with a Booking
+// rating keep ratingsCheckedAt=2026-12-11 (the Booking date) and the UI
+// dates Airbnb separately via lib/disclosures; Airbnb-only units
+// (6,7,8,9,10,11,12,13,14) store 2026-12-13.
 const PROV_BENDIBAN = 'Bâtiment à confirmer — affectation provisoire Bendiban.';
 export const AUDIT_UNITS: AuditUnit[] = [
   { slug: 'centrico-1', propertySlug: 'centrico-1', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: 70,
@@ -81,7 +87,7 @@ export const AUDIT_UNITS: AuditUnit[] = [
     note: `${PROV_BENDIBAN} 2e étage sans ascenseur (Airbnb) ; patio/balcon listé sur Airbnb — à confirmer. Prix non publié («selon les dates»). ${SRC13}` },
   { slug: 'centrico-9', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
     bookingRating: null, bookingReviews: null, airbnbRating: 4.8, airbnbReviews: 15,
-    airbnbListingId: '1589380787070976491', bookingRef: null, bookingHotelId: '17251971', ratingsCheckedAt: '2026-12-11',
+    airbnbListingId: '1589380787070976491', bookingRef: null, bookingHotelId: '17251971', ratingsCheckedAt: '2026-12-13',
     floor: 2, terrace: false,
     note: `Bendiban, 2e étage. Sur Booking, l’ancien slug centrico-9 affiche aujourd’hui le n°14 (renumérotation) — correspondance à confirmer avant tout iCal. ${SRC}` },
   { slug: 'centrico-10', propertySlug: 'centrico-2', capacity: 5, bedrooms: 2, beds: 4, bathrooms: 1, sizeM2: null,
@@ -96,7 +102,7 @@ export const AUDIT_UNITS: AuditUnit[] = [
     note: `${PROV_BENDIBAN} Extraits externes «Florencia» seulement ; page Airbnb sans adresse. 2e étage sans ascenseur (Airbnb) ; patio/balcon listé — à confirmer. Prix non publié («selon les dates»). ${SRC13}` },
   { slug: 'centrico-12', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 1, bathrooms: 1, sizeM2: null,
     bookingRating: null, bookingReviews: null, airbnbRating: 4.94, airbnbReviews: 51,
-    airbnbListingId: '1274098224862567787', bookingRef: null, bookingHotelId: null, ratingsCheckedAt: '2026-12-11',
+    airbnbListingId: '1274098224862567787', bookingRef: null, bookingHotelId: null, ratingsCheckedAt: '2026-12-13',
     floor: null, terrace: false,
     note: `Bendiban (était classé Idrissia). CONFLIT à confirmer : Airbnb = 1 chambre / 1 lit ; ancienne page Booking = 2 chambres. Version Airbnb retenue. Slug Booking centrico-12 affiche aujourd’hui le n°17. ${SRC}` },
   { slug: 'centrico-13', propertySlug: 'centrico-2', capacity: 5, bedrooms: 2, beds: 3, bathrooms: 1, sizeM2: null,
@@ -106,7 +112,7 @@ export const AUDIT_UNITS: AuditUnit[] = [
     note: `Bendiban confirmé sur la page Airbnb («In Bendiban… Florencia Street») ; reste verified=0. 2e étage sans ascenseur ; balcon privé listé sur Airbnb — à confirmer. Prix non publié («selon les dates»). ${SRC13}` },
   { slug: 'centrico-14', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 2, bathrooms: 1, sizeM2: null,
     bookingRating: null, bookingReviews: null, airbnbRating: 4.93, airbnbReviews: 30,
-    airbnbListingId: '1285649449462996365', bookingRef: 'BG.501238', bookingHotelId: '13071981', ratingsCheckedAt: '2026-12-11',
+    airbnbListingId: '1285649449462996365', bookingRef: 'BG.501238', bookingHotelId: '13071981', ratingsCheckedAt: '2026-12-13',
     floor: null, terrace: false,
     note: `Bendiban. Lits : 2 (Airbnb) / 3 (Booking) — valeur prudente 2, à confirmer. Animaux «acceptés» sur cette annonce seulement. Réf. partenaire observée BG.501238 (non vérifiée). ${SRC}` },
   { slug: 'centrico-15', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 3, bathrooms: 1, sizeM2: 40,

@@ -32,6 +32,7 @@ import {
 import { CHECKIN, CHECKOUT, cleanDescription, displayName } from '@/components/format';
 import { getUnitBySlug, todayCasablanca } from '@/lib/booking';
 import { whatsappLink } from '@/lib/whatsapp';
+import { airbnbRatingCheckedAt, constructionCopy, houseRuleCopy, safetyCopy } from '@/lib/disclosures';
 import {
   BALCONY_TO_CONFIRM, BUILDING_TO_CONFIRM, DISPUTED_SPECS, ROOM_LABELS, buildingEditorial, lux,
   orderUnitPhotos, roomCaption, unitEditorial, unitVariant, type RoomKey,
@@ -148,6 +149,11 @@ const V3 = {
     'Ratings checked on {date} on this apartment’s public listings.',
     'تقييمات تم التحقق منها في {date} على إعلانات هذه الشقة المنشورة.',
    'Valoraciones consultadas el {date} en los anuncios públicos de este apartamento.',),
+  proofNoteSplit: tri(
+    'Note Booking.com relevée le {bookingDate} ; note Airbnb relevée le {airbnbDate}, sur les annonces publiques de cet appartement.',
+    'Booking.com rating checked on {bookingDate}; Airbnb rating checked on {airbnbDate}, on this apartment’s public listings.',
+    'تقييم Booking.com تم التحقق منه في {bookingDate}؛ وتقييم Airbnb تم التحقق منه في {airbnbDate}، على إعلانات هذه الشقة المنشورة.',
+   'Valoración de Booking.com consultada el {bookingDate}; valoración de Airbnb consultada el {airbnbDate}, en los anuncios públicos de este apartamento.',),
 };
 
 /** Layout variant by unit character (documented traits only):
@@ -395,7 +401,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                 )}
                 {unit.airbnb_rating != null && (
                   <span className="unit-badge on-dark v3-rating-pill">
-                    <b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}
+                    <b dir="ltr">{ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★</b> Airbnb{unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, airbnbRatingCheckedAt(unit.slug, unit.ratings_checked_at))}`}
                   </span>
                 )}
               </div>
@@ -555,12 +561,17 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                         <p>{tpl(t.unit.ratingAirbnb, {
                           score: ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb'),
                           count: unit.airbnb_reviews ?? '',
-                          date: ratingDateLabel(lang, unit.ratings_checked_at),
+                          date: ratingDateLabel(lang, airbnbRatingCheckedAt(unit.slug, unit.ratings_checked_at)),
                         })}</p>
                       </div>
                     )}
                   </div>
-                  <p className="rating-checked v3-proof-note">{tpl(V3.proofNote[lang], { date: ratingDateLabel(lang, unit.ratings_checked_at) })}</p>
+                  <p className="rating-checked v3-proof-note">{unit.booking_rating != null && unit.airbnb_rating != null
+                      ? tpl(V3.proofNoteSplit[lang], {
+                          bookingDate: ratingDateLabel(lang, unit.ratings_checked_at),
+                          airbnbDate: ratingDateLabel(lang, airbnbRatingCheckedAt(unit.slug, unit.ratings_checked_at)),
+                        })
+                      : tpl(V3.proofNote[lang], { date: ratingDateLabel(lang, unit.airbnb_rating != null ? airbnbRatingCheckedAt(unit.slug, unit.ratings_checked_at) : unit.ratings_checked_at) })}</p>
                 </div>
               )}
 
@@ -579,6 +590,11 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                     <li>{V3.gkBalconyConfirm[lang]}</li>
                   )}
                   {noBathroomPhoto && <li>{V3.gkNoBathroomPhoto[lang]}</li>}
+                  {houseRuleCopy(unit.slug) && <li>{houseRuleCopy(unit.slug)![lang]}</li>}
+                  {constructionCopy(unit.slug, todayCasablanca()) && (
+                    <li>{constructionCopy(unit.slug, todayCasablanca())![lang]}</li>
+                  )}
+                  {safetyCopy(unit.slug) && <li>{safetyCopy(unit.slug)![lang]}</li>}
                 </ul>
                 <div className="note v3-surprise-note">
                   <strong>{t.unit.surpriseStrong}</strong> {t.unit.surpriseText}{' '}
@@ -602,7 +618,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               ratingText={unit.booking_rating != null
                 ? `${ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10 Booking.com${unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}`
                 : unit.airbnb_rating != null
-                  ? `${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}`
+                  ? `${ratingScoreLabel(lang, unit.airbnb_rating, 'airbnb')}★ Airbnb${unit.airbnb_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.airbnb_reviews })}` : ` · ${ratingCheckedLabel(lang, airbnbRatingCheckedAt(unit.slug, unit.ratings_checked_at))}`}`
                   : undefined}
             />
           </div>
