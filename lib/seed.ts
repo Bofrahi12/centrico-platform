@@ -309,7 +309,7 @@ export const AIRBNB_PRICE_SNAPSHOT: Record<string, number | null> = {
   'centrico-1': 620, 'centrico-2': 735, 'centrico-3': 735,
   'centrico-4': 735, 'centrico-5': 702, 'centrico-6': 669,
   'centrico-7': 658, 'centrico-8': 661, 'centrico-9': 744,
-  'centrico-10': null, 'centrico-11': 744, 'centrico-12': 658,
+  'centrico-10': 1436, 'centrico-11': 744, 'centrico-12': 658,
   'centrico-13': 744, 'centrico-14': 744, 'centrico-15': 669,
   'centrico-16': 669, 'centrico-17': 599,
 };
@@ -342,6 +342,20 @@ export async function applyManagementFacts(db: Db): Promise<void> {
           WHERE slug = ?`).run(price, slug);
     }
     await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_correction_2026_12_14','booking-jan2027')").run();
+  }
+  // One-time 2026-12-14 correction 2 (user order): adopt Airbnb prices
+  // for units with no Booking price — C6 669, C7 658, C12 658 (already
+  // live, reaffirmed) and C10 1436 (Airbnb Jul-2027, only available
+  // period observed; still «tarif indicatif, selon les dates»).
+  const corrected2 = await db.prepare(
+    "SELECT value FROM settings WHERE key = 'price_correction_2026_12_14_v2'").get() as { value: string } | undefined;
+  if (!corrected2) {
+    for (const slug of ['centrico-6', 'centrico-7', 'centrico-10', 'centrico-12']) {
+      await db.prepare(`UPDATE accommodation_units
+          SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+          WHERE slug = ?`).run(AIRBNB_PRICE_SNAPSHOT[slug], slug);
+    }
+    await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_correction_2026_12_14_v2','airbnb-c6-c7-c10-c12')").run();
   }
 }
 
