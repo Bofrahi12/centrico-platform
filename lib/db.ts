@@ -791,13 +791,22 @@ function openPool(): Pool {
   url.searchParams.delete('sslmode'); // interpreted above, not by pg
   pool = new Pool({
     connectionString: url.toString(),
-    max: 10,
-    idleTimeoutMillis: 60_000,
-    // Bounded pool wait: under load a request must fail cleanly (route
-    // maps it to 503 JSON) instead of hanging past the proxy/client
-    // timeout and surfacing as a dropped connection.
-    connectionTimeoutMillis: 5_000,
+    // Render free Postgres + internal networking: fresh connects are
+    // intermittently very slow (observed 2026-12-14: boot connect
+    // timeouts, availability alternating 6-14 s / >90 s hangs while PG
+    // CPU/memory idle and credentials verified). Keep a small warm
+    // pool alive instead of churning connects: fewer parallel
+    // handshakes, no idle eviction (0 = clients stay pooled), TCP
+    // keep-alive so dead sockets surface fast, and a connect budget
+    // that tolerates slow handshakes instead of failing at 5 s and
+    // re-queueing every request behind another doomed connect.
+    max: 5,
+    idleTimeoutMillis: 0,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10_000,
+    connectionTimeoutMillis: 20_000,
     statement_timeout: 30_000,
+    query_timeout: 30_000,
     ssl: ssl === false ? undefined : ssl,
   });
   pool.on('error', (e) => console.error('pg pool error:', e.message));
@@ -809,8 +818,20 @@ function ready(): Promise<void> {
   if (!readyPromise) {
     readyPromise = (async () => {
       if (!isPostgres) { openSqlite(); return; }
-      const client = await openPool().connect();
+      // Slow/flaky first connects (Render free PG internal net) must be
+      // retried INSIDE this shared promise: if ready() rejects, every
+      // queued query starts its own connect attempt and requests hang
+      // serially behind repeated timeouts (observed >90 s).
+      let client: PoolClient | null = null;
+      for (let attempt = 1; ; attempt++) {
+        try { client = await openPool().connect(); break; }
+        catch (e) {
+          if (attempt >= 3) throw e;
+          await new Promise((r) => setTimeout(r, attempt * 1_000));
+        }
+      }
       try {
+        await client.query("SET lock_timeout = '10s'");
         // Serialize concurrent first-boots (multiple instances) on schema DDL.
         await client.query('SELECT pg_advisory_lock($1)', [727_272]);
         try {
