@@ -4,7 +4,7 @@ import { requirePermission } from '@/lib/auth';
 import { hasPermission } from '@/lib/permissions';
 import { getDb, audit } from '@/lib/db';
 import { expirePendingReservations } from '@/lib/booking';
-import { ensurePhase2Schema, flushEmailQueue, runNotificationSweep, smtpConfig } from '@/lib/notify';
+import { adminAlertEmail, adminWhatsAppNumber, ensurePhase2Schema, flushEmailQueue, runNotificationSweep, smtpConfig } from '@/lib/notify';
 
 /** Admin notification center: pending count, unread alerts, recent events,
  *  sync failures, tomorrow arrivals/departures, honest email delivery state. */
@@ -17,6 +17,8 @@ export async function GET() {
   const count = async (sql: string, ...a: any[]) => ((await db.prepare(sql).get(...a)) as any).n as number;
   const tomorrow = new Date(Date.now() + 86400_000).toISOString().slice(0, 10);
   const smtp = await smtpConfig();
+  const adminAlert = await adminAlertEmail(db);
+  const adminWhatsApp = await adminWhatsAppNumber(db);
   return NextResponse.json({
     pendingCount: await count(
       "SELECT COUNT(*) n FROM reservations WHERE status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW')"),
@@ -55,6 +57,14 @@ export async function GET() {
        ORDER BY n.id DESC LIMIT 50`).all(),
     email: {
       smtpConfigured: smtp.configured,
+      // External admin alert state (address itself not echoed back).
+      adminAlertConfigured: adminAlert.configured,
+      adminAlertSource: adminAlert.source,
+      // WhatsApp admin alert: manual wa.me queue only — no Business API
+      // provider/credentials connected, so apiConnected is honestly false.
+      adminWhatsAppConfigured: adminWhatsApp.configured,
+      adminWhatsAppSource: adminWhatsApp.source,
+      adminWhatsAppApiConnected: false,
       queued: await count("SELECT COUNT(*) n FROM notification_logs WHERE channel='email' AND status='queued'"),
       loggedOnly: await count("SELECT COUNT(*) n FROM notification_logs WHERE channel='email' AND status='logged_only'"),
       sent: await count("SELECT COUNT(*) n FROM notification_logs WHERE channel='email' AND status='sent'"),

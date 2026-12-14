@@ -1,6 +1,6 @@
 import { connect as netConnect, type Socket } from 'node:net';
 import { connect as tlsConnect } from 'node:tls';
-import { getDb, getSetting, ensurePhase2Schema, type Db } from './db';
+import { getDb, getSetting, ensurePhase2Schema, isPostgres, type Db } from './db';
 import { isSafeEmail, safeHeaderValue } from './security';
 import { guestLang, guestNotification } from './i18n/notifications';
 import { guestUnitName } from './i18n/index';
@@ -24,7 +24,7 @@ export type NotificationEvent =
   | 'pre_arrival' | 'post_stay_review' | 'follow_up_due'
   | 'awaiting_payment' | 'payment_received' | 'payment_failed' | 'no_show'
   | 'alternative_offered' | 'acknowledgment' | 'abandoned_follow_up'
-  | 'returning_guest_promo' | 'sync_alert';
+  | 'returning_guest_promo' | 'sync_alert' | 'admin_alert';
 
 export async function smtpConfig(db: Db = getDb()) {
   const host = await getSetting('smtp_host', '', db);
@@ -35,16 +35,150 @@ export async function smtpConfig(db: Db = getDb()) {
   return { host, user, from, port, pass, configured: Boolean(host && user && from && pass) };
 }
 
+// ---------------------------------------------------------------------------
+// External admin alerts on a new booking request (P0 2026-12-14):
+// BOTH e-mail (existing CENTRICO Gmail via SMTP) AND WhatsApp are
+// required by management decision. WhatsApp has NO Business API
+// provider/credentials yet, so the WhatsApp alert is an honest manual
+// queue: a logged_only row with ready-to-send text + wa.me link in the
+// notification centre, marked sent manually by the admin (actor
+// recorded). Manual wa.me is NOT API delivery and is never claimed as
+// such. To automate later, management must supply a WhatsApp Business
+// Platform provider (Meta Cloud API or a BSP) with: WABA + registered
+// sender number, phone-number ID, permanent access token (host secret
+// store only, e.g. WHATSAPP_API_TOKEN — never DB/UI/chat/Git), an
+// approved message template (required outside the 24 h service
+// window) and webhook verify token. Until then: logged_only/manual.
+// E-mail alert (original note):
+// The in-app admin_dashboard alert stays the primary centre entry; this
+// mirrors it to e-mail when a recipient is configured via the
+// ADMIN_ALERT_EMAIL env var (preferred, host secret store) or the
+// admin_alert_email admin setting. Unconfigured/invalid recipient or
+// unconfigured SMTP => an honest 'logged_only' e-mail row in the centre
+// (never silently dropped, never claimed sent). Delivery itself is the
+// normal queued -> flushEmailQueue path, with retry + attempt cap.
+// ---------------------------------------------------------------------------
+export const ADMIN_ALERT_NOT_CONFIGURED = 'admin-alert-email-not-configured';
+
+export async function adminAlertEmail(db: Db = getDb()):
+  Promise<{ email: string; source: 'env' | 'setting' | 'none'; configured: boolean }> {
+  const fromEnv = (process.env.ADMIN_ALERT_EMAIL || '').trim();
+  const raw = fromEnv || (await getSetting('admin_alert_email', '', db)).trim();
+  const source = fromEnv ? 'env' : raw ? 'setting' : 'none';
+  // A malformed address is NOT configured: it must never reach the SMTP
+  // envelope (header-injection guard in smtpSend is the second line).
+  return { email: raw, source, configured: Boolean(raw) && isSafeEmail(raw) };
+}
+
+/** Admin WhatsApp alert recipient: ADMIN_WHATSAPP_NUMBER env (preferred)
+ *  or admin_whatsapp_number setting. Normalised to international digits
+ *  (Moroccan trunk 0 -> 212) for the wa.me manual-send link. */
+export const ADMIN_WHATSAPP_NOT_CONFIGURED = 'admin-whatsapp-not-configured';
+export async function adminWhatsAppNumber(db: Db = getDb()):
+  Promise<{ number: string; source: 'env' | 'setting' | 'none'; configured: boolean }> {
+  const fromEnv = (process.env.ADMIN_WHATSAPP_NUMBER || '').trim();
+  const raw = fromEnv || (await getSetting('admin_whatsapp_number', '', db)).trim();
+  let digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.startsWith('0') && digits.length === 10) digits = '212' + digits.slice(1);
+  return { number: digits, source: fromEnv ? 'env' : raw ? 'setting' : 'none',
+    configured: digits.length >= 8 && digits.length <= 15 };
+}
+
+/** Queue (or honestly log) BOTH external admin alerts for a new request:
+ *  e-mail (SMTP queue / logged_only) and WhatsApp (manual wa.me queue,
+ *  logged_only until a WhatsApp Business API provider + credentials are
+ *  supplied — see header). Each channel dedupes per reservation, so
+ *  replays/retries never duplicate an alert. WhatsApp "retry" is the
+ *  manual queue itself: the row stays logged_only in the centre until
+ *  an admin sends via wa.me and marks it sent (actor recorded there). */
+export async function notifyAdminNewRequest(db: Db, n: {
+  reservationId?: number; subject: string; body: string;
+}) {
+  const subject = `[Centrico] ${n.subject}`;
+  const body = n.body +
+    '\n\n— Alerte automatique Centrico : nouvelle demande à confirmer ' +
+    'dans l’administration (Réservations / Notifications). ' +
+    'Paiement à l’arrivée, aucune confirmation automatique.';
+  const emailKey = n.reservationId != null
+    ? `admin-alert:${n.reservationId}` : `admin-alert:${n.subject}`;
+  const waKey = n.reservationId != null
+    ? `admin-alert-wa:${n.reservationId}` : `admin-alert-wa:${n.subject}`;
+
+  const alert = await adminAlertEmail(db);
+  const email = !alert.configured
+    ? await notify(db, { reservationId: n.reservationId, channel: 'email',
+        recipient: alert.email || ADMIN_ALERT_NOT_CONFIGURED,
+        event: 'admin_alert', dedupeKey: emailKey, subject, body,
+        forceLoggedOnly: alert.email
+          ? 'Alerte admin e-mail NON envoyée : adresse d’alerte configurée invalide (ADMIN_ALERT_EMAIL / réglage admin_alert_email).'
+          : 'Alerte admin e-mail NON envoyée : aucune adresse d’alerte configurée (ADMIN_ALERT_EMAIL ou réglage admin_alert_email). Alerte visible dans le centre admin.' })
+    : await notify(db, { reservationId: n.reservationId, channel: 'email',
+        recipient: alert.email, event: 'admin_alert', dedupeKey: emailKey,
+        subject, body });
+
+  const wa = await adminWhatsAppNumber(db);
+  const whatsapp = await notify(db, { reservationId: n.reservationId,
+    channel: 'whatsapp',
+    recipient: wa.configured ? wa.number : ADMIN_WHATSAPP_NOT_CONFIGURED,
+    event: 'admin_alert', dedupeKey: waKey, subject,
+    body: `${subject}\n${body}`,
+    forceLoggedOnly: wa.configured
+      ? 'Alerte WhatsApp admin NON envoyée automatiquement : aucune API WhatsApp Business connectée (fournisseur + identifiants requis). Envoi manuel via le lien wa.me dans Notifications, puis « Marquer envoyé ».'
+      : 'Alerte WhatsApp admin NON envoyée : aucun numéro WhatsApp admin configuré (ADMIN_WHATSAPP_NUMBER ou réglage admin_whatsapp_number) et aucune API WhatsApp Business connectée. Alerte visible dans le centre admin.' });
+
+  return { email, whatsapp, inserted: email.inserted || whatsapp.inserted,
+    status: email.status, smtpConfigured: email.smtpConfigured };
+}
+
+/** Max SMTP delivery attempts per e-mail row (env EMAIL_MAX_ATTEMPTS,
+ *  default 5, clamped 1..10). At the cap the row stays 'failed' with the
+ *  last error in detail — visible in the centre, never retried forever. */
+export function emailMaxAttempts(): number {
+  const n = Number(process.env.EMAIL_MAX_ATTEMPTS);
+  return Number.isInteger(n) && n >= 1 && n <= 10 ? n : 5;
+}
+
+let attemptsColumnEnsured = false;
+/** Additive attempts/last_attempt_at columns (fresh DBs get them from
+ *  db/schema*.sql; existing DBs are upgraded here — lib/db.ts untouched).
+ *  Runs once per process, only from flushEmailQueue (never inside a
+ *  booking transaction). Postgres: IF NOT EXISTS (a duplicate-column
+ *  error would abort the caller's transaction); SQLite: guarded ALTER. */
+export async function ensureEmailAttemptsColumn(db: Db = getDb()): Promise<void> {
+  if (attemptsColumnEnsured) return;
+  if (isPostgres) {
+    await db.exec('ALTER TABLE notification_logs ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0');
+    await db.exec('ALTER TABLE notification_logs ADD COLUMN IF NOT EXISTS last_attempt_at TEXT');
+  } else {
+    for (const ddl of [
+      'ALTER TABLE notification_logs ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE notification_logs ADD COLUMN last_attempt_at TEXT',
+    ]) {
+      try { await db.exec(ddl); }
+      catch (e: any) {
+        if (!/duplicate column/i.test(String(e?.message || e))) throw e;
+      }
+    }
+  }
+  attemptsColumnEnsured = true;
+}
+
 export async function notify(db: Db, n: {
   reservationId?: number; channel: 'email' | 'whatsapp' | 'admin_dashboard';
   recipient: string; subject: string; body: string;
   event?: NotificationEvent; dedupeKey?: string;
+  /** Force an honest logged_only row with this detail (e.g. admin alert
+   *  with no/invalid recipient — must not queue for SMTP). */
+  forceLoggedOnly?: string;
 }) {
   await ensurePhase2Schema(db);
   const smtp = await smtpConfig(db);
   let status: string;
   let detail = '';
-  if (n.channel === 'admin_dashboard') {
+  if (n.forceLoggedOnly) {
+    status = 'logged_only'; detail = n.forceLoggedOnly;
+  } else if (n.channel === 'admin_dashboard') {
     status = 'sent'; detail = 'Alerte visible dans le centre de notifications admin.';
   } else if (n.channel === 'email' && smtp.configured) {
     status = 'queued'; detail = "En file d'envoi SMTP (flush requis).";
@@ -61,7 +195,20 @@ export async function notify(db: Db, n: {
      VALUES(?,?,?,?,?,?,?,?,?)`
   ).run(n.reservationId ?? null, n.channel, n.event ?? 'info', n.recipient, n.subject, n.body,
     status, detail, n.dedupeKey ?? null);
-  return { status, smtpConfigured: smtp.configured, inserted: Number(info.changes) > 0 };
+  const inserted = Number(info.changes) > 0;
+  // P0: mirror a NEW booking request's in-app admin alert to external
+  // e-mail (same transaction as the booking when called inside one, so
+  // the alert can neither be lost nor fire for a rolled-back request).
+  // Only on actual insert: deduped replays never re-alert. The mirror is
+  // channel='email' + event='admin_alert', so it cannot recurse and does
+  // not inflate new_request/whatsapp_inquiry event counts. This hook is
+  // why lib/booking.ts needs no edit for the alert.
+  if (inserted && n.channel === 'admin_dashboard' &&
+      (n.event === 'new_request' || n.event === 'whatsapp_inquiry_registered')) {
+    await notifyAdminNewRequest(db, {
+      reservationId: n.reservationId, subject: n.subject, body: n.body });
+  }
+  return { status, smtpConfigured: smtp.configured, inserted };
 }
 
 /** Tomorrow arrival/departure alerts (deduped). On-read from admin overview /
@@ -342,27 +489,57 @@ function smtpSend(cfg: Awaited<ReturnType<typeof smtpConfig>>, to: string, subje
   });
 }
 
-/** Attempt delivery of queued emails; only marks 'sent' on SMTP acceptance. */
+/** Attempt delivery of queued emails AND retry failed ones (P0
+ *  2026-12-14): a 'failed' row is retried on every flush until
+ *  emailMaxAttempts() attempts, then stays 'failed' with the last error
+ *  (visible in the notification centre, never silently dropped, never
+ *  retried forever). Legacy failed rows (attempts=0) become retryable.
+ *  'logged_only' rows are terminal by design: they were recorded while
+ *  SMTP / the admin alert address was unconfigured, and flushing must
+ *  not suddenly send stale mail once SMTP appears. Only marks 'sent'
+ *  on SMTP acceptance. At-least-once: a crash mid-send leaves the row
+ *  queued/failed for the next flush (possible duplicate, never loss). */
 export async function flushEmailQueue(db: Db = getDb()):
-  Promise<{ sent: number; failed: number; queued: number; smtpConfigured: boolean }> {
+  Promise<{ sent: number; failed: number; queued: number; smtpConfigured: boolean;
+            attempted: number; exhausted: number }> {
   await ensurePhase2Schema(db);
+  await ensureEmailAttemptsColumn(db);
   const cfg = await smtpConfig(db);
+  const maxAttempts = emailMaxAttempts();
+  const retryable = `channel='email' AND (status='queued' OR
+    (status='failed' AND COALESCE(attempts,0) < ${maxAttempts}))`;
   const rows = await db.prepare(
-    "SELECT id, recipient, subject, body FROM notification_logs WHERE channel='email' AND status='queued' ORDER BY id LIMIT 50"
+    `SELECT id, recipient, subject, body, COALESCE(attempts,0) AS attempts
+     FROM notification_logs WHERE ${retryable} ORDER BY id LIMIT 50`
   ).all() as any[];
-  if (!cfg.configured) return { sent: 0, failed: 0, queued: rows.length, smtpConfigured: false };
-  let sent = 0, failed = 0;
+  if (!cfg.configured)
+    return { sent: 0, failed: 0, queued: rows.length, smtpConfigured: false,
+             attempted: 0, exhausted: 0 };
+  let sent = 0, failed = 0, exhausted = 0;
   for (const r of rows) {
+    const attempt = Number(r.attempts || 0) + 1;
     try {
       await smtpSend(cfg, r.recipient, r.subject, r.body);
-      await db.prepare("UPDATE notification_logs SET status='sent', detail=? WHERE id=?")
-        .run(`Accepté par ${cfg.host}:${cfg.port}.`, r.id);
+      await db.prepare(
+        `UPDATE notification_logs SET status='sent', attempts=?,
+           last_attempt_at=datetime('now'), detail=? WHERE id=?`)
+        .run(attempt, `Accepté par ${cfg.host}:${cfg.port} (tentative ${attempt}/${maxAttempts}).`, r.id);
       sent++;
     } catch (e: any) {
-      await db.prepare("UPDATE notification_logs SET status='failed', detail=? WHERE id=?")
-        .run('Échec SMTP : ' + String(e?.message || e).slice(0, 300), r.id);
+      const done = attempt >= maxAttempts;
+      if (done) exhausted++;
+      await db.prepare(
+        `UPDATE notification_logs SET status='failed', attempts=?,
+           last_attempt_at=datetime('now'), detail=? WHERE id=?`)
+        .run(attempt,
+          `Échec SMTP (tentative ${attempt}/${maxAttempts}` +
+          `${done ? ', abandon après échecs répétés' : ', nouvel essai au prochain flush'}) : ` +
+          String(e?.message || e).slice(0, 300), r.id);
       failed++;
     }
   }
-  return { sent, failed, queued: 0, smtpConfigured: true };
+  const remaining = await db.prepare(
+    `SELECT COUNT(*) AS n FROM notification_logs WHERE ${retryable}`).get() as any;
+  return { sent, failed, queued: Number(remaining?.n || 0),
+           smtpConfigured: true, attempted: rows.length, exhausted };
 }

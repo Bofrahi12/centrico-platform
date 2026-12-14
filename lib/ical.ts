@@ -13,23 +13,219 @@ import { validateIcalUrl } from './security';
 
 export interface IcalEvent { uid: string; start: string; end: string; summary: string }
 
-export function parseIcal(text: string): IcalEvent[] {
-  const events: IcalEvent[] = [];
-  const unfolded = text.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '');
-  for (const block of unfolded.split('BEGIN:VEVENT').slice(1)) {
-    const get = (key: string) => {
-      const m = block.match(new RegExp(`^${key}[^:\\r\\n]*:([^\\r\\n]+)`, 'm'));
-      return m ? m[1].trim() : '';
-    };
-    const toDate = (v: string) => {
-      const m = v.match(/(\d{4})(\d{2})(\d{2})/);
-      return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
-    };
-    const uid = get('UID'), start = toDate(get('DTSTART')), end = toDate(get('DTEND'));
-    if (uid && start && end && end > start)
-      events.push({ uid, start, end, summary: get('SUMMARY') });
+// ---- iCal parsing (P0 hardening, 2026-12-14) -------------------------------
+// Handles the shapes Booking.com/Airbnb actually emit plus RFC 5545 edges:
+// folded lines (CRLF/LF/CR + WSP), DATE and DATE-TIME values, TZID params,
+// UTC ("Z") values converted to the Africa/Casablanca calendar date,
+// STATUS:CANCELLED / TRANSP:TRANSPARENT (never block dates), duplicate UIDs
+// (highest SEQUENCE wins, last wins on tie — a later CANCELLED copy therefore
+// removes the block), missing DTEND (DURATION, else 1 night), invalid dates
+// rejected, SUMMARY text unescaping, and bounded RRULE expansion
+// (FREQ=DAILY/WEEKLY + INTERVAL/COUNT/UNTIL/BYDAY, EXDATE honoured, cap 366
+// occurrences). Unsupported RRULEs import the base occurrence only rather
+// than guessing. Recurrence overrides (RECURRENCE-ID) replace/cancel the
+// matching expanded occurrence.
+
+const DAY_MS = 86400_000;
+const pad2 = (n: number) => String(n).padStart(2, '0');
+function isoDate(y: number, m: number, d: number): string | null {
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+    ? `${y}-${pad2(m)}-${pad2(d)}` : null;
+}
+const addDays = (iso: string, n: number) =>
+  new Date(Date.parse(iso + 'T00:00:00Z') + n * DAY_MS).toISOString().slice(0, 10);
+const diffDays = (a: string, b: string) =>
+  Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / DAY_MS);
+
+/** Calendar date in Africa/Casablanca for a UTC instant. */
+function casablancaDate(instant: Date): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(instant);
+  const get = (t: string) => parts.find((x) => x.type === t)!.value;
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+/** UTC instant for a wall-clock time in an IANA zone (iterative offset fix). */
+function zonedToUtc(y: number, mo: number, d: number, h: number, mi: number, sec: number, tz: string): Date | null {
+  try {
+    let guess = Date.UTC(y, mo - 1, d, h, mi, sec);
+    for (let i = 0; i < 3; i++) {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+      }).formatToParts(new Date(guess));
+      const get = (t: string) => Number(parts.find((x) => x.type === t)!.value);
+      const seen = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+      const want = Date.UTC(y, mo - 1, d, h, mi, sec);
+      if (seen === want) break;
+      guess += want - seen;
+    }
+    return new Date(guess);
+  } catch { return null; } // unknown TZID: caller falls back to the literal date
+}
+
+interface IcalProp { params: Record<string, string>; value: string }
+function parseProps(block: string): Map<string, IcalProp[]> {
+  const map = new Map<string, IcalProp[]>();
+  for (const line of block.split(/\r\n|\r|\n/)) {
+    const colon = line.indexOf(':');
+    if (colon < 1) continue;
+    const [rawName, ...rawParams] = line.slice(0, colon).split(';');
+    const name = rawName.trim().toUpperCase();
+    if (!/^[A-Z0-9-]+$/.test(name)) continue;
+    const params: Record<string, string> = {};
+    for (const rp of rawParams) {
+      const eq = rp.indexOf('=');
+      if (eq > 0) params[rp.slice(0, eq).trim().toUpperCase()] =
+        rp.slice(eq + 1).trim().replace(/^"|"$/g, '');
+    }
+    const list = map.get(name) ?? [];
+    list.push({ params, value: line.slice(colon + 1).trim() });
+    map.set(name, list);
   }
-  return events;
+  return map;
+}
+
+/** Local (Africa/Casablanca) calendar date for a DTSTART/DTEND/EXDATE value. */
+function propDate(prop: IcalProp | undefined): string | null {
+  if (!prop) return null;
+  const v = prop.value.trim();
+  const m = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/);
+  if (!m) return null;
+  const [, Y, M, D, h, mi, sec, z] = m;
+  const literal = isoDate(+Y, +M, +D);
+  if (!literal) return null;
+  if (h === undefined) return literal; // VALUE=DATE
+  if (+h > 23 || +mi > 59 || +(sec ?? 0) > 60) return null;
+  const tzid = prop.params.TZID;
+  if (z) return casablancaDate(new Date(Date.UTC(+Y, +M - 1, +D, +h, +mi, +(sec ?? 0))));
+  if (tzid && tzid !== 'Africa/Casablanca') {
+    const instant = zonedToUtc(+Y, +M, +D, +h, +mi, +(sec ?? 0), tzid);
+    if (instant) return casablancaDate(instant);
+  }
+  return literal; // floating or Africa/Casablanca wall time: date part is local
+}
+
+function unescapeText(v: string): string {
+  return v.replace(/\\n/gi, ' ').replace(/\\,/g, ',').replace(/\\;/g, ';')
+    .replace(/\\\\/g, '\\').trim();
+}
+
+/** Expand a bounded RRULE into occurrence start dates (base date first). */
+function expandRrule(base: string, rrule: string, exdates: Set<string>): string[] {
+  const kv: Record<string, string> = {};
+  for (const part of rrule.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq > 0) kv[part.slice(0, eq).trim().toUpperCase()] = part.slice(eq + 1).trim().toUpperCase();
+  }
+  const freq = kv.FREQ;
+  if (freq !== 'DAILY' && freq !== 'WEEKLY') return [base]; // unsupported: base only, never guess
+  const interval = Math.max(1, Math.min(52, parseInt(kv.INTERVAL ?? '1', 10) || 1));
+  const count = kv.COUNT ? Math.max(0, parseInt(kv.COUNT, 10) || 0) : Infinity;
+  let until: string | null = null;
+  if (kv.UNTIL) {
+    const m = kv.UNTIL.match(/^(\d{4})(\d{2})(\d{2})/);
+    if (m) until = isoDate(+m[1], +m[2], +m[3]);
+  }
+  const horizon = addDays(base, 731); // never expand beyond ~2 years
+  const byday = (kv.BYDAY ?? '').split(',').filter(Boolean)
+    .map((d) => ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].indexOf(d.replace(/^[+-]?\d+/, '')))
+    .filter((d) => d >= 0);
+  const out: string[] = [];
+  let generated = 0;
+  const push = (date: string) => {
+    generated++;
+    if (date <= horizon && (!until || date <= until) && !exdates.has(date)) out.push(date);
+  };
+  if (freq === 'DAILY' || !byday.length) {
+    const step = freq === 'DAILY' ? interval : 7 * interval;
+    for (let date = base; generated < count && date <= horizon && (!until || date <= until)
+      && out.length < 366; date = addDays(date, step)) push(date);
+    if (!kv.COUNT && !until) return [base]; // unbounded rule: base only, do not invent a year of blocks
+  } else {
+    // WEEKLY + BYDAY: weeks start on the base date's week (Sunday-based).
+    const baseDow = new Date(base + 'T00:00:00Z').getUTCDay();
+    const firstSunday = addDays(base, -baseDow);
+    outer: for (let w = 0; ; w += interval) {
+      for (const dow of [...byday].sort((a, b) => a - b)) {
+        const date = addDays(firstSunday, w * 7 + dow);
+        if (date < base) continue;
+        if (generated >= count || date > horizon || (until && date > until)) break outer;
+        push(date);
+        if (out.length >= 366) break outer;
+      }
+      if (!kv.COUNT && !until) return [base];
+      if (addDays(firstSunday, w * 7) > horizon) break;
+    }
+  }
+  return out.length ? out : [];
+}
+
+export function parseIcal(text: string): IcalEvent[] {
+  // Unfold continuation lines (CRLF/LF/CR followed by space or tab).
+  const unfolded = text.replace(/(?:\r\n|\r|\n)[ \t]/g, '');
+  interface Raw { uid: string; start: string; end: string; summary: string;
+    sequence: number; cancelled: boolean; rrule: string; exdates: Set<string>;
+    recurrenceId: string | null }
+  const byKey = new Map<string, Raw>();
+  for (const chunk of unfolded.split('BEGIN:VEVENT').slice(1)) {
+    const block = chunk.split('END:VEVENT')[0];
+    // Strip nested sub-components (VALARM etc.) so their props never leak in.
+    const clean = block.replace(/BEGIN:[A-Z-]+[\s\S]*?END:[A-Z-]+/g, '');
+    const props = parseProps(clean);
+    const first = (k: string) => props.get(k)?.[0];
+    const uid = first('UID')?.value.trim() ?? '';
+    const start = propDate(first('DTSTART'));
+    if (!uid || !start) continue;
+    let end = propDate(first('DTEND'));
+    if (!end) {
+      const dur = first('DURATION')?.value.match(/^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+      const days = dur
+        ? (+(dur[1] ?? 0)) * 7 + (+(dur[2] ?? 0)) +
+          ((+(dur[3] ?? 0)) * 3600 + (+(dur[4] ?? 0)) * 60 + (+(dur[5] ?? 0)) > 0 ? 1 : 0)
+        : 1;
+      end = addDays(start, Math.max(1, days));
+    }
+    if (end <= start) end = addDays(start, 1); // same-day timed event still blocks that night
+    const exdates = new Set<string>();
+    for (const ex of props.get('EXDATE') ?? [])
+      for (const v of ex.value.split(',').filter(Boolean)) {
+        const d = propDate({ params: ex.params, value: v });
+        if (d) exdates.add(d);
+      }
+    const recurrenceId = propDate(first('RECURRENCE-ID'));
+    const raw: Raw = {
+      uid, start, end, summary: unescapeText(first('SUMMARY')?.value ?? ''),
+      sequence: parseInt(first('SEQUENCE')?.value ?? '0', 10) || 0,
+      cancelled: (first('STATUS')?.value ?? '').toUpperCase() === 'CANCELLED' ||
+        (first('TRANSP')?.value ?? '').toUpperCase() === 'TRANSPARENT',
+      rrule: first('RRULE')?.value ?? '', exdates, recurrenceId,
+    };
+    const key = recurrenceId ? `${uid}@${recurrenceId}` : uid;
+    const prev = byKey.get(key);
+    if (!prev || raw.sequence >= prev.sequence) byKey.set(key, raw);
+  }
+  // Recurrence overrides replace (or cancel) their expanded occurrence.
+  const overridden = new Map<string, Set<string>>();
+  for (const r of byKey.values()) if (r.recurrenceId) {
+    const set = overridden.get(r.uid) ?? new Set<string>();
+    set.add(r.recurrenceId); overridden.set(r.uid, set);
+  }
+  const events: IcalEvent[] = [];
+  for (const r of byKey.values()) {
+    if (r.cancelled) continue;
+    const nights = Math.max(1, diffDays(r.start, r.end));
+    if (r.rrule && !r.recurrenceId) {
+      const ex = new Set([...r.exdates, ...(overridden.get(r.uid) ?? [])]);
+      for (const occ of expandRrule(r.start, r.rrule, ex))
+        events.push({ uid: `${r.uid}@${occ}`, start: occ, end: addDays(occ, nights), summary: r.summary });
+    } else {
+      events.push({ uid: r.recurrenceId ? `${r.uid}@${r.recurrenceId}` : r.uid,
+        start: r.start, end: r.end, summary: r.summary });
+    }
+  }
+  return events.sort((a, b) => a.start.localeCompare(b.start) || a.uid.localeCompare(b.uid));
 }
 
 export interface UnitChannelUrl { channel: 'booking_com' | 'airbnb' | 'other'; url: string }
@@ -198,7 +394,7 @@ export async function exportUnitIcal(token: string): Promise<string | null> {
   const cal = ical({ name: `CENTRICO — ${unit.name}` });
   const rows = await db.prepare(
     `SELECT reference, check_in, check_out FROM reservations
-     WHERE unit_id = ? AND status IN ('CONFIRMED','CHECKED_IN')`).all(unit.id) as any[];
+     WHERE unit_id = ? AND status IN ('CONFIRMED','CHECKED_IN','AWAITING_PAYMENT')`).all(unit.id) as any[];
   for (const r of rows) cal.createEvent({
     id: r.reference + '@centrico', summary: 'Réservé (direct)',
     start: new Date(r.check_in + 'T00:00:00Z'), end: new Date(r.check_out + 'T00:00:00Z'),

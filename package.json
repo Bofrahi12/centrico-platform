@@ -23,7 +23,8 @@
     "test:safe": "tsx tests/safe-corrections.ts",
     "test:mgmt": "tsx tests/management-facts.ts",
     "test:correction2": "tsx tests/correction-safe2.ts",
-    "test:assistant": "tsx tests/assistant.ts"
+    "test:assistant": "tsx tests/assistant.ts",
+    "test:p0-email": "tsx tests/p0-email-confirmation.ts"
   },
   "keywords": [],
   "author": "",

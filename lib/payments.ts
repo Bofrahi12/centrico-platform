@@ -197,6 +197,10 @@ export async function processWebhook(
               ? 'Paiement reçu : réservation instantanée confirmée.'
               : 'Paiement reçu mais confirmation immédiate désactivée : retour en attente de validation admin.');
       }
+      if (r.status !== 'AWAITING_PAYMENT' && cur.status !== 'succeeded')
+        await d.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,?,?,?,?)')
+          .run(r.id, r.status, r.status, `webhook:${providerId}`,
+            `Paiement en ligne reçu : ${cur.amount_mad} MAD (${cur.purpose}, ${providerId}).`);
       await notify(d, { reservationId: r.id, channel: 'admin_dashboard', recipient: 'admin',
         event: 'payment_received', subject: `Paiement reçu — ${r.reference}`,
         body: `${cur.amount_mad} MAD (${cur.purpose}, ${providerId}${providerId === 'mock' ? ' MOCK/TEST' : ''}). ` +
@@ -233,6 +237,10 @@ export async function processWebhook(
                     updated_at=datetime('now') WHERE id=?`)
           .run(refundable >= cur.amount_mad ? 'refunded' : 'partially_refunded', cur.id);
       }
+      if (refundable > 0 && cur.status !== 'refunded')
+        await d.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,?,?,?,?)')
+          .run(r.id, r.status, r.status, `webhook:${providerId}`,
+            `Remboursement en ligne : ${refundable} MAD (${providerId}).`);
       const paymentStatus = await refreshPaymentStatus(d, r.id);
       await finish('processed:refunded', cur.id);
       return { ok: true, intentId: cur.id, reservationStatus, paymentStatus };

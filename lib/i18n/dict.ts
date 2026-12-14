@@ -396,6 +396,81 @@ const fr = {
     leadStrong: 'en attente de confirmation par notre administration',
     leadB: ': elle n’est pas encore définitive.',
     badge: 'En attente de confirmation',
+    // Real-status copy (P0 2026-12-14): the confirmation page renders the
+    // DB record's actual status, never static pending copy. `lead` is one
+    // whole sentence (no split fragments) so AR/RTL bidi stays safe.
+    statuses: {
+      pending: {
+        badge: 'En attente de confirmation',
+        title: 'Merci — plus qu’une étape',
+        lead: 'Votre demande a bien été enregistrée. Elle est en attente de confirmation par notre administration : elle n’est pas encore définitive.',
+        note: 'Nous vous confirmons personnellement, par téléphone ou WhatsApp. Sans cette confirmation, la réservation n’est pas définitive. Paiement à l’arrivée.',
+        cta: 'Confirmer sur WhatsApp',
+      },
+      awaitingPayment: {
+        badge: 'En attente de paiement',
+        title: 'Votre demande est réservée temporairement',
+        lead: 'Vos dates sont retenues le temps du paiement. La réservation deviendra définitive une fois le paiement confirmé.',
+        note: 'Finalisez le paiement avant l’expiration du délai indiqué, sinon la demande expirera et les dates seront libérées.',
+        cta: 'Nous écrire sur WhatsApp',
+      },
+      approved: {
+        badge: 'Réservation confirmée',
+        title: 'Votre réservation est confirmée',
+        lead: 'Notre administration a confirmé votre séjour. Paiement de votre séjour à l’arrivée.',
+        note: 'Conservez votre référence et présentez-la à l’arrivée. Pour toute question avant votre venue, écrivez-nous sur WhatsApp.',
+        cta: 'Nous écrire sur WhatsApp',
+      },
+      checkedIn: {
+        badge: 'Séjour en cours',
+        title: 'Bon séjour à Centrico',
+        lead: 'Votre enregistrement est fait : votre séjour est en cours.',
+        note: 'Pour toute demande pendant votre séjour, écrivez-nous sur WhatsApp.',
+        cta: 'Nous écrire sur WhatsApp',
+      },
+      rejected: {
+        badge: 'Demande non confirmée',
+        title: 'Nous ne pouvons pas confirmer cette demande',
+        lead: 'Notre administration n’a pas pu confirmer cette demande : cet appartement n’est pas réservé pour ces dates.',
+        note: 'Aucun prépaiement n’a été encaissé. Écrivez-nous sur WhatsApp pour d’autres dates ou un autre appartement.',
+        cta: 'Demander d’autres dates sur WhatsApp',
+      },
+      cancelled: {
+        badge: 'Réservation annulée',
+        title: 'Cette réservation est annulée',
+        lead: 'Cette réservation n’est plus active et les dates ont été libérées.',
+        note: 'Aucun prépaiement en ligne n’a été encaissé ; les conditions d’annulation peuvent s’appliquer selon le délai. Si c’est une erreur, contactez-nous sur WhatsApp.',
+        cta: 'Nous écrire sur WhatsApp',
+      },
+      expired: {
+        badge: 'Demande expirée',
+        title: 'Cette demande a expiré',
+        lead: 'Sans confirmation dans le délai imparti, cette demande a expiré et les dates ont été libérées : il n’y a pas de réservation.',
+        note: 'Aucun prépaiement n’a été encaissé. Faites une nouvelle demande ou écrivez-nous sur WhatsApp pour vérifier d’autres dates.',
+        cta: 'Demander à nouveau sur WhatsApp',
+      },
+      checkedOut: {
+        badge: 'Départ enregistré',
+        title: 'Merci pour votre séjour',
+        lead: 'Votre départ est enregistré. Nous espérons que votre séjour à Tanger s’est bien passé.',
+        note: 'Au plaisir de vous accueillir à nouveau. Pour toute question, écrivez-nous sur WhatsApp.',
+        cta: 'Nous écrire sur WhatsApp',
+      },
+      completed: {
+        badge: 'Séjour terminé',
+        title: 'Merci pour votre séjour',
+        lead: 'Ce séjour est terminé.',
+        note: 'Au plaisir de vous accueillir à nouveau à Centrico. Pour toute question, écrivez-nous sur WhatsApp.',
+        cta: 'Nous écrire sur WhatsApp',
+      },
+      noShow: {
+        badge: 'Arrivée non enregistrée',
+        title: 'Nous ne vous avons pas vu arriver',
+        lead: 'Votre arrivée n’a pas été enregistrée et cette réservation est close.',
+        note: 'Les conditions de non-présentation peuvent s’appliquer. Si c’est une erreur, contactez-nous sur WhatsApp.',
+        cta: 'Nous écrire sur WhatsApp',
+      },
+    },
     yourReference: 'Votre référence de demande',
     noRef:
       'Si vous venez d’envoyer une demande, conservez la référence affichée à l’envoi. Pour toute question, écrivez-nous sur WhatsApp.',
@@ -858,6 +933,78 @@ const en: Dict = {
     leadStrong: 'awaiting confirmation by our team',
     leadB: ': it is not final yet.',
     badge: 'Awaiting confirmation',
+    statuses: {
+      pending: {
+        badge: 'Awaiting confirmation',
+        title: 'Thank you — one step to go',
+        lead: 'Your request has been recorded. It is awaiting confirmation by our team: it is not final yet.',
+        note: 'We confirm with you personally, by phone or WhatsApp. Without this confirmation, the booking is not final. Payment on arrival.',
+        cta: 'Confirm on WhatsApp',
+      },
+      awaitingPayment: {
+        badge: 'Awaiting payment',
+        title: 'Your request is held temporarily',
+        lead: 'Your dates are held while payment is completed. The booking becomes final once payment is confirmed.',
+        note: 'Complete the payment before the deadline shown, otherwise the request will expire and the dates will be released.',
+        cta: 'Message us on WhatsApp',
+      },
+      approved: {
+        badge: 'Booking confirmed',
+        title: 'Your booking is confirmed',
+        lead: 'Our team has confirmed your stay. Payment for your stay is on arrival.',
+        note: 'Keep your reference and show it on arrival. For any question before you come, message us on WhatsApp.',
+        cta: 'Message us on WhatsApp',
+      },
+      checkedIn: {
+        badge: 'Stay in progress',
+        title: 'Enjoy your stay at Centrico',
+        lead: 'You are checked in: your stay is in progress.',
+        note: 'For anything you need during your stay, message us on WhatsApp.',
+        cta: 'Message us on WhatsApp',
+      },
+      rejected: {
+        badge: 'Request not confirmed',
+        title: 'We cannot confirm this request',
+        lead: 'Our team could not confirm this request: this apartment is not booked for these dates.',
+        note: 'No prepayment has been taken. Message us on WhatsApp for other dates or another apartment.',
+        cta: 'Ask for other dates on WhatsApp',
+      },
+      cancelled: {
+        badge: 'Booking cancelled',
+        title: 'This booking is cancelled',
+        lead: 'This booking is no longer active and the dates have been released.',
+        note: 'No online prepayment has been taken; cancellation conditions may apply depending on timing. If this is a mistake, contact us on WhatsApp.',
+        cta: 'Message us on WhatsApp',
+      },
+      expired: {
+        badge: 'Request expired',
+        title: 'This request has expired',
+        lead: 'Without confirmation within the deadline, this request expired and the dates were released: there is no booking.',
+        note: 'No prepayment has been taken. Send a new request or message us on WhatsApp to check other dates.',
+        cta: 'Ask again on WhatsApp',
+      },
+      checkedOut: {
+        badge: 'Check-out recorded',
+        title: 'Thank you for your stay',
+        lead: 'Your check-out is recorded. We hope you enjoyed your stay in Tangier.',
+        note: 'We would be glad to welcome you again. For any question, message us on WhatsApp.',
+        cta: 'Message us on WhatsApp',
+      },
+      completed: {
+        badge: 'Stay completed',
+        title: 'Thank you for your stay',
+        lead: 'This stay is completed.',
+        note: 'We would be glad to welcome you again at Centrico. For any question, message us on WhatsApp.',
+        cta: 'Message us on WhatsApp',
+      },
+      noShow: {
+        badge: 'Arrival not recorded',
+        title: 'We did not see you arrive',
+        lead: 'Your arrival was not recorded and this booking is closed.',
+        note: 'No-show conditions may apply. If this is a mistake, contact us on WhatsApp.',
+        cta: 'Message us on WhatsApp',
+      },
+    },
     yourReference: 'Your request reference',
     noRef:
       'If you have just sent a request, keep the reference shown when you sent it. For any question, message us on WhatsApp.',
@@ -1312,6 +1459,78 @@ const ar: Dict = {
     leadStrong: 'في انتظار تأكيد فريق الإدارة',
     leadB: ': لم يصبح نهائيًا بعد.',
     badge: 'في انتظار التأكيد',
+    statuses: {
+      pending: {
+        badge: 'في انتظار التأكيد',
+        title: 'شكرًا لكم — تبقت خطوة واحدة',
+        lead: 'سُجّل طلبكم بنجاح. وهو في انتظار تأكيد فريق الإدارة: لم يصبح نهائيًا بعد.',
+        note: 'نؤكد لكم شخصيًا، بالهاتف أو عبر واتساب. وبدون هذا التأكيد لا يكون الحجز نهائيًا. الدفع عند الوصول.',
+        cta: 'أكدوا عبر واتساب',
+      },
+      awaitingPayment: {
+        badge: 'في انتظار الدفع',
+        title: 'طلبكم محجوز مؤقتًا',
+        lead: 'تواريخكم محفوظة ريثما يكتمل الدفع. ويصبح الحجز نهائيًا بعد تأكيد الدفع.',
+        note: 'أكملوا الدفع قبل انتهاء الأجل المحدد، وإلا سينتهي الطلب وتتحرر التواريخ.',
+        cta: 'راسلونا عبر واتساب',
+      },
+      approved: {
+        badge: 'تم تأكيد الحجز',
+        title: 'تم تأكيد حجزكم',
+        lead: 'أكد فريق الإدارة إقامتكم. دفع ثمن الإقامة عند الوصول.',
+        note: 'احتفظوا بمرجعكم وقدموه عند الوصول. ولأي سؤال قبل مجيئكم، راسلونا عبر واتساب.',
+        cta: 'راسلونا عبر واتساب',
+      },
+      checkedIn: {
+        badge: 'الإقامة جارية',
+        title: 'إقامة سعيدة في سنتريكو',
+        lead: 'تم تسجيل وصولكم: إقامتكم جارية الآن.',
+        note: 'لأي طلب أثناء إقامتكم، راسلونا عبر واتساب.',
+        cta: 'راسلونا عبر واتساب',
+      },
+      rejected: {
+        badge: 'لم يتم تأكيد الطلب',
+        title: 'لا يمكننا تأكيد هذا الطلب',
+        lead: 'لم يتمكن فريق الإدارة من تأكيد هذا الطلب: هذه الشقة ليست محجوزة لهذه التواريخ.',
+        note: 'لم يتم تحصيل أي دفع مسبق. راسلونا عبر واتساب لتواريخ أخرى أو شقة أخرى.',
+        cta: 'اطلبوا تواريخ أخرى عبر واتساب',
+      },
+      cancelled: {
+        badge: 'تم إلغاء الحجز',
+        title: 'تم إلغاء هذا الحجز',
+        lead: 'هذا الحجز لم يعد نشطًا وقد تحررت التواريخ.',
+        note: 'لم يتم تحصيل أي دفع مسبق عبر الإنترنت؛ وقد تنطبق شروط الإلغاء حسب الأجل. إذا كان هذا خطأ، تواصلوا معنا عبر واتساب.',
+        cta: 'راسلونا عبر واتساب',
+      },
+      expired: {
+        badge: 'انتهى أجل الطلب',
+        title: 'انتهى أجل هذا الطلب',
+        lead: 'دون تأكيد داخل الأجل المحدد، انتهى هذا الطلب وتحررت التواريخ: لا يوجد حجز.',
+        note: 'لم يتم تحصيل أي دفع مسبق. أرسلوا طلبًا جديدًا أو راسلونا عبر واتساب للتحقق من تواريخ أخرى.',
+        cta: 'اطلبوا من جديد عبر واتساب',
+      },
+      checkedOut: {
+        badge: 'تم تسجيل المغادرة',
+        title: 'شكرًا على إقامتكم',
+        lead: 'تم تسجيل مغادرتكم. نأمل أن تكون إقامتكم في طنجة قد مرت على أحسن وجه.',
+        note: 'يسعدنا استقبالكم من جديد. ولأي سؤال، راسلونا عبر واتساب.',
+        cta: 'راسلونا عبر واتساب',
+      },
+      completed: {
+        badge: 'انتهت الإقامة',
+        title: 'شكرًا على إقامتكم',
+        lead: 'انتهت هذه الإقامة.',
+        note: 'يسعدنا استقبالكم من جديد في سنتريكو. ولأي سؤال، راسلونا عبر واتساب.',
+        cta: 'راسلونا عبر واتساب',
+      },
+      noShow: {
+        badge: 'لم يُسجّل الوصول',
+        title: 'لم نركم تصلون',
+        lead: 'لم يُسجّل وصولكم وقد أُغلق هذا الحجز.',
+        note: 'قد تنطبق شروط عدم الحضور. إذا كان هذا خطأ، تواصلوا معنا عبر واتساب.',
+        cta: 'راسلونا عبر واتساب',
+      },
+    },
     yourReference: 'مرجع طلبكم',
     noRef:
       'إذا كنتم قد أرسلتم طلبًا للتو، فاحتفظوا بالمرجع الذي ظهر عند الإرسال. ولأي سؤال، راسلونا عبر واتساب.',
@@ -1775,6 +1994,78 @@ const es: Dict = {
     leadStrong: 'en espera de confirmación por nuestra administración',
     leadB: ': aún no es definitiva.',
     badge: 'En espera de confirmación',
+    statuses: {
+      pending: {
+        badge: 'En espera de confirmación',
+        title: 'Gracias — solo falta un paso',
+        lead: 'Su solicitud se ha registrado correctamente. Está en espera de confirmación por nuestra administración: aún no es definitiva.',
+        note: 'Le confirmamos personalmente, por teléfono o WhatsApp. Sin esta confirmación, la reserva no es definitiva. Pago a la llegada.',
+        cta: 'Confirmar por WhatsApp',
+      },
+      awaitingPayment: {
+        badge: 'En espera de pago',
+        title: 'Su solicitud está reservada temporalmente',
+        lead: 'Sus fechas están retenidas mientras se completa el pago. La reserva será definitiva una vez confirmado el pago.',
+        note: 'Complete el pago antes de que venza el plazo indicado, o la solicitud caducará y las fechas quedarán libres.',
+        cta: 'Escríbanos por WhatsApp',
+      },
+      approved: {
+        badge: 'Reserva confirmada',
+        title: 'Su reserva está confirmada',
+        lead: 'Nuestra administración ha confirmado su estancia. Pago de su estancia a la llegada.',
+        note: 'Conserve su referencia y muéstrela a la llegada. Para cualquier pregunta antes de venir, escríbanos por WhatsApp.',
+        cta: 'Escríbanos por WhatsApp',
+      },
+      checkedIn: {
+        badge: 'Estancia en curso',
+        title: 'Feliz estancia en Centrico',
+        lead: 'Su registro está hecho: su estancia está en curso.',
+        note: 'Para cualquier petición durante su estancia, escríbanos por WhatsApp.',
+        cta: 'Escríbanos por WhatsApp',
+      },
+      rejected: {
+        badge: 'Solicitud no confirmada',
+        title: 'No podemos confirmar esta solicitud',
+        lead: 'Nuestra administración no ha podido confirmar esta solicitud: este apartamento no está reservado para estas fechas.',
+        note: 'No se ha cobrado ningún pago por adelantado. Escríbanos por WhatsApp para otras fechas u otro apartamento.',
+        cta: 'Pedir otras fechas por WhatsApp',
+      },
+      cancelled: {
+        badge: 'Reserva cancelada',
+        title: 'Esta reserva está cancelada',
+        lead: 'Esta reserva ya no está activa y las fechas han quedado libres.',
+        note: 'No se ha cobrado ningún pago anticipado en línea; pueden aplicarse las condiciones de cancelación según el plazo. Si es un error, contáctenos por WhatsApp.',
+        cta: 'Escríbanos por WhatsApp',
+      },
+      expired: {
+        badge: 'Solicitud caducada',
+        title: 'Esta solicitud ha caducado',
+        lead: 'Sin confirmación dentro del plazo, esta solicitud caducó y las fechas quedaron libres: no hay reserva.',
+        note: 'No se ha cobrado ningún pago por adelantado. Envíe una nueva solicitud o escríbanos por WhatsApp para comprobar otras fechas.',
+        cta: 'Pedir de nuevo por WhatsApp',
+      },
+      checkedOut: {
+        badge: 'Salida registrada',
+        title: 'Gracias por su estancia',
+        lead: 'Su salida está registrada. Esperamos que su estancia en Tánger haya ido bien.',
+        note: 'Será un placer recibirle de nuevo. Para cualquier pregunta, escríbanos por WhatsApp.',
+        cta: 'Escríbanos por WhatsApp',
+      },
+      completed: {
+        badge: 'Estancia terminada',
+        title: 'Gracias por su estancia',
+        lead: 'Esta estancia ha terminado.',
+        note: 'Será un placer recibirle de nuevo en Centrico. Para cualquier pregunta, escríbanos por WhatsApp.',
+        cta: 'Escríbanos por WhatsApp',
+      },
+      noShow: {
+        badge: 'Llegada no registrada',
+        title: 'No le vimos llegar',
+        lead: 'Su llegada no fue registrada y esta reserva está cerrada.',
+        note: 'Pueden aplicarse las condiciones de no presentación. Si es un error, contáctenos por WhatsApp.',
+        cta: 'Escríbanos por WhatsApp',
+      },
+    },
     yourReference: 'Su referencia de solicitud',
     noRef:
       'Si acaba de enviar una solicitud, conserve la referencia mostrada al enviarla. Para cualquier pregunta, escríbanos por WhatsApp.',
@@ -1848,3 +2139,24 @@ const es: Dict = {
 };
 
 export { es };
+
+/** Confirmation-page status key for a stored reservation status
+ *  (P0 2026-12-14). Unknown/legacy values fall back to 'pending' copy —
+ *  never claim confirmed/rejected for a status we do not recognise. */
+export type ConfirmationStatusKey = keyof Dict['confirmation']['statuses'];
+export function confirmationStatusKey(status: string | null | undefined): ConfirmationStatusKey {
+  switch (status) {
+    case 'CONFIRMED': return 'approved';
+    case 'CHECKED_IN': return 'checkedIn';
+    case 'REJECTED': return 'rejected';
+    case 'CANCELLED': return 'cancelled';
+    case 'EXPIRED': return 'expired';
+    case 'CHECKED_OUT': return 'checkedOut';
+    case 'COMPLETED': return 'completed';
+    case 'NO_SHOW': return 'noShow';
+    case 'AWAITING_PAYMENT': return 'awaitingPayment';
+    case 'PENDING_ADMIN_CONFIRMATION':
+    case 'ADMIN_REVIEW':
+    default: return 'pending';
+  }
+}

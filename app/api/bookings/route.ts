@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createBookingRequest, stayDateMessage, validateStayDates } from '@/lib/booking';
+import { bookingErrorHttp, createBookingRequest, stayDateMessage, validateStayDates } from '@/lib/booking';
 import { flushEmailQueue } from '@/lib/notify';
 import { rateLimit, clientIp } from '@/lib/ratelimit';
 
@@ -74,11 +74,17 @@ function errorLang(payload: unknown, req: Request): Lang {
 }
 
 export async function POST(req: Request) {
+  // P0 lane 1: this handler ALWAYS returns JSON. Any unexpected failure
+  // (DB contention that survived retries, pool timeout, …) becomes a
+  // clean localized 503 below instead of an unhandled throw surfacing
+  // as a dropped connection with no HTTP response.
+  let lang: Lang = 'fr';
+  try {
   // Read the body once, up front, so even the 429 / invalid-form errors
   // can honour the payload language. Rate limiting still runs before any
   // validation or booking work, with the same limit and status codes.
   const payload: unknown = await req.json().catch(() => null);
-  const lang = errorLang(payload, req);
+  lang = errorLang(payload, req);
   if (!rateLimit('booking:' + clientIp(req), 10, 3600_000))
     return NextResponse.json({ error: ERRORS.rateLimited[lang] }, { status: 429 });
   const parsed = Body.safeParse(payload);
@@ -92,7 +98,6 @@ export async function POST(req: Request) {
   if (dateError)
     return NextResponse.json(
       { error: stayDateMessage(dateError, lang), code: dateError }, { status: 400 });
-  try {
     // lang is persisted on the reservation (guest notification language);
     // fall back to the Accept-Language-derived lang when payload omits it.
     const out = await createBookingRequest({
@@ -151,11 +156,26 @@ export async function POST(req: Request) {
       } : null,
     }, { status: out.duplicate ? 200 : 201 });
   } catch (e: any) {
-    const status = e.code === 'UNAVAILABLE' || e.code === 'CAPACITY' || e.code === 'MIN_STAY' ? 409 : 400;
+    // Known domain errors keep their status (409 conflict / 404 unit /
+    // 400 validation); transient DB contention and anything unexpected
+    // is a clean 503 (bookingErrorHttp, lib/booking.ts) — the client
+    // always gets JSON it can retry from, never a dropped connection.
+    const { status, retryable } = bookingErrorHttp(e);
+    if (status >= 500) console.error('booking create failed:', e);
     // Public endpoint: never leak conflict details (other guests'
-    // references, block reasons, external channels) to anonymous callers.
-    // CAPACITY / MIN_STAY / UNAVAILABLE are localized (audit 2026-12-12).
+    // references, block reasons, external channels) or raw DB errors
+    // to anonymous callers. Known errors are localized (audit 2026-12-12).
     const localized: Record<string, Record<Lang, string>> = {
+      TEMPORARILY_UNAVAILABLE: {
+        fr: 'Service momentanément indisponible, veuillez réessayer dans quelques instants.',
+        en: 'Service temporarily unavailable, please try again in a few moments.',
+        ar: 'الخدمة غير متوفرة مؤقتًا، يرجى المحاولة مرة أخرى بعد قليل.',
+        es: 'Servicio temporalmente no disponible, inténtelo de nuevo en unos momentos.',
+      },
+      UNIT_NOT_FOUND: {
+        fr: 'Appartement introuvable.', en: 'Apartment not found.',
+        ar: 'الشقة غير موجودة.', es: 'Apartamento no encontrado.',
+      },
       UNAVAILABLE: {
         fr: 'Dates non disponibles pour cet appartement.',
         en: 'These dates are not available for this apartment.',
@@ -201,9 +221,13 @@ export async function POST(req: Request) {
         ar: 'الخدمة الإضافية غير متوفرة.', es: 'Servicio adicional no disponible.',
       },
     };
-    const error = localized[e.code]?.[lang] ?? e.message;
+    localized.CONFLICT = localized.UNAVAILABLE;
+    const code = status >= 500 ? 'TEMPORARILY_UNAVAILABLE' : e.code;
+    const error = localized[code]?.[lang]
+      ?? localized[e.code]?.[lang]
+      ?? localized.TEMPORARILY_UNAVAILABLE[lang];
     return NextResponse.json(
-      { error, code: e.code, capacity: e.capacity, minStay: e.minStay },
-      { status });
+      { error, code, capacity: e.capacity, minStay: e.minStay },
+      { status, ...(retryable ? { headers: { 'Retry-After': '5' } } : {}) });
   }
 }

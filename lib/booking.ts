@@ -1,6 +1,6 @@
 import { sanitizeAttribution } from './attribution';
 import { randomBytes } from 'node:crypto';
-import { getDb, getSetting, tx, type Db } from './db';
+import { getDb, getSetting, isRetryableDbError, tx, type Db } from './db';
 import { ensurePhase2Schema, notify, type NotificationEvent } from './notify';
 import {
   cancellationFeeMad, depositPercent, getCancellationRules, getFlags, paymentHoldHours,
@@ -92,8 +92,6 @@ export function eachNight(checkIn: string, checkOut: string): string[] {
   return out;
 }
 
-const overlaps = (aIn: string, aOut: string, bIn: string, bOut: string) => aIn < bOut && bIn < aOut;
-
 // ---- Phase 2 status model -------------------------------------------------
 // Display statuses: Pending / Approved / Rejected / Cancelled / Checked-in /
 // Checked-out / Completed (+ Expired for auto-released pendings). Stored
@@ -143,6 +141,15 @@ export async function pendingHoldHours(db: Db = getDb()): Promise<number> {
 export async function expirePendingReservations(db: Db = getDb(), nowIso?: string): Promise<number> {
   await ensurePhase2Schema(db);
   const now = nowIso ?? new Date().toISOString();
+  // Cheap probe first (P0 lane 1): this sweep runs on every booking /
+  // availability / admin read, and the common case is "nothing stale".
+  // One indexed lookup (idx_res_hold_expiry) instead of the 3-table join
+  // below; the join only runs when there is actual work to do.
+  const probe = await db.prepare(
+    `SELECT 1 AS x FROM reservations
+     WHERE status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')
+       AND hold_expires_at IS NOT NULL AND hold_expires_at <= ? LIMIT 1`).get(now) as any;
+  if (!probe) return 0;
   const stale = await db.prepare(
     `SELECT r.id, r.reference, r.check_in, r.check_out, r.lang, u.name AS unit_name,
             g.email, g.full_name
@@ -210,35 +217,57 @@ export async function getUnitBySlug(slug: string): Promise<UnitRow | undefined> 
   ).get(slug) as unknown as UnitRow | undefined;
 }
 
-/** Conflicts for a unit/date range: confirmed reservations, blocks, external reservations,
- *  and unexpired pending holds. Optionally ignore one reservation (at approval). */
-export async function findConflicts(db: Db, unitId: number, checkIn: string, checkOut: string,
-  ignoreReservationId?: number): Promise<string[]> {
-  const conflicts: string[] = [];
+export type ConflictKind =
+  'confirmed' | 'pending' | 'awaiting_payment' | 'block' | 'external';
+export interface Conflict { kind: ConflictKind; message: string }
+
+/** Conflicts for a unit/date range: confirmed reservations, blocks, external
+ *  reservations, and unexpired pending holds. Optionally ignore one
+ *  reservation (at approval). Date overlap is filtered IN SQL
+ *  (check_in < checkOut AND check_out > checkIn, checkout-exclusive, same
+ *  semantics as the old JS filter) so cost stays flat as history grows —
+ *  backed by idx_res_unit_dates / idx_blocks_unit_dates /
+ *  idx_extres_unit_dates. Structured kind lets approval distinguish soft
+ *  pending holds from hard conflicts without matching message strings. */
+export async function findConflictsDetailed(db: Db, unitId: number, checkIn: string,
+  checkOut: string, ignoreReservationId?: number): Promise<Conflict[]> {
+  const conflicts: Conflict[] = [];
   const res = await db.prepare(
-    `SELECT id, reference, check_in, check_out, status, hold_expires_at FROM reservations
-     WHERE unit_id = ? AND status IN ('CONFIRMED','CHECKED_IN','PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')`
-  ).all(unitId) as any[];
+    `SELECT id, reference, status, hold_expires_at FROM reservations
+     WHERE unit_id = ? AND check_in < ? AND check_out > ?
+       AND status IN ('CONFIRMED','CHECKED_IN','PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')`
+  ).all(unitId, checkOut, checkIn) as any[];
   const now = new Date().toISOString();
   for (const r of res) {
     if (ignoreReservationId && r.id === ignoreReservationId) continue;
-    if (!overlaps(checkIn, checkOut, r.check_in, r.check_out)) continue;
-    if (r.status === 'CONFIRMED') conflicts.push(`Réservation confirmée ${r.reference}`);
-    else if (r.status === 'CHECKED_IN') conflicts.push(`Réservation confirmée ${r.reference} (client sur place)`);
+    if (r.status === 'CONFIRMED')
+      conflicts.push({ kind: 'confirmed', message: `Réservation confirmée ${r.reference}` });
+    else if (r.status === 'CHECKED_IN')
+      conflicts.push({ kind: 'confirmed', message: `Réservation confirmée ${r.reference} (client sur place)` });
     else if (r.hold_expires_at && r.hold_expires_at > now)
       conflicts.push(r.status === 'AWAITING_PAYMENT'
-        ? `Demande en attente de paiement ${r.reference} (blocage temporaire)`
-        : `Demande en attente ${r.reference} (blocage temporaire)`);
+        ? { kind: 'awaiting_payment', message: `Demande en attente de paiement ${r.reference} (blocage temporaire)` }
+        : { kind: 'pending', message: `Demande en attente ${r.reference} (blocage temporaire)` });
   }
-  const blocks = await db.prepare('SELECT start_date, end_date, reason FROM availability_blocks WHERE unit_id = ?')
-    .all(unitId) as any[];
-  for (const b of blocks) if (overlaps(checkIn, checkOut, b.start_date, b.end_date))
-    conflicts.push(`Période bloquée (${b.reason}) ${b.start_date} → ${b.end_date}`);
-  const ext = await db.prepare('SELECT channel, check_in, check_out FROM external_reservations WHERE unit_id = ?')
-    .all(unitId) as any[];
-  for (const e of ext) if (overlaps(checkIn, checkOut, e.check_in, e.check_out))
-    conflicts.push(`Réservation externe ${e.channel} ${e.check_in} → ${e.check_out}`);
+  const blocks = await db.prepare(
+    `SELECT start_date, end_date, reason FROM availability_blocks
+     WHERE unit_id = ? AND start_date < ? AND end_date > ?`)
+    .all(unitId, checkOut, checkIn) as any[];
+  for (const b of blocks)
+    conflicts.push({ kind: 'block', message: `Période bloquée (${b.reason}) ${b.start_date} → ${b.end_date}` });
+  const ext = await db.prepare(
+    `SELECT channel, check_in, check_out FROM external_reservations
+     WHERE unit_id = ? AND check_in < ? AND check_out > ?`)
+    .all(unitId, checkOut, checkIn) as any[];
+  for (const e of ext)
+    conflicts.push({ kind: 'external', message: `Réservation externe ${e.channel} ${e.check_in} → ${e.check_out}` });
   return conflicts;
+}
+
+export async function findConflicts(db: Db, unitId: number, checkIn: string, checkOut: string,
+  ignoreReservationId?: number): Promise<string[]> {
+  return (await findConflictsDetailed(db, unitId, checkIn, checkOut, ignoreReservationId))
+    .map((c) => c.message);
 }
 
 export interface PriceQuote {
@@ -284,13 +313,21 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
   await expirePendingReservations(db); // on-read sweep: expired holds never block
   const units = (await listUnits())
     .filter((u) => u.capacity >= guests && (!propertySlug || u.property_slug === propertySlug));
-  return Promise.all(units.map(async (unit) => {
+  // Bounded concurrency (P0 lane 1): fanning out all 17 units at once
+  // queues ~68 queries on the SQLite serial queue / Postgres pool and
+  // starves concurrent booking writes behind availability reads. Four
+  // units at a time keeps reads fast without monopolising the backend.
+  const out: AvailabilityResult[] = [];
+  for (let i = 0; i < units.length; i += 4) {
+    out.push(...await Promise.all(units.slice(i, i + 4).map(async (unit) => {
       const conflicts = await findConflicts(db, unit.id, checkIn, checkOut);
       const quote = await quotePrice(db, unit, checkIn, checkOut);
       if (quote.nights < quote.minStay)
         conflicts.push(`Séjour minimum : ${quote.minStay} nuit(s)`);
       return { unit, available: conflicts.length === 0, conflicts, quote };
-    }));
+    })));
+  }
+  return out;
 }
 
 /** Booking reference = bearer token for the public confirmation page:
@@ -309,6 +346,31 @@ export function parseBookingReference(ref: string | null | undefined): string | 
   const normalized = ref.trim().toUpperCase();
   return /^CTR-(?:[0-9A-F]{16}|[0-9A-F]{6})$/.test(normalized) ? normalized : null;
 }
+/** HTTP mapping for booking-domain errors (P0 lane 1). Known client
+ *  errors keep their status; transient DB contention that survived the
+ *  tx() retries — and any unexpected error — maps to 503 so the public
+ *  route always answers clean JSON (never a raw SQL message as 400,
+ *  never a hung/dropped connection). `retryable` tells the route to
+ *  send Retry-After. */
+export function bookingErrorHttp(e: unknown): { status: number; retryable: boolean } {
+  const code = (e as { code?: string } | null)?.code;
+  switch (code) {
+    case 'UNAVAILABLE': case 'CONFLICT': case 'CAPACITY': case 'MIN_STAY':
+      return { status: 409, retryable: false };
+    case 'UNIT_NOT_FOUND': case 'NOT_FOUND':
+      return { status: 404, retryable: false };
+    case 'INVALID_DATE': case 'PAST_CHECKIN': case 'INVALID_RANGE':
+    case 'STAY_TOO_LONG': case 'PROMO_INVALID': case 'PROMO_EXPIRED':
+    case 'PROMO_NOT_STARTED': case 'PROMO_MIN_NIGHTS': case 'PROMO_EXHAUSTED':
+    case 'ADDON_INVALID': case 'INVALID_TRANSITION':
+      return { status: 400, retryable: false };
+    case 'RATE_LIMITED':
+      return { status: 429, retryable: true };
+    default:
+      return { status: 503, retryable: isRetryableDbError(e) };
+  }
+}
+
 async function newReference(db: Db): Promise<string> {
   for (let i = 0; i < 20; i++) {
     const ref = 'CTR-' + randomBytes(8).toString('hex').toUpperCase();
@@ -661,16 +723,20 @@ export async function decideReservation(reference: string, decision: AdminDecisi
   await ensurePhase2Schema();
   await expirePendingReservations(); // an expired pending can no longer be approved
   return tx(async (db) => {
+    const first = await db.prepare(
+      'SELECT id, unit_id FROM reservations WHERE reference = ?').get(reference) as any;
+    if (!first) throw Object.assign(new Error('Réservation introuvable'), { code: 'NOT_FOUND' });
+    // Serialize against concurrent booking creation / approval for this
+    // unit (unit lock first, same order as createBookingRequest), then
+    // RE-READ the reservation under its row lock: on Postgres the status
+    // seen before the lock wait may be stale (a concurrent decision may
+    // have committed meanwhile), and validating the transition against
+    // a stale status would let approve+reject both succeed.
+    await db.prepare('SELECT id FROM accommodation_units WHERE id = ? FOR UPDATE').get(first.unit_id);
     const r = await db.prepare(
       `SELECT r.*, u.name AS unit_name, g.full_name, g.phone, g.email
        FROM reservations r JOIN accommodation_units u ON u.id = r.unit_id
-       JOIN guests g ON g.id = r.guest_id WHERE r.reference = ?`).get(reference) as any;
-    if (r) {
-      // Serialize against concurrent booking creation / approval for this
-      // unit and against a second decision on the same reservation.
-      await db.prepare('SELECT id FROM accommodation_units WHERE id = ? FOR UPDATE').get(r.unit_id);
-      await db.prepare('SELECT id FROM reservations WHERE id = ? FOR UPDATE').get(r.id);
-    }
+       JOIN guests g ON g.id = r.guest_id WHERE r.id = ? FOR UPDATE OF r`).get(first.id) as any;
     if (!r) throw Object.assign(new Error('Réservation introuvable'), { code: 'NOT_FOUND' });
     const target = DECISION_TARGET[decision];
     if (!isValidTransition(r.status, target))
@@ -681,10 +747,9 @@ export async function decideReservation(reference: string, decision: AdminDecisi
       // Recheck inside transaction, ignoring self: prevents double-booking at approval.
       // Soft pending-request holds of others do not block an approval;
       // AWAITING_PAYMENT holds do (a guest is actively paying for them).
-      const conflicts = (await findConflicts(db, r.unit_id, r.check_in, r.check_out, r.id))
-        .filter((c) => !c.startsWith('Demande en attente (') &&
-                       !c.startsWith('Demande en attente ') ||
-                       c.startsWith('Demande en attente de paiement'));
+      const conflicts = (await findConflictsDetailed(db, r.unit_id, r.check_in, r.check_out, r.id))
+        .filter((c) => c.kind !== 'pending')
+        .map((c) => c.message);
       if (conflicts.length)
         throw Object.assign(new Error('Conflit de disponibilité : ' + conflicts.join(' ; ')), { code: 'CONFLICT', conflicts });
     }
@@ -887,6 +952,12 @@ export async function recordPayment(reference: string, input: {
       { onlinePaidMad: after.onlinePaidMad, depositDueMad: after.depositDueMad });
     await db.prepare("UPDATE reservations SET payment_status = ?, updated_at = datetime('now') WHERE id = ?")
       .run(status, r.id);
+    // Audit trail: money movements appear in the status-history timeline too
+    // (from = to = current status), not only in the payments ledger.
+    await db.prepare('INSERT INTO reservation_status_history(reservation_id, from_status, to_status, actor, note) VALUES(?,?,?,?,?)')
+      .run(r.id, r.status, r.status, actor,
+        `${input.kind === 'refund' ? 'Remboursement' : 'Paiement reçu'} : ${input.amountMad} MAD (${input.method})` +
+        `${input.note ? ' — ' + input.note : ''} · statut paiement : ${status}`);
     return { reference, ...after, paymentStatus: status, receiptNumber: receipt?.receipt_number ?? null };
   });
 }
@@ -968,9 +1039,10 @@ export async function reservationDetail(reference: string) {
   await ensurePhase2Schema(db);
   const r = await db.prepare(
     `SELECT r.*, u.name AS unit_name, u.slug AS unit_slug, p.name AS property_name,
-            g.full_name, g.phone, g.email
+            g.full_name, g.phone, g.email, au.name AS alternative_unit_name
      FROM reservations r JOIN accommodation_units u ON u.id=r.unit_id
      JOIN properties p ON p.id=u.property_id JOIN guests g ON g.id=r.guest_id
+     LEFT JOIN accommodation_units au ON au.id=r.alternative_unit_id
      WHERE r.reference = ?`).get(reference) as any;
   if (!r) return null;
   return {

@@ -13,9 +13,11 @@ interface Reservation {
   total_mad: number | null; status: string; status_label?: string; source: string;
   payment_status: string | null; paid_net_mad?: number; balance_due_mad?: number | null;
   special_requests: string | null; created_at: string; hold_expires_at?: string | null;
+  alternative_unit_id?: number | null; alternative_offer_note?: string | null;
 }
 interface Detail {
-  reservation: Reservation & { internal_notes: string; checked_in_at: string | null;
+  reservation: Reservation & { internal_notes: string; alternative_unit_name?: string | null;
+    checked_in_at: string | null;
     checked_out_at: string | null; completed_at: string | null; cancelled_at: string | null };
   payment: { totalMad: number | null; paidNetMad: number; refundedMad: number;
     balanceDueMad: number | null; paymentStatus: string };
@@ -49,13 +51,14 @@ function ReservationsInner() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [pay, setPay] = useState({ kind: 'payment', amount: '', method: 'cash', date: '', note: '' });
   const [notes, setNotes] = useState('');
+  const [altSlug, setAltSlug] = useState('');
 
   async function openDetail(r: Reservation) {
     if (detailRef === r.reference) { setDetailRef(''); setDetail(null); return; }
     setDetailRef(r.reference); setDetail(null); setError('');
     try {
       const d = await apiFetch<Detail>(`/api/admin/reservations/${encodeURIComponent(r.reference)}`);
-      setDetail(d); setNotes(d.reservation.internal_notes ?? '');
+      setDetail(d); setNotes(d.reservation.internal_notes ?? ''); setAltSlug('');
       setPay({ kind: 'payment',
         amount: d.payment.balanceDueMad != null && d.payment.balanceDueMad > 0
           ? String(d.payment.balanceDueMad) : '',
@@ -104,6 +107,14 @@ function ReservationsInner() {
       if (detailRef === r.reference) await refreshDetail(r.reference);
     } catch (e: any) { setError(e.message); }
     finally { setBusyRef(''); }
+  }
+
+  // Destructive/terminal decisions ask for an optional reason, stored in the
+  // status history + audit log via the API `note` field. Cancel = abort.
+  function actWithNote(r: Reservation, action: string, promptText: string) {
+    const note = window.prompt(promptText + ' Motif (optionnel, journalisé) :', '');
+    if (note === null) return;
+    act(r, action, { note: note.trim() });
   }
 
   async function submitPayment(r: Reservation) {
@@ -241,7 +252,11 @@ function ReservationsInner() {
                   <td>{fmtDate(r.check_in)} → {fmtDate(r.check_out)}<div className="adm-muted">{r.nights} nuit{r.nights > 1 ? 's' : ''}</div></td>
                   <td>{r.adults} ad.{r.children ? ` + ${r.children} enf.` : ''}</td>
                   <td>{r.total_mad == null ? <span className="adm-badge adm-badge-unverified">À définir</span> : fmtMad(r.total_mad)}</td>
-                  <td><Badge map={RES_STATUS} value={r.status} /></td>
+                  <td><Badge map={RES_STATUS} value={r.status} />
+                    {r.status === 'AWAITING_PAYMENT' && r.hold_expires_at
+                      ? <div className="adm-muted">échéance paiement : {fmtDate(r.hold_expires_at)}</div> : null}
+                    {r.alternative_unit_id
+                      ? <div className="adm-muted">alternative proposée (voir détail)</div> : null}</td>
                   <td><Badge map={PAY_STATUS} value={r.payment_status ?? 'unpaid'} />
                     {r.balance_due_mad != null && r.balance_due_mad > 0
                       ? <div className="adm-muted">reste {fmtMad(r.balance_due_mad)}</div> : null}
@@ -254,21 +269,32 @@ function ReservationsInner() {
                       onClick={() => openDetail(r)}>
                       {detailRef === r.reference ? 'Fermer' : 'Détail / historique'}
                     </button>
-                    {open && <button className="adm-btn adm-btn-sm adm-btn-bronze" disabled={busy}
+                    {(open || r.status === 'AWAITING_PAYMENT') && <button className="adm-btn adm-btn-sm adm-btn-bronze" disabled={busy}
                       onClick={() => act(r, 'approve', {}, `Approuver la réservation ${r.reference} ?`)}>Approuver</button>}
                     {r.status === 'PENDING_ADMIN_CONFIRMATION' && <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
                       onClick={() => act(r, 'review')}>À examiner</button>}
-                    {open && <button className="adm-btn adm-btn-sm adm-btn-danger" disabled={busy}
-                      onClick={() => act(r, 'reject', {}, `Refuser la demande ${r.reference} ?`)}>Refuser</button>}
+                    {open && <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
+                      onClick={() => act(r, 'awaiting_payment', {},
+                        `Passer ${r.reference} en attente de paiement ? Les dates restent bloquées jusqu’à l’échéance de paiement.`)}>Attente paiement</button>}
+                    {r.status === 'AWAITING_PAYMENT' && <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
+                      onClick={() => act(r, 'back_to_pending', {},
+                        `Remettre ${r.reference} en attente de confirmation admin (sortie d’attente de paiement) ?`)}>Retour en attente</button>}
+                    {(open || r.status === 'AWAITING_PAYMENT') && <button className="adm-btn adm-btn-sm adm-btn-danger" disabled={busy}
+                      onClick={() => actWithNote(r, 'reject', `Refuser la demande ${r.reference} ?`)}>Refuser</button>}
                     {r.status === 'CONFIRMED' && <button className="adm-btn adm-btn-sm adm-btn-bronze" disabled={busy}
                       onClick={() => act(r, 'check_in', {}, `Check-in de ${r.full_name} (${r.reference}) ? Le paiement reste à enregistrer séparément.`)}>Check-in</button>}
+                    {r.status === 'CONFIRMED' && <button className="adm-btn adm-btn-sm adm-btn-danger" disabled={busy}
+                      onClick={() => actWithNote(r, 'no_show',
+                        `Marquer ${r.full_name} (${r.reference}) en no-show (client absent) ? Les dates seront libérées.`)}>No-show</button>}
                     {r.status === 'CHECKED_IN' && <button className="adm-btn adm-btn-sm adm-btn-bronze" disabled={busy}
                       onClick={() => act(r, 'check_out', {}, `Check-out de ${r.full_name} (${r.reference}) ?`)}>Check-out</button>}
                     {r.status === 'CHECKED_OUT' && <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
                       onClick={() => act(r, 'complete', {}, `Clôturer le séjour ${r.reference} (Completed) ?`)}>Clôturer</button>}
-                    {(open || r.status === 'CONFIRMED') && <button className="adm-btn adm-btn-sm adm-btn-danger" disabled={busy}
-                      onClick={() => act(r, 'cancel', {}, `Annuler la réservation ${r.reference} ? Les dates seront libérées.`)}>Annuler</button>}
-                    {!['REJECTED', 'CANCELLED', 'EXPIRED', 'COMPLETED'].includes(r.status) &&
+                    {(open || r.status === 'CONFIRMED' || r.status === 'AWAITING_PAYMENT') &&
+                      <button className="adm-btn adm-btn-sm adm-btn-danger" disabled={busy}
+                      onClick={() => actWithNote(r, 'cancel',
+                        `Annuler la réservation ${r.reference} ? Les dates seront libérées.`)}>Annuler</button>}
+                    {!['REJECTED', 'CANCELLED', 'EXPIRED', 'COMPLETED', 'NO_SHOW'].includes(r.status) &&
                       <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
                         onClick={() => editTotal(r)}>Modifier total</button>}
                   </div></td>
@@ -321,6 +347,50 @@ function ReservationsInner() {
                             onClick={() => submitPayment(r)}>Enregistrer</button>
                           <span className="adm-muted">L’approbation / le check-in ne marquent jamais la réservation comme payée.</span>
                         </div>
+
+                        {!['REJECTED', 'CANCELLED', 'EXPIRED', 'COMPLETED', 'NO_SHOW', 'CHECKED_IN', 'CHECKED_OUT']
+                          .includes(detail.reservation.status) && (<>
+                        <h3>Appartement alternatif</h3>
+                        {detail.reservation.alternative_unit_id ? (
+                          <p className="adm-muted">
+                            Alternative proposée : <strong>{detail.reservation.alternative_unit_name
+                              ?? `#${detail.reservation.alternative_unit_id}`}</strong>
+                            {detail.reservation.alternative_offer_note
+                              ? ` — « ${detail.reservation.alternative_offer_note} »` : ''}
+                            {' '}En attente d’accord du client (WhatsApp/e-mail). L’acceptation
+                            revérifie la disponibilité et déplace la réservation.
+                          </p>
+                        ) : (
+                          <p className="adm-muted">Proposer un autre appartement pour les mêmes dates
+                            (disponibilité et capacité revérifiées côté serveur ; la réservation
+                            ne bouge qu’après accord du client).</p>
+                        )}
+                        <div className="adm-form-grid">
+                          <Field label="Appartement alternatif">
+                            <select className="adm-select" value={altSlug}
+                              onChange={(e) => setAltSlug(e.target.value)}>
+                              <option value="">— Choisir —</option>
+                              {units.filter((u) => u.slug !== r.unit_slug && u.status === 'active')
+                                .map((u) => (
+                                  <option key={u.slug} value={u.slug}>
+                                    {u.property_name} — {u.name}{u.verified ? '' : ' (à vérifier)'}
+                                  </option>))}
+                            </select>
+                          </Field>
+                        </div>
+                        <div className="adm-actions" style={{ marginTop: 8 }}>
+                          <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy || !altSlug}
+                            onClick={() => act(r, 'offer_alternative', { alternativeUnitSlug: altSlug },
+                              `Proposer cet appartement en alternative pour ${r.reference} ?`)}>
+                            Proposer l’alternative</button>
+                          {detail.reservation.alternative_unit_id ? (
+                            <button className="adm-btn adm-btn-sm adm-btn-bronze" disabled={busy}
+                              onClick={() => act(r, 'accept_alternative', {},
+                                `Le client a accepté l’alternative pour ${r.reference} ? La réservation sera déplacée (prix à reconfirmer si différent).`)}>
+                              Alternative acceptée par le client</button>
+                          ) : null}
+                        </div>
+                        </>)}
 
                         <h3>Notes internes (admin uniquement — jamais visibles par le client)</h3>
                         <textarea className="adm-textarea" value={notes}

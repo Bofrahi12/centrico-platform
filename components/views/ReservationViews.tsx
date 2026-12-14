@@ -13,8 +13,9 @@ import { getPropertyBySlug } from '@/components/server-data';
 import { lux, orderUnitPhotos } from '@/lib/editorial';
 import { whatsappLink } from '@/lib/whatsapp';
 import {
-  bookingWhatsappMessageLang, dict, formatDateLang, formatMadLang, guestsLabelLang,
-  localePath, localizeUnitName, nightsLabelLang, pageMetadata, tpl, type Lang,
+  bookingWhatsappMessageLang, confirmationStatusKey, dict, formatDateLang,
+  formatMadLang, guestsLabelLang, localePath, localizeUnitName,
+  nightsLabelLang, pageMetadata, tpl, type Lang,
 } from '@/lib/i18n';
 
 export interface ReservationSearchParams {
@@ -111,6 +112,22 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
   const guests = record?.guests;
   const nights = record?.nights;
   const total = record?.totalMad ?? undefined;
+  // P0 (2026-12-14): render the record's REAL status. A confirmed guest
+  // must not read "awaiting confirmation", a rejected/expired/cancelled
+  // guest must not read copy implying a live request. No record (unknown
+  // reference) keeps the honest no-reference pending copy below.
+  const statusKey = record ? confirmationStatusKey(record.status) : null;
+  const statusCopy = statusKey ? t.confirmation.statuses[statusKey] : null;
+  const badgeClass = statusKey === 'approved' || statusKey === 'checkedIn' ||
+      statusKey === 'checkedOut' || statusKey === 'completed' ? 'badge ok'
+    : statusKey === 'rejected' || statusKey === 'cancelled' ||
+      statusKey === 'expired' || statusKey === 'noShow' ? 'badge no'
+    : 'badge';
+  // Verification steps only make sense while a decision is outstanding;
+  // arrival details only while a stay is upcoming / in progress.
+  const showSteps = !statusKey || statusKey === 'pending' || statusKey === 'awaitingPayment';
+  const showArrival = !statusKey || statusKey === 'pending' ||
+    statusKey === 'awaitingPayment' || statusKey === 'approved' || statusKey === 'checkedIn';
 
   const wa = await whatsappLink(
     bookingWhatsappMessageLang(lang, {
@@ -129,11 +146,20 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
       <PageView event="confirmation_view" lang={lang} />
       <section className="plain-head">
         <div className="wrap" style={{ textAlign: 'center', display: 'grid', justifyItems: 'center' }}>
-          <p className="eyebrow center">{t.confirmation.eyebrow}</p>
-          <h1>{t.confirmation.titleA} <em>{t.confirmation.titleB}</em></h1>
-          <p className="lead" style={{ textAlign: 'center' }}>
-            {t.confirmation.leadA} <strong>{t.confirmation.leadStrong}</strong>{t.confirmation.leadB}
-          </p>
+          <p className="eyebrow center">{statusCopy ? statusCopy.badge : t.confirmation.eyebrow}</p>
+          {statusCopy ? (
+            <>
+              <h1>{statusCopy.title}</h1>
+              <p className="lead" style={{ textAlign: 'center' }}>{statusCopy.lead}</p>
+            </>
+          ) : (
+            <>
+              <h1>{t.confirmation.titleA} <em>{t.confirmation.titleB}</em></h1>
+              <p className="lead" style={{ textAlign: 'center' }}>
+                {t.confirmation.leadA} <strong>{t.confirmation.leadStrong}</strong>{t.confirmation.leadB}
+              </p>
+            </>
+          )}
         </div>
       </section>
 
@@ -142,7 +168,7 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
           <div className="confirm-card">
             {ref ? (
               <>
-                <span className="badge ok">{t.confirmation.badge}</span>
+                <span className={badgeClass}>{statusCopy ? statusCopy.badge : t.confirmation.badge}</span>
                 <div>
                   <p className="small" style={{ letterSpacing: '.24em', textTransform: 'uppercase', fontWeight: 700 }}>
                     {t.confirmation.yourReference}
@@ -169,6 +195,9 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
               </p>
             )}
 
+            {statusCopy && <p className="small">{statusCopy.note}</p>}
+
+            {showSteps && (
             <div className="steps">
               {t.confirmation.steps.map((step) => (
                 <div className="step" key={step.title}>
@@ -177,7 +206,9 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
                 </div>
               ))}
             </div>
+            )}
 
+            {showArrival && (
             <div className="arrival-box">
               <h3>{lux(lang, 'arrivalTitle')}</h3>
               <ul className="check-list">
@@ -190,13 +221,16 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
                 <li>{t.common.freeCancellation}</li>
               </ul>
             </div>
+            )}
 
-            <p className="small">
-              {ref ? tpl(t.confirmation.speedUpRef, { ref }) : t.confirmation.speedUp}
-            </p>
+            {(!statusKey || statusKey === 'pending' || statusKey === 'awaitingPayment') && (
+              <p className="small">
+                {ref ? tpl(t.confirmation.speedUpRef, { ref }) : t.confirmation.speedUp}
+              </p>
+            )}
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
               <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'confirmation', reference: ref, lang }} className="btn wa">
-                <WhatsAppIcon size={18} /> {t.confirmation.confirmWhatsapp}
+                <WhatsAppIcon size={18} /> {statusCopy ? statusCopy.cta : t.confirmation.confirmWhatsapp}
               </TrackLink>
               <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'confirmation', lang }} className="btn ghost">
                 <span dir="ltr">{PHONE_FIXED_DISPLAY}</span>

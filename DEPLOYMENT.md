@@ -26,7 +26,7 @@
 |---|---|
 | `DATABASE_URL` | **Set → PostgreSQL** (staging/production). Unset → SQLite fallback |
 | `DATABASE_PATH` | SQLite file path (default `./data/centrico.db`); ignored when `DATABASE_URL` is set |
-| `DATABASE_SSL` | `1`/`0` force Postgres SSL on/off (default: on for dotted hostnames, off for Render internal) |
+| `DATABASE_SSL` | `1` force SSL with certificate verification, `verify` verify, `insecure` SSL without verification (explicit opt-out, warns), `0` plaintext (local only). Default: external hosts SSL + verify, Render internal/loopback no SSL. `DATABASE_SSL_CA` = provider CA PEM for verification |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | One-time admin bootstrap for `npm run seed`; remove after |
 | `NODE_ENV=production` | Secure cookies, optimized build |
 
@@ -112,11 +112,16 @@ Notes:
   `PAYMENT_WEBHOOK_SECRET`); it moves no real money. Webhooks:
   POST /api/payments/webhook/<provider>, HMAC-SHA256 signature in
   `x-payment-signature`, idempotent per event id.
-- Postgres TLS: external hosts always use SSL. Certificate verification
-  turns on with `DATABASE_SSL_CA` (PEM contents) or `DATABASE_SSL=verify`
-  / `sslmode=verify-full`; without a CA it stays encrypted-but-unverified
-  so Render's external endpoint keeps working. Render internal hostname
-  uses no SSL (private network).
+- Postgres TLS (hardened 2026-12-14, P0 lane 1): external hosts always
+  use SSL **with certificate verification by default**
+  (`rejectUnauthorized: true`; system roots or `DATABASE_SSL_CA` PEM).
+  Encrypted-but-unverified is an explicit opt-out only
+  (`DATABASE_SSL=insecure` or `sslmode=require`, both warn). Before
+  deploying against an external URL whose chain Node cannot verify
+  (e.g. Render's external endpoint), set `DATABASE_SSL_CA` or consciously
+  opt out — first connect otherwise fails loudly. Render internal
+  hostname uses no SSL (private network) and is unaffected.
+  See `docs/p0-lane1-db-plan.md`.
 
 ## Pre-launch checklist
 - [ ] Deposit received; inventory + prices verified in dashboard (verified flags on)

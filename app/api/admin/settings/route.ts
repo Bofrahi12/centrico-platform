@@ -7,6 +7,8 @@ import { getDb, audit, setSetting } from '@/lib/db';
 const ALLOWED = ['whatsapp_number','phone_display','phone_fixed','currency','timezone',
   'checkin_window','checkout_window','cancellation_policy','ga4_id','google_ads_id',
   'smtp_host','smtp_user','smtp_from','smtp_port','pending_hold_hours',
+  // P0: external admin e-mail alert recipient (ADMIN_ALERT_EMAIL env wins).
+  'admin_alert_email', 'admin_whatsapp_number',
   // Ultimate: deposit / payment hold / cancellation-rules config.
   'deposit_percent','payment_hold_hours',
   'cancellation_free_days','cancellation_late_fee_percent','no_show_fee_percent','cancellation_late_fee_mode'];
@@ -32,6 +34,13 @@ export async function PATCH(req: Request) {
   // must not carry CR/LF (they are interpolated into the SMTP dialogue).
   if (parsed.data.smtp_from && !isSafeEmail(parsed.data.smtp_from))
     return NextResponse.json({ error: 'Expéditeur SMTP invalide (adresse e-mail simple requise).' }, { status: 400 });
+  if (parsed.data.admin_alert_email && !isSafeEmail(parsed.data.admin_alert_email))
+    return NextResponse.json({ error: "Adresse d'alerte admin invalide (adresse e-mail simple requise)." }, { status: 400 });
+  if (parsed.data.admin_whatsapp_number) {
+    const digits = parsed.data.admin_whatsapp_number.replace(/\D/g, '');
+    if (digits.length < 8 || digits.length > 15)
+      return NextResponse.json({ error: "Numéro WhatsApp d'alerte admin invalide (format international, ex. 2126…)." }, { status: 400 });
+  }
   for (const k of ['smtp_host', 'smtp_user'] as const)
     if (parsed.data[k] && !safeHeaderValue(parsed.data[k]))
       return NextResponse.json({ error: `Valeur SMTP invalide : ${k}` }, { status: 400 });

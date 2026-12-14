@@ -17,7 +17,10 @@ interface CenterData {
   departuresTomorrow: { reference: string; check_out: string; unit_name: string; full_name: string }[];
   whatsappQueue: { id: number; event: string; recipient: string; subject: string;
     body: string; created_at: string; reference: string | null }[];
-  email: { smtpConfigured: boolean; queued: number; loggedOnly: number; sent: number; failed: number };
+  email: { smtpConfigured: boolean; queued: number; loggedOnly: number; sent: number; failed: number;
+    adminAlertConfigured?: boolean; adminAlertSource?: string;
+    adminWhatsAppConfigured?: boolean; adminWhatsAppSource?: string;
+    adminWhatsAppApiConnected?: boolean };
 }
 
 const EVENT_LABEL: Record<string, string> = {
@@ -25,6 +28,7 @@ const EVENT_LABEL: Record<string, string> = {
   approved: 'Approuvée', rejected: 'Refusée', cancelled: 'Annulée',
   pending_expired: 'Demande expirée', checked_in: 'Check-in', checked_out: 'Check-out',
   completed: 'Terminée', upcoming_arrival: 'Arrivée demain',
+  admin_alert: 'Alerte admin — nouvelle demande',
   pre_arrival: 'Message pré-arrivée', post_stay_review: 'Demande d’avis post-séjour',
   follow_up_due: 'Relance client due',
   upcoming_departure: 'Départ demain', sync_failure: 'Échec de synchronisation', info: 'Info',
@@ -109,6 +113,9 @@ export default function NotificationsPage() {
             {data.email.smtpConfigured
               ? <>SMTP configuré — {data.email.sent} envoyé(s), {data.email.queued} en file, {data.email.failed} échec(s), {data.email.loggedOnly} ancien(s) journalisé(s) seulement.</>
               : <>SMTP <strong>non configuré</strong> — aucun e-mail ne part. {data.email.loggedOnly} message(s) journalisé(s) seulement, {data.email.sent} envoyé(s). Configurez l’hôte/utilisateur/expéditeur dans Paramètres et <span className="adm-mono">SMTP_PASSWORD</span> côté serveur.</>}
+            {' '}<strong>Alertes nouvelle demande :</strong> e-mail admin{' '}
+            {data.email.adminAlertConfigured ? 'configuré' : <strong>non configuré</strong>},
+            WhatsApp admin {data.email.adminWhatsAppConfigured ? 'configuré (envoi manuel wa.me, aucune API connectée)' : <strong>non configuré</strong>}.
           </div>
 
           {(data.arrivalsTomorrow.length > 0 || data.departuresTomorrow.length > 0) && (
@@ -133,7 +140,7 @@ export default function NotificationsPage() {
               envoyés seuls</strong>. Ouvrez le lien, envoyez, puis marquez « envoyé ».</p>
             {data.whatsappQueue.length === 0 ? <p className="adm-empty">Aucun message en attente d’envoi manuel.</p> : (
               <div className="adm-table-wrap"><table className="adm-table">
-                <thead><tr><th>Date</th><th>Type</th><th>Client</th><th>Message prêt</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Date</th><th>Type</th><th>Destinataire</th><th>Message prêt</th><th>Actions</th></tr></thead>
                 <tbody>{data.whatsappQueue.map((n) => (
                   <tr key={n.id}>
                     <td className="adm-muted">{fmtDate(n.created_at)}</td>
@@ -141,9 +148,13 @@ export default function NotificationsPage() {
                     <td>{n.recipient}<div className="adm-muted adm-mono">{n.reference ?? ''}</div></td>
                     <td><strong>{n.subject}</strong><div className="adm-muted">{n.body}</div></td>
                     <td><div className="adm-actions">
-                      <a className="adm-btn adm-btn-bronze adm-btn-sm" target="_blank" rel="noopener noreferrer"
-                        href={`https://wa.me/${n.recipient.replace(/\D/g, '').replace(/^0/, '212')}?text=${encodeURIComponent(n.body)}`}>
-                        Ouvrir WhatsApp</a>
+                      {n.recipient.replace(/\D/g, '').length >= 8 ? (
+                        <a className="adm-btn adm-btn-bronze adm-btn-sm" target="_blank" rel="noopener noreferrer"
+                          href={`https://wa.me/${n.recipient.replace(/\D/g, '').replace(/^0/, '212')}?text=${encodeURIComponent(n.body)}`}>
+                          Ouvrir WhatsApp</a>
+                      ) : (
+                        <span className="adm-muted">Numéro admin non configuré</span>
+                      )}
                       <button className="adm-btn adm-btn-ghost adm-btn-sm" disabled={busy}
                         onClick={() => markManualSent(n.id)}>Marquer envoyé</button>
                     </div></td>

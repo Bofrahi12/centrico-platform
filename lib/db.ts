@@ -237,6 +237,7 @@ const PHASE2_COLUMNS: [string, string, string][] = [
 const INDEX_DDL = `
 CREATE INDEX IF NOT EXISTS idx_res_unit_dates ON reservations(unit_id, check_in, check_out);
 CREATE INDEX IF NOT EXISTS idx_res_status ON reservations(status);
+CREATE INDEX IF NOT EXISTS idx_res_hold_expiry ON reservations(status, hold_expires_at);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_notif_dedupe
   ON notification_logs(dedupe_key) WHERE dedupe_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_notif_unread
@@ -248,6 +249,15 @@ CREATE INDEX IF NOT EXISTS idx_sync_jobs_status ON sync_jobs(status, next_retry_
 CREATE INDEX IF NOT EXISTS idx_sync_alerts_open ON sync_alerts(acknowledged_at, created_at);
 CREATE INDEX IF NOT EXISTS idx_automation_status ON automation_jobs(status, scheduled_for);
 CREATE INDEX IF NOT EXISTS idx_campaigns_utm ON marketing_campaigns(utm_campaign);`;
+
+// Date-range indexes for the conflict check (P0 lane 1: findConflicts used
+// to load every block/external row for a unit and filter in JS). Kept out
+// of INDEX_DDL because a legacy SQLite DB may not have these base-schema
+// tables yet — migrateSqlite creates them only when the table exists;
+// Postgres always has them (schema.postgres.sql runs first in ready()).
+const CONFLICT_INDEX_DDL = `
+CREATE INDEX IF NOT EXISTS idx_blocks_unit_dates ON availability_blocks(unit_id, start_date, end_date);
+CREATE INDEX IF NOT EXISTS idx_extres_unit_dates ON external_reservations(unit_id, check_in, check_out);`;
 
 const PAYMENT_STATUS_BACKFILL = `UPDATE reservations SET payment_status = CASE
   WHEN COALESCE((SELECT SUM(amount_mad) FROM payments
@@ -586,6 +596,11 @@ export function migrateSqlite(db: DatabaseSync): void {
   db.exec('CREATE INDEX IF NOT EXISTS idx_events_channel_date ON analytics_events(channel, created_at)');
   // Indexes only after every column/table they reference exists.
   db.exec(INDEX_DDL);
+  for (const table of ['availability_blocks', 'external_reservations']) {
+    if (sqliteTableSql(db, table))
+      db.exec(CONFLICT_INDEX_DDL.split(';')
+        .filter((s) => s.includes(`ON ${table}(`)).join(';'));
+  }
   db.exec(PAYMENT_STATUS_BACKFILL);
   migratedHandles.add(db);
 }
@@ -649,6 +664,7 @@ async function migratePostgres(client: PoolClient): Promise<void> {
       'INSERT INTO feature_flags(key, enabled) VALUES($1, 0) ON CONFLICT(key) DO NOTHING', [key]);
   await client.query('CREATE INDEX IF NOT EXISTS idx_events_channel_date ON analytics_events(channel, created_at)');
   await client.query(INDEX_DDL);
+  await client.query(CONFLICT_INDEX_DDL);
   await client.query(PAYMENT_STATUS_BACKFILL);
 }
 
@@ -684,7 +700,21 @@ function openSqlite(): DatabaseSync {
   if (sqlite) return sqlite;
   mkdirSync(dirname(DB_PATH), { recursive: true });
   sqlite = new DatabaseSync(DB_PATH);
-  sqlite.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  // WAL: readers never block the writer. synchronous=NORMAL is the
+  // WAL-recommended setting (fsync at checkpoint, not per commit): a
+  // process crash loses nothing, an OS/power crash may lose the last
+  // transaction(s) — acceptable here because SQLite is the local/dev
+  // backend and staging/production run Postgres; per-commit FULL fsync
+  // on a throttled free-tier disk was a booking-latency contributor.
+  // busy_timeout is deliberately SHORT: node:sqlite is synchronous, so
+  // waiting on a lock blocks the whole event loop. 250 ms absorbs brief
+  // contention (backup/seed/second process); longer contention is
+  // handled by the async bounded retry in tx() below, which keeps the
+  // server responsive and ends in a clean error, never a hang.
+  sqlite.exec(`PRAGMA journal_mode = WAL;
+               PRAGMA synchronous = NORMAL;
+               PRAGMA busy_timeout = 250;
+               PRAGMA foreign_keys = ON;`);
   const schemaPath = join(process.cwd(), 'db', 'schema.sql');
   if (existsSync(schemaPath)) {
     // CREATE TABLE IF NOT EXISTS only: index creation is deferred to the
@@ -698,40 +728,77 @@ function openSqlite(): DatabaseSync {
   return sqlite;
 }
 
+export interface PgSslDecision {
+  ssl: false | { rejectUnauthorized: boolean; ca?: string };
+  warning?: string;
+}
+
+/**
+ * Postgres TLS policy (P0 lane 1 hardening; see DEPLOYMENT.md +
+ * docs/p0-lane1-db-plan.md). Pure function of URL + env so it is unit
+ * tested (tests/p0-booking.ts).
+ *
+ *  - Render INTERNAL hostname (no dot) / loopback: no SSL (private net),
+ *    unless SSL is explicitly forced.
+ *  - External hosts: SSL always, certificate VERIFICATION ON by default
+ *    (rejectUnauthorized: true; system roots, or DATABASE_SSL_CA = PEM
+ *    contents when the provider uses a private CA — Render external
+ *    Postgres does: download its CA from the dashboard and set
+ *    DATABASE_SSL_CA, or use the internal URL from a same-region service).
+ *  - Encrypted-but-unverified is now an EXPLICIT opt-out only:
+ *    DATABASE_SSL=insecure, or sslmode=require in DATABASE_URL (libpq
+ *    parity: `require` encrypts without verifying). It logs a warning.
+ *  - DATABASE_SSL=0 / sslmode=disable forces plaintext (local docker
+ *    only); DATABASE_SSL=1 forces SSL *with* verification;
+ *    DATABASE_SSL=verify / sslmode=verify-ca|verify-full verify
+ *    (with DATABASE_SSL_CA when supplied).
+ *
+ * Behaviour change vs the previous default (external = unverified unless
+ * a CA was set): an external DATABASE_URL whose chain Node cannot verify
+ * against system roots now FAILS LOUDLY at first connect instead of
+ * silently accepting any certificate. Before deploying against an
+ * external URL, set DATABASE_SSL_CA (preferred) or DATABASE_SSL=insecure
+ * (explicit, temporary). The current staging internal URL is unaffected.
+ */
+export function resolvePgSsl(
+  databaseUrl: string, env: Record<string, string | undefined> = process.env,
+): PgSslDecision {
+  const url = new URL(databaseUrl);
+  const sslmode = (url.searchParams.get('sslmode') || '').toLowerCase();
+  const mode = (env.DATABASE_SSL || '').toLowerCase();
+  const ca = env.DATABASE_SSL_CA || '';
+  const loopback = ['localhost', '127.0.0.1', '::1'].includes(url.hostname);
+  const internal = loopback || !url.hostname.includes('.');
+  if (mode === '0' || sslmode === 'disable')
+    return { ssl: false, ...(internal ? {} : {
+      warning: 'Postgres TLS DISABLED for an external host (DATABASE_SSL=0 / sslmode=disable).' }) };
+  const forced = mode === '1' || mode === 'verify' || mode === 'insecure'
+    || (sslmode !== '' && sslmode !== 'disable');
+  if (internal && !forced) return { ssl: false };
+  const unverified = mode === 'insecure' || sslmode === 'require';
+  if (unverified && !ca)
+    return { ssl: { rejectUnauthorized: false },
+      warning: 'Postgres TLS: encrypted, certificate NOT verified ' +
+        '(explicit DATABASE_SSL=insecure / sslmode=require; set DATABASE_SSL_CA to verify).' };
+  return { ssl: { rejectUnauthorized: true, ...(ca ? { ca } : {}) } };
+}
+
 function openPool(): Pool {
   if (pool) return pool;
   const url = new URL(DATABASE_URL);
-  // TLS policy (Ultimate hardening, documented in DEPLOYMENT.md):
-  //  - Render INTERNAL hostname (no dot) / localhost: no SSL (private net).
-  //  - External hosts: SSL always. Certificate VERIFICATION is on when a
-  //    CA is supplied (DATABASE_SSL_CA = PEM contents) or verification is
-  //    explicitly requested (DATABASE_SSL=verify, or sslmode=verify-ca /
-  //    verify-full in DATABASE_URL). Render's external Postgres endpoint
-  //    presents a chain Node cannot verify against system roots, so the
-  //    no-CA default stays encrypted-but-unverified rather than breaking
-  //    the live deployment; set DATABASE_SSL_CA to close that gap.
-  //  - DATABASE_SSL=0 forces plaintext (local docker only), =1 forces SSL.
-  const sslmode = (url.searchParams.get('sslmode') || '').toLowerCase();
-  const ca = process.env.DATABASE_SSL_CA || '';
-  const needsSsl = process.env.DATABASE_SSL === '1' || process.env.DATABASE_SSL === 'verify'
-    ? true
-    : process.env.DATABASE_SSL === '0' ? false
-    : sslmode && sslmode !== 'disable' ? true
-    : url.hostname.includes('.') && url.hostname !== 'localhost';
-  const verify = Boolean(ca) || process.env.DATABASE_SSL === 'verify'
-    || sslmode === 'verify-ca' || sslmode === 'verify-full';
-  url.searchParams.delete('sslmode');
-  if (needsSsl && !verify)
-    console.warn('Postgres TLS: encrypted, certificate NOT verified ' +
-      '(set DATABASE_SSL_CA to enable verification).');
+  const { ssl, warning } = resolvePgSsl(DATABASE_URL);
+  if (warning) console.warn(warning);
+  url.searchParams.delete('sslmode'); // interpreted above, not by pg
   pool = new Pool({
     connectionString: url.toString(),
     max: 10,
     idleTimeoutMillis: 60_000,
-    connectionTimeoutMillis: 15_000,
-    ssl: needsSsl
-      ? { rejectUnauthorized: verify, ...(ca ? { ca } : {}) }
-      : undefined,
+    // Bounded pool wait: under load a request must fail cleanly (route
+    // maps it to 503 JSON) instead of hanging past the proxy/client
+    // timeout and surfacing as a dropped connection.
+    connectionTimeoutMillis: 5_000,
+    statement_timeout: 30_000,
+    ssl: ssl === false ? undefined : ssl,
   });
   pool.on('error', (e) => console.error('pg pool error:', e.message));
   return pool;
@@ -764,20 +831,35 @@ function ready(): Promise<void> {
 }
 
 function sqliteFacade(): Db {
-  const clean = (sql: string) => sql.replace(/\s+FOR\s+UPDATE\b/gi, '');
+  const clean = (sql: string) =>
+    sql.replace(/\s+FOR\s+UPDATE(\s+OF\s+\w+)?\b/gi, '');
+  // Single statements outside a transaction get the same bounded BUSY
+  // retry as tx() (a BUSY statement applied nothing, so retry is safe),
+  // releasing the queue between attempts so WAL readers can proceed.
+  // Inside a transaction the tx()-level retry owns recovery instead.
+  const withRetry = async <T>(fn: () => T): Promise<T> => {
+    for (let attempt = 1; ; attempt++) {
+      try { return await serializeSqlite(fn); }
+      catch (e) {
+        if (txContext.getStore()?.inTx || attempt >= TX_MAX_ATTEMPTS
+            || !isRetryableDbError(e)) throw e;
+        await sleep(txRetryDelayMs(attempt));
+      }
+    }
+  };
   return {
     prepare(sql: string): Stmt {
       const s = clean(sql);
       return {
-        get: (...p: any[]) => serializeSqlite(() => openSqlite().prepare(s).get(...p)),
-        all: (...p: any[]) => serializeSqlite(() => openSqlite().prepare(s).all(...p) as any[]),
-        run: (...p: any[]) => serializeSqlite(() => {
+        get: (...p: any[]) => withRetry(() => openSqlite().prepare(s).get(...p)),
+        all: (...p: any[]) => withRetry(() => openSqlite().prepare(s).all(...p) as any[]),
+        run: (...p: any[]) => withRetry(() => {
           const r = openSqlite().prepare(s).run(...p);
           return { changes: Number(r.changes), lastInsertRowid: Number(r.lastInsertRowid) };
         }),
       };
     },
-    exec: (sql: string) => serializeSqlite(() => { openSqlite().exec(clean(sql)); }),
+    exec: (sql: string) => withRetry(() => { openSqlite().exec(clean(sql)); }),
   };
 }
 
@@ -827,6 +909,26 @@ export function getDb(): Db {
   return facade;
 }
 
+/** Transient contention errors where re-running the whole transaction is
+ *  the correct recovery: SQLite BUSY/LOCKED (another process holds the
+ *  write lock — backup, seed, second instance), Postgres deadlock
+ *  (40P01), serialization failure (40001) and lock-wait timeout (55P03,
+ *  from the SET LOCAL lock_timeout in tx()). In every case the failed
+ *  attempt was rolled back / never committed, so a retry cannot
+ *  double-apply. Exported for route error mapping + tests. */
+export function isRetryableDbError(e: unknown): boolean {
+  const err = e as { code?: string; errcode?: number; message?: string } | null;
+  if (!err) return false;
+  if (err.code === '40P01' || err.code === '40001' || err.code === '55P03') return true;
+  if (err.errcode === 5 || err.errcode === 6) return true; // SQLITE_BUSY / SQLITE_LOCKED
+  return /database (table )?is locked/i.test(String(err.message ?? ''));
+}
+
+const TX_MAX_ATTEMPTS = 4;
+const txRetryDelayMs = (attempt: number) =>
+  [50, 150, 400][attempt - 1] + Math.floor(Math.random() * 50);
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 /**
  * Transaction. SQLite: BEGIN IMMEDIATE + serialized queue (writers cannot
  * interleave). Postgres: dedicated pool client; callers lock the rows they
@@ -834,6 +936,17 @@ export function getDb(): Db {
  * advisory transaction lock (e.g. first-admin setup on an empty table).
  * Nested calls join the outer transaction (inner statements must use the
  * db handle passed to fn, or getDb() on SQLite where the queue is bypassed).
+ *
+ * Contention retry (P0 lane 1): on a retryable contention error (see
+ * isRetryableDbError) the WHOLE fn is re-run, up to TX_MAX_ATTEMPTS
+ * attempts with short jittered backoff, releasing the SQLite queue /
+ * pool client between attempts. fn must therefore be DB-only (no email,
+ * HTTP or other external side effects inside tx — queue notifications as
+ * rows and flush after commit, as lib/booking.ts already does). If every
+ * attempt is contended the last error propagates and routes answer a
+ * clean 503 JSON instead of hanging until the connection drops.
+ * Postgres lock waits are bounded (lock_timeout 5 s) for the same reason:
+ * a queued FOR UPDATE must not wait past the proxy/client timeout.
  */
 export async function tx<T>(
   fn: (db: Db) => Promise<T>,
@@ -841,33 +954,44 @@ export async function tx<T>(
 ): Promise<T> {
   if (txContext.getStore()?.inTx) return fn(getDb());
   await ready();
-  if (!isPostgres) {
-    return serializeSqlite(async () => {
-      const raw = openSqlite();
-      raw.exec('BEGIN IMMEDIATE');
+  for (let attempt = 1; ; attempt++) {
+    try {
+      if (!isPostgres) {
+        return await serializeSqlite(async () => {
+          const raw = openSqlite();
+          raw.exec('BEGIN IMMEDIATE');
+          try {
+            const out = await txContext.run({ inTx: true }, () => fn(sqliteFacade()));
+            raw.exec('COMMIT');
+            return out;
+          } catch (e) {
+            try { raw.exec('ROLLBACK'); } catch { /* already rolled back */ }
+            throw e;
+          }
+        });
+      }
+      const client = await openPool().connect();
       try {
-        const out = await txContext.run({ inTx: true }, () => fn(sqliteFacade()));
-        raw.exec('COMMIT');
+        await client.query('BEGIN');
+        await client.query(
+          `SET LOCAL lock_timeout = '5s';
+           SET LOCAL statement_timeout = '10s';
+           SET LOCAL idle_in_transaction_session_timeout = '15s'`);
+        if (opts.lockKey != null)
+          await client.query('SELECT pg_advisory_xact_lock($1)', [opts.lockKey]);
+        const out = await txContext.run({ inTx: true }, () => fn(pgFacade(client)));
+        await client.query('COMMIT');
         return out;
       } catch (e) {
-        try { raw.exec('ROLLBACK'); } catch { /* already rolled back */ }
+        try { await client.query('ROLLBACK'); } catch { /* already rolled back */ }
         throw e;
+      } finally {
+        client.release();
       }
-    });
-  }
-  const client = await openPool().connect();
-  try {
-    await client.query('BEGIN');
-    if (opts.lockKey != null)
-      await client.query('SELECT pg_advisory_xact_lock($1)', [opts.lockKey]);
-    const out = await txContext.run({ inTx: true }, () => fn(pgFacade(client)));
-    await client.query('COMMIT');
-    return out;
-  } catch (e) {
-    try { await client.query('ROLLBACK'); } catch { /* already rolled back */ }
-    throw e;
-  } finally {
-    client.release();
+    } catch (e) {
+      if (attempt >= TX_MAX_ATTEMPTS || !isRetryableDbError(e)) throw e;
+      await sleep(txRetryDelayMs(attempt));
+    }
   }
 }
 
@@ -877,19 +1001,38 @@ export async function closeDb(): Promise<void> {
   if (sqlite) { sqlite.close(); sqlite = null; }
   facade = null;
   readyPromise = null;
+  settingsCache.clear();
 }
 
+// Settings are read on the booking hot path (cancellation rules, hold
+// hours, SMTP config per notification — ~13 single-row SELECTs per
+// booking, all serialized on SQLite / pool-queued on Postgres). Cache
+// them briefly in-process: 5 s TTL, invalidated immediately by
+// setSetting (the admin settings route writes through it). Reads inside
+// a transaction may serve the cached snapshot but never populate the
+// cache, so uncommitted values cannot leak into it. Direct SQL writes
+// to the settings table (seed/boot only) become visible within the TTL.
+const SETTINGS_CACHE_TTL_MS = 5_000;
+const settingsCache = new Map<string, { value: string | null; expiresAt: number }>();
+
 export async function getSetting(key: string, fallback = '', db: Db = getDb()): Promise<string> {
+  const hit = settingsCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return hit.value ?? fallback;
   const row = await db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as
     | { value: string }
     | undefined;
+  if (!txContext.getStore()?.inTx)
+    settingsCache.set(key, { value: row?.value ?? null,
+      expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS });
   return row?.value ?? fallback;
 }
 
 export async function setSetting(key: string, value: string, db: Db = getDb()): Promise<void> {
+  settingsCache.delete(key);
   await db
     .prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
     .run(key, value);
+  settingsCache.delete(key);
 }
 
 export async function audit(

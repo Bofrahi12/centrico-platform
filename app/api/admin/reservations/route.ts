@@ -58,7 +58,10 @@ export async function POST(req: Request) {
   try {
     const out = await createBookingRequest({ ...parsed.data, email: parsed.data.email || undefined });
     await audit(admin.email, 'reservation_manual_create', 'reservation', out.reference, parsed.data.source);
-    if (parsed.data.confirmNow && !out.duplicate) await decideReservation(out.reference, 'approve', admin.email, 'Confirmation manuelle');
+    if (parsed.data.confirmNow && !out.duplicate) {
+      await decideReservation(out.reference, 'approve', admin.email, 'Confirmation manuelle');
+      await audit(admin.email, 'reservation_approve', 'reservation', out.reference, 'Confirmation manuelle');
+    }
     return NextResponse.json(out, { status: 201 });
   } catch (e: any) {
     return NextResponse.json({ error: e.message, code: e.code, conflicts: e.conflicts }, { status: 409 });

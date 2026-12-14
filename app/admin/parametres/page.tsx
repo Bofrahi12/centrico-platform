@@ -10,7 +10,7 @@ const KEYS = [
   'whatsapp_number', 'phone_display', 'phone_fixed', 'currency', 'timezone',
   'checkin_window', 'checkout_window', 'cancellation_policy',
   'ga4_id', 'google_ads_id', 'smtp_host', 'smtp_user', 'smtp_from', 'smtp_port',
-  'pending_hold_hours',
+  'pending_hold_hours', 'admin_alert_email', 'admin_whatsapp_number',
 ] as const;
 
 export default function SettingsPage() {
@@ -114,6 +114,12 @@ export default function SettingsPage() {
               </Field>
               <Field label="Utilisateur SMTP"><input className="adm-input" value={f.smtp_user ?? ''} onChange={set('smtp_user')} /></Field>
               <Field label="Adresse d'expédition"><input className="adm-input" value={f.smtp_from ?? ''} onChange={set('smtp_from')} placeholder="reservations@centrico.ma" /></Field>
+              <Field label="Alerte admin — e-mail externe" hint="reçoit une alerte à chaque nouvelle demande (SMTP requis) ; la variable serveur ADMIN_ALERT_EMAIL, si définie, a priorité">
+                <input className="adm-input" type="email" value={f.admin_alert_email ?? ''} onChange={set('admin_alert_email')} placeholder="admin@exemple.com" />
+              </Field>
+              <Field label="Alerte admin — WhatsApp" hint="numéro qui doit recevoir l’alerte de nouvelle demande ; sans API WhatsApp Business, l’alerte est préparée dans Notifications pour envoi manuel wa.me (jamais envoyée seule) ; ADMIN_WHATSAPP_NUMBER serveur a priorité">
+                <input className="adm-input" value={f.admin_whatsapp_number ?? ''} onChange={set('admin_whatsapp_number')} placeholder="2126XXXXXXXX" />
+              </Field>
             </div>
             <p className="adm-muted">Le mot de passe SMTP ne se saisit pas ici : il doit être fourni via la variable d'environnement serveur <span className="adm-mono">SMTP_PASSWORD</span>, jamais dans l'interface ni en base. Sans hôte + utilisateur + expéditeur + SMTP_PASSWORD, aucun e-mail ne part : les messages restent « journalisés seulement » (voir Notifications).</p>
           </section>
