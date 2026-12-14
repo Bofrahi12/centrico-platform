@@ -34,6 +34,18 @@ const METHOD_LABEL: Record<string, string> = {
 };
 interface UnitOpt { slug: string; name: string; property_name: string; verified: number; status: string }
 
+type AdminLang = 'fr' | 'ar' | 'en' | 'es';
+const MODAL_LABELS: Record<AdminLang, { title: string; confirm: string; cancel: string; note: string; total: string }> = {
+  fr: { title: 'Confirmer l’action', confirm: 'Confirmer', cancel: 'Retour', note: 'Motif (optionnel, journalisé)', total: 'Nouveau total en MAD (vide = à définir)' },
+  ar: { title: 'تأكيد الإجراء', confirm: 'تأكيد', cancel: 'رجوع', note: 'السبب (اختياري، يُسجَّل)', total: 'المجموع الجديد بالدرهم (فارغ = يُحدَّد لاحقاً)' },
+  en: { title: 'Confirm action', confirm: 'Confirm', cancel: 'Back', note: 'Reason (optional, logged)', total: 'New total in MAD (empty = to be defined)' },
+  es: { title: 'Confirmar la acción', confirm: 'Confirmar', cancel: 'Volver', note: 'Motivo (opcional, registrado)', total: 'Nuevo total en MAD (vacío = por definir)' },
+};
+interface PendingAction {
+  r: Reservation; action: string; extra: Record<string, unknown>; text: string;
+  mode: 'confirm' | 'note' | 'total'; danger: boolean;
+}
+
 function ReservationsInner() {
   const params = useSearchParams();
   const [status, setStatus] = useState(params.get('status') ?? '');
@@ -52,6 +64,19 @@ function ReservationsInner() {
   const [pay, setPay] = useState({ kind: 'payment', amount: '', method: 'cash', date: '', note: '' });
   const [notes, setNotes] = useState('');
   const [altSlug, setAltSlug] = useState('');
+  const [pending, setPending] = useState<PendingAction | null>(null);
+  const [pendingNote, setPendingNote] = useState('');
+  const [adminLang, setAdminLang] = useState<AdminLang>('fr');
+  useEffect(() => {
+    const saved = window.localStorage.getItem('centrico_admin_lang');
+    if (saved === 'fr' || saved === 'ar' || saved === 'en' || saved === 'es') setAdminLang(saved);
+  }, []);
+  useEffect(() => {
+    if (!pending) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPending(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pending]);
 
   async function openDetail(r: Reservation) {
     if (detailRef === r.reference) { setDetailRef(''); setDetail(null); return; }
@@ -96,7 +121,16 @@ function ReservationsInner() {
   }, []);
 
   async function act(r: Reservation, action: string, extra: Record<string, unknown> = {}, confirmText?: string) {
-    if (confirmText && !window.confirm(confirmText)) return;
+    if (confirmText) {
+      setPending({ r, action, extra, text: confirmText, mode: 'confirm',
+        danger: ['reject', 'cancel', 'no_show', 'record_refund'].includes(action) });
+      setPendingNote('');
+      return;
+    }
+    await doAct(r, action, extra);
+  }
+
+  async function doAct(r: Reservation, action: string, extra: Record<string, unknown> = {}) {
     setBusyRef(r.reference); setError(''); setMsg('');
     try {
       await apiFetch(`/api/admin/reservations/${encodeURIComponent(r.reference)}`, {
@@ -112,9 +146,23 @@ function ReservationsInner() {
   // Destructive/terminal decisions ask for an optional reason, stored in the
   // status history + audit log via the API `note` field. Cancel = abort.
   function actWithNote(r: Reservation, action: string, promptText: string) {
-    const note = window.prompt(promptText + ' Motif (optionnel, journalisé) :', '');
-    if (note === null) return;
-    act(r, action, { note: note.trim() });
+    setPending({ r, action, extra: {}, text: promptText, mode: 'note', danger: true });
+    setPendingNote('');
+  }
+
+  async function confirmPending() {
+    if (!pending) return;
+    const { r, action, extra, mode } = pending;
+    if (mode === 'total') {
+      const v = pendingNote;
+      const totalMad = v.trim() === '' ? null : Math.trunc(Number(v.replace(/\s/g, '')));
+      if (totalMad !== null && (!Number.isFinite(totalMad) || totalMad < 0)) { setError('Total invalide.'); return; }
+      setPending(null);
+      await doAct(r, 'edit', { totalMad });
+      return;
+    }
+    setPending(null);
+    await doAct(r, action, mode === 'note' ? { ...extra, note: pendingNote.trim() } : extra);
   }
 
   async function submitPayment(r: Reservation) {
@@ -127,12 +175,9 @@ function ReservationsInner() {
       ? `Rembourser ${Math.trunc(amount)} MAD pour ${r.reference} ?` : undefined);
   }
   function editTotal(r: Reservation) {
-    const v = window.prompt(`Nouveau total en MAD pour ${r.reference} (vide = à définir) :`,
-      r.total_mad != null ? String(r.total_mad) : '');
-    if (v === null) return;
-    const totalMad = v.trim() === '' ? null : Math.trunc(Number(v.replace(/\s/g, '')));
-    if (totalMad !== null && (!Number.isFinite(totalMad) || totalMad < 0)) { setError('Total invalide.'); return; }
-    act(r, 'edit', { totalMad });
+    setPending({ r, action: 'edit', extra: {}, mode: 'total', danger: false,
+      text: `${MODAL_LABELS[adminLang].total} — ${r.reference}` });
+    setPendingNote(r.total_mad != null ? String(r.total_mad) : '');
   }
 
   // Manual entry form
@@ -446,6 +491,37 @@ function ReservationsInner() {
           </table></div>
         )}
       </section>
+
+      {pending && (
+        <div className="adm-modal-overlay" onClick={() => setPending(null)}>
+          <div className="adm-modal" role="dialog" aria-modal="true"
+            aria-label={MODAL_LABELS[adminLang].title}
+            dir={adminLang === 'ar' ? 'rtl' : 'ltr'}
+            onClick={(e) => e.stopPropagation()}>
+            <h2>{MODAL_LABELS[adminLang].title}</h2>
+            <p>{pending.text}</p>
+            {pending.mode !== 'confirm' && (
+              <Field label={pending.mode === 'note' ? MODAL_LABELS[adminLang].note : MODAL_LABELS[adminLang].total}>
+                <input className="adm-input" autoFocus
+                  type={pending.mode === 'total' ? 'number' : 'text'}
+                  value={pendingNote} onChange={(e) => setPendingNote(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') confirmPending(); }} />
+              </Field>
+            )}
+            <div className="adm-actions adm-modal-actions">
+              <button className="adm-btn adm-btn-ghost" onClick={() => setPending(null)}>
+                {MODAL_LABELS[adminLang].cancel}
+              </button>
+              <button autoFocus={pending.mode === 'confirm'}
+                className={`adm-btn ${pending.danger ? 'adm-btn-danger' : 'adm-btn-bronze'}`}
+                disabled={busyRef === pending.r.reference}
+                onClick={confirmPending}>
+                {MODAL_LABELS[adminLang].confirm}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

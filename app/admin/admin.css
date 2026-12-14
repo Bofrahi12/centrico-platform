@@ -121,3 +121,10 @@
 .adm-lang{display:flex;gap:4px;margin-top:8px}
 .adm-lang button{background:transparent;border:1px solid #37322a;color:#ece5d8;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:11px}
 .adm-lang button.adm-lang-on{background:#b08d57;border-color:#b08d57;color:#1c1a17;font-weight:700}
+
+/* In-page confirmation modal (replaces native confirm/prompt) */
+.adm-modal-overlay{position:fixed;inset:0;background:rgba(20,17,12,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.adm-modal{background:#fffdf8;color:#26221b;border-radius:14px;max-width:440px;width:100%;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.adm-modal h2{margin:0 0 10px;font-size:18px}
+.adm-modal p{margin:0 0 14px;line-height:1.5}
+.adm-modal-actions{justify-content:flex-end;margin-top:16px;gap:10px}
