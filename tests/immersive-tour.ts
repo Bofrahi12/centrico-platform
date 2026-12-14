@@ -20,10 +20,12 @@ const photosFor = (slug: string) =>
     })),
   );
 
-const NO_BATHROOM = ['centrico-5', 'centrico-6', 'centrico-8', 'centrico-11', 'centrico-13'];
+// 2026-12-13 Booking photos: every unit now has a bathroom photo.
+const NO_BATHROOM: string[] = [];
+// Entrance added 2026-12-13 for C3/C4/C11 (own numbered door, Booking).
 const NO_ENTRANCE = [
-  'centrico-3', 'centrico-4', 'centrico-5', 'centrico-7', 'centrico-8',
-  'centrico-10', 'centrico-11', 'centrico-12', 'centrico-14',
+  'centrico-5', 'centrico-7', 'centrico-8',
+  'centrico-10', 'centrico-12', 'centrico-14',
 ];
 
 for (let n = 1; n <= 17; n += 1) {
@@ -39,7 +41,7 @@ for (let n = 1; n <= 17; n += 1) {
     assert.ok(tour!.living.url.includes(`${slug}-`));
     if (NO_BATHROOM.includes(slug)) assert.ok(!rooms.includes('bathroom'), 'no bathroom card');
     else assert.ok(rooms.includes('bathroom'));
-    if (slug === 'centrico-6') assert.ok(!rooms.includes('kitchen'), 'no kitchen card');
+    if (slug === 'centrico-6') assert.ok(rooms.includes('kitchen'), 'kitchen card (Booking photo 2026-12-13)');
     if (NO_ENTRANCE.includes(slug)) {
       assert.notEqual(tour!.opener.room, 'entrance');
       assert.ok(['terrace', 'living'].includes(tour!.opener.room));

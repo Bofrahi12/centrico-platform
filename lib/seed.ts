@@ -148,20 +148,27 @@ export const AUDIT_UNITS: AuditUnit[] = [
 // 2026-12-13: +6 units (6,7,8,10,11,13) × 8 own-listing Airbnb photos
 // (MD5 dedup vs existing = 0 duplicates; cover order per contact sheet)
 // → 138 wired photos total.
+// 2026-12-13 (Booking galleries via partner mirrors, identity verified by
+// ex-name/address/rating + perceptual match with existing own photos):
+// +9 missing-room photos → 147 wired. Bathroom C5/C6/C8/C11/C13, kitchen
+// C6, entrance (own numbered door) C3/C4/C11. Entrance still missing
+// C5/C7/C8/C10/C12/C14 (no own-door/exterior photo in accessible
+// galleries; C7/C12 have no Booking listing). Shared building-lobby /
+// exterior shots deliberately NOT duplicated across units.
 export const UNIT_PHOTO_FILES: Record<string, number[]> = {
   'centrico-1': [1, 2, 3, 4, 5, 6, 7, 8],
   'centrico-2': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-  'centrico-3': [1, 2, 4, 5, 6, 7, 8],
-  'centrico-4': [1, 2, 3, 4, 5, 6, 8],
-  'centrico-5': [1, 2, 3, 4, 5, 6, 7, 8],
-  'centrico-6': [1, 2, 3, 4, 5, 6, 7, 8],
+  'centrico-3': [1, 2, 4, 5, 6, 7, 8, 9],
+  'centrico-4': [1, 2, 3, 4, 5, 6, 8, 9],
+  'centrico-5': [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  'centrico-6': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
   'centrico-7': [1, 2, 3, 4, 5, 6, 7, 8],
-  'centrico-8': [2, 4, 7, 5, 8, 3, 6, 1],
+  'centrico-8': [2, 4, 7, 5, 8, 3, 6, 1, 9],
   'centrico-9': [1, 2, 3, 4, 5, 6, 7, 8],
   'centrico-10': [3, 5, 4, 7, 1, 6, 8, 2],
-  'centrico-11': [1, 6, 2, 3, 7, 4, 8, 5],
+  'centrico-11': [1, 6, 2, 3, 7, 4, 8, 5, 9, 10],
   'centrico-12': [1, 2, 3, 4, 5, 6, 7, 8],
-  'centrico-13': [1, 2, 6, 8, 5, 4, 3, 7],
+  'centrico-13': [1, 2, 6, 8, 5, 4, 3, 7, 9],
   'centrico-14': [1, 2, 3, 4, 5, 6, 7, 8],
   'centrico-15': [1, 2, 3, 4, 5, 6, 7, 8],
   'centrico-16': [1, 2, 3, 4, 5, 6, 7, 8],
