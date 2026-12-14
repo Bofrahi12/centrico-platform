@@ -30,6 +30,16 @@ export default {
   // the optimizer is disabled entirely.
   images: { unoptimized: true },
   experimental: { serverActions: { bodySizeLimit: '5mb' } },
+  async redirects() {
+    // Bare listings path has no page (only /appartements/[slug] units):
+    // send it to the home collection section, per language.
+    return [
+      { source: '/appartements', destination: '/#collection', permanent: false },
+      { source: '/ar/appartements', destination: '/ar#collection', permanent: false },
+      { source: '/en/appartements', destination: '/en#collection', permanent: false },
+      { source: '/es/appartements', destination: '/es#collection', permanent: false },
+    ];
+  },
   async headers() {
     return [
     // Static media (unit photos/videos): cache 1 day in browsers/CDN.
