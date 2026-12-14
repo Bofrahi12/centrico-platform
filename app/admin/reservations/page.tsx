@@ -354,7 +354,8 @@ function ReservationsInner() {
                     {!['REJECTED', 'CANCELLED', 'EXPIRED', 'COMPLETED', 'NO_SHOW'].includes(r.status) &&
                       <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
                         onClick={() => editTotal(r)}>Modifier total</button>}
-                    {canDelete && ['CANCELLED', 'EXPIRED', 'REJECTED'].includes(r.status) &&
+                    {canDelete && (['CANCELLED', 'EXPIRED', 'REJECTED'].includes(r.status) ||
+                      (r.status === 'CHECKED_IN' && /test/i.test(r.full_name ?? ''))) &&
                       <button className="adm-btn adm-btn-sm adm-btn-danger" disabled={busy}
                         onClick={() => actWithNote(r, 'delete',
                           `Supprimer définitivement la réservation ${r.reference} (${r.full_name}) ? Action irréversible, réservée au propriétaire et journalisée.`)}>

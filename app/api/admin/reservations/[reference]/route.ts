@@ -118,8 +118,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ refere
 /** Hard-delete a booking — OWNER ONLY (reservations:delete), for cleaning
  *  test / cancelled / expired / rejected requests out of the list.
  *  Safety rails, all enforced server-side:
- *  - status must be terminal-dead (CANCELLED, EXPIRED, REJECTED); a live,
- *    pending or completed stay can never be deleted (cancel it first);
+ *  - status must be terminal-dead (CANCELLED, EXPIRED, REJECTED), OR
+ *    CHECKED_IN with a guest name containing TEST (case-insensitive) —
+ *    audit/persistence fixtures that got checked in during testing; a live,
+ *    pending or completed real stay can never be deleted (cancel it first);
  *  - refused when real money was recorded (payment/refund rows) so the
  *    financial ledger can never be silently erased;
  *  - an audit-log row with a snapshot is written in the SAME transaction
@@ -143,8 +145,9 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ refer
          JOIN guests g ON g.id = r.guest_id
          WHERE r.reference = ?`).get(reference) as any;
       if (!r) return { status: 404, error: 'Introuvable' };
-      if (!DELETABLE_STATUSES.includes(r.status))
-        return { status: 409, error: `Suppression impossible : statut ${r.status}. Seules les réservations annulées, expirées ou refusées (tests) peuvent être supprimées.` };
+      const isCheckedInTest = r.status === 'CHECKED_IN' && /test/i.test(String(r.full_name ?? ''));
+      if (!DELETABLE_STATUSES.includes(r.status) && !isCheckedInTest)
+        return { status: 409, error: `Suppression impossible : statut ${r.status}. Seules les réservations annulées, expirées ou refusées — ou un CHECKED_IN dont le nom du client contient TEST — peuvent être supprimées.` };
       const money = await db.prepare(
         `SELECT COUNT(*) AS n FROM payments
          WHERE reservation_id = ? AND kind IN ('payment','refund')`).get(r.id) as any;
