@@ -296,24 +296,22 @@ export async function applyTruthFixes(db: Db): Promise<void> {
 
 
 
-/** Airbnb nightly-price snapshot read live 2026-12-13 (management: «les
- *  prix sont ceux d’Airbnb»). Each value = Airbnb displayed total for
- *  2 nights / 2 guests ÷ 2, rounded, MAD, currency=MAD:
- *  2027-01-12→14 for C1 1376 (discounted, orig. 1866), C2 1338, C3 1232,
- *  C4 1138, C5 1079, C6 1338, C8 1026 (orig. 1355), C9 947 (orig. 1242),
- *  C12 1315, C13 1338, C15 975, C16 1155; 2027-01-19→21 for C7 1315,
- *  C11 1015, C14 1315; 2027-03-09→11 for C17 1240. C10 showed «dates
- *  not available» on every sampled range → null («Selon les dates»).
- *  Totals may include Airbnb fees/discounts, so values stay INDICATIVE
- *  (price_verified=0, «tarif indicatif, selon les dates») until admin
- *  confirms a direct nightly rate. Never compare across snapshot dates. */
+/** Indicative nightly prices (MAD), corrected 2026-12-14 on user order
+ *  to Booking.com observed nightly rates for January 2027 (standard
+ *  rate, rounded): C1 620 (Genius 513), C2 735, C3 735 (Genius 661),
+ *  C4 735, C5 702, C8 661, C9 744, C11 744, C13 744, C14 744,
+ *  C15 669, C16 669, C17 599. C6 669, C7 658, C12 658 kept from the
+ *  2026-12-13 Airbnb snapshot (no Booking price observed); C10 null
+ *  («Selon les dates»). Values stay INDICATIVE (price_verified=0,
+ *  «tarif indicatif, selon les dates») until admin confirms direct
+ *  seasonal rates. See docs/PRICE-CORRECTION-2026-12-14.md. */
 export const AIRBNB_PRICE_SNAPSHOT: Record<string, number | null> = {
-  'centrico-1': 688, 'centrico-2': 669, 'centrico-3': 616,
-  'centrico-4': 569, 'centrico-5': 540, 'centrico-6': 669,
-  'centrico-7': 658, 'centrico-8': 513, 'centrico-9': 474,
-  'centrico-10': null, 'centrico-11': 508, 'centrico-12': 658,
-  'centrico-13': 669, 'centrico-14': 658, 'centrico-15': 488,
-  'centrico-16': 578, 'centrico-17': 620,
+  'centrico-1': 620, 'centrico-2': 735, 'centrico-3': 735,
+  'centrico-4': 735, 'centrico-5': 702, 'centrico-6': 669,
+  'centrico-7': 658, 'centrico-8': 661, 'centrico-9': 744,
+  'centrico-10': null, 'centrico-11': 744, 'centrico-12': 658,
+  'centrico-13': 744, 'centrico-14': 744, 'centrico-15': 669,
+  'centrico-16': 669, 'centrico-17': 599,
 };
 
 /** Management-confirmed facts relayed by the user 2026-12-13:
@@ -332,11 +330,18 @@ export async function applyManagementFacts(db: Db): Promise<void> {
          OR settings.value LIKE '%les conditions applicables sont précisées par l’administration%'`).run(policy);
   await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('cancellation_free_days','7')").run();
   await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('cancellation_late_fee_mode','first_night')").run();
-  for (const [slug, price] of Object.entries(AIRBNB_PRICE_SNAPSHOT)) {
-    if (price == null) continue;
-    await db.prepare(`UPDATE accommodation_units
-        SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
-        WHERE slug = ? AND verified = 0`).run(price, slug);
+  // One-time 2026-12-14 Booking-price correction: apply to every unit
+  // once (marker setting), then never clobber later admin edits.
+  const corrected = await db.prepare(
+    "SELECT value FROM settings WHERE key = 'price_correction_2026_12_14'").get() as { value: string } | undefined;
+  if (!corrected) {
+    for (const [slug, price] of Object.entries(AIRBNB_PRICE_SNAPSHOT)) {
+      if (price == null) continue;
+      await db.prepare(`UPDATE accommodation_units
+          SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+          WHERE slug = ?`).run(price, slug);
+    }
+    await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_correction_2026_12_14','booking-jan2027')").run();
   }
 }
 
