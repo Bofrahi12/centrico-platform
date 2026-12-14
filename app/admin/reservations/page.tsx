@@ -290,7 +290,7 @@ function ReservationsInner() {
         {loading ? <Loading /> : rows.length === 0 ? (
           <p className="adm-empty">Aucune réservation pour ces critères.</p>
         ) : (
-          <div className="adm-table-wrap"><table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table adm-res-table">
             <thead><tr>
               <th>Référence</th><th>Client</th><th>Appartement</th><th>Séjour</th>
               <th>Pers.</th><th>Total</th><th>Statut</th><th>Paiement</th><th>Source</th><th>Actions</th>
@@ -301,27 +301,27 @@ function ReservationsInner() {
               return (
                 <Fragment key={r.reference}>
                 <tr>
-                  <td className="adm-mono">{r.reference}<div className="adm-muted">{fmtDate(r.created_at)}</div></td>
-                  <td><strong>{r.full_name}</strong><div className="adm-muted">{r.phone}</div>
+                  <td className="adm-mono" data-label="Référence">{r.reference}<div className="adm-muted">{fmtDate(r.created_at)}</div></td>
+                  <td data-label="Client"><strong>{r.full_name}</strong><div className="adm-muted">{r.phone}</div>
                     {r.email ? <div className="adm-muted">{r.email}</div> : null}
                     {r.special_requests ? <div className="adm-muted">« {r.special_requests} »</div> : null}</td>
-                  <td>{r.unit_name}<div className="adm-muted">{r.property_name}</div></td>
-                  <td>{fmtDate(r.check_in)} → {fmtDate(r.check_out)}<div className="adm-muted">{r.nights} nuit{r.nights > 1 ? 's' : ''}</div></td>
-                  <td>{r.adults} ad.{r.children ? ` + ${r.children} enf.` : ''}</td>
-                  <td>{r.total_mad == null ? <span className="adm-badge adm-badge-unverified">À définir</span> : fmtMad(r.total_mad)}</td>
-                  <td><Badge map={RES_STATUS} value={r.status} />
+                  <td data-label="Appartement">{r.unit_name}<div className="adm-muted">{r.property_name}</div></td>
+                  <td data-label="Séjour">{fmtDate(r.check_in)} → {fmtDate(r.check_out)}<div className="adm-muted">{r.nights} nuit{r.nights > 1 ? 's' : ''}</div></td>
+                  <td data-label="Pers.">{r.adults} ad.{r.children ? ` + ${r.children} enf.` : ''}</td>
+                  <td data-label="Total">{r.total_mad == null ? <span className="adm-badge adm-badge-unverified">À définir</span> : fmtMad(r.total_mad)}</td>
+                  <td data-label="Statut"><Badge map={RES_STATUS} value={r.status} />
                     {r.status === 'AWAITING_PAYMENT' && r.hold_expires_at
                       ? <div className="adm-muted">échéance paiement : {fmtDate(r.hold_expires_at)}</div> : null}
                     {r.alternative_unit_id
                       ? <div className="adm-muted">alternative proposée (voir détail)</div> : null}</td>
-                  <td><Badge map={PAY_STATUS} value={r.payment_status ?? 'unpaid'} />
+                  <td data-label="Paiement"><Badge map={PAY_STATUS} value={r.payment_status ?? 'unpaid'} />
                     {r.balance_due_mad != null && r.balance_due_mad > 0
                       ? <div className="adm-muted">reste {fmtMad(r.balance_due_mad)}</div> : null}
                     {r.paid_net_mad ? <div className="adm-muted">reçu {fmtMad(r.paid_net_mad)}</div> : null}
                     {['CONFIRMED', 'CHECKED_IN'].includes(r.status) && r.payment_status !== 'paid_at_arrival'
                       ? <div className="adm-muted">approuvée ≠ payée</div> : null}</td>
-                  <td>{SOURCE_LABEL[r.source] ?? r.source}</td>
-                  <td><div className="adm-actions">
+                  <td data-label="Source">{SOURCE_LABEL[r.source] ?? r.source}</td>
+                  <td data-label="Actions"><div className="adm-actions">
                     <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
                       onClick={() => openDetail(r)}>
                       {detailRef === r.reference ? 'Fermer' : 'Détail / historique'}
@@ -363,7 +363,7 @@ function ReservationsInner() {
                   </div></td>
                 </tr>
                 {detailRef === r.reference && (
-                  <tr><td colSpan={10}>
+                  <tr className="adm-res-detail-row"><td colSpan={10}>
                     {!detail ? <Loading /> : (
                       <div className="adm-detail">
                         <h3>Historique complet — {r.reference} · {detail.reservation.status_label}</h3>
