@@ -33,6 +33,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import LuxImage, { webpVariant } from './LuxImage';
 import { WhatsAppIcon } from './Chrome';
 import type { TourData } from '@/lib/tour';
+import './immersive-tour.css';
 import type { Lang } from '@/lib/i18n';
 
 type Tri = Record<Lang, string>;
