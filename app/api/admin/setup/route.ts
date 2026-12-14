@@ -6,8 +6,18 @@ import { audit } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
+/**
+ * Public first-run setup can be hard-disabled with SETUP_DISABLED=1
+ * (staging: ephemeral DB would otherwise reopen setup after every
+ * redeploy, letting the first visitor claim owner). When disabled, the
+ * owner is seeded from STAGING_OWNER_EMAIL/PASSWORD env at boot instead
+ * (lib/auth ensureEnvOwner) and this endpoint never creates accounts.
+ */
+const setupDisabled = () => process.env.SETUP_DISABLED === '1';
+
 /** Is first-run setup still open? (No admin account exists yet.) */
 export async function GET() {
+  if (setupDisabled()) return NextResponse.json({ needed: false });
   return NextResponse.json({ needed: await adminCount() === 0 });
 }
 
@@ -18,6 +28,8 @@ const Body = z.object({
 
 /** Create the owner account — first run only, then permanently disabled. */
 export async function POST(req: Request) {
+  if (setupDisabled())
+    return NextResponse.json({ error: 'Configuration désactivée sur cet environnement.' }, { status: 403 });
   if (!rateLimit('setup:' + clientIp(req), 5, 900_000))
     return NextResponse.json({ error: 'Trop de tentatives' }, { status: 429 });
   const parsed = Body.safeParse(await req.json().catch(() => null));

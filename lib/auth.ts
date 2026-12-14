@@ -91,3 +91,18 @@ export async function createFirstAdmin(email: string, password: string): Promise
     return { id: Number(r.lastInsertRowid), email: email.toLowerCase().trim(), role: 'owner' as const };
   }, { lockKey: 727_273 });
 }
+
+/**
+ * Staging owner seeding: when SETUP_DISABLED=1, public setup is closed
+ * and the owner account is created at boot from STAGING_OWNER_EMAIL /
+ * STAGING_OWNER_PASSWORD env vars (secret store only, never in code).
+ * Idempotent: createFirstAdmin no-ops once any admin exists, so this is
+ * safe on every boot and survives ephemeral-DB wipes on redeploy.
+ */
+export async function ensureEnvOwner(): Promise<void> {
+  if (process.env.SETUP_DISABLED !== '1') return;
+  const email = process.env.STAGING_OWNER_EMAIL;
+  const password = process.env.STAGING_OWNER_PASSWORD;
+  if (!email || !password || password.length < 10) return;
+  await createFirstAdmin(email, password);
+}
