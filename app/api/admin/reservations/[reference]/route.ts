@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requirePermission } from '@/lib/auth';
 import { hasPermission } from '@/lib/permissions';
-import { getDb, audit } from '@/lib/db';
+import { getDb, audit, tx } from '@/lib/db';
 import {
   acceptAlternativeUnit, decideReservation, isDate, offerAlternativeUnit,
   recordPayment, refreshPaymentStatus, reservationDetail,
@@ -112,5 +112,57 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ refere
     return NextResponse.json(out);
   } catch (e: any) {
     return NextResponse.json({ error: e.message, code: e.code, conflicts: e.conflicts }, { status: 409 });
+  }
+}
+
+/** Hard-delete a booking — OWNER ONLY (reservations:delete), for cleaning
+ *  test / cancelled / expired / rejected requests out of the list.
+ *  Safety rails, all enforced server-side:
+ *  - status must be terminal-dead (CANCELLED, EXPIRED, REJECTED); a live,
+ *    pending or completed stay can never be deleted (cancel it first);
+ *  - refused when real money was recorded (payment/refund rows) so the
+ *    financial ledger can never be silently erased;
+ *  - an audit-log row with a snapshot is written in the SAME transaction
+ *    before the delete, so the deletion itself stays traceable forever.
+ *  Child rows (history, payments-due, addons, intents, receipts,
+ *  notifications) are removed explicitly; the guest CRM row is kept. */
+const DELETABLE_STATUSES = ['CANCELLED', 'EXPIRED', 'REJECTED'];
+export async function DELETE(req: Request, { params }: { params: Promise<{ reference: string }> }) {
+  let admin; try { admin = await requirePermission('reservations:delete'); }
+  catch { return NextResponse.json({ error: 'Réservé au propriétaire (owner)' }, { status: 403 }); }
+  await ensurePhase2Schema();
+  const { reference } = await params;
+  const body = await req.json().catch(() => ({} as any));
+  const note = typeof body?.note === 'string' ? body.note.slice(0, 500) : '';
+  try {
+    const out = await tx(async (db) => {
+      const r = await db.prepare(
+        `SELECT r.*, u.name AS unit_name, g.full_name
+         FROM reservations r
+         JOIN accommodation_units u ON u.id = r.unit_id
+         JOIN guests g ON g.id = r.guest_id
+         WHERE r.reference = ?`).get(reference) as any;
+      if (!r) return { status: 404, error: 'Introuvable' };
+      if (!DELETABLE_STATUSES.includes(r.status))
+        return { status: 409, error: `Suppression impossible : statut ${r.status}. Seules les réservations annulées, expirées ou refusées (tests) peuvent être supprimées.` };
+      const money = await db.prepare(
+        `SELECT COUNT(*) AS n FROM payments
+         WHERE reservation_id = ? AND kind IN ('payment','refund')`).get(r.id) as any;
+      if (Number(money?.n ?? 0) > 0)
+        return { status: 409, error: 'Suppression impossible : des paiements/remboursements sont enregistrés sur cette réservation.' };
+      await audit(admin.email, 'reservation_delete', 'reservation', reference,
+        `status=${r.status} unit=${r.unit_name} ${r.check_in}→${r.check_out} total=${r.total_mad ?? '—'} guest=${r.full_name}${note ? ' note=' + note : ''}`,
+        db);
+      for (const table of ['reservation_status_history', 'payments', 'reservation_addons',
+        'payment_intents', 'receipts', 'notification_logs', 'automation_jobs'])
+        await db.prepare(`DELETE FROM ${table} WHERE reservation_id = ?`).run(r.id);
+      await db.prepare('DELETE FROM reservations WHERE id = ?').run(r.id);
+      return { status: 200, ok: true, reference, deletedStatus: r.status };
+    });
+    if ((out as any).error)
+      return NextResponse.json({ error: (out as any).error }, { status: (out as any).status });
+    return NextResponse.json(out);
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 409 });
   }
 }

@@ -53,6 +53,7 @@ function ReservationsInner() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [rows, setRows] = useState<Reservation[]>([]);
+  const [canDelete, setCanDelete] = useState(false);
   const [units, setUnits] = useState<UnitOpt[]>([]);
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
@@ -110,8 +111,8 @@ function ReservationsInner() {
   async function load() {
     setLoading(true);
     try {
-      const d = await apiFetch<{ reservations: Reservation[] }>(query);
-      setRows(d.reservations); setError('');
+      const d = await apiFetch<{ reservations: Reservation[]; canDelete?: boolean }>(query);
+      setRows(d.reservations); setCanDelete(!!d.canDelete); setError('');
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
   }
@@ -133,6 +134,17 @@ function ReservationsInner() {
   async function doAct(r: Reservation, action: string, extra: Record<string, unknown> = {}) {
     setBusyRef(r.reference); setError(''); setMsg('');
     try {
+      if (action === 'delete') {
+        // Owner-only hard delete (test/cancelled/expired) — server re-checks
+        // role, status and recorded payments; audit-logged before removal.
+        await apiFetch(`/api/admin/reservations/${encodeURIComponent(r.reference)}`, {
+          method: 'DELETE', body: JSON.stringify({ note: extra.note ?? '' }),
+        });
+        setMsg(`Réservation ${r.reference} supprimée définitivement.`);
+        if (detailRef === r.reference) { setDetailRef(''); setDetail(null); }
+        await load();
+        return;
+      }
       await apiFetch(`/api/admin/reservations/${encodeURIComponent(r.reference)}`, {
         method: 'PATCH', body: JSON.stringify({ action, ...extra }),
       });
@@ -342,6 +354,11 @@ function ReservationsInner() {
                     {!['REJECTED', 'CANCELLED', 'EXPIRED', 'COMPLETED', 'NO_SHOW'].includes(r.status) &&
                       <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
                         onClick={() => editTotal(r)}>Modifier total</button>}
+                    {canDelete && ['CANCELLED', 'EXPIRED', 'REJECTED'].includes(r.status) &&
+                      <button className="adm-btn adm-btn-sm adm-btn-danger" disabled={busy}
+                        onClick={() => actWithNote(r, 'delete',
+                          `Supprimer définitivement la réservation ${r.reference} (${r.full_name}) ? Action irréversible, réservée au propriétaire et journalisée.`)}>
+                        Supprimer</button>}
                   </div></td>
                 </tr>
                 {detailRef === r.reference && (

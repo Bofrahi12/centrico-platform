@@ -31,6 +31,7 @@ export type Permission =
   | 'overview:read'
   | 'reservations:read'
   | 'reservations:mutate'        // approve/reject/cancel/check-in/out, manual entry, alternative offer
+  | 'reservations:delete'        // OWNER ONLY: hard-delete test/cancelled/expired bookings
   | 'reservations:internal_notes' // read internal_notes + audit_note style fields
   | 'calendar:read'
   | 'units:read'
@@ -62,7 +63,7 @@ export type Permission =
   | 'users:manage';
 
 const OWNER: Permission[] = [
-  'overview:read', 'reservations:read', 'reservations:mutate',
+  'overview:read', 'reservations:read', 'reservations:mutate', 'reservations:delete',
   'reservations:internal_notes', 'calendar:read', 'units:read',
   'units:mutate', 'units:secrets', 'pricing:read', 'pricing:mutate',
   'clients:read', 'clients:mutate', 'revenue:read', 'payments:read',
@@ -74,7 +75,7 @@ const OWNER: Permission[] = [
 ];
 
 const MANAGER: Permission[] = OWNER.filter(
-  (p) => p !== 'users:manage' && p !== 'flags:mutate');
+  (p) => p !== 'users:manage' && p !== 'flags:mutate' && p !== 'reservations:delete');
 
 const RECEPTION: Permission[] = [
   'overview:read', 'reservations:read', 'calendar:read', 'units:read',

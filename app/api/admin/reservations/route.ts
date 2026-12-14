@@ -30,7 +30,8 @@ export async function GET(req: Request) {
      JOIN properties p ON p.id = u.property_id JOIN guests g ON g.id = r.guest_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY r.check_in DESC, r.id DESC LIMIT 500`
   ).all(...args);
-  return NextResponse.json({ reservations: (rows as any[]).map((r) => {
+  return NextResponse.json({ canDelete: hasPermission(admin.role, 'reservations:delete'),
+    reservations: (rows as any[]).map((r) => {
     const row = { ...r, status_label: STATUS_LABEL[r.status] ?? r.status,
       balance_due_mad: r.total_mad == null ? null : r.total_mad - r.paid_net_mad };
     if (!seeInternalNotes) delete row.internal_notes;
