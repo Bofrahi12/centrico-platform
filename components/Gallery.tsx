@@ -357,7 +357,7 @@ export default function Gallery({
             </span>
           ))}
           <span className="mosaic-caption">{caption}</span>
-          <span className="gallery-count" dir="ltr" aria-live="polite">{counter}</span>
+          <span className="gallery-count" dir="ltr">{counter}</span>
           {total > 1 && (
             <span className="mx-gallery-progress" aria-hidden="true">
               <span key={`${active}-${autoCycle}`} className="mx-gallery-fill" />

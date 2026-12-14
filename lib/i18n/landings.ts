@@ -55,7 +55,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Le grand format de Bendiban',
-            p: 'Rue Florencia, Centrico 17 est le plus grand appartement de Bendiban : 65 m², deux chambres, cinq voyageurs, et un balcon photographié au coucher du soleil face à la ville. À côté, Centrico 16 mise sur la lumière : des baies vitrées d’angle ouvrent le séjour sur le vert, prolongées par le balcon et sa table pour deux.',
+            p: 'Rue Florencia, Centrico 17 est un grand appartement de Bendiban : 65 m², deux chambres, cinq voyageurs, et un balcon photographié au coucher du soleil face à la ville (à confirmer). À côté, Centrico 16 mise sur la lumière : des baies vitrées d’angle ouvrent le séjour sur le vert, prolongées par le balcon et sa table pour deux.',
           },
           {
             h: 'Un service à taille humaine',

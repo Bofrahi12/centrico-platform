@@ -9,6 +9,7 @@
 
 import type { Metadata } from 'next';
 import { fr, en, ar, es, type Dict } from './dict';
+export { confirmationStatusKey, type ConfirmationStatusKey } from './dict';
 
 export type Lang = 'fr' | 'ar' | 'en' | 'es';
 export const LANGS: Lang[] = ['fr', 'ar', 'en', 'es'];
@@ -170,10 +171,10 @@ export function nightsLabelLang(lang: Lang, n: number): string {
 export function priceLabelLang(lang: Lang, basePriceMad: number | null): string {
   if (basePriceMad == null) return dict(lang).common.priceOnDates;
   const amount = formatMadLang(lang, basePriceMad);
-  if (lang === 'ar') return `ابتداءً من ${amount} / ليلة`;
-  if (lang === 'en') return `from ${amount} / night`;
-  if (lang === 'es') return `desde ${amount} / noche`;
-  return `dès ${amount} / nuit`;
+  if (lang === 'ar') return `حوالي ${amount} / ليلة`;
+  if (lang === 'en') return `about ${amount} / night`;
+  if (lang === 'es') return `unos ${amount} / noche`;
+  return `environ ${amount} / nuit`;
 }
 
 /** Rating score with the decimal separator of the language (9,1 / 9.1 / 9,1). */

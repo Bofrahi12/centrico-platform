@@ -97,7 +97,7 @@ check('filters: guests / bedrooms / building / budget', () => {
 check('amenities only where disclosures document them (9 units, Nespresso 6)', () => {
   assert.deepEqual(unitsWithAmenity(units, 'wifi').map((u) => u.slug),
     ['centrico-6', 'centrico-7', 'centrico-8', 'centrico-9', 'centrico-10',
-     'centrico-11', 'centrico-12', 'centrico-14', 'centrico-15']);
+     'centrico-11', 'centrico-12', 'centrico-14', 'centrico-15', 'centrico-17']);
   assert.deepEqual(unitsWithAmenity(units, 'nespresso').map((u) => u.slug),
     ['centrico-7', 'centrico-8', 'centrico-9', 'centrico-10', 'centrico-11', 'centrico-14']);
   assert.equal(bySlug.get('centrico-2')!.amenitiesText, null); // inaccessible listing

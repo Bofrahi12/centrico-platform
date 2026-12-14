@@ -256,15 +256,15 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
   'centrico-17': {
     accent: '#a06a3c',
     character: tri(
-      'Le grand appartement de Bendiban, balcon au couchant.',
-      'Bendiban’s large apartment, balcony at sunset.',
-      'شقة بندبان الكبيرة، بالكون عند الغروب.',
-     'El gran apartamento de Bendiban, balcón al atardecer.',),
+      'Le grand appartement de Bendiban, balcon photographié au couchant (à confirmer).',
+      'Bendiban’s large apartment, balcony photographed at sunset (to be confirmed).',
+      'شقة بندبان الكبيرة، بالكون مصور عند الغروب (قيد التأكيد).',
+     'El gran apartamento de Bendiban, balcón fotografiado al atardecer (por confirmar).',),
     story: tri(
-      '65 m², deux chambres, cinq voyageurs : Centrico 17 est le grand format de Bendiban. Son balcon photographié au couchant, face à la ville, et sa chambre aux lits jumeaux en font l’adresse des familles qui veulent Bendiban sans renoncer à l’espace.',
-      '65 m², two bedrooms, five guests: Centrico 17 is Bendiban’s large format. Its balcony photographed at sunset, facing the city, and its twin bedroom make it the address for families who want Bendiban without giving up space.',
-      '65 مترًا مربعًا وغرفتا نوم وخمسة ضيوف: سنتريكو 17 هي الصيغة الكبيرة في بندبان. بالكونها المصور عند الغروب، في مواجهة المدينة، وغرفتها ذات السريرين المنفصلين يجعلانها عنوان العائلات التي تريد بندبان دون التخلي عن المساحة.',
-     '65 m², dos dormitorios, cinco huéspedes: Centrico 17 es el formato grande de Bendiban. Su balcón fotografiado al atardecer, frente a la ciudad, y su dormitorio de camas gemelas lo convierten en la dirección de las familias que quieren Bendiban sin renunciar al espacio.',),
+      '65 m², deux chambres, cinq voyageurs : Centrico 17 est le grand format de Bendiban. Son balcon photographié au couchant, face à la ville (à confirmer), et sa chambre aux lits jumeaux en font l’adresse des familles qui veulent Bendiban sans renoncer à l’espace.',
+      '65 m², two bedrooms, five guests: Centrico 17 is Bendiban’s large format. Its balcony photographed at sunset, facing the city (to be confirmed), and its twin bedroom make it the address for families who want Bendiban without giving up space.',
+      '65 مترًا مربعًا وغرفتا نوم وخمسة ضيوف: سنتريكو 17 هي الصيغة الكبيرة في بندبان. بالكونها المصور عند الغروب، في مواجهة المدينة (قيد التأكيد)، وغرفتها ذات السريرين المنفصلين يجعلانها عنوان العائلات التي تريد بندبان دون التخلي عن المساحة.',
+     '65 m², dos dormitorios, cinco huéspedes: Centrico 17 es el formato grande de Bendiban. Su balcón fotografiado al atardecer, frente a la ciudad (por confirmar), y su dormitorio de camas gemelas lo convierten en la dirección de las familias que quieren Bendiban sin renunciar al espacio.',),
     bestFor: tri('Familles et groupes jusqu’à 5 voyageurs', 'Families and groups of up to 5 guests', 'العائلات والمجموعات حتى 5 ضيوف', 'Familias y grupos de hasta 5 huéspedes'),
   },
 
