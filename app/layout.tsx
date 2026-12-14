@@ -7,6 +7,7 @@ import {
 } from '@/lib/i18n';
 import './globals.css';
 import Analytics from '@/components/Analytics';
+import AssistantMount from '@/components/AssistantMount';
 import { getSetting } from '@/lib/db';
 
 const display = Cormorant_Garamond({
@@ -83,6 +84,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const lang = await currentLang();
+  // Smart Assistant on public pages only: middleware stamps
+  // x-centrico-path there; admin/API requests never carry it.
+  const isPublicPage = (await headers()).has('x-centrico-path');
   // GA4 ready-to-connect: placeholder IDs (G-XXXXXXXXXX) load nothing.
   let gaId = '';
   try {
@@ -95,7 +99,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       dir={dirOf(lang)}
       className={`${display.variable} ${displayItalic.variable} ${sans.variable} ${arabic.variable}`}
     >
-      <body>{children}{gaId && <Analytics gaId={gaId} lang={lang} />}</body>
+      <body>{children}{isPublicPage && <AssistantMount lang={lang} />}{gaId && <Analytics gaId={gaId} lang={lang} />}</body>
     </html>
   );
 }

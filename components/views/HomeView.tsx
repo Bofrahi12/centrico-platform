@@ -243,7 +243,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   };
 
   return (
-    <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath="/">
+    <Chrome common={t.common} whatsappHref={wa} variant="overlay" lang={lang} currentPath="/">
       <PageView event="landing_view" lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationLd(lang)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteLd(lang)) }} />
@@ -312,7 +312,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           <span>{lux(lang, 'scrollCue')}</span><i aria-hidden="true" />
         </a>
         <div className="hero-search">
-          <AvailabilitySearch lang={lang} />
+          <AvailabilitySearch strings={{ search: t.search, common: t.common }} lang={lang} />
           <p className="trust-strip">
             <span>{t.common.payAtArrival}</span>
             <span>{t.common.noPrepayment}</span>
@@ -677,7 +677,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           </div>
         </div>
       </section>
-      <SmartCta lang={lang} whatsappHref={wa} location="home" />
+      <SmartCta checkAvailabilityLabel={t.common.checkAvailability} lang={lang} whatsappHref={wa} location="home" />
     </Chrome>
   );
 }

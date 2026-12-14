@@ -2354,3 +2354,35 @@ html.mx-on .r26-rail-card.mx-io{transition-delay:calc(var(--v3-i,0)*60ms)}
   .v3-lang-switch .v3-lang-link,.v3-lang-switch .v3-lang-active{min-width:28px;padding-inline:2px}
 }
 
+
+/* ===== LCP FIX STAGING 2026-12-14 (not deployed) =====
+   Diagnosis: LCP element is hero TEXT (p.r26-wordmark), gated by
+   opacity-0 entrance animations (1.1s heroUp / r26WordmarkIn with
+   non-composited letter-spacing keyframes) + H1 word-mask opacity 0.
+   Fix: above-fold hero text is visible at first paint; entrance is a
+   short transform-only rise (<300ms, no opacity, no letter-spacing).
+   Final visual state is pixel-identical (transform:none, opacity:1,
+   letter-spacing from the static rules above). Slides 2-5 already
+   idle-mount in components/Motion.tsx — unchanged. */
+@keyframes heroRiseLcp{from{transform:translateY(14px)}to{transform:none}}
+.r26-hero .r26-hero-in>*{
+  animation:heroRiseLcp .28s var(--ease) both;
+  animation-delay:calc(var(--hero-i,0)*.03s)}
+.r26-hero .r26-hero-in>.r26-wordmark{animation-name:heroRiseLcp}
+.hero-v3 h1 .v3-word-in{
+  opacity:1;transform:translateY(14px);
+  animation:heroRiseLcp .28s var(--ease) forwards;
+  animation-delay:calc(var(--v3-w,0)*.04s)}
+.r26-hero .hero-search{
+  animation:heroRiseLcp .28s var(--ease) both;animation-delay:.18s}
+@media (prefers-reduced-motion:reduce){
+  .r26-hero .r26-hero-in>*,.r26-hero .r26-hero-in>.r26-wordmark,
+  .hero-v3 h1 .v3-word-in,.r26-hero .hero-search{
+    animation:none!important;opacity:1;transform:none}
+}
+@media (scripting:none){
+  .r26-hero .r26-hero-in>*,.r26-hero .r26-hero-in>.r26-wordmark,
+  .hero-v3 h1 .v3-word-in,.r26-hero .hero-search{
+    animation:none!important;opacity:1;transform:none}
+}
+

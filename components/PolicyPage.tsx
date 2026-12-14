@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import Chrome from './Chrome';
 import { whatsappLink } from '@/lib/whatsapp';
-import { bookingWhatsappMessageLang, type Lang } from '@/lib/i18n';
+import { bookingWhatsappMessageLang, dict, type Lang } from '@/lib/i18n';
 
 export default async function PolicyPage({
   eyebrow, title, intro, children, lang = 'fr', currentPath = '/',
@@ -16,7 +16,7 @@ export default async function PolicyPage({
 }) {
   const wa = await whatsappLink(bookingWhatsappMessageLang(lang, {}));
   return (
-    <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath={currentPath}>
+    <Chrome common={dict(lang).common} whatsappHref={wa} variant="solid" lang={lang} currentPath={currentPath}>
       <section className="plain-head">
         <div className="wrap">
           <p className="eyebrow">{eyebrow}</p>

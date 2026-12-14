@@ -2,7 +2,7 @@
 // Run: npx tsx tests/immersive-tour.ts
 import assert from 'node:assert';
 import { PHOTO_ROOMS, orderUnitPhotos } from '../lib/editorial';
-import { buildTour, TOUR_UNITS, tourEnabledForUnit } from '../lib/tour';
+import { buildTour, TOUR_TOP5_UNITS, TOUR_UNITS, tourEnabledForUnit } from '../lib/tour';
 
 let passed = 0;
 const check = (name: string, fn: () => void) => {
@@ -78,16 +78,45 @@ check('labels localize FR/AR/EN/ES', () => {
 });
 
 
-check('tour limited to best-5 complete units (user decision 2026-12-13)', () => {
-  assert.deepEqual([...TOUR_UNITS].sort(),
-    ['centrico-1', 'centrico-15', 'centrico-16', 'centrico-17', 'centrico-2']);
+check('tour expanded to all 17 units (Phase 3, 2026-12-14)', () => {
+  assert.equal(TOUR_UNITS.size, 17);
+  for (let n = 1; n <= 17; n += 1) {
+    assert.equal(tourEnabledForUnit(`centrico-${n}`), true, `centrico-${n}`);
+  }
+  assert.equal(tourEnabledForUnit('centrico-18'), false);
+  assert.equal(tourEnabledForUnit('unknown'), false);
+});
+
+check('missing rooms get no card, never substituted (all 17)', () => {
+  // Entrance missing C5/C7/C8/C10/C12/C14: no entrance card, opener is
+  // terrace/living with its real label. Every card photo is the unit's own.
   for (let n = 1; n <= 17; n += 1) {
     const slug = `centrico-${n}`;
-    assert.equal(tourEnabledForUnit(slug), TOUR_UNITS.has(slug), slug);
+    const tour = buildTour(photosFor(slug), 'fr', `Centrico ${n}`)!;
+    const rooms = tour.rooms.map((r) => r.room);
+    if (NO_ENTRANCE.includes(slug)) assert.ok(!rooms.includes('entrance'), slug);
+    else assert.ok(rooms.includes('entrance'), slug);
+    assert.equal(new Set(rooms).size, rooms.length, `${slug} duplicate room card`);
+    for (const r of tour.rooms) assert.ok(r.url.startsWith(`/media/units/${slug}-`), r.url);
   }
-  // Dropped complete unit + incomplete units: no tour.
-  for (const slug of ['centrico-9', 'centrico-5', 'centrico-6', 'centrico-12']) {
-    assert.equal(tourEnabledForUnit(slug), false, slug);
+});
+
+check('feature-flag rollback: IMMERSIVE_TOUR=top5 and =off', () => {
+  const prev = process.env.IMMERSIVE_TOUR;
+  try {
+    process.env.IMMERSIVE_TOUR = 'top5';
+    assert.deepEqual([...TOUR_TOP5_UNITS].sort(),
+      ['centrico-1', 'centrico-15', 'centrico-16', 'centrico-17', 'centrico-2']);
+    for (let n = 1; n <= 17; n += 1) {
+      const slug = `centrico-${n}`;
+      assert.equal(tourEnabledForUnit(slug), TOUR_TOP5_UNITS.has(slug), slug);
+    }
+    process.env.IMMERSIVE_TOUR = 'off';
+    for (let n = 1; n <= 17; n += 1)
+      assert.equal(tourEnabledForUnit(`centrico-${n}`), false);
+  } finally {
+    if (prev === undefined) delete process.env.IMMERSIVE_TOUR;
+    else process.env.IMMERSIVE_TOUR = prev;
   }
 });
 

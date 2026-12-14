@@ -72,30 +72,34 @@ export function buildTour(
   return { opener, living, rooms };
 }
 
-/** Feature flag: tour ships ON, switchable off instantly via env
- *  (IMMERSIVE_TOUR=off) without a code change — deploy still gated
- *  by explicit user approval. */
+/** Feature flag + rollback (Phase 3 staging, 2026-12-14):
+ *  IMMERSIVE_TOUR=off  → no tour anywhere (instant rollback)
+ *  IMMERSIVE_TOUR=top5 → previous best-5 allowlist only (rollback)
+ *  unset / anything else → tour on all 17 units.
+ *  Deploy still gated by explicit user approval. */
 export function immersiveTourEnabled(): boolean {
   return process.env.IMMERSIVE_TOUR !== 'off';
 }
 
-/** User decision 2026-12-13: immersive tour ONLY on the best 5 complete
- *  apartments, at the highest real photo quality available.
- *  Selection from the six complete units (1, 2, 9, 15, 16, 17) by
- *  documented evidence (docs/TOUR-TOP5-2026-12-13.md):
- *  - C1: 6 room types, 8 photos 1440px, Booking 9.1/43, Airbnb 4.97/98
- *  - C2: 7 room types, 12 photos (most complete set; 1152px sources)
- *  - C15: 5 room types, 8 photos 1440px, Booking 9.7, Airbnb 4.82/22
- *  - C16: 6 room types, 8 photos 1440px, Booking 9.4, Airbnb 4.94/17
- *  - C17: 6 room types, 8 photos 1440px, Booking 9.8/4, Airbnb 4.8/25
- *  C9 dropped: no terrace photo, lowest Airbnb rating of the six
- *  (4.8/15) and no Booking rating. Other 12 units keep the existing
- *  gallery/booking unchanged. No source photo exceeds 1440px wide —
- *  never claim 4K/upscale. */
-export const TOUR_UNITS: ReadonlySet<string> = new Set([
+/** Previous best-5 allowlist (user decision 2026-12-13,
+ *  docs/TOUR-TOP5-2026-12-13.md), kept as the top5 rollback mode. */
+export const TOUR_TOP5_UNITS: ReadonlySet<string> = new Set([
   'centrico-1', 'centrico-2', 'centrico-15', 'centrico-16', 'centrico-17',
 ]);
 
+/** Phase 3 expansion (2026-12-14): virtual tour on ALL 17 units,
+ *  built only from each unit's real classified photos (147 wired).
+ *  Honest gaps stay gaps: entrance photo missing for C5/C7/C8/C10/
+ *  C12/C14 (opener falls back to terrace/second living, captioned
+ *  with the real room label); a room with no real photo gets no card
+ *  and is never substituted with another unit's photo. Admin-uploaded
+ *  (unclassified) photos still disable the tour for that unit. */
+export const TOUR_UNITS: ReadonlySet<string> = new Set(
+  Array.from({ length: 17 }, (_, i) => `centrico-${i + 1}`),
+);
+
 export function tourEnabledForUnit(slug: string): boolean {
-  return immersiveTourEnabled() && TOUR_UNITS.has(slug);
+  if (!immersiveTourEnabled()) return false;
+  if (process.env.IMMERSIVE_TOUR === 'top5') return TOUR_TOP5_UNITS.has(slug);
+  return TOUR_UNITS.has(slug);
 }

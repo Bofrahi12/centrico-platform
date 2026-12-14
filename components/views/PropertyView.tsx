@@ -304,7 +304,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
   ], lang);
 
   return (
-    <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/proprietes/${slug}`}>
+    <Chrome common={t.common} whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/proprietes/${slug}`}>
       <PageView event="building_view" unitSlug={slug} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(crumbs) }} />
@@ -541,7 +541,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
             )}
 
             <div className="building-search v3-building-search">
-              <AvailabilitySearch lang={lang} defaultProperty={slug} />
+              <AvailabilitySearch strings={{ search: t.search, common: t.common }} lang={lang} defaultProperty={slug} />
             </div>
             <div className="cta-row">
               <a className="btn" href="#disponibilites">{t.common.checkAvailability}</a>
@@ -552,7 +552,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
           </div>
         </section>
       </div>
-      <SmartCta lang={lang} whatsappHref={wa} reserveHref="#disponibilites" location={`building_${slug}`} />
+      <SmartCta checkAvailabilityLabel={t.common.checkAvailability} lang={lang} whatsappHref={wa} reserveHref="#disponibilites" location={`building_${slug}`} />
     </Chrome>
   );
 }

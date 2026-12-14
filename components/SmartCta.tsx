@@ -6,17 +6,17 @@
 import { useEffect, useState } from 'react';
 import { WhatsAppIcon } from './Chrome';
 import { trackFirstPartyEvent } from './format';
-import { dict, localePath, type Lang } from '@/lib/i18n';
+import { localePath, type Lang } from '@/lib/i18n/client';
 
 export default function SmartCta({
-  lang = 'fr', whatsappHref, reserveHref, location,
+  lang = 'fr', whatsappHref, reserveHref, location, checkAvailabilityLabel,
 }: {
+  checkAvailabilityLabel: string;
   lang?: Lang;
   whatsappHref: string;
   reserveHref?: string;
   location: string;
 }) {
-  const t = dict(lang);
   const [shown, setShown] = useState(false);
   const [blocked, setBlocked] = useState(false);
 
@@ -51,7 +51,7 @@ export default function SmartCta({
   return (
     <div className={`smart-cta ${shown && !blocked ? 'in' : ''}`} aria-hidden={!(shown && !blocked)}>
       <a className="btn small-btn" href={href} tabIndex={shown && !blocked ? 0 : -1}>
-        {t.common.checkAvailability}
+        {checkAvailabilityLabel}
       </a>
       <a
         className="btn wa small-btn"

@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 import { displayName, getAttribution, pushEvent, trackFirstPartyEvent } from './format';
 import LuxImage from './LuxImage';
 import {
-  dict, formatDateLang, formatMadLang, guestsLabelLang, localePath,
+  formatDateLang, formatMadLang, guestsLabelLang, localePath,
   localizeUnitName, nightsLabelLang, tpl, type Lang,
-} from '@/lib/i18n';
+} from '@/lib/i18n/client';
+import type { Dict } from '@/lib/i18n/dict';
 
 export interface ResaUnit {
   slug: string; name: string; propertyName: string; capacity: number;
@@ -15,6 +16,7 @@ export interface ResaUnit {
 }
 
 interface Props {
+  strings: { reservation: Dict['reservation']; common: Dict['common'] };
   units: ResaUnit[];
   initial: { unit: string; checkIn: string; checkOut: string; guests: number };
   lang?: Lang;
@@ -48,8 +50,8 @@ const isDate = (s: string) => {
 
 /** Booking-request form → POST /api/bookings. A request is PENDING admin
  *  confirmation; this UI never claims a confirmed reservation. */
-export default function ReservationForm({ units, initial, lang = 'fr' }: Props) {
-  const t = dict(lang);
+export default function ReservationForm({ strings, units, initial, lang = 'fr' }: Props) {
+  const t = strings;
   const p = (path: string) => localePath(lang, path);
   const router = useRouter();
   const [unitSlug, setUnitSlug] = useState(

@@ -5,8 +5,9 @@ import TrackLink from './TrackLink';
 import Magnetic from './Magnetic';
 import { PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, PHONE_MOBILE_DISPLAY, PHONE_MOBILE_TEL, trackFirstPartyEvent } from './format';
 import {
-  LANGS, LANG_COOKIE, LANG_LABELS, LANG_SHORT, dict, localePath, tpl, type Lang,
-} from '@/lib/i18n';
+  LANGS, LANG_COOKIE, LANG_LABELS, LANG_SHORT, localePath, tpl, type Lang,
+} from '@/lib/i18n/client';
+import type { Dict } from '@/lib/i18n/dict';
 
 /** Vision 3.0 local strings (dict untouched by this lane). */
 const V3 = {
@@ -51,13 +52,13 @@ export function WhatsAppIcon({ size = 22 }: { size?: number }) {
 /** Language switcher: links to the same page in FR / AR / EN and persists the
  *  choice in the centrico-lang cookie (middleware also refreshes it). */
 export function LanguageSwitcher({
-  lang, currentPath, className = '',
+  lang, currentPath, className = '', languageLabel,
 }: {
   lang: Lang;
   currentPath: string;
   className?: string;
+  languageLabel: string;
 }) {
-  const t = dict(lang);
   // Preserve the query string (unit/dates/guests on /reservation,
   // ref on confirmation): dropping it silently fell back to Centrico 1
   // (audit P1). Read after mount; SSR href is the plain path.
@@ -72,7 +73,7 @@ export function LanguageSwitcher({
     }
   };
   return (
-    <nav className={`lang-switch v3-lang-switch ${className}`} aria-label={t.common.language}>
+    <nav className={`lang-switch v3-lang-switch ${className}`} aria-label={languageLabel}>
       {LANGS.map((l) => (
         <a
           key={l}
@@ -92,6 +93,8 @@ export function LanguageSwitcher({
 }
 
 interface Props {
+  /** Server-passed dict.common slice (Phase 2b: no dictionaries in client JS). */
+  common: Dict['common'];
   children: ReactNode;
   whatsappHref: string;
   variant?: 'overlay' | 'solid';
@@ -114,7 +117,7 @@ const SECTION_TO_NAV: Record<string, string> = {
 /** Customer-site chrome: header, footer, floating WhatsApp. Kept out of the
  *  root layout so admin pages stay clean. */
 export default function Chrome({
-  children, whatsappHref, variant = 'overlay', lang = 'fr', currentPath = '/',
+  common, children, whatsappHref, variant = 'overlay', lang = 'fr', currentPath = '/',
 }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -126,7 +129,7 @@ export default function Chrome({
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
-  const t = dict(lang);
+  const t = { common };
   const v3 = V3[lang];
   const p = (path: string) => localePath(lang, path);
 
@@ -327,7 +330,7 @@ export default function Chrome({
             })}
           </nav>
           <div className="header-cta v3-header-cta">
-            <LanguageSwitcher lang={lang} currentPath={currentPath} />
+            <LanguageSwitcher lang={lang} currentPath={currentPath} languageLabel={t.common.language} />
             <TrackLink href={PHONE_MOBILE_TEL} event="phone_click" eventParams={{ location: 'header', lang }} className="header-phone v3-header-phone">
               <span dir="ltr">{PHONE_MOBILE_DISPLAY}</span>
             </TrackLink>
@@ -382,7 +385,7 @@ export default function Chrome({
             ))}
           </nav>
           <div className="v3-menu-lang" style={{ '--v3-stagger': menuLinks.length } as CSSProperties}>
-            <LanguageSwitcher lang={lang} currentPath={currentPath} className="in-menu" />
+            <LanguageSwitcher lang={lang} currentPath={currentPath} className="in-menu" languageLabel={t.common.language} />
           </div>
           <div className="menu-foot v3-menu-foot" style={{ '--v3-stagger': menuLinks.length + 1 } as CSSProperties}>
             <TrackLink href={whatsappHref} event="whatsapp_click" eventParams={{ location: 'mobile_menu', lang }} className="btn wa v3-menu-wa">
@@ -407,7 +410,7 @@ export default function Chrome({
               <p>{t.common.footerTagline}</p>
               <div className="v3-footer-lang">
                 <span className="v3-footer-lang-label">{t.common.language}</span>
-                <LanguageSwitcher lang={lang} currentPath={currentPath} className="in-footer" />
+                <LanguageSwitcher lang={lang} currentPath={currentPath} className="in-footer" languageLabel={t.common.language} />
               </div>
             </div>
             <div className="v3-footer-col">

@@ -22,7 +22,8 @@
     "test:tour": "tsx tests/immersive-tour.ts",
     "test:safe": "tsx tests/safe-corrections.ts",
     "test:mgmt": "tsx tests/management-facts.ts",
-    "test:correction2": "tsx tests/correction-safe2.ts"
+    "test:correction2": "tsx tests/correction-safe2.ts",
+    "test:assistant": "tsx tests/assistant.ts"
   },
   "keywords": [],
   "author": "",

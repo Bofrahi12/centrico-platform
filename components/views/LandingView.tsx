@@ -73,7 +73,7 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
   };
 
   return (
-    <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/${slug}`}>
+    <Chrome common={t.common} whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/${slug}`}>
       <PageView event="landing_view" lang={lang} location={slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationLd(lang)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbLd([
@@ -105,7 +105,7 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
 
       <section className="section landing-search-section">
         <div className="wrap">
-          <AvailabilitySearch lang={lang} />
+          <AvailabilitySearch strings={{ search: t.search, common: t.common }} lang={lang} />
           <p className="trust-strip landing-trust">
             <span>{t.common.payAtArrival}</span>
             <span>{t.common.noPrepayment}</span>
@@ -202,7 +202,7 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
           </div>
         </div>
       </section>
-      <SmartCta lang={lang} whatsappHref={wa} location={`landing_${slug}`} />
+      <SmartCta checkAvailabilityLabel={t.common.checkAvailability} lang={lang} whatsappHref={wa} location={`landing_${slug}`} />
     </Chrome>
   );
 }

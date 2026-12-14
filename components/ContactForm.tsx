@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { trackFirstPartyEvent } from './format';
 import { WhatsAppIcon } from './Chrome';
-import { dict, formatDateLang, tpl, type Lang } from '@/lib/i18n';
-import { lux } from '@/lib/editorial';
+import { formatDateLang, tpl, type Lang } from '@/lib/i18n/client';
+import type { Dict } from '@/lib/i18n/dict';
+import { luxClient as lux } from '@/lib/editorial-client';
 
 /** Vision 3.0 local strings (dict untouched by this lane). */
 const V3 = {
@@ -75,13 +76,14 @@ function isValidFutureDate(value: string, today: string): boolean {
  *  in place, scrolls into view and takes focus — no reload, and the href
  *  still works without JS. */
 export default function ContactForm({
-  whatsappNumber, lang = 'fr', units = [],
+  strings, whatsappNumber, lang = 'fr', units = [],
 }: {
+  strings: { contact: Dict['contact']; whatsapp: Dict['whatsapp']; surprisesChips: Dict['home']['surprisesChips'] };
   whatsappNumber: string;
   lang?: Lang;
   units?: { slug: string; name: string; propertyName: string }[];
 }) {
-  const t = dict(lang);
+  const t = { contact: strings.contact, whatsapp: strings.whatsapp, home: { surprisesChips: strings.surprisesChips } };
   const v3 = V3[lang];
   const today = useMemo(todayIso, []);
   const [name, setName] = useState('');

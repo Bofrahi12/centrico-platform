@@ -32,6 +32,9 @@ export function middleware(req: NextRequest) {
   const { lang } = stripLocale(req.nextUrl.pathname);
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set(LANG_HEADER, lang);
+  // Public-page marker for the root layout (Smart Assistant mount):
+  // admin/API are excluded by the matcher, so they never carry it.
+  requestHeaders.set('x-centrico-path', req.nextUrl.pathname);
   const res = NextResponse.next({ request: { headers: requestHeaders } });
   // Staging (onrender.com etc.) must not be indexed while canonicals point
   // to centrico.ma (still a placeholder). Once the real domain serves the

@@ -272,8 +272,9 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
   const tourShortName = lang === 'ar'
     ? name.replace(/^سنتريكو (\d+).*$/, 'سنتريكو $1')
     : name.replace(/^(Centrico \d+).*$/, '$1');
-  // Tour only on the best-5 complete units (user decision 2026-12-13,
-  // lib/tour TOUR_UNITS); other units keep gallery/booking unchanged.
+  // Virtual tour on all 17 units (Phase 3, 2026-12-14; lib/tour
+  // TOUR_UNITS, IMMERSIVE_TOUR=top5|off rollback); real classified
+  // photos only, missing rooms get no card.
   const tour = tourEnabledForUnit(unit.slug) ? buildTour(photos, lang, tourShortName) : null;
   const noBathroomPhoto = allClassified && !photos.some((ph) => ph.room === 'bathroom');
 
@@ -356,7 +357,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
   const nextNum = () => String(++blockNo).padStart(2, '0');
 
   return (
-    <Chrome whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/appartements/${slug}`}>
+    <Chrome common={t.common} whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/appartements/${slug}`}>
       <PageView event="unit_view" unitSlug={unit.slug} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(crumbs) }} />
@@ -425,7 +426,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
           <div className="wrap detail-grid">
             <div className="unit-content v3-unit-content">
               {/* Gallery counter starts at 1/N (audit 2026-12-12). */}
-              <Gallery photos={photos} name={name} lang={lang} initialIndex={0} unitSlug={slug} />
+              <Gallery unitStrings={t.unit} photos={photos} name={name} lang={lang} initialIndex={0} unitSlug={slug} />
 
               {/* story — documented strengths only */}
               <Reveal variant="up"><div className="unit-story v3-unit-story">
@@ -609,6 +610,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
             </div>
 
             <UnitBookingPanel
+              strings={{ unit: t.unit, common: t.common, whatsapp: t.whatsapp }}
               unitSlug={unit.slug}
               unitName={name}
               capacity={unit.capacity}

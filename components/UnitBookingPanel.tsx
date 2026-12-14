@@ -4,11 +4,13 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { getAttribution, trackFirstPartyEvent } from './format';
 import { WhatsAppIcon } from './Chrome';
 import {
-  bookingWhatsappMessageLang, dict, formatDateLang, formatMadLang, guestsLabelLang,
+  bookingWhatsappMessage, formatDateLang, formatMadLang, guestsLabelLang,
   localePath, nightsLabelLang, tpl, type Lang,
-} from '@/lib/i18n';
+} from '@/lib/i18n/client';
+import type { Dict } from '@/lib/i18n/dict';
 
 interface Props {
+  strings: { unit: Dict['unit']; common: Dict['common']; whatsapp: Dict['whatsapp'] };
   unitSlug: string;
   unitName: string;
   capacity: number;
@@ -45,10 +47,10 @@ function addDays(isoDate: string, days: number): string {
 /** Mini booking form on the apartment page: real availability check via
  *  /api/availability, then hand-off to /reservation with prefilled params. */
 export default function UnitBookingPanel({
-  unitSlug, unitName, capacity, priceText, priceNote, whatsappHref, lang = 'fr', ratingText,
+  strings, unitSlug, unitName, capacity, priceText, priceNote, whatsappHref, lang = 'fr', ratingText,
   initialCheckIn = '', initialCheckOut = '',
 }: Props) {
-  const t = dict(lang);
+  const t = strings;
   const [checkIn, setCheckIn] = useState(initialCheckIn);
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [guests, setGuests] = useState(Math.min(2, Math.max(1, capacity)));
@@ -80,7 +82,7 @@ export default function UnitBookingPanel({
   const waNumber = whatsappHref.match(/wa\.me\/(\d+)/)?.[1];
   const waHref = waNumber
     ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
-        bookingWhatsappMessageLang(lang, {
+        bookingWhatsappMessage(lang, t.whatsapp, {
           unitName, checkIn: checkIn || undefined,
           checkOut: checkOut || undefined, guests,
         }))}`

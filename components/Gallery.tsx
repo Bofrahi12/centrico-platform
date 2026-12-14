@@ -14,14 +14,16 @@ import {
 } from 'react';
 import LuxImage from './LuxImage';
 import { displayName, trackFirstPartyEvent } from './format';
-import { ROOM_LABELS, lux, roomCaption, type OrderedPhoto, type RoomKey } from '@/lib/editorial';
-import { dict, localizeUnitName, tpl, type Lang } from '@/lib/i18n';
+import { ROOM_LABELS, luxClient as lux, roomCaption, type RoomKey } from '@/lib/editorial-client';
+import type { OrderedPhoto } from '@/lib/editorial';
+import { localizeUnitName, tpl, type Lang } from '@/lib/i18n/client';
+import type { Dict } from '@/lib/i18n/dict';
 
 export interface GalleryPhoto { url: string; alt: string; room?: OrderedPhoto['room'] }
 
 export default function Gallery({
-  photos, name, lang = 'fr', initialIndex = 0, unitSlug,
-}: { photos: GalleryPhoto[]; name: string; lang?: Lang; initialIndex?: number; unitSlug?: string }) {
+  photos, name, lang = 'fr', initialIndex = 0, unitSlug, unitStrings,
+}: { photos: GalleryPhoto[]; name: string; lang?: Lang; initialIndex?: number; unitSlug?: string; unitStrings: Dict['unit'] }) {
   const [active, setActive] = useState(() =>
     photos.length ? Math.min(Math.max(initialIndex, 0), photos.length - 1) : 0);
   // Navigation direction for the v3 fade/scale transition classes.
@@ -37,7 +39,7 @@ export default function Gallery({
   const hoverRef = useRef(false);
   const [autoCycle, setAutoCycle] = useState(0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  const t = dict(lang);
+  const t = { unit: unitStrings };
   const total = photos.length;
 
   const rootRef = useRef<HTMLDivElement>(null);

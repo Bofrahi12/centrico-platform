@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { displayName, getAttribution, trackFirstPartyEvent } from './format';
 import {
-  dict, formatDateLang, formatMadLang, guestsLabelLang, localePath,
+  formatDateLang, formatMadLang, guestsLabelLang, localePath,
   localizeUnitName, nightsLabelLang, tpl, type Lang,
-} from '@/lib/i18n';
+} from '@/lib/i18n/client';
+import type { Dict } from '@/lib/i18n/dict';
 
 interface Result {
   unit: { slug: string; name: string; propertyName?: string; propertySlug?: string; capacity: number; verified: boolean; photo?: string | null };
@@ -30,9 +31,9 @@ function addDays(isoDate: string, days: number): string {
 /** Live availability search against POST /api/availability. Conflict details
  *  from the API are never shown publicly — only available / not available. */
 export default function AvailabilitySearch({
-  lang = 'fr', defaultProperty = '',
-}: { lang?: Lang; defaultProperty?: string }) {
-  const t = dict(lang);
+  strings, lang = 'fr', defaultProperty = '',
+}: { strings: { search: Dict['search']; common: Dict['common'] }; lang?: Lang; defaultProperty?: string }) {
+  const t = strings;
   const p = (path: string) => localePath(lang, path);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');

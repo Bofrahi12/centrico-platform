@@ -56,7 +56,7 @@ export async function ReservationView({ lang, sp }: { lang: Lang; sp: Reservatio
   const today = todayCasablanca();
 
   return (
-    <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath="/reservation">
+    <Chrome common={t.common} whatsappHref={wa} variant="solid" lang={lang} currentPath="/reservation">
       <PageView event="reservation_view" lang={lang} />
       <section className="plain-head">
         <div className="wrap">
@@ -68,6 +68,7 @@ export async function ReservationView({ lang, sp }: { lang: Lang; sp: Reservatio
       <section className="section" style={{ paddingTop: 44 }}>
         <div className="wrap">
           <ReservationForm
+            strings={{ reservation: t.reservation, common: t.common }}
             units={units}
             lang={lang}
             initial={{
@@ -124,7 +125,7 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
   );
 
   return (
-    <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath="/reservation/confirmation">
+    <Chrome common={t.common} whatsappHref={wa} variant="solid" lang={lang} currentPath="/reservation/confirmation">
       <PageView event="confirmation_view" lang={lang} />
       <section className="plain-head">
         <div className="wrap" style={{ textAlign: 'center', display: 'grid', justifyItems: 'center' }}>

@@ -79,7 +79,7 @@ export default async function ContactView({ lang }: { lang: Lang }) {
     `${contactPath}?subject=surprises&occasion=${OCCASION_SLUGS[i] ?? 'romantique'}#contact-form`;
 
   return (
-    <Chrome whatsappHref={wa} variant="solid" lang={lang} currentPath="/contact">
+    <Chrome common={t.common} whatsappHref={wa} variant="solid" lang={lang} currentPath="/contact">
       <PageView event="landing_view" lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationLd(lang)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript({
@@ -173,7 +173,7 @@ export default async function ContactView({ lang }: { lang: Lang }) {
             <p className="small" style={{ marginTop: 20 }}>{t.contact.practicalNote}</p>
           </Reveal>
           <Reveal variant="depth">
-            <ContactForm whatsappNumber={waNumber} lang={lang} units={units} />
+            <ContactForm strings={{ contact: t.contact, whatsapp: t.whatsapp, surprisesChips: t.home.surprisesChips }} whatsappNumber={waNumber} lang={lang} units={units} />
           </Reveal>
         </div>
       </section>
