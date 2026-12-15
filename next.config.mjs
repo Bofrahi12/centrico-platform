@@ -53,6 +53,16 @@ export default {
     { source: '/(favicon.ico|icon.svg|apple-icon.png|llms.txt)', headers: [
       { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' },
     ]},
+    // robots.txt is static; sitemap.xml stays force-dynamic (build-time
+    // DB unreachable on Render — lane B) but crawlers/CDN may reuse it
+    // for an hour: unit slugs change rarely, and stale-while-revalidate
+    // keeps a fresh copy one background fetch away (lane A, 2026-12-15).
+    { source: '/robots.txt', headers: [
+      { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+    ]},
+    { source: '/sitemap.xml', headers: [
+      { key: 'Cache-Control', value: 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' },
+    ]},
     { source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
