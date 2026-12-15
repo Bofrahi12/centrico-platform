@@ -55,5 +55,7 @@ export async function GET(req: Request) {
     maxAge: Math.max(60, Math.floor((Date.parse(sessionExpires) - Date.now()) / 1000)),
   });
   await audit(owner.email, 'demo_access_login', 'admin', String(owner.id), 'staging magic link');
-  return NextResponse.redirect(new URL('/admin/integrations', url.origin));
+  const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || url.host;
+  const proto = req.headers.get('x-forwarded-proto') || 'https';
+  return NextResponse.redirect(`${proto}://${host}/admin/integrations`);
 }
