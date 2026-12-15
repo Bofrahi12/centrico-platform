@@ -14,10 +14,10 @@ export const A = {
   open: tri('Assistant', 'Assistant', 'المساعد', 'Asistente'),
   title: tri('Assistant CENTRICO', 'CENTRICO Assistant', 'مساعد سنتريكو', 'Asistente CENTRICO'),
   subtitle: tri(
-    'Je vous aide à choisir parmi nos 17 appartements, à partir de leurs informations documentées. Tarifs indicatifs (instantané Airbnb), selon les dates ; disponibilité vérifiée sur vos dates, confirmation par notre administration, paiement à l’arrivée.',
-    'I help you choose among our 17 apartments, from their documented information. Indicative rates (Airbnb snapshot), depending on dates; availability checked on your dates, confirmed by our team, payment on arrival.',
-    'أساعدكم على الاختيار بين شققنا الـ17، انطلاقًا من معلوماتها الموثقة. الأسعار إرشادية (لقطة Airbnb)، حسب التواريخ؛ يُتحقق من التوفر على تواريخكم، ويؤكده فريق الإدارة، والدفع عند الوصول.',
-    'Le ayudo a elegir entre nuestros 17 apartamentos, a partir de su información documentada. Tarifas indicativas (instantánea de Airbnb), según las fechas; disponibilidad comprobada en sus fechas, confirmación de nuestra administración, pago a la llegada.'),
+    'Je vous aide à choisir parmi nos 17 appartements, à partir de leurs informations documentées. Tarifs indicatifs, selon les dates ; disponibilité vérifiée sur vos dates, confirmation par notre administration, paiement à l’arrivée.',
+    'I help you choose among our 17 apartments, from their documented information. Indicative rates, depending on dates; availability checked on your dates, confirmed by our team, payment on arrival.',
+    'أساعدكم على الاختيار بين شققنا الـ17، انطلاقًا من معلوماتها الموثقة. الأسعار إرشادية، حسب التواريخ؛ يُتحقق من التوفر على تواريخكم، ويؤكده فريق الإدارة، والدفع عند الوصول.',
+    'Le ayudo a elegir entre nuestros 17 apartamentos, a partir de su información documentada. Tarifas indicativas, según las fechas; disponibilidad comprobada en sus fechas, confirmación de nuestra administración, pago a la llegada.'),
   close: tri('Fermer l’assistant', 'Close the assistant', 'إغلاق المساعد', 'Cerrar el asistente'),
   askLabel: tri('Posez votre question', 'Ask your question', 'اطرحوا سؤالكم', 'Haga su pregunta'),
   askPlaceholder: tri(
@@ -46,10 +46,10 @@ export const A = {
     '{n} شقة بدون سعر منشور («حسب التواريخ») لا تظهر تحت ميزانية: يؤكد فريق الإدارة سعرها.',
     '{n} apartamento(s) sin tarifa publicada («según las fechas») no se muestran con un presupuesto: su precio lo confirma nuestra administración.'),
   priceIndicative: tri(
-    'dès {price} MAD / nuit — tarif indicatif (instantané Airbnb), selon les dates',
-    'from MAD {price} / night — indicative rate (Airbnb snapshot), depending on dates',
-    'ابتداءً من {price} درهم / ليلة — سعر إرشادي (لقطة Airbnb)، حسب التواريخ',
-    'desde {price} MAD / noche — tarifa indicativa (instantánea de Airbnb), según las fechas'),
+    'dès {price} MAD / nuit — tarif indicatif, selon les dates',
+    'from MAD {price} / night — indicative rate, depending on dates',
+    'ابتداءً من {price} درهم / ليلة — سعر إرشادي، حسب التواريخ',
+    'desde {price} MAD / noche — tarifa indicativa, según las fechas'),
   priceOnDates: tri(
     'Prix selon les dates — confirmé par l’administration',
     'Price depending on dates — confirmed by our team',
@@ -182,10 +182,10 @@ export const A = {
       'إليكم الشقق الأعلى تقييمًا على Airbnb (لقطات مؤرخة، تم التحقق في 13/12/2026 — تقييمات Booking.com بتاريخ 11/12/2026). ليس لدى سنتريكو 2 تقييم منشور مؤكد.',
       'Estos son los apartamentos mejor valorados en Airbnb (instantáneas fechadas, consultadas el 13/12/2026 — las valoraciones de Booking.com son del 11/12/2026). Centrico 2 no tiene valoración pública confirmada.'),
     price: tri(
-      'Tarifs indicatifs (instantané Airbnb), selon les dates — le prix définitif est confirmé par l’administration. Voici les appartements correspondants, du plus accessible au plus élevé.',
-      'Indicative rates (Airbnb snapshot), depending on dates — the final price is confirmed by our team. Here are the matching apartments, from lowest to highest.',
-      'أسعار إرشادية (لقطة Airbnb)، حسب التواريخ — يؤكد فريق الإدارة السعر النهائي. إليكم الشقق المطابقة، من الأقل إلى الأعلى.',
-      'Tarifas indicativas (instantánea de Airbnb), según las fechas — el precio final lo confirma nuestra administración. Estos son los apartamentos correspondientes, de menor a mayor.'),
+      'Tarifs indicatifs, selon les dates — le prix définitif est confirmé par l’administration. Voici les appartements correspondants, du plus accessible au plus élevé.',
+      'Indicative rates, depending on dates — the final price is confirmed by our team. Here are the matching apartments, from lowest to highest.',
+      'أسعار إرشادية، حسب التواريخ — يؤكد فريق الإدارة السعر النهائي. إليكم الشقق المطابقة، من الأقل إلى الأعلى.',
+      'Tarifas indicativas, según las fechas — el precio final lo confirma nuestra administración. Estos son los apartamentos correspondientes, de menor a mayor.'),
     find: tri(
       'Voici les appartements documentés qui correspondent — tarifs indicatifs, selon les dates.',
       'Here are the documented apartments that match — indicative rates, depending on dates.',
