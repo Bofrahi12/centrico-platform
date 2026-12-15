@@ -64,7 +64,7 @@ async function main() {
     bySlug.get('centrico-17').capacity === 5 && bySlug.get('centrico-17').size_m2 === 65 &&
     bySlug.get('centrico-5').capacity === 3 && bySlug.get('centrico-5').bedrooms === 1 &&
     bySlug.get('centrico-15').beds === 3 && bySlug.get('centrico-15').size_m2 === 40 &&
-    bySlug.get('centrico-12').bedrooms === 1 && bySlug.get('centrico-12').beds === 1 &&
+    bySlug.get('centrico-12').bedrooms === 1 && bySlug.get('centrico-12').beds === 2 && // double+child, relayed 2026-12-15
     bySlug.get('centrico-4').has_terrace === 1 && bySlug.get('centrico-3').floor === 4);
   check('audit: ratings + Airbnb IDs stored, C2 ID from management, BG refs only 14/15',
     bySlug.get('centrico-1').booking_rating === 9.1 && bySlug.get('centrico-1').airbnb_reviews === 98 &&
@@ -84,10 +84,11 @@ async function main() {
     bySlug.get('centrico-8').airbnb_listing_id === '1581251805480374149' &&
     bySlug.get('centrico-10').capacity === 5 && bySlug.get('centrico-10').airbnb_reviews === 12 &&
     bySlug.get('centrico-11').beds === 1 && bySlug.get('centrico-11').airbnb_rating === 4.8 &&
-    bySlug.get('centrico-13').beds === 3 && bySlug.get('centrico-13').airbnb_rating === 4.87 &&
+    bySlug.get('centrico-13').beds === 4 && // relayed 2026-12-15 bySlug.get('centrico-13').airbnb_rating === 4.87 &&
     ['centrico-6','centrico-7','centrico-8','centrico-10','centrico-11','centrico-13'].every((slug) => {
       const u = bySlug.get(slug);
-      return u.base_price_mad > 0 && u.size_m2 == null && u.floor === 2 &&
+      const size = {'centrico-6':70,'centrico-8':45,'centrico-13':75}[slug] ?? null; // relayed 2026-12-15
+      return u.base_price_mad > 0 && u.size_m2 === size && u.floor === 2 &&
         u.has_terrace === 0 && u.bathrooms === 1 && u.verified === 0;
     }) &&
     ['centrico-6','centrico-7','centrico-8','centrico-10','centrico-11'].every((slug) =>

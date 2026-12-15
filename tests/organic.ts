@@ -38,7 +38,7 @@ async function main() {
   check('unit faqs: disputed bedrooms not asserted, balcony honest',
     !/1 chambre/.test(c12[0].a) && /confirmation exacte est en cours/.test(c12[4].a));
   check('unit faqs: confirmed terrace + indicative price only where verified',
-    /dispose d’une terrasse/.test(c4[4].a) && /679 MAD/.test(c4[3].a) &&
+    /dispose d’une terrasse/.test(c4[4].a) && /679 Dirham marocain \(MAD\)/.test(c4[3].a) &&
     !/\d+ MAD/.test(c12[3].a));
   check('unit faqs: parking honest, pay on arrival, distances verified only',
     /Pas de parking|pas de parking/.test(c12[5].a) &&
