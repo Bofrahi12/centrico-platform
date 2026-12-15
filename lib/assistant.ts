@@ -3,7 +3,7 @@
 // RULE-BASED ONLY: no external AI, no API keys, no network calls in this
 // module. Every fact it can state comes from the AssistantUnit DTOs built
 // server-side from the real DB rows (lib/booking listUnits, seeded from
-// lib/seed AUDIT_UNITS + AIRBNB_PRICE_SNAPSHOT) joined with the documented
+// lib/seed AUDIT_UNITS + BOOKING_PRICE_SNAPSHOT) joined with the documented
 // editorial layer (lib/editorial: character/bestFor, DISPUTED_SPECS,
 // BUILDING_TO_CONFIRM, BALCONY_TO_CONFIRM, PHOTO_ROOMS) and the sourced
 // disclosures (lib/disclosures: amenities/house-rule/safety/works/floor
@@ -11,9 +11,10 @@
 // components/AssistantMount.tsx for the server-side builder.
 //
 // Honesty rules enforced here and in the UI copy:
-// - Prices are the Airbnb snapshot, ALWAYS labelled indicative /
-//   « selon les dates »; a unit with no snapshot price (Centrico 10)
-//   is never given one, and a budget filter excludes unknown prices
+// - Prices are the Booking.com-policy snapshot (C10 management 700;
+//   C6/C7/C12 unverified), ALWAYS labelled indicative /
+//   « selon les dates »; a unit with no snapshot price is never
+//   given one, and a budget filter excludes unknown prices
 //   while reporting how many were excluded for that reason.
 // - Availability is NEVER asserted from this module: the UI may only
 //   show what POST /api/availability returns for chosen dates, and
@@ -43,7 +44,7 @@ export interface AssistantUnit {
   sizeM2: number | null;
   floor: number | null;
   terrace: 'yes' | 'toConfirm' | null;
-  /** Airbnb snapshot nightly MAD (indicative) or null = selon les dates. */
+  /** Indicative nightly MAD (Booking.com policy; unverified units flagged) (indicative) or null = selon les dates. */
   priceMad: number | null;
   bookingRating: number | null;
   bookingReviews: number | null;

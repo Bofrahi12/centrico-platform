@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { bustCatalogCache } from '@/components/server-data';
 import { z } from 'zod';
 import { requirePermission } from '@/lib/auth';
 import { audit } from '@/lib/db';
@@ -31,6 +32,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const photo = await addUnitPhoto(Number(id), parsed.data.mimeType, parsed.data.dataBase64, parsed.data.alt);
     await audit(admin.email, 'unit_photo_upload', 'unit', id, `${photo.mimeType} ${photo.sizeBytes}o`);
+    bustCatalogCache();
     return NextResponse.json({ photo, photos: await listUnitPhotos(Number(id)) }, { status: 201 });
   } catch (e: any) {
     return NextResponse.json({ error: e.message, code: e.code },
@@ -48,6 +50,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   try {
     const photos = await reorderUnitPhotos(Number(id), parsed.data.order);
     await audit(admin.email, 'unit_photo_reorder', 'unit', id, parsed.data.order.join(','));
+    bustCatalogCache();
     return NextResponse.json({ photos });
   } catch (e: any) {
     return NextResponse.json({ error: e.message, code: e.code }, { status: 400 });
@@ -63,5 +66,6 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const deleted = await deleteUnitPhoto(Number(id), photoId);
   if (!deleted) return NextResponse.json({ error: 'Photo introuvable' }, { status: 404 });
   await audit(admin.email, 'unit_photo_delete', 'unit', id, String(photoId));
-  return NextResponse.json({ ok: true, photos: await listUnitPhotos(Number(id)) });
+  bustCatalogCache();
+    return NextResponse.json({ ok: true, photos: await listUnitPhotos(Number(id)) });
 }

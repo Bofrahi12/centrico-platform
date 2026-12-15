@@ -23,6 +23,7 @@ const csp = [
 ].join('; ');
 
 export default {
+  poweredByHeader: false,
   // Photos are PRE-GENERATED static WebP variants (scripts/gen-webp.mjs,
   // widths 480/828/1280/1600) served via LuxImage srcset. Runtime
   // AVIF/WebP transcoding in next/image collapsed the Render free
@@ -51,6 +52,16 @@ export default {
     // Icons + llms.txt: stable names, week-long cache (PSI cache-lifetime audit).
     { source: '/(favicon.ico|icon.svg|apple-icon.png|llms.txt)', headers: [
       { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' },
+    ]},
+    // robots.txt is static; sitemap.xml stays force-dynamic (build-time
+    // DB unreachable on Render — lane B) but crawlers/CDN may reuse it
+    // for an hour: unit slugs change rarely, and stale-while-revalidate
+    // keeps a fresh copy one background fetch away (lane A, 2026-12-15).
+    { source: '/robots.txt', headers: [
+      { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+    ]},
+    { source: '/sitemap.xml', headers: [
+      { key: 'Cache-Control', value: 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' },
     ]},
     { source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

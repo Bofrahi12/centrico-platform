@@ -71,7 +71,7 @@ async function main() {
     'SELECT channel, status, event, recipient, subject, body FROM notification_logs WHERE reservation_id = ? ORDER BY id')
     .all(row.id) as any[];
   const adminNotif = notifs.find((n) => n.channel === 'admin_dashboard');
-  const guestEmail = notifs.find((n) => n.channel === 'email');
+  const guestEmail = notifs.find((n) => n.channel === 'email' && n.recipient === 'guest@test.local');
   check('notify: admin dashboard alert sent with unit/dates/guests/phone',
     adminNotif?.status === 'sent' && adminNotif?.event === 'new_request' &&
     adminNotif.body.includes('2027-03-10') && adminNotif.body.includes('3 voyageurs') &&

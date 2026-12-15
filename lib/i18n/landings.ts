@@ -40,7 +40,7 @@ export const LANDINGS: Landing[] = [
     units: ['centrico-4', 'centrico-17', 'centrico-1', 'centrico-16'],
     copy: {
       fr: {
-        metaTitle: 'Appartements de luxe à Tanger | CENTRICO Hospitality',
+        metaTitle: 'Appartements de luxe à Tanger | CENTRICO',
         metaDescription:
           'Appartements de luxe à Tanger : terrasse signature à Idrissia, grand format à Bendiban, photos réelles, réservation directe, paiement à l’arrivée.',
         eyebrow: 'La collection signature',
@@ -73,7 +73,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'Appartements de luxe',
       },
       en: {
-        metaTitle: 'Luxury Apartments in Tangier | CENTRICO Hospitality',
+        metaTitle: 'Luxury Apartments in Tangier | CENTRICO',
         metaDescription:
           'Luxury apartments in Tangier: signature terrace in Idrissia, large format in Bendiban, real photos, direct booking, payment on arrival.',
         eyebrow: 'The signature collection',
@@ -106,7 +106,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'Luxury apartments',
       },
       ar: {
-        metaTitle: 'شقق فاخرة في طنجة | CENTRICO Hospitality',
+        metaTitle: 'شقق فاخرة في طنجة | CENTRICO',
         metaDescription:
           'شقق مفروشة فاخرة في طنجة: تراس بصمة في الإدريسية، صيغة كبيرة في بندبان، صور حقيقية، تقييمات Booking.com وAirbnb موثقة المصدر، حجز مباشر ودفع عند الوصول.',
         eyebrow: 'مجموعة البصمة',
@@ -139,7 +139,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'شقق فاخرة',
       },
       es: {
-        metaTitle: 'Apartamentos de lujo en Tánger | CENTRICO Hospitality',
+        metaTitle: 'Apartamentos de lujo en Tánger | CENTRICO',
         metaDescription:
           'Apartamentos de lujo en Tánger: terraza firma en Idrissia, formato grande en Bendiban, fotos reales, reserva directa y pago a la llegada.',
         eyebrow: 'La colección firma',
@@ -180,7 +180,7 @@ export const LANDINGS: Landing[] = [
     units: ['centrico-1', 'centrico-3', 'centrico-4', 'centrico-17', 'centrico-2'],
     copy: {
       fr: {
-        metaTitle: 'Appartements familiaux à Tanger | CENTRICO Hospitality',
+        metaTitle: 'Appartements familiaux à Tanger | CENTRICO',
         metaDescription:
           'Appartements familiaux à Tanger : huit deux-chambres pour cinq voyageurs à Idrissia et Bendiban, cuisine équipée, réservation directe, paiement à l’arrivée.',
         eyebrow: 'Séjourner en famille',
@@ -213,7 +213,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'Appartements familiaux',
       },
       en: {
-        metaTitle: 'Family Apartments in Tangier | CENTRICO Hospitality',
+        metaTitle: 'Family Apartments in Tangier | CENTRICO',
         metaDescription:
           'Family apartments in Tangier: eight two-bedrooms for five guests in Idrissia and Bendiban, equipped kitchen, direct booking, payment on arrival.',
         eyebrow: 'Staying as a family',
@@ -246,7 +246,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'Family apartments',
       },
       ar: {
-        metaTitle: 'شقق عائلية في طنجة | CENTRICO Hospitality',
+        metaTitle: 'شقق عائلية في طنجة | CENTRICO',
         metaDescription:
           'شقق عائلية مفروشة في طنجة: ثماني شقق بغرفتين لخمسة ضيوف في الإدريسية وبندبان، مطبخ مجهز، حجز مباشر، دفع عند الوصول.',
         eyebrow: 'الإقامة مع العائلة',
@@ -279,7 +279,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'شقق عائلية',
       },
       es: {
-        metaTitle: 'Apartamentos familiares en Tánger | CENTRICO Hospitality',
+        metaTitle: 'Apartamentos familiares en Tánger | CENTRICO',
         metaDescription:
           'Apartamentos familiares en Tánger: ocho de dos dormitorios para cinco huéspedes en Idrissia y Bendiban, cocina equipada, reserva directa, pago a la llegada.',
         eyebrow: 'Alojarse en familia',
@@ -320,7 +320,7 @@ export const LANDINGS: Landing[] = [
     units: ['centrico-4', 'centrico-5', 'centrico-12', 'centrico-16'],
     copy: {
       fr: {
-        metaTitle: 'Séjour romantique à Tanger | CENTRICO Hospitality',
+        metaTitle: 'Séjour romantique à Tanger | CENTRICO',
         metaDescription:
           'Séjour romantique à Tanger : terrasse signature, balcons face au jardin, surprises sur demande, réservation directe, paiement à l’arrivée.',
         eyebrow: 'Notre signature',
@@ -353,7 +353,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'Séjour romantique',
       },
       en: {
-        metaTitle: 'Romantic Stay in Tangier | CENTRICO Hospitality',
+        metaTitle: 'Romantic Stay in Tangier | CENTRICO',
         metaDescription:
           'Romantic stay in Tangier in a furnished apartment: signature terrace, garden balconies, romantic surprises on request, direct booking and payment on arrival.',
         eyebrow: 'Our signature',
@@ -386,7 +386,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'Romantic stay',
       },
       ar: {
-        metaTitle: 'إقامة رومانسية في طنجة | CENTRICO Hospitality',
+        metaTitle: 'إقامة رومانسية في طنجة | CENTRICO',
         metaDescription:
           'إقامة رومانسية في طنجة في شقة مفروشة: تراس بصمة، بالكونات تطل على الحديقة، مفاجآت رومانسية عند الطلب، حجز مباشر ودفع عند الوصول.',
         eyebrow: 'بصمتنا',
@@ -419,7 +419,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'إقامة رومانسية',
       },
       es: {
-        metaTitle: 'Estancia romántica en Tánger | CENTRICO Hospitality',
+        metaTitle: 'Estancia romántica en Tánger | CENTRICO',
         metaDescription:
           'Estancia romántica en Tánger: terraza firma, balcones frente al jardín, sorpresas bajo petición, reserva directa y pago a la llegada.',
         eyebrow: 'Nuestra firma',
@@ -460,7 +460,7 @@ export const LANDINGS: Landing[] = [
     units: ['centrico-1', 'centrico-5', 'centrico-16', 'centrico-17'],
     copy: {
       fr: {
-        metaTitle: 'Appartements au centre de Tanger | CENTRICO Hospitality',
+        metaTitle: 'Appartements au centre de Tanger | CENTRICO',
         metaDescription:
           'Appartements meublés à Tanger : deux adresses, dix-sept appartements, réservation directe, confirmation personnelle, paiement à l’arrivée.',
         eyebrow: 'Deux adresses en ville',
@@ -493,7 +493,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'Appartements au centre',
       },
       en: {
-        metaTitle: 'Central Apartments in Tangier | CENTRICO Hospitality',
+        metaTitle: 'Central Apartments in Tangier | CENTRICO',
         metaDescription:
           'Furnished apartments in Tangier, in Idrissia and Bendiban: two addresses, seventeen apartments, direct booking, personal confirmation and payment on arrival.',
         eyebrow: 'Two city addresses',
@@ -526,7 +526,7 @@ export const LANDINGS: Landing[] = [
         navLabel: 'Central apartments',
       },
       ar: {
-        metaTitle: 'شقق في وسط طنجة | CENTRICO Hospitality',
+        metaTitle: 'شقق في وسط طنجة | CENTRICO',
         metaDescription:
           'شقق مفروشة في طنجة، في الإدريسية وبندبان: عنوانان، سبع عشرة شقة، حجز مباشر، تأكيد شخصي ودفع عند الوصول.',
         eyebrow: 'عنوانان في المدينة',
@@ -559,9 +559,9 @@ export const LANDINGS: Landing[] = [
         navLabel: 'شقق في الوسط',
       },
       es: {
-        metaTitle: 'Apartamentos céntricos en Tánger | CENTRICO Hospitality',
+        metaTitle: 'Apartamentos céntricos en Tánger | CENTRICO',
         metaDescription:
-          'Apartamentos amueblados en Tánger, en Idrissia y Bendiban: dos direcciones, diecisiete apartamentos, reserva directa, confirmación personal y pago a la llegada.',
+          'Apartamentos amueblados en Tánger (Idrissia y Bendiban): 17 apartamentos, reserva directa, confirmación personal y pago a la llegada.',
         eyebrow: 'Dos direcciones en la ciudad',
         titleA: 'Apartamentos céntricos',
         titleB: 'en Tánger',

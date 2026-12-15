@@ -9,7 +9,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   fr: {
     metaTitle: 'Idrissia ou Bendiban ? Appartement à Tanger | CENTRICO',
     metaDescription:
-      'Idrissia (4 deux-chambres, 5 voyageurs) ou Bendiban (7 appartements) ? Adresses, capacités et réservation directe à Tanger, paiement à l’arrivée.',
+      'Idrissia (4 deux-chambres) ou Bendiban (13 appartements, dont 5 à confirmer) ? Adresses, capacités, réservation directe à Tanger, paiement à l’arrivée.',
     eyebrow: 'Guide local',
     titleA: 'Idrissia ou Bendiban,',
     titleB: 'quel appartement choisir ?',
@@ -40,7 +40,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   en: {
     metaTitle: 'Idrissia or Bendiban? Tangier Apartment | CENTRICO',
     metaDescription:
-      'Idrissia (4 two-bedrooms, 5 guests) or Bendiban (7 apartments)? Addresses, capacities and direct booking in Tangier, payment on arrival.',
+      'Idrissia (4 two-bedrooms) or Bendiban (13 apartments, 5 to confirm)? Addresses, capacities, direct booking in Tangier, payment on arrival.',
     eyebrow: 'Local guide',
     titleA: 'Idrissia or Bendiban,',
     titleB: 'which apartment to choose?',
@@ -71,7 +71,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   ar: {
     metaTitle: 'الإدريسية أم بندبان؟ شقة في طنجة | CENTRICO',
     metaDescription:
-      'الإدريسية (4 شقق بغرفتين، 5 ضيوف) أم بندبان (7 شقق)؟ العناوين والطاقة الاستيعابية والحجز المباشر في طنجة، والدفع عند الوصول.',
+      'الإدريسية (4 شقق بغرفتين) أم بندبان (13 شقة، منها 5 قيد التأكيد)؟ العناوين والطاقة الاستيعابية والحجز المباشر في طنجة، والدفع عند الوصول.',
     eyebrow: 'دليل محلي',
     titleA: 'الإدريسية أم بندبان،',
     titleB: 'أي شقة تختارون؟',
@@ -102,7 +102,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   es: {
     metaTitle: '¿Idrissia o Bendiban? Apartamento en Tánger | CENTRICO',
     metaDescription:
-      '¿Idrissia (4 apartamentos de dos dormitorios, 5 huéspedes) o Bendiban (7 apartamentos)? Direcciones, capacidades y reserva directa en Tánger, pago a la llegada.',
+      '¿Idrissia (4 de dos dormitorios) o Bendiban (13 apartamentos, 5 por confirmar)? Direcciones, capacidades, reserva directa en Tánger, pago a la llegada.',
     eyebrow: 'Guía local',
     titleA: 'Idrissia o Bendiban,',
     titleB: '¿qué apartamento elegir?',

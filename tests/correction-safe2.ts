@@ -13,15 +13,15 @@ function check(name: string, ok: boolean, detail = '') {
 }
 const LANGS = ['fr', 'en', 'ar', 'es'] as const;
 
-check('floor/elevator units = C9/C12/C14/C15 only',
-  [...FLOOR_ELEVATOR_UNITS].sort().join() === 'centrico-12,centrico-14,centrico-15,centrico-9' &&
+check('floor/elevator units = C9/C12/C14/C15/C17',
+  [...FLOOR_ELEVATOR_UNITS].sort().join() === 'centrico-12,centrico-14,centrico-15,centrico-17,centrico-9' &&
   floorElevatorCopy('centrico-6') === null);
 check('floor copy: 2nd floor, no lift, Airbnb-attributed, all languages',
   LANGS.every((l) => /Airbnb/.test(floorElevatorCopy('centrico-9')![l]) &&
     /2|الطابق الثاني|segunda/.test(floorElevatorCopy('centrico-9')![l])));
 
-check('amenities units = 9 audited only',
-  Object.keys(AMENITIES_UNITS).length === 9 && amenitiesCopy('centrico-1') === null &&
+check('amenities units = 10 audited (incl C17)',
+  Object.keys(AMENITIES_UNITS).length === 10 && amenitiesCopy('centrico-1') === null &&
   amenitiesCopy('centrico-13') === null);
 check('amenities base: workspace/TV/washer/cameras, no Nespresso (C6/C12/C15)',
   ['centrico-6', 'centrico-12', 'centrico-15'].every((s) =>

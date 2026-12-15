@@ -171,7 +171,7 @@ async function main() {
     formatDateLang('es', '2026-12-20'));
   check('ES currency MAD', formatMadLang('es', 1200).includes('MAD'), formatMadLang('es', 1200));
   const pl = priceLabelLang('es', 1200);
-  check('ES price label desde/noche', /desde/i.test(pl) && /noche/i.test(pl), pl);
+  check('ES price label unos/noche indicative', /unos/i.test(pl) && /noche/i.test(pl), pl);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

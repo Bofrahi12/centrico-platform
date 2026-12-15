@@ -69,7 +69,18 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       locale: ogLocale(lang),
       siteName: 'Centrico Hospitality',
-      images: [{ url: '/media/units/centrico-16-1.jpg', alt: t.meta.ogAlt }],
+      images: [{
+        url: '/media/units/centrico-16-1.jpg', alt: t.meta.ogAlt,
+        width: 1440, height: 960, type: 'image/jpeg',
+      }],
+    },
+    // Fallback card for routes without pageMetadata (e.g. 404);
+    // per-page metadata overrides title/description/image.
+    twitter: {
+      card: 'summary_large_image',
+      title: t.meta.siteTitle,
+      description: t.meta.siteDescription,
+      images: ['/media/units/centrico-16-1.jpg'],
     },
     robots: { index: true, follow: true },
     icons: {

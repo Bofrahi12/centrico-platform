@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { bustCatalogCache } from '@/components/server-data';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { requirePermission } from '@/lib/auth';
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
     if (d.photoUrl) await db.prepare('INSERT INTO unit_photos(unit_id,url,alt) VALUES(?,?,?)')
       .run(Number(r.lastInsertRowid), d.photoUrl, d.name);
     await audit(admin.email, 'unit_create', 'unit', d.slug);
+    bustCatalogCache();
     return NextResponse.json({ id: Number(r.lastInsertRowid) }, { status: 201 });
   } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 409 }); }
 }

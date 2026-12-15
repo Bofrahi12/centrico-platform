@@ -7,6 +7,7 @@
 import { randomBytes } from 'node:crypto';
 import { setSetting, tx, type Db } from './db';
 import { ensurePhase2Schema } from './notify';
+import { PHOTO_ROOMS, ROOM_LABELS } from './editorial';
 
 // ---------------------------------------------------------------------------
 // Listings audit 2026-12-11 (docs/LISTINGS-AUDIT-2026-12-11.md, read-only
@@ -185,16 +186,30 @@ export async function applyUnitPhotos(db: Db): Promise<void> {
       .get(slug) as { id: number; name: string } | undefined;
     if (!unit) continue;
     const existing = await db.prepare(
-      'SELECT url, data_base64 FROM unit_photos WHERE unit_id = ? ORDER BY sort_order, id')
+      'SELECT url, alt, data_base64 FROM unit_photos WHERE unit_id = ? ORDER BY sort_order, id')
       .all(unit.id) as any[];
     if (existing.some((p) => p.data_base64)) continue; // admin uploads win
     const wanted = files.map((n) => `/media/units/${slug}-${n}.jpg`);
-    if (existing.length === wanted.length && existing.every((p, i) => p.url === wanted[i])) continue;
+    const altFor = (n: number) => {
+      const room = PHOTO_ROOMS[slug]?.[n];
+      const short = unit.name.replace(' (à vérifier)', '').split(' — ')[0];
+      return room ? `${ROOM_LABELS[room].fr} — ${short}, photo réelle` : `${short} — photo réelle`;
+    };
+    if (existing.length === wanted.length && existing.every((p, i) => p.url === wanted[i])) {
+      // Quality gate 2026-12-15: refresh generic seed alt text to
+      // room-specific alt (documented classification only).
+      for (let i = 0; i < wanted.length; i++) {
+        const want = altFor(files[i]);
+        if ((existing[i] as any).alt !== want)
+          await db.prepare('UPDATE unit_photos SET alt = ? WHERE unit_id = ? AND url = ?')
+            .run(want, unit.id, wanted[i]);
+      }
+      continue;
+    }
     await db.prepare('DELETE FROM unit_photos WHERE unit_id = ?').run(unit.id);
     const ins = db.prepare('INSERT INTO unit_photos(unit_id,url,alt,sort_order) VALUES(?,?,?,?)');
     for (let i = 0; i < wanted.length; i++)
-      await ins.run(unit.id, wanted[i],
-        `${unit.name.replace(' (à vérifier)', '')} — photo réelle de l’appartement`, i);
+      await ins.run(unit.id, wanted[i], altFor(files[i]), i);
   }
 }
 
@@ -300,26 +315,58 @@ export async function applyTruthFixes(db: Db): Promise<void> {
  *  to Booking.com observed nightly rates for January 2027 (standard
  *  rate, rounded): C1 620 (Genius 513), C2 735, C3 735 (Genius 661),
  *  C4 735, C5 702, C8 661, C9 744, C11 744, C13 744, C14 744,
- *  C15 669, C16 669, C17 599. C6 669, C7 658, C12 658 kept from the
- *  2026-12-13 Airbnb snapshot (no Booking price observed); C10 null
- *  («Selon les dates»). Values stay INDICATIVE (price_verified=0,
- *  «tarif indicatif, selon les dates») until admin confirms direct
- *  seasonal rates. See docs/PRICE-CORRECTION-2026-12-14.md. */
-export const AIRBNB_PRICE_SNAPSHOT: Record<string, number | null> = {
+ *  C15 669, C16 669, C17 599. FINAL OWNER POLICY 2026-12-14:
+ *  Booking.com is the authoritative price source for all 17 units;
+ *  Airbnb prices must never replace Booking.com prices.
+ *  OWNER ADDENDUM 2026-12-15 (staging first, no prod deploy): C10 =
+ *  700 MAD/night management-approved rate. It supersedes the former
+ *  1436, which was an Airbnb 16–18 Jul-2027 peak observation (the only
+ *  available period then) — never a Booking.com or base rate; later
+ *  Booking.com evidence showed C10 from 893 (Sep, summer higher).
+ *  Booking.com stays authoritative generally; the management rate is
+ *  the explicit approved exception for C10. C6 669 / C7 658 / C12 658
+ *  are unchanged and remain UNVERIFIED (see PRICE_SOURCE_STATUS and
+ *  docs/PRICING-RECONCILIATION-C6-C7-C10-C12-2026-12-15.md). Values
+ *  stay INDICATIVE (price_verified=0, «tarif indicatif, selon les
+ *  dates») until admin confirms direct seasonal rates. */
+export const BOOKING_PRICE_SNAPSHOT: Record<string, number | null> = {
   'centrico-1': 620, 'centrico-2': 735, 'centrico-3': 735,
   'centrico-4': 735, 'centrico-5': 702, 'centrico-6': 669,
   'centrico-7': 658, 'centrico-8': 661, 'centrico-9': 744,
-  'centrico-10': 1436, 'centrico-11': 744, 'centrico-12': 658,
+  'centrico-10': 700, 'centrico-11': 744, 'centrico-12': 658,
   'centrico-13': 744, 'centrico-14': 744, 'centrico-15': 669,
   'centrico-16': 669, 'centrico-17': 599,
 };
+
+/** Final owner price policy 2026-12-14: Booking.com authoritative,
+ *  plus owner addendum 2026-12-15 (C10 management rate, staging
+ *  first). Per-unit source date + verification status; Airbnb is
+ *  never a replacement source. C6: Booking.com from 714 (May) was
+ *  observed later, but the displayed 669 is NOT yet reconciled to it
+ *  (no price change without owner approval). C7/C12: no Booking.com
+ *  listing. C10: Booking.com from 893 (Sep) observed later, but the
+ *  explicit management-approved 700 governs. */
+export type PriceSourceStatus =
+  | 'verified-booking'
+  | 'management-approved'
+  | 'unverified-booking-observed-not-applied'
+  | 'unverified-no-booking-price';
+export const PRICE_SOURCE_STATUS: Record<string, { source: string; observed: string; status: PriceSourceStatus }> =
+  Object.fromEntries(Object.keys(BOOKING_PRICE_SNAPSHOT).map((slug) => [slug,
+    slug === 'centrico-10'
+      ? { source: 'Management-approved rate 700 MAD/night (owner addendum 2026-12-15, staging first); Booking.com from 893 (Sep) observed, former Airbnb Jul-2027 1436 superseded', observed: '2026-12-15', status: 'management-approved' as const }
+      : slug === 'centrico-6'
+        ? { source: 'Booking.com from 714 MAD/night (May) observed later; displayed 669 not yet reconciled — owner approval required before changing', observed: '2026-12-15', status: 'unverified-booking-observed-not-applied' as const }
+        : ['centrico-7', 'centrico-12'].includes(slug)
+          ? { source: 'none (no Booking.com listing)', observed: '2026-12-15', status: 'unverified-no-booking-price' as const }
+          : { source: 'Booking.com Jan-2027 nightly (standard, rounded)', observed: '2026-12-14', status: 'verified-booking' as const }]));
 
 /** Management-confirmed facts relayed by the user 2026-12-13:
  *  cancellation free until 7 days before arrival; late cancellation /
  *  no-show = first night due (standard hotel practice, user decision
  *  2026-12-13; payment at arrival so the amount stays due, confirmed by
  *  admin — never auto-charged), parking free on the street (copy-only,
- *  lib/i18n), prices = Airbnb prices (snapshot in AIRBNB_PRICE_SNAPSHOT).
+ *  lib/i18n), prices = Booking.com prices per final owner policy 2026-12-14 (snapshot in BOOKING_PRICE_SNAPSHOT; see docs/PRICE-POLICY-BOOKING-2026-12-14.md).
  *  Idempotent; only replaces placeholder/unset settings so admin edits
  *  are never clobbered. */
 export async function applyManagementFacts(db: Db): Promise<void> {
@@ -335,7 +382,7 @@ export async function applyManagementFacts(db: Db): Promise<void> {
   const corrected = await db.prepare(
     "SELECT value FROM settings WHERE key = 'price_correction_2026_12_14'").get() as { value: string } | undefined;
   if (!corrected) {
-    for (const [slug, price] of Object.entries(AIRBNB_PRICE_SNAPSHOT)) {
+    for (const [slug, price] of Object.entries(BOOKING_PRICE_SNAPSHOT)) {
       if (price == null) continue;
       await db.prepare(`UPDATE accommodation_units
           SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
@@ -343,19 +390,48 @@ export async function applyManagementFacts(db: Db): Promise<void> {
     }
     await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_correction_2026_12_14','booking-jan2027')").run();
   }
-  // One-time 2026-12-14 correction 2 (user order): adopt Airbnb prices
-  // for units with no Booking price — C6 669, C7 658, C12 658 (already
-  // live, reaffirmed) and C10 1436 (Airbnb Jul-2027, only available
-  // period observed; still «tarif indicatif, selon les dates»).
+  // One-time 2026-12-14 correction 2 (historical, superseded as policy
+  // by final owner decision 2026-12-14: Booking.com authoritative;
+  // C10 later superseded by the 2026-12-15 management rate below).
   const corrected2 = await db.prepare(
     "SELECT value FROM settings WHERE key = 'price_correction_2026_12_14_v2'").get() as { value: string } | undefined;
   if (!corrected2) {
     for (const slug of ['centrico-6', 'centrico-7', 'centrico-10', 'centrico-12']) {
       await db.prepare(`UPDATE accommodation_units
           SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
-          WHERE slug = ?`).run(AIRBNB_PRICE_SNAPSHOT[slug], slug);
+          WHERE slug = ?`).run(BOOKING_PRICE_SNAPSHOT[slug], slug);
     }
     await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_correction_2026_12_14_v2','airbnb-c6-c7-c10-c12')").run();
+  }
+  // Final owner policy 2026-12-14: Booking.com authoritative. One-time
+  // reconciliation to BOOKING_PRICE_SNAPSHOT (staging first; production
+  // already carries these values, no prod deploy in this change).
+  const corrected3 = await db.prepare(
+    "SELECT value FROM settings WHERE key = 'price_policy_booking_2026_12_14'").get() as { value: string } | undefined;
+  if (!corrected3) {
+    for (const [slug, price] of Object.entries(BOOKING_PRICE_SNAPSHOT)) {
+      if (price == null) continue;
+      await db.prepare(`UPDATE accommodation_units
+          SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+          WHERE slug = ?`).run(price, slug);
+    }
+    await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_policy_booking_2026_12_14','booking-authoritative')").run();
+  }
+  // Owner addendum 2026-12-15: C10 management-approved 700 MAD/night,
+  // STAGING FIRST — this marker applies on the next boot of whichever
+  // environment receives this code, so production must only receive
+  // it via an explicitly approved deploy (none in this change; prod
+  // still shows the former Airbnb-Jul 1436 until then). One-time, so
+  // later admin edits are never clobbered. No other unit is touched.
+  // price_verified stays 0: the base rate is management-approved, but
+  // display remains indicative until the seasonal grid is confirmed.
+  const c10Management = await db.prepare(
+    "SELECT value FROM settings WHERE key = 'price_c10_management_2026_12_15'").get() as { value: string } | undefined;
+  if (!c10Management) {
+    await db.prepare(`UPDATE accommodation_units
+        SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+        WHERE slug = 'centrico-10'`).run(BOOKING_PRICE_SNAPSHOT['centrico-10']);
+    await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_c10_management_2026_12_15','management-700-staging-first')").run();
   }
 }
 

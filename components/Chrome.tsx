@@ -353,7 +353,7 @@ export default function Chrome({
                 className="btn small-btn light v3-reserve-btn"
               >{t.common.reserve}</a>
             </Magnetic>
-            <button ref={burgerRef} className="burger v3-burger" aria-label={t.common.openMenu} aria-expanded={menu} onClick={() => setMenu(true)}>
+            <button type="button" ref={burgerRef} className="burger v3-burger" aria-label={t.common.openMenu} aria-expanded={menu} aria-controls="centrico-mobile-menu" onClick={() => setMenu(true)}>
               <i /><i /><i />
             </button>
           </div>
@@ -362,8 +362,8 @@ export default function Chrome({
       </header>
 
       {menu && (
-        <div ref={menuRef} className="mobile-menu v3-mobile-menu" role="dialog" aria-modal="true" aria-label={t.common.menu}>
-          <button className="menu-close v3-menu-close" aria-label={t.common.closeMenu} onClick={() => setMenu(false)}>×</button>
+        <div ref={menuRef} id="centrico-mobile-menu" className="mobile-menu v3-mobile-menu" role="dialog" aria-modal="true" aria-label={t.common.menu}>
+          <button type="button" className="menu-close v3-menu-close" aria-label={t.common.closeMenu} onClick={() => setMenu(false)}>×</button>
           <div className="v3-menu-brand" aria-hidden="true">
             <b dir="ltr">CENTRICO</b>
             <span dir="ltr">{v3.artOfStaying}</span>
@@ -398,7 +398,8 @@ export default function Chrome({
         </div>
       )}
 
-      <main id="contenu">{children}</main>
+      {/* tabIndex -1: skip-link must move keyboard focus, not just scroll */}
+      <main id="contenu" tabIndex={-1}>{children}</main>
 
       <footer className="site-footer v3-footer">
         <div className="wrap">

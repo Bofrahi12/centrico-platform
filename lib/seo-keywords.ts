@@ -277,7 +277,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
       fr: ['appartement familial Tanger centre', 'deux chambres court séjour Tanger'], en: ['family apartment central Tangier', 'two-bedroom short stay Tangier'], ar: ['شقة عائلية وسط طنجة', 'إقامة قصيرة بغرفتين طنجة'], es: ['apartamento familiar centro Tánger', 'corta estancia de dos dormitorios Tánger'],
     },
     intent: 'Transactional — two-bedroom stay for up to 5 guests in Tangier (building assignment provisional, not claimed).',
-    differentiator: tri('deux chambres pour cinq voyageurs', 'two bedrooms for five guests', 'غرفتا نوم لخمسة ضيوف', 'dos dormitorios para cinco huéspedes'),
+    differentiator: tri('deux chambres familiales', 'family two-bedroom', 'شقة عائلية بغرفتين', 'apartamento familiar de dos dormitorios'),
     missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony mirror-only mention; official direct price.',
   },
   {
@@ -343,7 +343,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
       es: ['corta estancia Bendiban Tánger', 'apartamento para parejas Tánger'],
     },
     intent: 'Transactional — Bendiban stay for up to 3 guests (bedrooms/beds disputed, not claimed).',
-    differentiator: tri('séjour pour trois voyageurs', 'stay for three guests', 'إقامة لثلاثة ضيوف', 'estancia para tres huéspedes'),
+    differentiator: tri('séjour avec terrasse photographiée', 'stay with photographed terrace', 'إقامة بتراس مصوّر', 'estancia con terraza fotografiada'),
     missingFacts: 'Bedrooms/beds disputed between listings; official direct price.',
   },
   {
@@ -353,7 +353,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
       fr: ['appartement familial Bendiban 5 voyageurs', 'deux chambres lits jumeaux Tanger'], en: ['family apartment Bendiban 5 guests', 'two bedrooms twin beds Tangier'], ar: ['شقة عائلية بندبان 5 ضيوف', 'غرفتا نوم بسريرين منفصلين طنجة'], es: ['apartamento familiar Bendiban 5 huéspedes', 'dos dormitorios camas gemelas Tánger'],
     },
     intent: 'Transactional — two-bedroom Bendiban family stay for up to 5 guests (Bendiban confirmed on Airbnb).',
-    differentiator: tri('deux chambres familiales à Bendiban', 'family two-bedroom in Bendiban', 'شقة عائلية بغرفتين في بندبان', 'apartamento familiar de dos dormitorios en Bendiban'),
+    differentiator: tri('deux chambres familiales, lits jumeaux', 'family two-bedroom, twin beds', 'شقة عائلية بغرفتين بسريرين منفصلين', 'apartamento familiar de dos dormitorios, camas gemelas'),
     missingFacts: 'Surface unknown; balcony status to confirm; official direct price.',
   },
   {

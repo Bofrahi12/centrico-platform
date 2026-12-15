@@ -224,7 +224,9 @@ export default function UnitBookingPanel({
         <b>{priceText}</b>
         <small>{ratingText ? `${ratingText} · ` : ''}{priceNote}</small>
       </div>
-      <a className="btn small-btn" href={reserveHref}>{t.unit.stickyReserve}</a>
+      {/* «Demander/Request», not «Réserver/Book»: a request is only
+          final once the team confirms (dict reservation copy). */}
+      <a className="btn small-btn" href={reserveHref}>{t.common.request}</a>
       <a href={waHref} className="btn wa small-btn" target="_blank" rel="noopener noreferrer"
         aria-label="WhatsApp"
         onClick={() => trackFirstPartyEvent('whatsapp_click', { location: 'sticky_bar', unit: unitSlug, lang })}>

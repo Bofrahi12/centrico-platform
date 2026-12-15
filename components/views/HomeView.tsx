@@ -29,7 +29,7 @@ import {
 import { HOME_SECTIONS } from '@/lib/i18n/home-sections';
 import { LANDINGS } from '@/lib/i18n/landings';
 import {
-  bookingWhatsappMessageLang, dict, localePath, localizeFacility,
+  bookingWhatsappMessageLang, dict, localePath, localeUrl, localizeFacility,
   localizePropertyDescription, localizeUnitName, pageMetadata, scoreLabel, tpl, type Lang,
 } from '@/lib/i18n';
 
@@ -207,7 +207,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     name: 'Centrico Hospitality',
     parentOrganization: { '@id': ORG_ID },
     slogan: 'Luxury fit into your stay',
-    url: 'https://centrico.ma/',
+    url: localeUrl(lang, '/'),
     telephone: ['+212660021117', '+212539434740'],
     image: 'https://centrico.ma/media/units/centrico-16-1.jpg',
     checkinTime: '14:00',

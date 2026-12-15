@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { bustCatalogCache } from '@/components/server-data';
 import { z } from 'zod';
 import { requirePermission } from '@/lib/auth';
 import { getDb, audit } from '@/lib/db';
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
       VALUES(?,?,?,?,?,?,?,?,0)`).run(d.slug, d.name, d.address, d.city, d.postalCode || null,
       d.description, JSON.stringify(d.facilities), d.photo || null);
     await audit(admin.email, 'property_create', 'property', d.slug);
+    bustCatalogCache();
     return NextResponse.json({ id: Number(r.lastInsertRowid) }, { status: 201 });
   } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 409 }); }
 }

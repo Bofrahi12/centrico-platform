@@ -61,10 +61,15 @@ export function stripLocale(pathname: string): { lang: Lang; path: string } {
   return { lang: 'fr', path: pathname || '/' };
 }
 
-/** Absolute URL for a canonical path in a language. */
+/** Absolute URL for a canonical path in a language.
+ *  Root form is `https://centrico.ma` (no trailing slash) everywhere:
+ *  Next.js metadata rendering strips the slash from canonical/hreflang
+ *  hrefs, so the sitemap/JSON-LD must use the same form or the FR home
+ *  canonical disagrees with its sitemap loc (readiness audit
+ *  2026-12-15). Internal links still use '/' via localePath. */
 export function localeUrl(lang: Lang, path: string): string {
   const p = localePath(lang, path);
-  return p === '/' ? `${SITE_URL}/` : `${SITE_URL}${p}`;
+  return p === '/' ? SITE_URL : `${SITE_URL}${p}`;
 }
 
 /** hreflang alternates (fr/ar/en/es + x-default → FR) for a canonical path. */
