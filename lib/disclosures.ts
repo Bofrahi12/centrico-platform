@@ -43,7 +43,7 @@ export const HOUSE_RULE_COPY = {
 } as const;
 
 export function houseRuleCopy(slug: string): Tri | null {
-  if (slug === 'centrico-2') return null; // listing inaccessible — NEEDS ADMIN
+  // C2 verified live 2026-12-15 (OTA deep research): standard rule applies.
   return slug === 'centrico-4' ? HOUSE_RULE_COPY.centrico4 : HOUSE_RULE_COPY.standard;
 }
 
@@ -78,7 +78,7 @@ export const SAFETY_COPY: Tri = tri(
   'Seguridad, según el anuncio de Airbnb de este apartamento: no se indica ningún detector de humo ni de monóxido de carbono instalado.');
 
 export function safetyCopy(slug: string): Tri | null {
-  return slug === 'centrico-2' ? null : SAFETY_COPY;
+  return SAFETY_COPY; // C2 verified live 2026-12-15: no smoke/CO alarm listed
 }
 
 /** Floor/elevator as stated live on the unit's own Airbnb listing
@@ -86,7 +86,8 @@ export function safetyCopy(slug: string): Tri | null {
  *  C9/C15 showed floor 2 with no elevator wording; C12/C14 floor was
  *  «à confirmer». Attributed, so the à confirmer flags elsewhere stay. */
 export const FLOOR_ELEVATOR_UNITS = new Set([
-  'centrico-9', 'centrico-12', 'centrico-14', 'centrico-15', 'centrico-17',
+  'centrico-9', 'centrico-12', 'centrico-13', 'centrico-14',
+  'centrico-15', 'centrico-16', 'centrico-17',
 ]);
 export const FLOOR_ELEVATOR_COPY: Tri = tri(
   'Accès, selon l’annonce Airbnb de cet appartement : 2e étage sans ascenseur.',
@@ -114,7 +115,14 @@ const AMENITIES_NESPRESSO: Tri = tri(
   'تجهيزات مذكورة في إعلان Airbnb الخاص بهذه الشقة: مطبخ، واي فاي، فضاء عمل مخصص، تلفاز، غسالة، تكييف، كاميرات خارجية وآلة Nespresso.',
   'Equipamiento indicado en el anuncio de Airbnb de este apartamento: cocina, wifi, espacio de trabajo dedicado, televisión, lavadora, aire acondicionado, cámaras exteriores y máquina Nespresso.');
 export const AMENITIES_UNITS: Record<string, Tri> = {
+  'centrico-1': AMENITIES_BASE,
+  'centrico-2': AMENITIES_BASE, // live 2026-12-15: kitchen/wifi90/workspace/TV/washer/AC/cameras
+  'centrico-3': AMENITIES_BASE, // live 2026-12-15: central AC present (resolves prior absence)
+  'centrico-4': AMENITIES_NESPRESSO, // live 2026-12-15 highlight: central AC + Nespresso
+  'centrico-5': AMENITIES_BASE,
   'centrico-6': AMENITIES_BASE,
+  'centrico-13': AMENITIES_BASE,
+  'centrico-16': AMENITIES_BASE,
   'centrico-7': AMENITIES_NESPRESSO,
   'centrico-8': AMENITIES_NESPRESSO,
   'centrico-9': AMENITIES_NESPRESSO,

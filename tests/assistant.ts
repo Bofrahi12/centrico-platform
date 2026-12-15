@@ -94,15 +94,15 @@ check('filters: guests / bedrooms / building / budget', () => {
   assert.equal(combo.excludedUnknownPrice, 0);
 });
 
-check('amenities only where disclosures document them (9 units, Nespresso 6)', () => {
+check('amenities only where disclosures document them (17 units, Nespresso 7)', () => {
   assert.deepEqual(unitsWithAmenity(units, 'wifi').map((u) => u.slug),
-    ['centrico-6', 'centrico-7', 'centrico-8', 'centrico-9', 'centrico-10',
-     'centrico-11', 'centrico-12', 'centrico-14', 'centrico-15', 'centrico-17']);
+    ['centrico-1','centrico-2','centrico-3','centrico-4', 'centrico-5', 'centrico-6', 'centrico-7', 'centrico-8', 'centrico-9', 'centrico-10',
+     'centrico-11', 'centrico-12', 'centrico-13', 'centrico-14', 'centrico-15', 'centrico-16', 'centrico-17']);
   assert.deepEqual(unitsWithAmenity(units, 'nespresso').map((u) => u.slug),
-    ['centrico-7', 'centrico-8', 'centrico-9', 'centrico-10', 'centrico-11', 'centrico-14']);
-  assert.equal(bySlug.get('centrico-2')!.amenitiesText, null); // inaccessible listing
-  assert.equal(bySlug.get('centrico-2')!.houseRuleText, null);
-  assert.equal(bySlug.get('centrico-2')!.safetyText, null);
+    ['centrico-4','centrico-7', 'centrico-8', 'centrico-9', 'centrico-10', 'centrico-11', 'centrico-14']);
+  assert.ok(bySlug.get('centrico-2')!.amenitiesText); // verified live 2026-12-15
+  assert.ok(bySlug.get('centrico-2')!.houseRuleText);
+  assert.ok(bySlug.get('centrico-2')!.safetyText);
   assert.ok(bySlug.get('centrico-4')!.houseRuleText!.includes('familles et aux couples mariés'));
   assert.ok(!bySlug.get('centrico-4')!.houseRuleText!.includes('amis'));
 });
