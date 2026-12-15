@@ -1,12 +1,15 @@
 import { sanitizeAttribution } from './attribution';
 import { randomBytes } from 'node:crypto';
 import { getDb, getSetting, isRetryableDbError, tx, type Db } from './db';
-import { ensurePhase2Schema, notify, type NotificationEvent } from './notify';
+import { ensurePhase2Schema, notify, notifyGuest, type NotificationEvent } from './notify';
 import {
   cancellationFeeMad, depositPercent, getCancellationRules, getFlags, paymentHoldHours,
 } from './flags';
 import { priceAddons, validatePromo, promoDiscountMad, type PricedAddon } from './offers';
-import { insertIntent, providerStatus, type PaymentIntentRow } from './payment-intents';
+import {
+  absoluteCheckoutUrl, checkoutGate, insertIntent,
+  type PaymentIntentRow,
+} from './payment-intents';
 import { issueReceiptForPayment } from './receipts';
 import { rateLimit } from './ratelimit';
 import { guestLang, guestNotification } from './i18n/notifications';
@@ -152,7 +155,7 @@ export async function expirePendingReservations(db: Db = getDb(), nowIso?: strin
   if (!probe) return 0;
   const stale = await db.prepare(
     `SELECT r.id, r.reference, r.check_in, r.check_out, r.lang, u.name AS unit_name,
-            g.email, g.full_name
+            g.email, g.phone, g.full_name
      FROM reservations r JOIN guests g ON g.id = r.guest_id
      JOIN accommodation_units u ON u.id = r.unit_id
      WHERE r.status IN ('PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')
@@ -174,13 +177,13 @@ export async function expirePendingReservations(db: Db = getDb(), nowIso?: strin
       await notify(d, { reservationId: r.id, channel: 'admin_dashboard', recipient: 'admin',
         event: 'pending_expired', subject: `Demande expirée ${r.reference}`,
         body: `${r.full_name} — ${r.check_in} → ${r.check_out} : délai de confirmation dépassé, dates libérées.` });
-      if (r.email) {
-        const msg = guestNotification(guestLang(r.lang), 'expired', {
-          name: r.full_name, reference: r.reference, unit: guestUnitName(guestLang(r.lang), r.unit_name),
-          checkIn: r.check_in, checkOut: r.check_out });
-        await notify(d, { reservationId: r.id, channel: 'email', recipient: r.email,
-          event: 'pending_expired', subject: msg.subject, body: msg.body });
-      }
+      const expiredMsg = guestNotification(guestLang(r.lang), 'expired', {
+        name: r.full_name, reference: r.reference, unit: guestUnitName(guestLang(r.lang), r.unit_name),
+        checkIn: r.check_in, checkOut: r.check_out });
+      // No e-mail -> WhatsApp manual queue (notifyGuest), never dropped.
+      await notifyGuest(d, { reservationId: r.id, email: r.email, phone: r.phone,
+        event: 'pending_expired', subject: expiredMsg.subject, body: expiredMsg.body,
+        dedupeKey: `guest:${r.id}:expired` });
       n++;
     }
     return n;
@@ -519,7 +522,7 @@ export async function getPublicReservationByReference(
   const r = await db.prepare(
     `SELECT r.reference, r.status, r.check_in, r.check_out, r.adults,
             r.children, r.nights, r.total_mad, r.booking_mode, r.payment_status,
-            r.deposit_due_mad, r.alternative_offer_note,
+            r.deposit_due_mad, r.hold_expires_at, r.alternative_offer_note,
             u.slug AS unit_slug, u.name AS unit_name,
             p.slug AS property_slug, p.name AS property_name,
             au.slug AS alternative_unit_slug, au.name AS alternative_unit_name
@@ -529,6 +532,28 @@ export async function getPublicReservationByReference(
      LEFT JOIN accommodation_units au ON au.id = r.alternative_unit_id
      WHERE r.reference = ?`).get(reference) as any;
   if (!r) return null;
+  // Checkout continuation (hard gate): only while AWAITING_PAYMENT and
+  // only the latest open intent with a real checkout URL. The 64-bit
+  // reference is the bearer credential, same as the rest of this record.
+  let paymentCheckout: {
+    purpose: string; amountMad: number; currency: string; provider: string;
+    isMock: boolean; checkoutUrl: string; expiresAt: string | null;
+  } | null = null;
+  if (r.status === 'AWAITING_PAYMENT') {
+    const intent = await db.prepare(
+      `SELECT i.purpose, i.amount_mad, i.currency, i.provider,
+              i.checkout_url, i.expires_at
+       FROM payment_intents i JOIN reservations rr ON rr.id = i.reservation_id
+       WHERE rr.reference = ? AND i.status IN ('requires_payment','processing')
+         AND i.checkout_url IS NOT NULL AND i.checkout_url <> ''
+       ORDER BY i.id DESC LIMIT 1`).get(reference) as any;
+    if (intent) paymentCheckout = {
+      purpose: intent.purpose, amountMad: intent.amount_mad,
+      currency: intent.currency, provider: intent.provider,
+      isMock: intent.provider === 'mock',
+      checkoutUrl: intent.checkout_url, expiresAt: intent.expires_at ?? null,
+    };
+  }
   return {
     reference: r.reference as string,
     status: r.status as string,
@@ -544,12 +569,35 @@ export async function getPublicReservationByReference(
     bookingMode: (r.booking_mode ?? 'request') as string,
     paymentStatus: (r.payment_status ?? 'unpaid') as string,
     depositDueMad: (r.deposit_due_mad ?? null) as number | null,
+    holdExpiresAt: (r.hold_expires_at ?? null) as string | null,
+    paymentCheckout,
     alternativeOffer: r.alternative_unit_slug ? {
       unitSlug: r.alternative_unit_slug as string,
       unitName: r.alternative_unit_name as string,
       note: (r.alternative_offer_note ?? '') as string,
     } : null,
   };
+}
+
+/** Localized awaiting-payment guest message, always carrying the
+ *  checkout link + amount (a guest in AWAITING_PAYMENT without the
+ *  link is stranded — hard gate, P1-tech 2026-12-15). */
+export function awaitingPaymentMessage(
+  lang: Lang, reference: string, checkIn: string, checkOut: string,
+  amountMad: number, checkoutUrl: string | null,
+): { subject: string; body: string } {
+  const link = absoluteCheckoutUrl(checkoutUrl);
+  const all: Record<Lang, { subject: string; body: string }> = {
+    fr: { subject: `Paiement en attente — ${reference}`,
+      body: `Votre demande ${reference} (${checkIn} → ${checkOut}) est réservée temporairement. Finalisez le paiement de ${amountMad} Dirham marocain (MAD) avant l’expiration du délai pour confirmer : ${link}` },
+    en: { subject: `Payment pending — ${reference}`,
+      body: `Your request ${reference} (${checkIn} → ${checkOut}) is held temporarily. Complete the payment of ${amountMad} Moroccan Dirham (MAD) before the deadline to confirm: ${link}` },
+    ar: { subject: `الدفع في الانتظار — ${reference}`,
+      body: `طلبكم ${reference} (${checkIn} ← ${checkOut}) محجوز مؤقتًا. أكملوا دفع ${amountMad} درهم مغربي قبل انتهاء الأجل للتأكيد: ${link}` },
+    es: { subject: `Pago en espera — ${reference}`,
+      body: `Su solicitud ${reference} (${checkIn} → ${checkOut}) está reservada temporalmente. Complete el pago de ${amountMad} Dírham marroquí (MAD) antes de que venza el plazo para confirmar: ${link}` },
+  };
+  return all[lang];
 }
 
 /** Creates a booking request.
@@ -642,8 +690,10 @@ export async function createBookingRequest(input: BookingRequestInput) {
     if (flags.instant_booking_enabled && pricedAndVerified &&
         await instantSyncFresh(db, unit)) {
       if (flags.deposit_enabled || flags.online_payment_enabled) {
-        const provider = await providerStatus(db);
-        if (provider.usable) {
+        // Hard checkout gate: AWAITING_PAYMENT only with a ready
+        // checkout (usable provider + adapter producing a URL).
+        const gate = await checkoutGate(db, flags);
+        if (gate.ready && gate.usable) {
           paymentPurpose = flags.deposit_enabled ? 'deposit' : 'full';
           paymentAmountMad = paymentPurpose === 'deposit'
             ? Math.max(1, Math.ceil((totalMad as number) * (await depositPercent(db)) / 100))
@@ -726,13 +776,17 @@ export async function createBookingRequest(input: BookingRequestInput) {
 
     let paymentIntent: PaymentIntentRow | null = null;
     if (status === 'AWAITING_PAYMENT' && paymentPurpose) {
-      const provider = await providerStatus(db);
+      const gate = await checkoutGate(db, flags);
       paymentIntent = await insertIntent(db, {
-        reservationId, provider: provider.usable as string,
+        reservationId, provider: gate.usable as string,
         purpose: paymentPurpose, amountMad: paymentAmountMad,
         actor: 'system:instant',
         idempotencyKey: `instant:${reference}:${paymentPurpose}`,
       });
+      if (!paymentIntent.checkout_url)
+        throw Object.assign(
+          new Error('Checkout indisponible : réservation non créée plutôt que bloquée sans lien de paiement.'),
+          { code: 'CHECKOUT_NOT_READY' });
     }
 
     const isWhatsapp = (input.source || 'website') === 'whatsapp';
@@ -742,29 +796,24 @@ export async function createBookingRequest(input: BookingRequestInput) {
         : status === 'AWAITING_PAYMENT' ? `Réservation instantanée en attente de paiement ${reference}`
         : isWhatsapp ? `Demande WhatsApp enregistrée ${reference}` : `Nouvelle demande ${reference}`,
       body: `${input.fullName} — ${unit.name} — ${input.checkIn} → ${input.checkOut} (${quote.nights} nuits, ${guests} voyageurs) — ${input.phone}` });
-    if (input.email) {
+    {
       const lang = guestLang(input.lang);
       const vars = { name: input.fullName, reference, unit: guestUnitName(lang, unit.name),
         checkIn: input.checkIn, checkOut: input.checkOut };
-      // Awaiting-payment has no template event (flag-gated path): localized
-      // inline, same facts as before. Pending/confirmed use the templates.
-      const awaiting: Record<Lang, { subject: string; body: string }> = {
-        fr: { subject: `Paiement en attente — ${reference}`,
-          body: `Votre demande ${reference} (${input.checkIn} → ${input.checkOut}) est réservée temporairement. Finalisez le paiement de ${paymentAmountMad} Dirham marocain (MAD) avant l’expiration du délai pour confirmer.` },
-        en: { subject: `Payment pending — ${reference}`,
-          body: `Your request ${reference} (${input.checkIn} → ${input.checkOut}) is held temporarily. Complete the payment of ${paymentAmountMad} Moroccan Dirham (MAD) before the deadline to confirm.` },
-        ar: { subject: `الدفع في الانتظار — ${reference}`,
-          body: `طلبكم ${reference} (${input.checkIn} ← ${input.checkOut}) محجوز مؤقتًا. أكملوا دفع ${paymentAmountMad} درهم مغربي قبل انتهاء الأجل للتأكيد.` },
-        es: { subject: `Pago en espera — ${reference}`,
-          body: `Su solicitud ${reference} (${input.checkIn} → ${input.checkOut}) está reservada temporalmente. Complete el pago de ${paymentAmountMad} Dírham marroquí (MAD) antes de que venza el plazo para confirmar.` },
-      };
       const msg = status === 'CONFIRMED' ? guestNotification(lang, 'confirmation', vars)
-        : status === 'AWAITING_PAYMENT' ? awaiting[lang]
+        : status === 'AWAITING_PAYMENT'
+          ? awaitingPaymentMessage(lang, reference, input.checkIn, input.checkOut,
+              paymentAmountMad, paymentIntent?.checkout_url ?? null)
         : guestNotification(lang, 'acknowledgment', vars);
-      await notify(db, { reservationId, channel: 'email', recipient: input.email,
+      // E-mail if given, else WhatsApp manual queue (notifyGuest).
+      // Pending dedupe matches the automation acknowledgment sweep
+      // (ack:<id>:wa) so the guest is never queued twice.
+      await notifyGuest(db, { reservationId, email: input.email, phone: input.phone,
         event: status === 'CONFIRMED' ? 'approved'
           : status === 'AWAITING_PAYMENT' ? 'awaiting_payment' : 'new_request',
-        subject: msg.subject, body: msg.body });
+        subject: msg.subject, body: msg.body,
+        dedupeKey: status === 'PENDING_ADMIN_CONFIRMATION'
+          ? `ack:${reservationId}` : `guest:${reservationId}:${status.toLowerCase()}` });
     }
     return { reference, duplicate: false, status, bookingMode, quote, holdExpires, paymentIntent };
   });
@@ -810,6 +859,50 @@ export async function decideReservation(reference: string, decision: AdminDecisi
       throw Object.assign(
         new Error(`Transition invalide : ${STATUS_LABEL[r.status] ?? r.status} → ${STATUS_LABEL[target] ?? target}`),
         { code: 'INVALID_TRANSITION', from: r.status, to: target });
+    // Hard checkout gate (admin path): "Attente paiement" must create
+    // a real checkout intent for the guest, never just flip the status
+    // and strand them. Requires a payment flag ON, a ready checkout
+    // and a priced total; otherwise the reservation is untouched.
+    let awaitingIntent: PaymentIntentRow | null = null;
+    if (decision === 'awaiting_payment') {
+      const flags = await getFlags(db);
+      if (!flags.deposit_enabled && !flags.online_payment_enabled)
+        throw Object.assign(new Error(
+          'Attente de paiement refusée (gate checkout) : activez d’abord ' +
+          'l’acompte ou le paiement en ligne (propriétaire, Paramètres).'),
+          { code: 'CHECKOUT_NOT_READY' });
+      const gate = await checkoutGate(db, flags);
+      if (!gate.ready || !gate.usable)
+        throw Object.assign(new Error(
+          `Attente de paiement refusée (gate checkout) : ${gate.reason}`),
+          { code: 'CHECKOUT_NOT_READY' });
+      if (r.total_mad == null || r.total_mad <= 0)
+        throw Object.assign(new Error(
+          'Attente de paiement refusée : total non défini, impossible de ' +
+          'calculer le montant du checkout.'),
+          { code: 'PRICE_UNVERIFIED' });
+      const purpose = flags.deposit_enabled ? 'deposit' as const : 'full' as const;
+      const amountMad = purpose === 'deposit'
+        ? Math.max(1, Math.ceil(r.total_mad * (await depositPercent(db)) / 100))
+        : r.total_mad;
+      const open = await db.prepare(
+        `SELECT * FROM payment_intents WHERE reservation_id = ?
+           AND status IN ('requires_payment','processing')
+           AND checkout_url IS NOT NULL AND checkout_url <> ''
+         ORDER BY id DESC LIMIT 1`).get(r.id) as PaymentIntentRow | undefined;
+      awaitingIntent = open ?? await insertIntent(db, {
+        reservationId: r.id, provider: gate.usable, purpose, amountMad,
+        actor, idempotencyKey: `manual-awaiting:${reference}:${purpose}:${Date.now()}`,
+      });
+      if (!awaitingIntent.checkout_url)
+        throw Object.assign(new Error(
+          'Attente de paiement refusée (gate checkout) : aucun lien de ' +
+          'paiement produit par le prestataire.'),
+          { code: 'CHECKOUT_NOT_READY' });
+      if (purpose === 'deposit' && r.deposit_due_mad == null)
+        await db.prepare('UPDATE reservations SET deposit_due_mad = ? WHERE id = ?')
+          .run(awaitingIntent.amount_mad, r.id);
+    }
     if (decision === 'approve') {
       // Recheck inside transaction, ignoring self: prevents double-booking at approval.
       // Soft pending-request holds of others do not block an approval;
@@ -860,15 +953,28 @@ export async function decideReservation(reference: string, decision: AdminDecisi
     if (event) await notify(db, { reservationId: r.id, channel: 'admin_dashboard', recipient: 'admin',
       event, subject: `${STATUS_LABEL[target]} — ${reference}`,
       body: `${r.full_name} — ${r.unit_name} — ${r.check_in} → ${r.check_out}${note ? ' — ' + note : ''}` });
-    if (r.email && (decision === 'approve' || decision === 'reject' || decision === 'cancel')) {
+    if (decision === 'approve' || decision === 'reject' || decision === 'cancel') {
       const msg = guestNotification(guestLang(r.lang),
         decision === 'approve' ? 'confirmation' : 'rejection',
         { name: r.full_name, reference, unit: guestUnitName(guestLang(r.lang), r.unit_name),
           checkIn: r.check_in, checkOut: r.check_out });
-      await notify(db, { reservationId: r.id, channel: 'email', recipient: r.email, event,
-        subject: msg.subject, body: msg.body });
+      // No e-mail -> WhatsApp manual queue (notifyGuest), never dropped.
+      await notifyGuest(db, { reservationId: r.id, email: r.email, phone: r.phone,
+        event: decision === 'approve' ? 'approved'
+          : decision === 'reject' ? 'rejected' : 'cancelled',
+        subject: msg.subject, body: msg.body,
+        dedupeKey: `guest:${r.id}:${decision}` });
     }
-    return { reference, from: r.status, to: target, cancellationFeeMad: feeMad };
+    if (decision === 'awaiting_payment' && awaitingIntent) {
+      const msg = awaitingPaymentMessage(guestLang(r.lang), reference,
+        r.check_in, r.check_out, awaitingIntent.amount_mad,
+        awaitingIntent.checkout_url);
+      await notifyGuest(db, { reservationId: r.id, email: r.email, phone: r.phone,
+        event: 'awaiting_payment', subject: msg.subject, body: msg.body,
+        dedupeKey: `guest:${r.id}:awaiting_payment:${awaitingIntent.id}` });
+    }
+    return { reference, from: r.status, to: target, cancellationFeeMad: feeMad,
+      paymentIntent: awaitingIntent };
   });
 }
 
@@ -1047,7 +1153,7 @@ export async function refreshPaymentStatus(db: Db, reservationId: number): Promi
 export async function dashboardStats(db: Db = getDb(), today?: string) {
   await ensurePhase2Schema(db);
   await expirePendingReservations(db);
-  const day = today ?? new Date().toISOString().slice(0, 10);
+  const day = today ?? todayCasablanca();
   const month = day.slice(0, 7);
   const prevDate = new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 2, 1));
   const prevMonth = prevDate.toISOString().slice(0, 7);

@@ -1,20 +1,19 @@
-import { getSetting } from './db';
+import { WHATSAPP_DIGITS, normalizePhoneDigits } from './contact';
 
 // WhatsApp deep links only. A WhatsApp message is NOT a confirmed reservation;
 // the administration reviews and registers it in the central calendar.
 // No automatic sending is claimed (no WhatsApp Business API credentials).
+// The number is the canonical lib/contact.ts value — the legacy DB
+// setting whatsapp_number is ignored so link and display never diverge.
 export function normalizeWhatsapp(raw: string): string {
-  let d = (raw || '').replace(/[^\d]/g, '');
-  if (d.startsWith('00')) d = d.slice(2);
-  if (d.startsWith('0')) d = '212' + d.slice(1);
-  return d.length >= 9 ? d : '212660021117';
+  return normalizePhoneDigits(raw) || WHATSAPP_DIGITS;
 }
 export async function whatsappNumber(): Promise<string> {
-  return normalizeWhatsapp((await getSetting('whatsapp_number', '+212660021117')) || '+212660021117');
+  return WHATSAPP_DIGITS;
 }
 
 export function whatsappLinkFor(number: string, message: string): string {
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${normalizeWhatsapp(number)}?text=${encodeURIComponent(message)}`;
 }
 
 export async function whatsappLink(message: string): Promise<string> {

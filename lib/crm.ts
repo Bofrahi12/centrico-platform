@@ -1,5 +1,5 @@
 import { getDb, type Db } from './db';
-import { normalizePhone } from './booking';
+import { normalizePhone, todayCasablanca } from './booking';
 
 // Lightweight CRM (Vision 5.0). Source of truth stays guests/reservations;
 // a "client" is every booking sharing one digit-normalized phone number
@@ -44,7 +44,7 @@ export interface CrmClient {
 const CONFIRMED = ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED'];
 
 export async function listClients(db: Db = getDb(), today?: string): Promise<CrmClient[]> {
-  const day = today ?? new Date().toISOString().slice(0, 10);
+  const day = today ?? todayCasablanca();
   const rows = await db.prepare(
     `SELECT r.reference, r.check_in, r.check_out, r.nights, r.status, r.total_mad,
             r.source, r.created_at, u.name AS unit_name,
@@ -182,7 +182,7 @@ export async function upsertProfile(phoneNorm: string, input: CrmProfileInput,
 
 /** Follow-up reminders due today or overdue (for admin alerts). */
 export async function dueFollowUps(db: Db = getDb(), today?: string) {
-  const day = today ?? new Date().toISOString().slice(0, 10);
+  const day = today ?? todayCasablanca();
   return await db.prepare(
     `SELECT phone_norm, display_name, follow_up_at, follow_up_note
      FROM crm_profiles

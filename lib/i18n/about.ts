@@ -1,3 +1,4 @@
+import { FIXED_DISPLAY, WHATSAPP_DISPLAY } from '../contact';
 import type { PolicyDoc } from './policy';
 import type { Lang } from './index';
 
@@ -38,7 +39,7 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
         'Les notes affichées sur les fiches appartements sont des relevés datés des annonces Booking.com et Airbnb de chaque appartement — jamais une note de la maison.',
       ] },
       { h: 'Nous contacter' },
-      { p: 'WhatsApp et mobile : **+212 6 60 02 11 17**. Téléphone fixe : **05 39 43 47 40**. Instagram : **@centrico_hospitality_tanger**. Pour comparer nos deux quartiers, lisez [Idrissia ou Bendiban ?](/guide-idrissia-bendiban) ; pour préparer votre séjour, notre [guide de Tanger](/guide-tanger).' },
+      { p: 'WhatsApp et mobile : **' + WHATSAPP_DISPLAY + '**. Téléphone fixe : **' + FIXED_DISPLAY + '**. Instagram : **@centrico_hospitality_tanger**. Pour comparer nos deux quartiers, lisez [Idrissia ou Bendiban ?](/guide-idrissia-bendiban) ; pour préparer votre séjour, notre [guide de Tanger](/guide-tanger).' },
       { note: 'Réservation directe : demande en ligne ou WhatsApp, confirmation personnelle par l’administration, paiement à l’arrivée.' },
     ],
   },
@@ -71,7 +72,7 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
         'Ratings on apartment pages are dated snapshots from each apartment’s Booking.com and Airbnb listings — never a house rating.',
       ] },
       { h: 'Contact us' },
-      { p: 'WhatsApp and mobile: **+212 6 60 02 11 17**. Landline: **05 39 43 47 40**. Instagram: **@centrico_hospitality_tanger**. To compare our two districts, read [Idrissia or Bendiban?](/guide-idrissia-bendiban); to plan your stay, our [Tangier guide](/guide-tanger).' },
+      { p: 'WhatsApp and mobile: **' + WHATSAPP_DISPLAY + '**. Landline: **' + FIXED_DISPLAY + '**. Instagram: **@centrico_hospitality_tanger**. To compare our two districts, read [Idrissia or Bendiban?](/guide-idrissia-bendiban); to plan your stay, our [Tangier guide](/guide-tanger).' },
       { note: 'Direct booking: online request or WhatsApp, personal confirmation by our team, payment on arrival.' },
     ],
   },
@@ -104,7 +105,7 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
         'التقييمات في صفحات الشقق هي لقطات مؤرخة من إعلانات كل شقة على Booking.com وAirbnb — وليست أبدًا تقييمًا للبيت.',
       ] },
       { h: 'تواصلوا معنا' },
-      { p: 'واتساب والمحمول: **‎+212 6 60 02 11 17‎**. الهاتف الثابت: **‎05 39 43 47 40‎**. إنستغرام: **@centrico_hospitality_tanger**. لمقارنة حيّينا، اقرأوا [الإدريسية أم بندبان؟](/guide-idrissia-bendiban)؛ ولتحضير إقامتكم، [دليل طنجة](/guide-tanger).' },
+      { p: 'واتساب والمحمول: **‎' + WHATSAPP_DISPLAY + '‎**. الهاتف الثابت: **‎' + FIXED_DISPLAY + '‎**. إنستغرام: **@centrico_hospitality_tanger**. لمقارنة حيّينا، اقرأوا [الإدريسية أم بندبان؟](/guide-idrissia-bendiban)؛ ولتحضير إقامتكم، [دليل طنجة](/guide-tanger).' },
       { note: 'حجز مباشر: طلب عبر الإنترنت أو واتساب، تأكيد شخصي من الإدارة، ودفع عند الوصول.' },
     ],
   },
@@ -137,7 +138,7 @@ export const ABOUT_CENTRICO: Record<Lang, PolicyDoc> = {
         'Las valoraciones mostradas en las fichas de los apartamentos son registros fechados de los anuncios de Booking.com y Airbnb de cada apartamento — nunca una nota de la casa.',
       ] },
       { h: 'Contáctenos' },
-      { p: 'WhatsApp y móvil: **+212 6 60 02 11 17**. Teléfono fijo: **05 39 43 47 40**. Instagram: **@centrico_hospitality_tanger**. Para comparar nuestros dos barrios, lea [¿Idrissia o Bendiban?](/guide-idrissia-bendiban); para preparar su estancia, nuestra [guía de Tánger](/guide-tanger).' },
+      { p: 'WhatsApp y móvil: **' + WHATSAPP_DISPLAY + '**. Teléfono fijo: **' + FIXED_DISPLAY + '**. Instagram: **@centrico_hospitality_tanger**. Para comparar nuestros dos barrios, lea [¿Idrissia o Bendiban?](/guide-idrissia-bendiban); para preparar su estancia, nuestra [guía de Tánger](/guide-tanger).' },
       { note: 'Reserva directa: solicitud en línea o WhatsApp, confirmación personal de la administración, pago a la llegada.' },
     ],
   },

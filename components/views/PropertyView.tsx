@@ -11,6 +11,7 @@
 // New v3- classes are styled by the CSS consolidation lane; intended
 // styles are listed in the Vision 3.0 lane report.
 import type { Metadata } from 'next';
+import { FIXED_E164, WHATSAPP_E164 } from '@/lib/contact';
 import { notFound } from 'next/navigation';
 import Chrome, { WhatsAppIcon } from '@/components/Chrome';
 import LuxImage from '@/components/LuxImage';
@@ -274,7 +275,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     '@id': `${SITE}/proprietes/${property.slug}#lodging`,
     name: ed ? `${property.name} — ${ed.district[lang]}` : property.name,
     url: `https://centrico.ma${p(`/proprietes/${property.slug}`)}`,
-    telephone: ['+212660021117', '+212539434740'],
+    telephone: [WHATSAPP_E164, FIXED_E164],
     parentOrganization: { '@id': ORG_ID },
     image: heroPhoto ? `https://centrico.ma${heroPhoto}` : undefined,
     checkinTime: '14:00',

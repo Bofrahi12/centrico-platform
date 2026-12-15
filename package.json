@@ -25,7 +25,9 @@
     "test:correction2": "tsx tests/correction-safe2.ts",
     "test:assistant": "tsx tests/assistant.ts",
     "test:p0-email": "tsx tests/p0-email-confirmation.ts",
-    "test:lane-a-perf-seo": "tsx tests/lane-a-perf-seo.ts"
+    "test:lane-a-perf-seo": "tsx tests/lane-a-perf-seo.ts",
+    "test:p2p3": "tsx tests/p2p3-hardening.ts",
+    "test:p1-tech": "tsx tests/p1-tech.ts"
   },
   "keywords": [],
   "author": "",

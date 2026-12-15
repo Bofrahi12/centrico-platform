@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { getDb, type Db } from './db';
-import { getFlags, paymentHoldHours } from './flags';
+import { getFlags, paymentHoldHours, type FeatureFlags, type FlagKey } from './flags';
 
 // ---------------------------------------------------------------------------
 // Payment provider architecture (Ultimate backend, 2026-12-12).
@@ -16,9 +16,9 @@ import { getFlags, paymentHoldHours } from './flags';
 //     lib/payments.ts, exercised end-to-end against the mock in tests.
 // No real provider credentials exist in this codebase and none are stored
 // in the DB: secrets come from env only (PAYMENT_WEBHOOK_SECRET,
-// PAYMENT_PROVIDER_API_KEY). The mock is DISABLED in production unless the
-// online-payment flag is ON *and* a webhook secret is configured — and
-// even then it moves no real money and says so on every surface.
+// PAYMENT_PROVIDER_API_KEY). The mock is HARD-DISABLED in production
+// (P1-tech checkout gate 2026-12-15): a labelled test checkout must
+// never be reachable by a real guest, whatever flags/secrets say.
 // Booking status and payment status are separate state machines: a paid
 // intent never silently rewrites a booking the admin has not approved
 // while instant booking is off (see lib/payments.ts processWebhook).
@@ -51,8 +51,10 @@ export interface ProviderStatus {
 
 const KNOWN_PROVIDERS = ['mock', 'cmi_acquirer', 'payzone', 'charipay'] as const;
 
-export async function providerStatus(db: Db = getDb()): Promise<ProviderStatus> {
-  const flags = await getFlags(db);
+export async function providerStatus(
+  db: Db = getDb(), flagsOverride?: FeatureFlags,
+): Promise<ProviderStatus> {
+  const flags = flagsOverride ?? await getFlags(db);
   const configured = (process.env.PAYMENT_PROVIDER || '').trim().toLowerCase();
   const hasWebhookSecret = Boolean(process.env.PAYMENT_WEBHOOK_SECRET);
   const hasApiKey = Boolean(process.env.PAYMENT_PROVIDER_API_KEY);
@@ -67,8 +69,10 @@ export async function providerStatus(db: Db = getDb()): Promise<ProviderStatus> 
   } else if (!(KNOWN_PROVIDERS as readonly string[]).includes(configured)) {
     note = `Prestataire inconnu « ${configured} » : aucun adaptateur implémenté, paiement en ligne indisponible.`;
   } else if (configured === 'mock') {
-    if (inProd && !hasWebhookSecret) {
-      note = 'Prestataire MOCK/TEST refusé en production sans PAYMENT_WEBHOOK_SECRET.';
+    if (inProd) {
+      note = 'Prestataire MOCK/TEST refusé en production (gate checkout) : ' +
+        'aucun paiement de test ne doit atteindre un vrai client. ' +
+        'Brancher un acquéreur réel (CMI/PayZone/ChariPay) avant d’activer acompte/paiement en ligne.';
     } else {
       usable = 'mock';
       note = 'Prestataire MOCK/TEST uniquement : aucun argent réel ne circule. ' +
@@ -131,6 +135,71 @@ export const mockProvider: PaymentProviderAdapter = {
 
 export function adapterFor(providerId: string | null): PaymentProviderAdapter | null {
   return providerId === 'mock' ? mockProvider : null;
+}
+
+// --- AWAITING_PAYMENT checkout hard gate (P1-tech 2026-12-15) -------------
+// A guest must never land in AWAITING_PAYMENT without a working checkout
+// to complete: the confirmation page renders the open intent's
+// checkout_url, and every path that can create that state (instant
+// booking, admin "Attente paiement", admin intent creation) and every
+// flag flip that enables it re-checks this gate server-side. Ready =
+// a provider is usable under the (hypothetical) flags AND an adapter
+// exists that actually produces a checkout URL. Today that is only the
+// mock outside production; real acquirers stay not-ready until their
+// adapter is implemented, so deposit/online flags cannot be enabled
+// in production yet — by design, not by admin discipline.
+export interface CheckoutGate {
+  ready: boolean; usable: string | null; isMock: boolean; reason: string;
+}
+
+export async function checkoutGate(
+  db: Db = getDb(), flagsOverride?: FeatureFlags,
+): Promise<CheckoutGate> {
+  const flags = flagsOverride ?? await getFlags(db);
+  // Evaluate as if a payment flag were ON, so the gate can be checked
+  // BEFORE the owner flips deposit/online on.
+  const provider = await providerStatus(db,
+    { ...flags, online_payment_enabled: true });
+  const ready = Boolean(provider.usable && adapterFor(provider.usable));
+  return { ready, usable: provider.usable, isMock: provider.isMock,
+    reason: ready
+      ? (provider.isMock
+        ? 'Checkout MOCK/TEST prêt (hors production uniquement, aucun argent réel).'
+        : 'Checkout prêt.')
+      : provider.note };
+}
+
+/** Hard gate for owner flag flips (enforced by PATCH /api/admin/flags):
+ *  enabling deposit/online always requires a ready checkout; enabling
+ *  instant requires it only when a payment flag is already on (instant
+ *  + pay-on-arrival needs no checkout). Disabling is always allowed.
+ *  Throws coded CHECKOUT_NOT_READY; returns the gate otherwise. */
+export async function assertFlagEnableAllowed(
+  db: Db, key: FlagKey, enabled: boolean,
+): Promise<CheckoutGate> {
+  const gate = await checkoutGate(db);
+  if (!enabled) return gate;
+  const flags = await getFlags(db);
+  const needsCheckout = key === 'deposit_enabled' ||
+    key === 'online_payment_enabled' ||
+    (key === 'instant_booking_enabled' &&
+      (flags.deposit_enabled || flags.online_payment_enabled));
+  if (needsCheckout && !gate.ready)
+    throw Object.assign(
+      new Error(`Activation refusée (gate checkout) : ${gate.reason}`),
+      { code: 'CHECKOUT_NOT_READY' });
+  return gate;
+}
+
+/** Absolute checkout URL for guest messages (WhatsApp manual queue /
+ *  e-mail): adapter URLs may be relative (mock), real hosted checkouts
+ *  are absolute and pass through unchanged. */
+export function absoluteCheckoutUrl(checkoutUrl: string | null): string {
+  if (!checkoutUrl) return '';
+  if (/^https?:\/\//i.test(checkoutUrl)) return checkoutUrl;
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || 'https://centrico.ma')
+    .replace(/\/$/, '');
+  return base + (checkoutUrl.startsWith('/') ? checkoutUrl : '/' + checkoutUrl);
 }
 
 /** Create (or return, on idempotency-key replay) a payment intent row.

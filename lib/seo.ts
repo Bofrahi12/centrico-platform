@@ -4,12 +4,13 @@
 // coordinates in markup (coordinates are not verified — omitted);
 // disputed specs never enter schema or FAQ answers as fact.
 import { localeUrl, type Lang } from './i18n';
+import { FIXED_E164, WHATSAPP_E164 } from './contact';
 
 export const SITE = 'https://centrico.ma';
 export const ORG_ID = `${SITE}/#organization`;
 export const WEBSITE_ID = `${SITE}/#website`;
-export const PHONE_E164 = '+212660021117';
-export const FIXED_E164 = '+212539434740';
+export const PHONE_E164 = WHATSAPP_E164;
+export { FIXED_E164 };
 
 /** Serialize JSON-LD safely for inline <script>: escape <, >, & so
  *  admin-editable DB strings can never break out of the script tag. */

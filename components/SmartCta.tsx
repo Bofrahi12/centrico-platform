@@ -50,7 +50,8 @@ export default function SmartCta({
   const href = reserveHref ?? `${localePath(lang, '/')}#disponibilites`;
   return (
     <div className={`smart-cta ${shown && !blocked ? 'in' : ''}`} aria-hidden={!(shown && !blocked)}>
-      <a className="btn small-btn" href={href} tabIndex={shown && !blocked ? 0 : -1}>
+      <a className="btn small-btn" href={href} tabIndex={shown && !blocked ? 0 : -1}
+        onClick={() => trackFirstPartyEvent('search_result_click', { location: `smart_cta_reserve_${location}`, lang })}>
         {checkAvailabilityLabel}
       </a>
       <a

@@ -101,9 +101,9 @@ async function main() {
     post.length === 1 && post[0].status === 'logged_only');
 
   // ---- BI stats from actual records ----
-  await S.recordEvent('availability_search', '', 'fr', db);
-  await S.recordEvent('availability_search', '', 'fr', db);
-  await S.recordEvent('booking_request', 'centrico-1', 'fr', db);
+  await S.recordEvent('availability_search', '', 'fr', db, { trusted: true });
+  await S.recordEvent('availability_search', '', 'fr', db, { trusted: true });
+  await S.recordEvent('booking_request', 'centrico-1', 'fr', db, { trusted: true });
   check('events: non-allowlisted event rejected',
     !(await S.recordEvent('evil_event', '', 'fr', db)));
   const stats = await S.businessStats(db, day(0));

@@ -128,6 +128,23 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
   const showSteps = !statusKey || statusKey === 'pending' || statusKey === 'awaitingPayment';
   const showArrival = !statusKey || statusKey === 'pending' ||
     statusKey === 'awaitingPayment' || statusKey === 'approved' || statusKey === 'checkedIn';
+  // Hard checkout gate: an AWAITING_PAYMENT guest gets the real open
+  // intent's checkout link + amount + deadline from the DB record
+  // (never URL params). No open intent -> no fake button; the status
+  // note + WhatsApp CTA remain the honest path.
+  const checkout = record?.status === 'AWAITING_PAYMENT'
+    ? record.paymentCheckout : null;
+  const checkoutCopy = {
+    fr: { pay: 'Finaliser le paiement', due: 'Montant à payer en ligne',
+      deadline: 'avant le', mock: 'Page de test (mock) — aucun paiement réel.' },
+    en: { pay: 'Complete payment', due: 'Amount due online',
+      deadline: 'before', mock: 'Test page (mock) — no real payment.' },
+    ar: { pay: 'إتمام الدفع', due: 'المبلغ المستحق عبر الإنترنت',
+      deadline: 'قبل', mock: 'صفحة اختبار — دون دفع حقيقي.' },
+    es: { pay: 'Completar el pago', due: 'Importe a pagar en línea',
+      deadline: 'antes del', mock: 'Página de prueba (mock): sin pago real.' },
+  }[lang];
+  const checkoutDeadline = checkout?.expiresAt || record?.holdExpiresAt || null;
 
   const wa = await whatsappLink(
     bookingWhatsappMessageLang(lang, {
@@ -197,6 +214,24 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
 
             {statusCopy && <p className="small">{statusCopy.note}</p>}
 
+            {checkout && (
+              <div className="arrival-box">
+                <p>
+                  <strong>{checkoutCopy.due} : {formatMadLang(lang, checkout.amountMad)}</strong>
+                  {checkoutDeadline && (
+                    <><br />{checkoutCopy.deadline}{' '}
+                      <span dir="ltr">{checkoutDeadline.replace('T', ' ').slice(0, 16)} UTC</span></>
+                  )}
+                  {checkout.isMock && <><br />{checkoutCopy.mock}</>}
+                </p>
+                <p>
+                  <a className="btn" href={checkout.checkoutUrl}>
+                    {checkoutCopy.pay} — {formatMadLang(lang, checkout.amountMad)}
+                  </a>
+                </p>
+              </div>
+            )}
+
             {showSteps && (
             <div className="steps">
               {t.confirmation.steps.map((step) => (
@@ -213,7 +248,7 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
               <h3>{lux(lang, 'arrivalTitle')}</h3>
               <ul className="check-list">
                 <li>{tpl(t.common.checkInOut, { checkin: CHECKIN, checkout: CHECKOUT })}</li>
-                <li>{t.common.noPrepayment}</li>
+                {statusKey !== 'awaitingPayment' && <li>{t.common.noPrepayment}</li>}
                 {property && (
                   <li>{lux(lang, 'addressLabel')} : {property.name} — {property.address}, {property.city}</li>
                 )}

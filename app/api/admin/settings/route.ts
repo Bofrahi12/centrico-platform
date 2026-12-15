@@ -4,7 +4,10 @@ import { requirePermission } from '@/lib/auth';
 import { isSafeEmail, safeHeaderValue } from '@/lib/security';
 import { getCancellationRules } from '@/lib/flags';
 import { getDb, audit, setSetting } from '@/lib/db';
-const ALLOWED = ['whatsapp_number','phone_display','phone_fixed','currency','timezone',
+// whatsapp_number/phone_display/phone_fixed are NOT editable here:
+// lib/contact.ts is the single source for public numbers (legacy DB
+// rows are seeded from it and ignored), so display/link cannot diverge.
+const ALLOWED = ['currency','timezone',
   'checkin_window','checkout_window','cancellation_policy','ga4_id','google_ads_id',
   'smtp_host','smtp_user','smtp_from','smtp_port','pending_hold_hours',
   // P0: external admin e-mail alert recipient (ADMIN_ALERT_EMAIL env wins).

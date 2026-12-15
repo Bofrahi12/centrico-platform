@@ -81,6 +81,9 @@ export async function marketingModule(db: Db = getDb()) {
     recentLeads,
     campaigns: campaignPerformance,
     funnel30d: {
+      // Rolling 30×24h, UTC event timestamps. leadsByChannel totals
+      // above are ALL-TIME reservations — not a funnel denominator.
+      windowDays: 30, windowTimezone: 'UTC (rolling)',
       events: eventCounts,
       byChannel: funnelByChannel,
       searchToRequestPercent: eventCounts.availability_search

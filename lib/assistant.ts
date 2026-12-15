@@ -46,6 +46,11 @@ export interface AssistantUnit {
   terrace: 'yes' | 'toConfirm' | null;
   /** Indicative nightly MAD (Booking.com policy; unverified units flagged) (indicative) or null = selon les dates. */
   priceMad: number | null;
+  /** True when the displayed price has no verified Booking.com source
+   *  (C6 observed-not-applied, C7/C12 no listing — PRICE_SOURCE_STATUS
+   *  in lib/seed). Rendered as an explicit « à confirmer » suffix so
+   *  these never look as settled as verified-booking snapshots. */
+  priceUnverified: boolean;
   bookingRating: number | null;
   bookingReviews: number | null;
   airbnbRating: number | null;
@@ -199,7 +204,10 @@ export function parseQuery(raw: string): ParsedQuery {
   const guestMatch = q.match(/(\d{1,2})\s*(voyageurs?|personnes?|guests?|people|ضيوف|ضيف|أشخاص|huespedes|personas)/)
     || q.match(/(pour|for|لـ|para)\s*(\d{1,2})\b/);
   if (guestMatch) {
-    const n = Number(guestMatch[2] ?? guestMatch[1]); // prep form captures number in group 2
+    // Noun form captures the number in group 1 ("5 voyageurs", group 2
+    // is the noun); prep form captures it in group 2 ("pour 5").
+    const n = Number(/^\d+$/.test(guestMatch[2] ?? '')
+      ? guestMatch[2] : guestMatch[1]);
     if (n >= 1 && n <= 10) filters.guests = n;
   }
   const bedMatch = q.match(/(\d)\s*(chambres?|bedrooms?|غرف|dormitorios?|habitaciones)/)

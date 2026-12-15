@@ -56,6 +56,11 @@ export const A = {
     'السعر حسب التواريخ — يؤكده فريق الإدارة',
     'Precio según las fechas — confirmado por nuestra administración'),
   toConfirm: tri('à confirmer', 'to be confirmed', 'قيد التأكيد', 'por confirmar'),
+  priceUnverified: tri(
+    'tarif à confirmer par l’administration',
+    'rate to be confirmed by our team',
+    'السعر قيد تأكيد الإدارة',
+    'tarifa por confirmar por la administración'),
   view: tri('Voir', 'View', 'عرض', 'Ver'),
   book: tri('Réserver', 'Book', 'احجزوا', 'Reservar'),
   whatsapp: tri('WhatsApp', 'WhatsApp', 'واتساب', 'WhatsApp'),

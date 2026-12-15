@@ -10,7 +10,7 @@ import {
   unitsWithAmenity, type AssistantUnit,
 } from '../lib/assistant';
 import { A } from '../lib/assistant-copy';
-import { AUDIT_UNITS, BOOKING_PRICE_SNAPSHOT } from '../lib/seed';
+import { AUDIT_UNITS, BOOKING_PRICE_SNAPSHOT, PRICE_SOURCE_STATUS } from '../lib/seed';
 import {
   BALCONY_TO_CONFIRM, BUILDING_TO_CONFIRM, DISPUTED_SPECS, PHOTO_ROOMS,
   unitEditorial,
@@ -39,6 +39,7 @@ function buildUnits(lang: Lang): AssistantUnit[] {
       bathrooms: u.bathrooms, sizeM2: u.sizeM2, floor: u.floor,
       terrace: u.terrace ? 'yes' : BALCONY_TO_CONFIRM.has(u.slug) ? 'toConfirm' : null,
       priceMad: BOOKING_PRICE_SNAPSHOT[u.slug],
+      priceUnverified: PRICE_SOURCE_STATUS[u.slug].status.startsWith('unverified'),
       bookingRating: u.bookingRating, bookingReviews: u.bookingReviews,
       airbnbRating: u.airbnbRating, airbnbReviews: u.airbnbReviews,
       bookingCheckedAt: u.ratingsCheckedAt,

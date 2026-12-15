@@ -8,6 +8,7 @@ import { randomBytes } from 'node:crypto';
 import { setSetting, tx, type Db } from './db';
 import { ensurePhase2Schema } from './notify';
 import { PHOTO_ROOMS, ROOM_LABELS } from './editorial';
+import { FIXED_DIGITS, WHATSAPP_DISPLAY, WHATSAPP_E164 } from './contact';
 
 // ---------------------------------------------------------------------------
 // Listings audit 2026-12-11 (docs/LISTINGS-AUDIT-2026-12-11.md, read-only
@@ -507,9 +508,11 @@ export async function ensureSeeded(): Promise<void> {
     await db.prepare(`INSERT INTO external_channels(name,sync_method,status) VALUES
       ('booking_com','ical','not_configured'),('airbnb','ical','not_configured')`).run();
 
-    await setSetting('whatsapp_number', '+212660021117', db);
-    await setSetting('phone_display', '+212 6 60 02 11 17', db);
-    await setSetting('phone_fixed', '0539434740', db);
+    // Legacy settings seeded from the canonical lib/contact.ts values;
+    // no longer editable in admin (display/link single source).
+    await setSetting('whatsapp_number', WHATSAPP_E164, db);
+    await setSetting('phone_display', WHATSAPP_DISPLAY, db);
+    await setSetting('phone_fixed', '0' + FIXED_DIGITS.slice(3), db);
     await setSetting('currency', 'MAD', db);
     await setSetting('timezone', 'Africa/Casablanca', db);
     await setSetting('checkin_window', '14:00–23:00', db);

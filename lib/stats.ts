@@ -1,5 +1,5 @@
 import { getDb, type Db } from './db';
-import { normalizePhone } from './booking';
+import { normalizePhone, todayCasablanca } from './booking';
 import { sanitizeAttribution, type Attribution } from './attribution';
 
 // BI from ACTUAL records only (Vision 5.0). Every number traces to
@@ -24,21 +24,39 @@ export const EVENT_ALLOWLIST = [
   'assistant_open', 'assistant_query', 'assistant_availability',
 ] as const;
 
+/** Events only the server may record, after the real action happened
+ *  (booking row created / availability actually searched). The public
+ *  POST /api/events must never accept them: otherwise anyone can forge
+ *  booking_request rows and poison the funnel/conversion numbers. */
+export const SERVER_ONLY_EVENTS = [
+  'availability_search', 'booking_request', 'payment_start',
+] as const;
+
 export interface RecordEventOptions {
   location?: string;
   attribution?: unknown;
+  /** True only for in-process server callers (bookings/availability
+   *  routes). Public beacon traffic leaves this unset. */
+  trusted?: boolean;
 }
 
 export async function recordEvent(event: string, unitSlug = '', lang = '',
   db: Db = getDb(), options: RecordEventOptions = {}): Promise<boolean> {
   if (!(EVENT_ALLOWLIST as readonly string[]).includes(event)) return false;
+  if (!options.trusted &&
+      (SERVER_ONLY_EVENTS as readonly string[]).includes(event)) return false;
   const a: Attribution = sanitizeAttribution(options.attribution);
-  const location = String(options.location ?? '').replace(/[^a-z0-9_\-]/gi, '').slice(0, 60);
+  // Location/unit are grouping keys: accept only the shapes real call
+  // sites emit, drop anything else instead of storing attacker-chosen
+  // labels that fragment/pollute funnel breakdowns.
+  const rawLocation = String(options.location ?? '');
+  const location = /^[a-z0-9_-]{1,60}$/i.test(rawLocation) ? rawLocation : '';
+  const slug = /^centrico-\d{1,2}$/.test(String(unitSlug)) ? String(unitSlug) : '';
   await db.prepare(
     `INSERT INTO analytics_events
        (event, unit_slug, lang, location, channel, source, medium, campaign, landing_path, referrer_host)
      VALUES(?,?,?,?,?,?,?,?,?,?)`)
-    .run(event, String(unitSlug).slice(0, 80), String(lang).slice(0, 5), location,
+    .run(event, slug, String(lang).slice(0, 5), location,
       a.channel, a.source, a.medium, a.campaign, a.landingPath, a.referrerHost);
   return true;
 }
@@ -52,7 +70,9 @@ const overlapNights = (aIn: string, aOut: string, bIn: string, bOut: string) => 
 };
 
 export async function businessStats(db: Db = getDb(), today?: string) {
-  const day = today ?? new Date().toISOString().slice(0, 10);
+  // Property-local day (Africa/Casablanca), not UTC: occupancy and
+  // arrival windows must not drift by an hour around midnight.
+  const day = today ?? todayCasablanca();
   const res = await db.prepare(
     `SELECT r.*, u.name AS unit_name, u.slug AS unit_slug, g.phone
      FROM reservations r
@@ -193,6 +213,10 @@ export async function businessStats(db: Db = getDb(), today?: string) {
     },
     eventsByChannel30d: byChannel30d,
     funnel30d: {
+      // Rolling 30×24h window ending now; event timestamps are UTC
+      // (datetime('now')). Reservation totals elsewhere in this
+      // payload are ALL-TIME — do not divide one by the other.
+      windowDays: 30, windowTimezone: 'UTC (rolling)',
       ...eventCounts,
       searchToRequestPercent: searches
         ? Math.round((requests / searches) * 1000) / 10 : null,

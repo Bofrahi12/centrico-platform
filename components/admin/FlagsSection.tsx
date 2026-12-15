@@ -14,6 +14,7 @@ interface FlagsData {
   flags: Record<string, boolean>;
   descriptions: Record<string, string>;
   provider: { configured: string; usable: string | null; isMock: boolean; note: string };
+  checkoutGate: { ready: boolean; usable: string | null; isMock: boolean; reason: string };
   rows: { key: string; enabled: number; updated_by: string; updated_at: string }[];
   canMutate: boolean;
 }
@@ -75,6 +76,14 @@ export default function FlagsSection() {
             Prestataire de paiement : {data.provider.note}
             {data.provider.isMock ? ' (MOCK/TEST — aucun argent réel)' : ''}
           </p>
+          {!data.checkoutGate.ready && (
+            <div className="adm-alert adm-alert-warn">
+              <strong>Gate checkout :</strong> acompte / paiement en ligne
+              (et confirmation immédiate si un flag paiement est actif)
+              ne peuvent pas être activés tant qu’un checkout client
+              fonctionnel n’existe pas. {data.checkoutGate.reason}
+            </div>
+          )}
           {!data.canMutate && (
             <div className="adm-alert adm-alert-warn">
               Votre rôle peut consulter ces réglages mais pas les modifier :
@@ -88,6 +97,13 @@ export default function FlagsSection() {
             <tbody>
               {FLAG_ORDER.map((key) => {
                 const on = Boolean(data.flags[key]);
+                // Mirror of the server hard gate (PATCH re-enforces):
+                // enabling a payment flag needs a ready checkout;
+                // instant needs it only while a payment flag is on.
+                const gateBlocked = !on && !data.checkoutGate.ready &&
+                  (key !== 'instant_booking_enabled' ||
+                    Boolean(data.flags.deposit_enabled ||
+                      data.flags.online_payment_enabled));
                 const row = data.rows.find((r) => r.key === key);
                 return (
                   <tr key={key}>
@@ -105,8 +121,10 @@ export default function FlagsSection() {
                     <td>
                       <button type="button"
                         className={`adm-btn adm-btn-sm ${on ? 'adm-btn-danger' : 'adm-btn-bronze'}`}
-                        disabled={!data.canMutate || busyKey === key}
-                        title={data.canMutate ? '' : 'Réservé au propriétaire (OWNER)'}
+                        disabled={!data.canMutate || busyKey === key || gateBlocked}
+                        title={gateBlocked
+                          ? `Gate checkout : ${data.checkoutGate.reason}`
+                          : data.canMutate ? '' : 'Réservé au propriétaire (OWNER)'}
                         onClick={() => toggle(key, !on)}>
                         {busyKey === key ? '…' : on ? 'Désactiver' : 'Activer…'}
                       </button>

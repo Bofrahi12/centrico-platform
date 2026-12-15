@@ -3,11 +3,15 @@ import {
   attributionParams, classifyAttribution, sanitizeAttribution,
   type Attribution,
 } from '@/lib/attribution';
+import {
+  FIXED_DISPLAY, FIXED_TEL, WHATSAPP_DISPLAY, WHATSAPP_TEL,
+} from '@/lib/contact';
 
-export const PHONE_FIXED_DISPLAY = '05 39 43 47 40';
-export const PHONE_FIXED_TEL = 'tel:+212539434740';
-export const PHONE_MOBILE_DISPLAY = '+212 6 60 02 11 17';
-export const PHONE_MOBILE_TEL = 'tel:+212660021117';
+// Contact numbers: single source of truth in lib/contact.ts.
+export const PHONE_FIXED_DISPLAY = FIXED_DISPLAY;
+export const PHONE_FIXED_TEL = FIXED_TEL;
+export const PHONE_MOBILE_DISPLAY = WHATSAPP_DISPLAY;
+export const PHONE_MOBILE_TEL = WHATSAPP_TEL;
 export const CHECKIN = '14:00 – 23:00';
 export const CHECKOUT = '08:00 – 12:00';
 
