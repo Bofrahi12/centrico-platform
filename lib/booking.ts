@@ -313,21 +313,88 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
   await expirePendingReservations(db); // on-read sweep: expired holds never block
   const units = (await listUnits())
     .filter((u) => u.capacity >= guests && (!propertySlug || u.property_slug === propertySlug));
-  // Bounded concurrency (P0 lane 1): fanning out all 17 units at once
-  // queues ~68 queries on the SQLite serial queue / Postgres pool and
-  // starves concurrent booking writes behind availability reads. Four
-  // units at a time keeps reads fast without monopolising the backend.
-  const out: AvailabilityResult[] = [];
-  for (let i = 0; i < units.length; i += 4) {
-    out.push(...await Promise.all(units.slice(i, i + 4).map(async (unit) => {
-      const conflicts = await findConflicts(db, unit.id, checkIn, checkOut);
-      const quote = await quotePrice(db, unit, checkIn, checkOut);
-      if (quote.nights < quote.minStay)
-        conflicts.push(`Séjour minimum : ${quote.minStay} nuit(s)`);
-      return { unit, available: conflicts.length === 0, conflicts, quote };
-    })));
-  }
-  return out;
+  if (!units.length) return [];
+  // Batched reads (2026-12-14 prod hang): the per-unit fan-out ran
+  // ~68 queries (4/unit); on Render free Postgres each round-trip can
+  // take seconds, so availability alternated 6-42 s and timed out
+  // >90 s while simple reads stayed <1 s. Four set-based queries for
+  // all units, conflicts/quotes computed in memory with the exact
+  // same semantics as findConflictsDetailed/quotePrice.
+  const ids = units.map((u) => u.id);
+  const marks = ids.map(() => '?').join(',');
+  const [resRows, blockRows, extRows, seasonRows] = await Promise.all([
+    db.prepare(
+      `SELECT unit_id, reference, status, hold_expires_at FROM reservations
+       WHERE unit_id IN (${marks}) AND check_in < ? AND check_out > ?
+         AND status IN ('CONFIRMED','CHECKED_IN','PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')`
+    ).all(...ids, checkOut, checkIn) as Promise<any[]>,
+    db.prepare(
+      `SELECT unit_id, start_date, end_date, reason FROM availability_blocks
+       WHERE unit_id IN (${marks}) AND start_date < ? AND end_date > ?`
+    ).all(...ids, checkOut, checkIn) as Promise<any[]>,
+    db.prepare(
+      `SELECT unit_id, channel, check_in, check_out FROM external_reservations
+       WHERE unit_id IN (${marks}) AND check_in < ? AND check_out > ?`
+    ).all(...ids, checkOut, checkIn) as Promise<any[]>,
+    db.prepare(
+      `SELECT * FROM seasonal_prices WHERE unit_id IN (${marks}) ORDER BY start_date`
+    ).all(...ids) as Promise<any[]>,
+  ]);
+  const byUnit = <T extends { unit_id: number }>(rows: T[]) => {
+    const m = new Map<number, T[]>();
+    for (const r of rows) { const a = m.get(r.unit_id) ?? []; a.push(r); m.set(r.unit_id, a); }
+    return m;
+  };
+  const resBy = byUnit(resRows), blockBy = byUnit(blockRows),
+    extBy = byUnit(extRows), seasonBy = byUnit(seasonRows);
+  const now = new Date().toISOString();
+  const nights = eachNight(checkIn, checkOut);
+  return units.map((unit) => {
+    const conflicts: string[] = [];
+    for (const r of resBy.get(unit.id) ?? []) {
+      if (r.status === 'CONFIRMED')
+        conflicts.push(`Réservation confirmée ${r.reference}`);
+      else if (r.status === 'CHECKED_IN')
+        conflicts.push(`Réservation confirmée ${r.reference} (client sur place)`);
+      else if (r.hold_expires_at && r.hold_expires_at > now)
+        conflicts.push(r.status === 'AWAITING_PAYMENT'
+          ? `Demande en attente de paiement ${r.reference} (blocage temporaire)`
+          : `Demande en attente ${r.reference} (blocage temporaire)`);
+    }
+    for (const b of blockBy.get(unit.id) ?? [])
+      conflicts.push(`Période bloquée (${b.reason}) ${b.start_date} → ${b.end_date}`);
+    for (const e of extBy.get(unit.id) ?? [])
+      conflicts.push(`Réservation externe ${e.channel} ${e.check_in} → ${e.check_out}`);
+    const seasons = seasonBy.get(unit.id) ?? [];
+    let minStay = unit.min_stay;
+    const breakdown = nights.map((date) => {
+      const dow = new Date(date + 'T00:00:00Z').getUTCDay();
+      const season = seasons.find((s) => date >= s.start_date && date <= s.end_date);
+      if (season?.min_stay) minStay = Math.max(minStay, season.min_stay);
+      let price: number | null = unit.base_price_mad;
+      let label = 'Tarif de base';
+      if (season) {
+        price = (dow === 5 || dow === 6) && season.weekend_price_mad != null
+          ? season.weekend_price_mad : season.nightly_price_mad;
+        label = season.label || 'Tarif saisonnier';
+        if (season.discount_percent && price != null)
+          price = Math.round(price * (1 - season.discount_percent / 100));
+      }
+      return { date, priceMad: price, label };
+    });
+    const allPriced = breakdown.every((b) => b.priceMad != null);
+    const quote: PriceQuote = {
+      nights: breakdown.length,
+      totalMad: allPriced
+        ? breakdown.reduce((s, b) => s + (b.priceMad as number), 0) + unit.cleaning_fee_mad
+        : null,
+      priceVerified: unit.price_verified === 1,
+      breakdown, minStay, cleaningFeeMad: unit.cleaning_fee_mad,
+    };
+    if (quote.nights < quote.minStay)
+      conflicts.push(`Séjour minimum : ${quote.minStay} nuit(s)`);
+    return { unit, available: conflicts.length === 0, conflicts, quote };
+  });
 }
 
 /** Booking reference = bearer token for the public confirmation page:
@@ -683,13 +750,13 @@ export async function createBookingRequest(input: BookingRequestInput) {
       // inline, same facts as before. Pending/confirmed use the templates.
       const awaiting: Record<Lang, { subject: string; body: string }> = {
         fr: { subject: `Paiement en attente — ${reference}`,
-          body: `Votre demande ${reference} (${input.checkIn} → ${input.checkOut}) est réservée temporairement. Finalisez le paiement de ${paymentAmountMad} MAD avant l’expiration du délai pour confirmer.` },
+          body: `Votre demande ${reference} (${input.checkIn} → ${input.checkOut}) est réservée temporairement. Finalisez le paiement de ${paymentAmountMad} Dirham marocain (MAD) avant l’expiration du délai pour confirmer.` },
         en: { subject: `Payment pending — ${reference}`,
-          body: `Your request ${reference} (${input.checkIn} → ${input.checkOut}) is held temporarily. Complete the payment of ${paymentAmountMad} MAD before the deadline to confirm.` },
+          body: `Your request ${reference} (${input.checkIn} → ${input.checkOut}) is held temporarily. Complete the payment of ${paymentAmountMad} Moroccan Dirham (MAD) before the deadline to confirm.` },
         ar: { subject: `الدفع في الانتظار — ${reference}`,
-          body: `طلبكم ${reference} (${input.checkIn} ← ${input.checkOut}) محجوز مؤقتًا. أكملوا دفع ${paymentAmountMad} درهم قبل انتهاء الأجل للتأكيد.` },
+          body: `طلبكم ${reference} (${input.checkIn} ← ${input.checkOut}) محجوز مؤقتًا. أكملوا دفع ${paymentAmountMad} درهم مغربي قبل انتهاء الأجل للتأكيد.` },
         es: { subject: `Pago en espera — ${reference}`,
-          body: `Su solicitud ${reference} (${input.checkIn} → ${input.checkOut}) está reservada temporalmente. Complete el pago de ${paymentAmountMad} MAD antes de que venza el plazo para confirmar.` },
+          body: `Su solicitud ${reference} (${input.checkIn} → ${input.checkOut}) está reservada temporalmente. Complete el pago de ${paymentAmountMad} Dírham marroquí (MAD) antes de que venza el plazo para confirmar.` },
       };
       const msg = status === 'CONFIRMED' ? guestNotification(lang, 'confirmation', vars)
         : status === 'AWAITING_PAYMENT' ? awaiting[lang]

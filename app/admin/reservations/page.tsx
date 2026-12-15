@@ -34,6 +34,18 @@ const METHOD_LABEL: Record<string, string> = {
 };
 interface UnitOpt { slug: string; name: string; property_name: string; verified: number; status: string }
 
+type AdminLang = 'fr' | 'ar' | 'en' | 'es';
+const MODAL_LABELS: Record<AdminLang, { title: string; confirm: string; cancel: string; note: string; total: string }> = {
+  fr: { title: 'Confirmer l’action', confirm: 'Confirmer', cancel: 'Retour', note: 'Motif (optionnel, journalisé)', total: 'Nouveau total en Dirham marocain (MAD) (vide = à définir)' },
+  ar: { title: 'تأكيد الإجراء', confirm: 'تأكيد', cancel: 'رجوع', note: 'السبب (اختياري، يُسجَّل)', total: 'المجموع الجديد بالدرهم المغربي (فارغ = يُحدَّد لاحقاً)' },
+  en: { title: 'Confirm action', confirm: 'Confirm', cancel: 'Back', note: 'Reason (optional, logged)', total: 'New total in Moroccan Dirham (MAD) (empty = to be defined)' },
+  es: { title: 'Confirmar la acción', confirm: 'Confirmar', cancel: 'Volver', note: 'Motivo (opcional, registrado)', total: 'Nuevo total en Dírham marroquí (MAD) (vacío = por definir)' },
+};
+interface PendingAction {
+  r: Reservation; action: string; extra: Record<string, unknown>; text: string;
+  mode: 'confirm' | 'note' | 'total'; danger: boolean;
+}
+
 function ReservationsInner() {
   const params = useSearchParams();
   const [status, setStatus] = useState(params.get('status') ?? '');
@@ -41,6 +53,7 @@ function ReservationsInner() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [rows, setRows] = useState<Reservation[]>([]);
+  const [canDelete, setCanDelete] = useState(false);
   const [units, setUnits] = useState<UnitOpt[]>([]);
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
@@ -52,6 +65,19 @@ function ReservationsInner() {
   const [pay, setPay] = useState({ kind: 'payment', amount: '', method: 'cash', date: '', note: '' });
   const [notes, setNotes] = useState('');
   const [altSlug, setAltSlug] = useState('');
+  const [pending, setPending] = useState<PendingAction | null>(null);
+  const [pendingNote, setPendingNote] = useState('');
+  const [adminLang, setAdminLang] = useState<AdminLang>('fr');
+  useEffect(() => {
+    const saved = window.localStorage.getItem('centrico_admin_lang');
+    if (saved === 'fr' || saved === 'ar' || saved === 'en' || saved === 'es') setAdminLang(saved);
+  }, []);
+  useEffect(() => {
+    if (!pending) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPending(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pending]);
 
   async function openDetail(r: Reservation) {
     if (detailRef === r.reference) { setDetailRef(''); setDetail(null); return; }
@@ -85,8 +111,8 @@ function ReservationsInner() {
   async function load() {
     setLoading(true);
     try {
-      const d = await apiFetch<{ reservations: Reservation[] }>(query);
-      setRows(d.reservations); setError('');
+      const d = await apiFetch<{ reservations: Reservation[]; canDelete?: boolean }>(query);
+      setRows(d.reservations); setCanDelete(!!d.canDelete); setError('');
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
   }
@@ -96,9 +122,29 @@ function ReservationsInner() {
   }, []);
 
   async function act(r: Reservation, action: string, extra: Record<string, unknown> = {}, confirmText?: string) {
-    if (confirmText && !window.confirm(confirmText)) return;
+    if (confirmText) {
+      setPending({ r, action, extra, text: confirmText, mode: 'confirm',
+        danger: ['reject', 'cancel', 'no_show', 'record_refund'].includes(action) });
+      setPendingNote('');
+      return;
+    }
+    await doAct(r, action, extra);
+  }
+
+  async function doAct(r: Reservation, action: string, extra: Record<string, unknown> = {}) {
     setBusyRef(r.reference); setError(''); setMsg('');
     try {
+      if (action === 'delete') {
+        // Owner-only hard delete (test/cancelled/expired) — server re-checks
+        // role, status and recorded payments; audit-logged before removal.
+        await apiFetch(`/api/admin/reservations/${encodeURIComponent(r.reference)}`, {
+          method: 'DELETE', body: JSON.stringify({ note: extra.note ?? '' }),
+        });
+        setMsg(`Réservation ${r.reference} supprimée définitivement.`);
+        if (detailRef === r.reference) { setDetailRef(''); setDetail(null); }
+        await load();
+        return;
+      }
       await apiFetch(`/api/admin/reservations/${encodeURIComponent(r.reference)}`, {
         method: 'PATCH', body: JSON.stringify({ action, ...extra }),
       });
@@ -112,9 +158,23 @@ function ReservationsInner() {
   // Destructive/terminal decisions ask for an optional reason, stored in the
   // status history + audit log via the API `note` field. Cancel = abort.
   function actWithNote(r: Reservation, action: string, promptText: string) {
-    const note = window.prompt(promptText + ' Motif (optionnel, journalisé) :', '');
-    if (note === null) return;
-    act(r, action, { note: note.trim() });
+    setPending({ r, action, extra: {}, text: promptText, mode: 'note', danger: true });
+    setPendingNote('');
+  }
+
+  async function confirmPending() {
+    if (!pending) return;
+    const { r, action, extra, mode } = pending;
+    if (mode === 'total') {
+      const v = pendingNote;
+      const totalMad = v.trim() === '' ? null : Math.trunc(Number(v.replace(/\s/g, '')));
+      if (totalMad !== null && (!Number.isFinite(totalMad) || totalMad < 0)) { setError('Total invalide.'); return; }
+      setPending(null);
+      await doAct(r, 'edit', { totalMad });
+      return;
+    }
+    setPending(null);
+    await doAct(r, action, mode === 'note' ? { ...extra, note: pendingNote.trim() } : extra);
   }
 
   async function submitPayment(r: Reservation) {
@@ -127,12 +187,9 @@ function ReservationsInner() {
       ? `Rembourser ${Math.trunc(amount)} MAD pour ${r.reference} ?` : undefined);
   }
   function editTotal(r: Reservation) {
-    const v = window.prompt(`Nouveau total en MAD pour ${r.reference} (vide = à définir) :`,
-      r.total_mad != null ? String(r.total_mad) : '');
-    if (v === null) return;
-    const totalMad = v.trim() === '' ? null : Math.trunc(Number(v.replace(/\s/g, '')));
-    if (totalMad !== null && (!Number.isFinite(totalMad) || totalMad < 0)) { setError('Total invalide.'); return; }
-    act(r, 'edit', { totalMad });
+    setPending({ r, action: 'edit', extra: {}, mode: 'total', danger: false,
+      text: `${MODAL_LABELS[adminLang].total} — ${r.reference}` });
+    setPendingNote(r.total_mad != null ? String(r.total_mad) : '');
   }
 
   // Manual entry form
@@ -233,7 +290,7 @@ function ReservationsInner() {
         {loading ? <Loading /> : rows.length === 0 ? (
           <p className="adm-empty">Aucune réservation pour ces critères.</p>
         ) : (
-          <div className="adm-table-wrap"><table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table adm-res-table">
             <thead><tr>
               <th>Référence</th><th>Client</th><th>Appartement</th><th>Séjour</th>
               <th>Pers.</th><th>Total</th><th>Statut</th><th>Paiement</th><th>Source</th><th>Actions</th>
@@ -244,27 +301,27 @@ function ReservationsInner() {
               return (
                 <Fragment key={r.reference}>
                 <tr>
-                  <td className="adm-mono">{r.reference}<div className="adm-muted">{fmtDate(r.created_at)}</div></td>
-                  <td><strong>{r.full_name}</strong><div className="adm-muted">{r.phone}</div>
+                  <td className="adm-mono" data-label="Référence">{r.reference}<div className="adm-muted">{fmtDate(r.created_at)}</div></td>
+                  <td data-label="Client"><strong>{r.full_name}</strong><div className="adm-muted">{r.phone}</div>
                     {r.email ? <div className="adm-muted">{r.email}</div> : null}
                     {r.special_requests ? <div className="adm-muted">« {r.special_requests} »</div> : null}</td>
-                  <td>{r.unit_name}<div className="adm-muted">{r.property_name}</div></td>
-                  <td>{fmtDate(r.check_in)} → {fmtDate(r.check_out)}<div className="adm-muted">{r.nights} nuit{r.nights > 1 ? 's' : ''}</div></td>
-                  <td>{r.adults} ad.{r.children ? ` + ${r.children} enf.` : ''}</td>
-                  <td>{r.total_mad == null ? <span className="adm-badge adm-badge-unverified">À définir</span> : fmtMad(r.total_mad)}</td>
-                  <td><Badge map={RES_STATUS} value={r.status} />
+                  <td data-label="Appartement">{r.unit_name}<div className="adm-muted">{r.property_name}</div></td>
+                  <td data-label="Séjour">{fmtDate(r.check_in)} → {fmtDate(r.check_out)}<div className="adm-muted">{r.nights} nuit{r.nights > 1 ? 's' : ''}</div></td>
+                  <td data-label="Pers.">{r.adults} ad.{r.children ? ` + ${r.children} enf.` : ''}</td>
+                  <td data-label="Total">{r.total_mad == null ? <span className="adm-badge adm-badge-unverified">À définir</span> : fmtMad(r.total_mad)}</td>
+                  <td data-label="Statut"><Badge map={RES_STATUS} value={r.status} />
                     {r.status === 'AWAITING_PAYMENT' && r.hold_expires_at
                       ? <div className="adm-muted">échéance paiement : {fmtDate(r.hold_expires_at)}</div> : null}
                     {r.alternative_unit_id
                       ? <div className="adm-muted">alternative proposée (voir détail)</div> : null}</td>
-                  <td><Badge map={PAY_STATUS} value={r.payment_status ?? 'unpaid'} />
+                  <td data-label="Paiement"><Badge map={PAY_STATUS} value={r.payment_status ?? 'unpaid'} />
                     {r.balance_due_mad != null && r.balance_due_mad > 0
                       ? <div className="adm-muted">reste {fmtMad(r.balance_due_mad)}</div> : null}
                     {r.paid_net_mad ? <div className="adm-muted">reçu {fmtMad(r.paid_net_mad)}</div> : null}
                     {['CONFIRMED', 'CHECKED_IN'].includes(r.status) && r.payment_status !== 'paid_at_arrival'
                       ? <div className="adm-muted">approuvée ≠ payée</div> : null}</td>
-                  <td>{SOURCE_LABEL[r.source] ?? r.source}</td>
-                  <td><div className="adm-actions">
+                  <td data-label="Source">{SOURCE_LABEL[r.source] ?? r.source}</td>
+                  <td data-label="Actions"><div className="adm-actions">
                     <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
                       onClick={() => openDetail(r)}>
                       {detailRef === r.reference ? 'Fermer' : 'Détail / historique'}
@@ -297,10 +354,16 @@ function ReservationsInner() {
                     {!['REJECTED', 'CANCELLED', 'EXPIRED', 'COMPLETED', 'NO_SHOW'].includes(r.status) &&
                       <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
                         onClick={() => editTotal(r)}>Modifier total</button>}
+                    {canDelete && (['CANCELLED', 'EXPIRED', 'REJECTED'].includes(r.status) ||
+                      (r.status === 'CHECKED_IN' && /test/i.test(r.full_name ?? ''))) &&
+                      <button className="adm-btn adm-btn-sm adm-btn-danger" disabled={busy}
+                        onClick={() => actWithNote(r, 'delete',
+                          `Supprimer définitivement la réservation ${r.reference} (${r.full_name}) ? Action irréversible, réservée au propriétaire et journalisée.`)}>
+                        Supprimer</button>}
                   </div></td>
                 </tr>
                 {detailRef === r.reference && (
-                  <tr><td colSpan={10}>
+                  <tr className="adm-res-detail-row"><td colSpan={10}>
                     {!detail ? <Loading /> : (
                       <div className="adm-detail">
                         <h3>Historique complet — {r.reference} · {detail.reservation.status_label}</h3>
@@ -320,7 +383,7 @@ function ReservationsInner() {
                               <option value="refund">Remboursement</option>
                             </select>
                           </Field>
-                          <Field label="Montant (MAD)">
+                          <Field label="Montant (Dirham marocain (MAD))">
                             <input className="adm-input" type="number" min={1} value={pay.amount}
                               onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
                           </Field>
@@ -446,6 +509,37 @@ function ReservationsInner() {
           </table></div>
         )}
       </section>
+
+      {pending && (
+        <div className="adm-modal-overlay" onClick={() => setPending(null)}>
+          <div className="adm-modal" role="dialog" aria-modal="true"
+            aria-label={MODAL_LABELS[adminLang].title}
+            dir={adminLang === 'ar' ? 'rtl' : 'ltr'}
+            onClick={(e) => e.stopPropagation()}>
+            <h2>{MODAL_LABELS[adminLang].title}</h2>
+            <p>{pending.text}</p>
+            {pending.mode !== 'confirm' && (
+              <Field label={pending.mode === 'note' ? MODAL_LABELS[adminLang].note : MODAL_LABELS[adminLang].total}>
+                <input className="adm-input" autoFocus
+                  type={pending.mode === 'total' ? 'number' : 'text'}
+                  value={pendingNote} onChange={(e) => setPendingNote(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') confirmPending(); }} />
+              </Field>
+            )}
+            <div className="adm-actions adm-modal-actions">
+              <button className="adm-btn adm-btn-ghost" onClick={() => setPending(null)}>
+                {MODAL_LABELS[adminLang].cancel}
+              </button>
+              <button autoFocus={pending.mode === 'confirm'}
+                className={`adm-btn ${pending.danger ? 'adm-btn-danger' : 'adm-btn-bronze'}`}
+                disabled={busyRef === pending.r.reference}
+                onClick={confirmPending}>
+                {MODAL_LABELS[adminLang].confirm}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

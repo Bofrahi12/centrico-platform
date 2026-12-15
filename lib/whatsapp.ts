@@ -25,7 +25,7 @@ export function bookingWhatsappMessage(opts: {
   if (opts.checkIn) lines.push(`• Arrivée : ${opts.checkIn}`);
   if (opts.checkOut) lines.push(`• Départ : ${opts.checkOut}`);
   if (opts.guests) lines.push(`• Voyageurs : ${opts.guests}`);
-  if (opts.totalMad != null) lines.push(`• Estimation : ${opts.totalMad} MAD (paiement à l'arrivée)`);
+  if (opts.totalMad != null) lines.push(`• Estimation : ${opts.totalMad} Dirham marocain (MAD) (paiement à l'arrivée)`);
   if (opts.reference) lines.push(`• Référence : ${opts.reference}`);
   lines.push('Merci de me confirmer la disponibilité.');
   return lines.join('\n');

@@ -4,7 +4,7 @@
 // Genius discounts never base; multi-night totals; C6/C7/C12 still
 // unverified; indicative labels 4 languages.
 import { BOOKING_PRICE_SNAPSHOT, PRICE_SOURCE_STATUS } from '../lib/seed';
-import { priceLabelLang } from '../lib/i18n';
+import { formatMadLang, priceLabelLang } from '../lib/i18n';
 import { fr, en, ar, es } from '../lib/i18n/dict';
 import * as fs from 'fs';
 import { quotePrice } from '../lib/booking';
@@ -58,6 +58,22 @@ check('FR nightly label', priceLabelLang('fr', 735).includes('735') && /nuit/.te
 check('EN nightly label', /night/.test(priceLabelLang('en', 735)));
 check('AR nightly label', /ليلة/.test(priceLabelLang('ar', 735)));
 check('ES nightly label', /noche/.test(priceLabelLang('es', 735)));
+// Currency labels: Moroccan Dirham explicitly in all 4 languages
+// (owner 2026-12-15: bare درهم/MAD was read as Emirati in screenshot).
+check('AR currency درهم مغربي / ليلة', priceLabelLang('ar', 700).includes('700 درهم مغربي / ليلة'), priceLabelLang('ar', 700));
+check('FR currency Dirham marocain (MAD) / nuit', priceLabelLang('fr', 700).includes('700 Dirham marocain (MAD) / nuit'), priceLabelLang('fr', 700));
+check('EN currency Moroccan Dirham (MAD) / night', priceLabelLang('en', 700).includes('700 Moroccan Dirham (MAD) / night'), priceLabelLang('en', 700));
+check('ES currency Dírham marroquí (MAD) / noche', priceLabelLang('es', 700).includes('700 Dírham marroquí (MAD) / noche'), priceLabelLang('es', 700));
+check('formatMadLang totals keep values, Moroccan labels', formatMadLang('ar', 1470).includes('درهم مغربي') && formatMadLang('fr', 1470).includes('Dirham marocain (MAD)'));
+{
+  const src = ['app','components','lib'].flatMap(d =>
+    (fs.readdirSync(d, { recursive: true }) as string[])
+      .filter(f => /\.(ts|tsx)$/.test(f)).map(f => fs.readFileSync(`${d}/${f}`, 'utf8'))).join('\n');
+  check('no AED / Emirati / إماراتي anywhere in app+components+lib',
+    !/AED|Emirati|إماراتي|UAE Dirham/.test(src));
+  check('no bare درهم label (every درهم is مغربي, parser regex aside)',
+    !/درهم(?! مغربي| المغربي|\))/.test(src.replace('dirham|درهم', '')));
+}
 check('indicative notes 4 langs', [fr, en, ar, es].every(d => /indicatif|indicative|استرشادي|orientativa/.test(d.common.priceNote)));
 const copy = fs.readFileSync('lib/assistant-copy.ts', 'utf8');
 check('assistant copy no Airbnb-snapshot price claim', !/instantané Airbnb|Airbnb snapshot|لقطة Airbnb|instantánea de Airbnb/.test(copy));

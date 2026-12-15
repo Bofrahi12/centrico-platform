@@ -24,7 +24,7 @@ export function cleanDescription(desc: string): string {
 }
 
 export function formatMad(amount: number): string {
-  return `${amount.toLocaleString('fr-FR').replace(/ | /g, ' ')} MAD`;
+  return `${amount.toLocaleString('fr-FR').replace(/ | /g, ' ')} Dirham marocain (MAD)`;
 }
 
 /** «2026-12-20» → «dim. 20 déc. 2026» (FR, Africa/Casablanca-safe: date-only). */
