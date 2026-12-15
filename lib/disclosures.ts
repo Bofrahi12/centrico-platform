@@ -86,7 +86,8 @@ export function safetyCopy(slug: string): Tri | null {
  *  C9/C15 showed floor 2 with no elevator wording; C12/C14 floor was
  *  «à confirmer». Attributed, so the à confirmer flags elsewhere stay. */
 export const FLOOR_ELEVATOR_UNITS = new Set([
-  'centrico-9', 'centrico-12', 'centrico-14', 'centrico-15', 'centrico-17',
+  'centrico-9', 'centrico-12', 'centrico-13', 'centrico-14',
+  'centrico-15', 'centrico-16', 'centrico-17',
 ]);
 export const FLOOR_ELEVATOR_COPY: Tri = tri(
   'Accès, selon l’annonce Airbnb de cet appartement : 2e étage sans ascenseur.',
@@ -114,7 +115,11 @@ const AMENITIES_NESPRESSO: Tri = tri(
   'تجهيزات مذكورة في إعلان Airbnb الخاص بهذه الشقة: مطبخ، واي فاي، فضاء عمل مخصص، تلفاز، غسالة، تكييف، كاميرات خارجية وآلة Nespresso.',
   'Equipamiento indicado en el anuncio de Airbnb de este apartamento: cocina, wifi, espacio de trabajo dedicado, televisión, lavadora, aire acondicionado, cámaras exteriores y máquina Nespresso.');
 export const AMENITIES_UNITS: Record<string, Tri> = {
+  'centrico-1': AMENITIES_BASE,
+  'centrico-5': AMENITIES_BASE,
   'centrico-6': AMENITIES_BASE,
+  'centrico-13': AMENITIES_BASE,
+  'centrico-16': AMENITIES_BASE,
   'centrico-7': AMENITIES_NESPRESSO,
   'centrico-8': AMENITIES_NESPRESSO,
   'centrico-9': AMENITIES_NESPRESSO,
