@@ -205,7 +205,7 @@ export async function apartmentMetadata(lang: Lang, slug: string): Promise<Metad
       : lang === 'en'
         ? `${shortName}: ${kw.differentiator.en} ${place.en}, up to ${cap} guests. Check dates and book direct — payment on arrival.`
         : lang === 'es'
-          ? `${shortName}: ${kw.differentiator.es} ${place.es}, hasta ${cap} huéspedes. Compruebe sus fechas y reserve directamente — pago a la llegada.`
+          ? `${shortName}: ${kw.differentiator.es} ${place.es}, hasta ${cap} huéspedes. Reserva directa, pago a la llegada.`
           : `${shortName} : ${kw.differentiator.fr} ${place.fr}, jusqu’à ${cap} voyageurs. Vérifiez vos dates, demande directe, paiement à l’arrivée.`
     : tpl(t.unit.metaDescription, { description, property: unit.property_name || '' });
   return pageMetadata({

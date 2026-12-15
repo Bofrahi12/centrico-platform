@@ -69,8 +69,8 @@ check('17 units, Idrissia 1-4 / Bendiban 5-17, provisional flags preserved', () 
   assert.deepEqual(bySlug.get('centrico-2')!.disputed, ['surface']);
 });
 
-check('prices = Booking.com snapshot indicative (owner policy 2026-12-14)', () => {
-  assert.equal(bySlug.get('centrico-10')!.priceMad, 1436);
+check('prices = Booking.com snapshot indicative + C10 management 700 (2026-12-14/15)', () => {
+  assert.equal(bySlug.get('centrico-10')!.priceMad, 700); // management-approved 2026-12-15
   assert.equal(bySlug.get('centrico-9')!.priceMad, 744);
   assert.equal(bySlug.get('centrico-1')!.priceMad, 620);
   assert.equal(cheapest(units)!.slug, 'centrico-17');
@@ -86,7 +86,7 @@ check('filters: guests / bedrooms / building / budget', () => {
   assert.equal(filterUnits(units, { building: 'idrissia' }).units.length, 4);
   const budget = filterUnits(units, { maxBudgetMad: 700 });
   assert.deepEqual(budget.units.map((u) => u.slug).sort(),
-    ['centrico-1', 'centrico-12', 'centrico-15', 'centrico-16', 'centrico-17', 'centrico-6', 'centrico-7', 'centrico-8'].sort());
+    ['centrico-1', 'centrico-10', 'centrico-12', 'centrico-15', 'centrico-16', 'centrico-17', 'centrico-6', 'centrico-7', 'centrico-8'].sort());
   assert.equal(budget.excludedUnknownPrice, 0);
   assert.ok(budget.units.every((u) => (u.priceMad ?? 1e9) <= 700));
   const combo = filterUnits(units, { guests: 5, building: 'bendiban', maxBudgetMad: 650 });

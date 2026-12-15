@@ -1,0 +1,11 @@
+/* Smart Assistant launcher only (lane A perf, 2026-12-15): the button
+   is in First Load; the dialog styles (smart-assistant.css) load with
+   the lazy dialog chunk on first open. Rules moved verbatim from
+   smart-assistant.css. */
+.sa-open{position:fixed;inset-inline-start:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:56;display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:var(--ivory);border:1px solid var(--bronze);border-radius:999px;padding:13px 20px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 16px 38px rgba(33,29,24,.35);transition:transform .3s}
+.sa-open:hover{transform:translateY(-3px)}
+.sa-open-dot{width:9px;height:9px;border-radius:50%;background:var(--champagne);flex:none}
+.sa-open[aria-busy="true"]{opacity:.75;cursor:wait}
+@media(max-width:860px){body:has(.sticky-bar) .sa-open{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.sa-open{transition:none}.sa-open:hover{transform:none}}
+@media(max-width:560px){.sa-open{padding:11px 16px;font-size:13px}}

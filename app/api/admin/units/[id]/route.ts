@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { bustCatalogCache } from '@/components/server-data';
 import { z } from 'zod';
 import { requirePermission } from '@/lib/auth';
 import { validateIcalUrl } from '@/lib/security';
@@ -51,5 +52,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (p.data.photoUrl) await db.prepare('INSERT INTO unit_photos(unit_id,url,alt) VALUES(?,?,?)')
     .run(Number(id), p.data.photoUrl, p.data.name || '');
   await audit(admin.email, 'unit_update', 'unit', id, Object.keys(p.data).join(','));
+  bustCatalogCache();
   return NextResponse.json({ ok: true });
 }

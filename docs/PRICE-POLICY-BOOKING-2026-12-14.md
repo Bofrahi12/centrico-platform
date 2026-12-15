@@ -50,3 +50,14 @@ from Airbnb.
 - `lib/assistant.ts`, `components/AssistantMount.tsx`: reference rename.
 - `tests/management-facts.ts`: Booking policy, 13 verified / 4 flagged.
 - `tests/assistant.ts`: Booking snapshot expectations.
+
+## Addendum 2026-12-15 — C10 management rate (staging only)
+
+Booking.com remains authoritative generally. Explicit owner
+exception: C10 = **700 MAD/night** management-approved (staging
+first; production unchanged at 1,436 until an approved deploy),
+superseding the Airbnb Jul-2027 1,436; Booking.com evidence for C10
+is from 893 (Sep). C6 (Booking from 714, May; 669 not yet
+reconciled), C7 and C12 (no Booking listing) remain unverified and
+unchanged. See
+`docs/PRICING-RECONCILIATION-C6-C7-C10-C12-2026-12-15.md`.

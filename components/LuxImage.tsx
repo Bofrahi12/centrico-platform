@@ -8,6 +8,15 @@
 // Non-/media/ URLs (admin uploads via /api/photos/…) keep plain <img>.
 // Priority (LCP) images decode synchronously so paint is not deferred
 // behind async decode; everything else stays async (Phase 1, 2026-12-13).
+//
+// Alt contract (lane A, 2026-12-15; readiness audit counted 181/535
+// empty alts on FR unit pages): every MEANINGFUL photo passes a real
+// localized alt (roomCaption / coverAlt / caption). alt="" is reserved
+// for decorative duplicates — gallery thumbs/filmstrip inside
+// aria-labelled buttons, neighbour preloads, inactive hero slides —
+// and now also renders aria-hidden so assistive tech and alt audits
+// classify them as intentionally decorative, not missing text. The
+// same photo always appears once with its real alt on the page.
 interface Props {
   src: string;
   alt: string;
@@ -23,6 +32,7 @@ export function webpVariant(src: string, w: number): string {
 }
 
 export default function LuxImage({ src, alt, sizes, priority = false, className = '' }: Props) {
+  const decorative = alt === '';
   const isStatic = src.startsWith('/media/') && /\.(jpe?g|png)$/i.test(src);
   if (!isStatic) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -30,6 +40,7 @@ export default function LuxImage({ src, alt, sizes, priority = false, className 
       <img
         src={src}
         alt={alt}
+        aria-hidden={decorative || undefined}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
         decoding={priority ? 'sync' : 'async'}
@@ -45,6 +56,7 @@ export default function LuxImage({ src, alt, sizes, priority = false, className 
       srcSet={srcSet}
       sizes={sizes}
       alt={alt}
+      aria-hidden={decorative || undefined}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
       decoding={priority ? 'sync' : 'async'}

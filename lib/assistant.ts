@@ -11,9 +11,10 @@
 // components/AssistantMount.tsx for the server-side builder.
 //
 // Honesty rules enforced here and in the UI copy:
-// - Prices are the Booking.com-policy snapshot (C6/C7/C10/C12 unverified), ALWAYS labelled indicative /
-//   « selon les dates »; a unit with no snapshot price (Centrico 10)
-//   is never given one, and a budget filter excludes unknown prices
+// - Prices are the Booking.com-policy snapshot (C10 management 700;
+//   C6/C7/C12 unverified), ALWAYS labelled indicative /
+//   « selon les dates »; a unit with no snapshot price is never
+//   given one, and a budget filter excludes unknown prices
 //   while reporting how many were excluded for that reason.
 // - Availability is NEVER asserted from this module: the UI may only
 //   show what POST /api/availability returns for chosen dates, and

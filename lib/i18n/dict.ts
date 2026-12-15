@@ -5,7 +5,7 @@
 const fr = {
   meta: {
     siteTitle: 'Centrico Hospitality — Apparthôtel de luxe à Tanger',
-    titleTemplate: '%s | Centrico Hospitality Tanger',
+    titleTemplate: '%s | CENTRICO',
     siteDescription:
       'Centrico Hospitality, appart-hôtel de luxe à Tanger (Idrissia & Bendiban). Réservez en direct, paiement à l’arrivée.',
     ogAlt: 'Centrico Hospitality — Tanger',
@@ -129,10 +129,10 @@ const fr = {
     discoverAria: 'Découvrir {name}',
   },
   home: {
-    metaTitle: 'Appartements meublés à Tanger | CENTRICO Hospitality',
+    metaTitle: 'Appartements meublés à Tanger | CENTRICO',
     metaDescription:
       '17 appartements meublés CENTRICO à Tanger, Idrissia et Bendiban. Vérifiez vos dates et envoyez votre demande de réservation directe.',
-    ogTitle: 'Appartements meublés à Tanger | CENTRICO Hospitality',
+    ogTitle: 'Appartements meublés à Tanger | CENTRICO',
     ogDescription: 'Dix-sept appartements meublés à Idrissia et Bendiban, Tanger. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
     keywords: ['appartements meublés Tanger', 'appart hôtel Tanger', 'location courte durée Tanger', 'Centrico Hospitality'],
     heroAlt: 'Séjour lumineux d’un appartement Centrico à Bendiban, baies vitrées face au vert',
@@ -310,7 +310,7 @@ const fr = {
     otherAddress: 'Découvrez aussi notre autre adresse :',
   },
   reservation: {
-    metaTitle: 'Demande de réservation directe | CENTRICO Tanger',
+    metaTitle: 'Demande de réservation directe | CENTRICO',
     metaDescription:
       'Envoyez votre demande de réservation directe chez Centrico Hospitality, Tanger. Confirmation par notre administration, paiement à l’arrivée.',
     eyebrow: 'Réservation directe',
@@ -496,7 +496,7 @@ const fr = {
     backHome: 'Retour à l’accueil',
   },
   contact: {
-    metaTitle: 'Contact CENTRICO à Tanger | WhatsApp et adresses',
+    metaTitle: 'Contact à Tanger : WhatsApp et adresses | CENTRICO',
     metaDescription:
       'Contactez Centrico Hospitality à Tanger : WhatsApp +212 6 60 02 11 17, fixe 05 39 43 47 40. CENTRICO 1 Idrissia et CENTRICO 2 Bendiban.',
     eyebrow: 'Contact',
@@ -549,7 +549,7 @@ export { fr };
 const en: Dict = {
   meta: {
     siteTitle: 'Centrico Hospitality — Luxury Aparthotel in Tangier',
-    titleTemplate: '%s | Centrico Hospitality Tangier',
+    titleTemplate: '%s | CENTRICO',
     siteDescription:
       'Centrico Hospitality, a luxury aparthotel in Tangier (Idrissia & Bendiban). Book direct, pay on arrival.',
     ogAlt: 'Centrico Hospitality — Tangier',
@@ -850,7 +850,7 @@ const en: Dict = {
     otherAddress: 'Discover our other address too:',
   },
   reservation: {
-    metaTitle: 'Direct Booking Request | CENTRICO Tangier',
+    metaTitle: 'Direct Booking Request | CENTRICO',
     metaDescription:
       'Send your direct booking request to Centrico Hospitality, Tangier. Confirmed by our team, payment on arrival.',
     eyebrow: 'Direct booking',
@@ -1024,7 +1024,7 @@ const en: Dict = {
     backHome: 'Back to home',
   },
   contact: {
-    metaTitle: 'Contact CENTRICO in Tangier | WhatsApp & addresses',
+    metaTitle: 'Contact in Tangier: WhatsApp & addresses | CENTRICO',
     metaDescription:
       'Contact Centrico Hospitality in Tangier: WhatsApp +212 6 60 02 11 17, landline 05 39 43 47 40. CENTRICO 1 Idrissia and CENTRICO 2 Bendiban.',
     eyebrow: 'Contact',
@@ -1075,7 +1075,7 @@ export { en };
 const ar: Dict = {
   meta: {
     siteTitle: 'سنتريكو للضيافة — شقق فندقية فاخرة في طنجة',
-    titleTemplate: '%s | سنتريكو للضيافة — طنجة',
+    titleTemplate: '%s | CENTRICO',
     siteDescription:
       'سنتريكو للضيافة، شقق فندقية فاخرة في طنجة (الإدريسية وبندبان). احجزوا مباشرة وادفعوا عند الوصول.',
     ogAlt: 'سنتريكو للضيافة — طنجة',
@@ -1376,7 +1376,7 @@ const ar: Dict = {
     otherAddress: 'اكتشفوا أيضًا عنواننا الآخر:',
   },
   reservation: {
-    metaTitle: 'طلب الحجز المباشر | سنتريكو طنجة',
+    metaTitle: 'طلب الحجز المباشر | CENTRICO',
     metaDescription:
       'أرسلوا طلب الحجز المباشر إلى سنتريكو للضيافة في طنجة. يؤكده فريق الإدارة، والدفع عند الوصول.',
     eyebrow: 'الحجز المباشر',
@@ -1550,7 +1550,7 @@ const ar: Dict = {
     backHome: 'العودة إلى الرئيسية',
   },
   contact: {
-    metaTitle: 'الاتصال بسنتريكو في طنجة | واتساب والعناوين',
+    metaTitle: 'الاتصال في طنجة: واتساب والعناوين | CENTRICO',
     metaDescription:
       'اتصلوا بسنتريكو للضيافة في طنجة: واتساب ‎+212 6 60 02 11 17‎، الهاتف الثابت ‎05 39 43 47 40‎. سنتريكو 1 الإدريسية وسنتريكو 2 بندبان.',
     eyebrow: 'تواصلوا معنا',
@@ -1603,7 +1603,7 @@ export { ar };
 const es: Dict = {
   meta: {
     siteTitle: 'Centrico Hospitality — Apartahotel de lujo en Tánger',
-    titleTemplate: '%s | Centrico Hospitality Tánger',
+    titleTemplate: '%s | CENTRICO',
     siteDescription:
       'Centrico Hospitality, apartahotel de lujo en Tánger (Idrissia y Bendiban). Reserve directamente, pago a la llegada.',
     ogAlt: 'Centrico Hospitality — Tánger',
@@ -1727,10 +1727,10 @@ const es: Dict = {
     discoverAria: 'Descubrir {name}',
   },
   home: {
-    metaTitle: 'Apartamentos amueblados en Tánger | CENTRICO Hospitality',
+    metaTitle: 'Apartamentos amueblados en Tánger | CENTRICO',
     metaDescription:
       '17 apartamentos amueblados CENTRICO en Tánger, Idrissia y Bendiban. Compruebe sus fechas y envíe su solicitud de reserva directa.',
-    ogTitle: 'Apartamentos amueblados en Tánger | CENTRICO Hospitality',
+    ogTitle: 'Apartamentos amueblados en Tánger | CENTRICO',
     ogDescription: 'Diecisiete apartamentos amueblados en Idrissia y Bendiban, Tánger. Reserva directa, confirmación de la administración, pago a la llegada.',
     keywords: ['apartamentos amueblados Tánger', 'apartahotel Tánger', 'alquiler corta estancia Tánger', 'Centrico Hospitality'],
     heroAlt: 'Salón luminoso de un apartamento Centrico en Bendiban, ventanales frente al verde',
@@ -1908,7 +1908,7 @@ const es: Dict = {
     otherAddress: 'Descubra también nuestra otra dirección:',
   },
   reservation: {
-    metaTitle: 'Solicitud de reserva directa | CENTRICO Tánger',
+    metaTitle: 'Solicitud de reserva directa | CENTRICO',
     metaDescription:
       'Envíe su solicitud de reserva directa en Centrico Hospitality, Tánger. Confirmación de nuestra administración, pago a la llegada.',
     eyebrow: 'Reserva directa',
@@ -2091,7 +2091,7 @@ const es: Dict = {
     backHome: 'Volver al inicio',
   },
   contact: {
-    metaTitle: 'Contacto CENTRICO en Tánger | WhatsApp y direcciones',
+    metaTitle: 'Contacto en Tánger: WhatsApp y direcciones | CENTRICO',
     metaDescription:
       'Contacte con Centrico Hospitality en Tánger: WhatsApp +212 6 60 02 11 17, fijo 05 39 43 47 40. CENTRICO 1 Idrissia y CENTRICO 2 Bendiban.',
     eyebrow: 'Contacto',

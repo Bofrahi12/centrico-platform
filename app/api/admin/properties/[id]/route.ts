@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { bustCatalogCache } from '@/components/server-data';
 import { z } from 'zod';
 import { requirePermission } from '@/lib/auth';
 import { getDb, audit } from '@/lib/db';
@@ -21,5 +22,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (sets.length) await getDb().prepare(`UPDATE properties SET ${sets.join(', ')}, updated_at = datetime('now') WHERE id = ?`)
     .run(...args, Number(id));
   await audit(admin.email, 'property_update', 'property', id);
+  bustCatalogCache();
   return NextResponse.json({ ok: true });
 }

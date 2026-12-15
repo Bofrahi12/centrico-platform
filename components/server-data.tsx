@@ -2,8 +2,22 @@
 // IMPORTANT: unit rows contain
 // secrets (ical_export_token). Everything returned here is mapped to plain,
 // sanitized DTOs before it can reach client components / the RSC payload.
+//
+// Lane A perf (2026-12-15): the public catalog (properties, units,
+// photos) is cached in-process for 30 s. Before, every SSR page ran
+// the same 3 catalog queries (home/unit/property/landing/contact/
+// reservation/sitemap + the assistant mount), each a Postgres
+// round-trip on the Render free instance. This cache is DISPLAY
+// ONLY: availability search, quotes and booking creation read the DB
+// fresh through lib/booking (searchAvailability / getUnitBySlug /
+// createBookingRequest never touch this module), so a cached catalog
+// can never make a booked/blocked unit look available or change a
+// charged price — at worst a just-edited display price/photo lags
+// ≤30 s, and admin unit/property/photo mutations bust the cache
+// immediately (bustCatalogCache). Callers must not mutate the
+// returned arrays/rows (filter/map/sort copies only).
 import { getDb } from '@/lib/db';
-import { listUnits, type UnitRow } from '@/lib/booking';
+import { listUnits as listUnitsFresh, type UnitRow } from '@/lib/booking';
 import { cleanDescription, displayName } from './format';
 import type { Lang } from '@/lib/i18n';
 
@@ -53,18 +67,46 @@ const plainProperty = (r: PropertyRow): PropertyRow => ({
   photo: r.photo, status: r.status, verified: r.verified,
 });
 
-export async function getProperties(): Promise<PropertyRow[]> {
-  const rows = await getDb()
-    .prepare("SELECT * FROM properties WHERE status='active' ORDER BY id")
-    .all() as unknown as PropertyRow[];
-  return rows.map(plainProperty);
+/* ---------------- public catalog cache (display only) ---------------- */
+
+const CATALOG_TTL_MS = 30_000;
+interface CacheSlot<T> { value: Promise<T>; expiresAt: number }
+let propertiesSlot: CacheSlot<PropertyRow[]> | null = null;
+let unitsSlot: CacheSlot<UnitRow[]> | null = null;
+let photosSlot: CacheSlot<Map<number, UnitPhoto[]>> | null = null;
+
+/** Drop the cached catalog (admin unit/property/photo mutations). */
+export function bustCatalogCache(): void {
+  propertiesSlot = null;
+  unitsSlot = null;
+  photosSlot = null;
+}
+
+function cached<T>(
+  slot: CacheSlot<T> | null,
+  set: (s: CacheSlot<T> | null) => void,
+  load: () => Promise<T>,
+): Promise<T> {
+  if (slot && slot.expiresAt > Date.now()) return slot.value;
+  // Store the promise itself: concurrent SSR hits share one query
+  // (no stampede), and a rejection clears the slot so the next
+  // request retries instead of serving a cached failure.
+  const value = load().catch((e) => { set(null); throw e; });
+  set({ value, expiresAt: Date.now() + CATALOG_TTL_MS });
+  return value;
+}
+
+export function getProperties(): Promise<PropertyRow[]> {
+  return cached(propertiesSlot, (s) => { propertiesSlot = s; }, async () => {
+    const rows = await getDb()
+      .prepare("SELECT * FROM properties WHERE status='active' ORDER BY id")
+      .all() as unknown as PropertyRow[];
+    return rows.map(plainProperty);
+  });
 }
 
 export async function getPropertyBySlug(slug: string): Promise<PropertyRow | undefined> {
-  const row = await getDb()
-    .prepare("SELECT * FROM properties WHERE slug=? AND status='active'")
-    .get(slug) as unknown as PropertyRow | undefined;
-  return row ? plainProperty(row) : undefined;
+  return (await getProperties()).find((p) => p.slug === slug);
 }
 
 export function parseFacilities(json: string): string[] {
@@ -79,27 +121,31 @@ export function parseFacilities(json: string): string[] {
 const plainPhoto = (r: UnitPhoto): UnitPhoto => ({ unit_id: r.unit_id, url: r.url, alt: displayName(r.alt) });
 
 /** All unit photos grouped by unit id, in display order. */
-export async function getPhotosByUnit(): Promise<Map<number, UnitPhoto[]>> {
-  const rows = await getDb()
-    .prepare('SELECT unit_id, url, alt FROM unit_photos ORDER BY unit_id, sort_order, id')
-    .all() as unknown as UnitPhoto[];
-  const map = new Map<number, UnitPhoto[]>();
-  for (const r of rows) {
-    const arr = map.get(r.unit_id) || [];
-    arr.push(plainPhoto(r));
-    map.set(r.unit_id, arr);
-  }
-  return map;
+export function getPhotosByUnit(): Promise<Map<number, UnitPhoto[]>> {
+  return cached(photosSlot, (s) => { photosSlot = s; }, async () => {
+    const rows = await getDb()
+      .prepare('SELECT unit_id, url, alt FROM unit_photos ORDER BY unit_id, sort_order, id')
+      .all() as unknown as UnitPhoto[];
+    const map = new Map<number, UnitPhoto[]>();
+    for (const r of rows) {
+      const arr = map.get(r.unit_id) || [];
+      arr.push(plainPhoto(r));
+      map.set(r.unit_id, arr);
+    }
+    return map;
+  });
 }
 
 export async function getUnitPhotos(unitId: number): Promise<UnitPhoto[]> {
-  const rows = await getDb()
-    .prepare('SELECT unit_id, url, alt FROM unit_photos WHERE unit_id=? ORDER BY sort_order, id')
-    .all(unitId) as unknown as UnitPhoto[];
-  return rows.map(plainPhoto);
+  return (await getPhotosByUnit()).get(unitId) ?? [];
 }
 
-export { listUnits };
+/** Active units for display (cached catalog). Availability/booking
+ *  code must use lib/booking listUnits directly — never this. */
+export function listUnits(): Promise<UnitRow[]> {
+  return cached(unitsSlot, (s) => { unitsSlot = s; }, () => listUnitsFresh(true));
+}
+
 export type { UnitRow };
 
 /** Full postal-style address line for display + maps queries. */

@@ -3,7 +3,7 @@
 // editorial layer; no ratings, reviews, prices, availability or geo
 // coordinates in markup (coordinates are not verified — omitted);
 // disputed specs never enter schema or FAQ answers as fact.
-import { localePath, type Lang } from './i18n';
+import { localeUrl, type Lang } from './i18n';
 
 export const SITE = 'https://centrico.ma';
 export const ORG_ID = `${SITE}/#organization`;
@@ -45,7 +45,7 @@ export function organizationLd(lang: Lang) {
     '@id': ORG_ID,
     name: 'Centrico Hospitality',
     slogan: 'Luxury fit into your stay',
-    url: `${SITE}${localePath(lang, '/') === '/' ? '/' : localePath(lang, '/')}`,
+    url: localeUrl(lang, '/'),
     logo: `${SITE}/apple-icon.png`,
     image: `${SITE}/media/units/centrico-16-1.jpg`,
     description: lang === 'ar'
@@ -71,7 +71,7 @@ export function websiteLd(lang: Lang) {
     '@type': 'WebSite',
     '@id': WEBSITE_ID,
     name: 'Centrico Hospitality',
-    url: `${SITE}/`,
+    url: SITE,
     inLanguage: lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en' : lang === 'es' ? 'es-ES' : 'fr-MA',
     publisher: { '@id': ORG_ID },
   };
@@ -85,7 +85,7 @@ export function breadcrumbLd(items: { name: string; path: string }[], lang: Lang
       '@type': 'ListItem',
       position: i + 1,
       name: it.name,
-      item: `${SITE}${localePath(lang, it.path)}`,
+      item: localeUrl(lang, it.path),
     })),
   };
 }

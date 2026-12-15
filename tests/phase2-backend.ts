@@ -45,8 +45,8 @@ async function main() {
     new Set(units.map((u) => u.slug)).size === 17 && new Set(units.map((u) => u.name)).size === 17);
   const priced = units.filter((u) => u.base_price_mad != null)
     .map((u) => `${u.slug}:${u.base_price_mad}`).join(',');
-  check('seed: Booking snapshot prices 17/17 (owner policy 2026-12-14), none verified',
-    priced === 'centrico-1:620,centrico-2:735,centrico-3:735,centrico-4:735,centrico-5:702,centrico-6:669,centrico-7:658,centrico-8:661,centrico-9:744,centrico-10:1436,centrico-11:744,centrico-12:658,centrico-13:744,centrico-14:744,centrico-15:669,centrico-16:669,centrico-17:599' &&
+  check('seed: Booking snapshot + C10 management 700 prices 17/17 (2026-12-14/15), none verified',
+    priced === 'centrico-1:620,centrico-2:735,centrico-3:735,centrico-4:735,centrico-5:702,centrico-6:669,centrico-7:658,centrico-8:661,centrico-9:744,centrico-10:700,centrico-11:744,centrico-12:658,centrico-13:744,centrico-14:744,centrico-15:669,centrico-16:669,centrico-17:599' &&
     units.every((u) => u.price_verified === 0), priced);
 
   // ---- listings audit 2026-12-11 corrections ----
@@ -76,7 +76,7 @@ async function main() {
     units.filter((u: any) => u.booking_ref).length === 2 &&
     units.every((u: any) => u.audit_note &&
       u.ratings_checked_at === (['centrico-6','centrico-7','centrico-8','centrico-9','centrico-10','centrico-11','centrico-12','centrico-13','centrico-14'].includes(u.slug) ? '2026-12-13' : '2026-12-11')));
-  check('audit 2026-12-13: new units specs/ratings/IDs, Booking prices (C10 1436 unverified), size null, provisional building notes',
+  check('audit 2026-12-13: new units specs/ratings/IDs, prices (C10 management 700), size null, provisional building notes',
     bySlug.get('centrico-6').capacity === 5 && bySlug.get('centrico-6').bedrooms === 2 &&
     bySlug.get('centrico-6').beds === 4 && bySlug.get('centrico-6').airbnb_rating === 4.96 &&
     bySlug.get('centrico-6').airbnb_reviews === 46 &&

@@ -29,13 +29,19 @@ interface Avail { available: boolean; nights: number; totalMad: number | null }
 const fill = (s: string, vars: Record<string, string | number>) => tpl(s, vars);
 
 export default function SmartAssistant({
-  lang, units, whatsappNumber,
+  lang, units, whatsappNumber, initialOpen = false, onClose,
 }: {
   lang: Lang;
   units: AssistantUnit[];
   whatsappNumber: string;
+  /** Lane A perf: mounted by AssistantLauncher already open, after
+   *  the lazy chunk + /api/assistant data arrive. onClose unmounts
+   *  back to the launcher (which restores focus to its button), so
+   *  the dialog renders no launcher button of its own. */
+  initialOpen?: boolean;
+  onClose?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [filters, setFilters] = useState<AssistantFilters>({});
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [question, setQuestion] = useState('');
@@ -60,8 +66,9 @@ export default function SmartAssistant({
 
   const close = useCallback(() => {
     setOpen(false);
-    openBtnRef.current?.focus();
-  }, []);
+    if (onClose) onClose();
+    else openBtnRef.current?.focus();
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -288,14 +295,16 @@ export default function SmartAssistant({
 
   return (
     <>
-      <button
-        type="button" ref={openBtnRef} className="sa-open"
-        aria-haspopup="dialog" aria-expanded={open}
-        onClick={() => { setOpen(true); trackFirstPartyEvent('assistant_open', { lang }); }}
-      >
-        <span className="sa-open-dot" aria-hidden="true" />
-        {A.open[lang]}
-      </button>
+      {!onClose && (
+        <button
+          type="button" ref={openBtnRef} className="sa-open"
+          aria-haspopup="dialog" aria-expanded={open}
+          onClick={() => { setOpen(true); trackFirstPartyEvent('assistant_open', { lang }); }}
+        >
+          <span className="sa-open-dot" aria-hidden="true" />
+          {A.open[lang]}
+        </button>
+      )}
 
       {open && (
         <div className="sa-backdrop" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>

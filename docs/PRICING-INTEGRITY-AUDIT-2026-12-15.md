@@ -63,3 +63,14 @@ tests/pricing-integrity.ts — 14/14 PASS (exact 17 base prices, Genius
 never base, 13/4 flag split, multi-night, fee default 0, quote/confirmation
 total consistency, 4-language nightly labels + indicative notes, no
 Airbnb-snapshot price claim). management-facts 31/31, tsc clean.
+
+## Addendum 2026-12-15 — C10 management rate (staging only)
+
+Owner addendum after this audit: C10 = **700 MAD/night**
+management-approved, superseding the 1,436 Airbnb Jul-2027 peak
+observation above (Booking.com evidence: from 893, Sep). Applied
+staging only (seed/snapshot/tests); production still shows 1,436
+until an explicitly approved deploy. C6/C7/C12 unchanged, still
+unverified. Full reconciliation:
+`docs/PRICING-RECONCILIATION-C6-C7-C10-C12-2026-12-15.md`.
+C10 quote check: 2 nights = 1,400 MAD.
