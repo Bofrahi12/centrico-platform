@@ -87,3 +87,50 @@ all units (renumbered slugs).
 ## Tests
 tests/source-reconciliation.ts (new) + pricing/management/assistant/
 quality suites + tsc. Results in final report.
+
+## Expanded acceptance (2026-12-15)
+### Photo audit
+147 wired own-listing photos, 0 missing files, 0 MD5 duplicates,
+room captions via PHOTO_ROOMS/ROOM_LABELS (alt refreshed staging).
+Missing rooms (management upload requested, nothing downloaded):
+entrance/exterior C5/C7/C8/C10/C12/C14; terrace C3/C9/C15.
+Bathroom+kitchen complete all 17. No wrong-unit photo evidence;
+shared exterior deduped earlier. Max 1440px, no 4K claim.
+### Before/after
+Before: C7 40m², C8 red kitchen, C13 65m² editorial claims;
+C8/C10 bedrooms as fact; C11 balcony unqualified; C12/C14 floor null;
+amenities missing C1/C5/C13/C16. After: removed/qualified above,
+disputed rendering, floors aligned, attributed amenities added.
+Screenshots: docs/source-reconciliation-screenshots/ (staging mobile
+C7/C10; proxy timeouts documented if blank — curl 200 evidence used).
+### À confirmer review
+Kept where evidence conflicts (building 5, balcony term, beds,
+bedrooms C8/C10/C12, surface C2). Removed/qualified only unsupported
+claims. Customer copy strips internal «(à vérifier)» (format.tsx,
+i18n) — no SOURCE-VERIFIED/OWNER labels guest-facing.
+### NOT CHECKED (explicit)
+Booking.com direct pages all 17 (inaccessible public search);
+C2 Airbnb listing; bed types all; OTA cancellation all;
+exact address/postal; C9 Booking identity; photo visual recheck
+this pass (file/hash/caption audit only).
+### Final 17-row status
+| Unit | URLs (Airbnb / Booking hotel_id) | Verified | Conflicts | Missing | Corrections staging | Status |
+|---|---|---|---|---|---|---|
+| C1 | rooms/1030220269655303619 / 11110013 | specs/rating | parking,postal,check-in | bed types | amenities added | OWNER REVIEW |
+| C2 | rooms/1047717781784594152 / 11236947 | — | identity,surface,parking | Airbnb NOT CHECKED | none | BLOCKED identity |
+| C3 | rooms/821472724532405067 / 9592037 | specs/rating | AC,parking,postal | terrace photo | amenities withheld | OWNER REVIEW |
+| C4 | rooms/871619374408040223 / 9918367 | specs/terrace/rating | parking,postal | bed types | none | OWNER REVIEW |
+| C5 | rooms/1303694838290505055 / 13201492 | specs | parking,balcony,postal | entrance photo | amenities added | OWNER REVIEW |
+| C6 | rooms/1261691898657848181 / 12903070 | specs/balcony existence | check-in,parking | surface,building | none (price unverified) | OWNER REVIEW |
+| C7 | rooms/1581268771725546611 / NONE | specs | building | entrance,Booking | 40m² claim removed | OWNER REVIEW |
+| C8 | rooms/1581251805480374149 / 15494163 | Airbnb specs | bedrooms,postal | entrance,surface | bedrooms à confirmer, red-kitchen removed | OWNER REVIEW |
+| C9 | rooms/1589380787070976491 / 17251971 | Airbnb specs | Booking identity | terrace photo,surface | none | OWNER REVIEW |
+| C10 | rooms/1589363304488283977 / 15650107 | Airbnb specs,700 mgmt | bedrooms,parking | entrance,surface,70m² uncorroborated | bedrooms à confirmer | OWNER REVIEW |
+| C11 | rooms/1589385052289211556 / 15650866 | counts | postal | surface,sleeping layout | balcony qualified | OWNER REVIEW |
+| C12 | rooms/1274098224862567787 / NONE | Airbnb specs | BR/beds | entrance,Booking | floor aligned | OWNER REVIEW |
+| C13 | rooms/1260911509077691156 / 12898028 | specs/rating | check-in,rating,postal | surface | 65m² removed, amenities+floor added | OWNER REVIEW |
+| C14 | rooms/1285649449462996365 / 13071981 | BR/bath/rating | beds,pets,parking | entrance,surface | floor aligned | OWNER REVIEW |
+| C15 | rooms/1306692174033122560 / 13224464 | BR/bath/rating | beds,check-out,rating | terrace photo | none | OWNER REVIEW |
+| C16 | rooms/1315921820051083140 / 13294618 | specs/beds/rating | parking,pets,check-in | surface | amenities+floor added | OWNER REVIEW |
+| C17 | rooms/1313221951507494549 / 13272016 | specs/rating | parking,pets,check-in | bed types | none | OWNER REVIEW |
+Staging only — wait owner approval before production.
