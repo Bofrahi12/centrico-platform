@@ -11,7 +11,7 @@
 // components/AssistantMount.tsx for the server-side builder.
 //
 // Honesty rules enforced here and in the UI copy:
-// - Prices are the Airbnb snapshot, ALWAYS labelled indicative /
+// - Prices are the Booking.com-policy snapshot (C6/C7/C10/C12 unverified), ALWAYS labelled indicative /
 //   « selon les dates »; a unit with no snapshot price (Centrico 10)
 //   is never given one, and a budget filter excludes unknown prices
 //   while reporting how many were excluded for that reason.
@@ -43,7 +43,7 @@ export interface AssistantUnit {
   sizeM2: number | null;
   floor: number | null;
   terrace: 'yes' | 'toConfirm' | null;
-  /** Airbnb snapshot nightly MAD (indicative) or null = selon les dates. */
+  /** Indicative nightly MAD (Booking.com policy; unverified units flagged) (indicative) or null = selon les dates. */
   priceMad: number | null;
   bookingRating: number | null;
   bookingReviews: number | null;
