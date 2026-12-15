@@ -258,8 +258,10 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
   const crossProp = allUnits.filter((u) => u.slug !== slug && u.property_slug !== unit.property_slug);
   const rotate = <T,>(arr: T[], by: number): T[] =>
     arr.length ? arr.map((_, i) => arr[(i + by) % arr.length]) : arr;
+  const unitNo = (x: string) => Number(x.replace(/\D/g, '')) || 0;
+  const sameIdx = Math.max(0, sameProp.findIndex((u) => unitNo(u.slug) > unitNo(slug)));
   const others = [
-    ...rotate(sameProp, selfIdx).slice(0, 3),
+    ...rotate(sameProp, sameIdx).slice(0, 3),
     ...rotate(crossProp, selfIdx).slice(0, 1),
   ];
   const coverOf = (u: (typeof others)[number]) =>

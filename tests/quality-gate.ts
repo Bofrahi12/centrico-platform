@@ -36,6 +36,6 @@ delete process.env.SMART_ASSISTANT; ok(smartAssistantEnabled() === true, 'assist
 if (prev !== undefined) process.env.SMART_ASSISTANT = prev;
 // related rail rotation present
 const view = fs.readFileSync(new URL('../components/views/ApartmentView.tsx', import.meta.url), 'utf8');
-ok(view.includes('rotate(sameProp, selfIdx)'), 'related rail rotation');
+ok(view.includes('rotate(sameProp, sameIdx)'), 'related rail rotation');
 ok(view.includes('kw.differentiator[lang]'), 'H1 differentiator');
 console.log(`quality-gate ${n}/${n} PASS`);
