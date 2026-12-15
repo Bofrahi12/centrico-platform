@@ -36,10 +36,10 @@ interface UnitOpt { slug: string; name: string; property_name: string; verified:
 
 type AdminLang = 'fr' | 'ar' | 'en' | 'es';
 const MODAL_LABELS: Record<AdminLang, { title: string; confirm: string; cancel: string; note: string; total: string }> = {
-  fr: { title: 'Confirmer l’action', confirm: 'Confirmer', cancel: 'Retour', note: 'Motif (optionnel, journalisé)', total: 'Nouveau total en MAD (vide = à définir)' },
-  ar: { title: 'تأكيد الإجراء', confirm: 'تأكيد', cancel: 'رجوع', note: 'السبب (اختياري، يُسجَّل)', total: 'المجموع الجديد بالدرهم (فارغ = يُحدَّد لاحقاً)' },
-  en: { title: 'Confirm action', confirm: 'Confirm', cancel: 'Back', note: 'Reason (optional, logged)', total: 'New total in MAD (empty = to be defined)' },
-  es: { title: 'Confirmar la acción', confirm: 'Confirmar', cancel: 'Volver', note: 'Motivo (opcional, registrado)', total: 'Nuevo total en MAD (vacío = por definir)' },
+  fr: { title: 'Confirmer l’action', confirm: 'Confirmer', cancel: 'Retour', note: 'Motif (optionnel, journalisé)', total: 'Nouveau total en Dirham marocain (MAD) (vide = à définir)' },
+  ar: { title: 'تأكيد الإجراء', confirm: 'تأكيد', cancel: 'رجوع', note: 'السبب (اختياري، يُسجَّل)', total: 'المجموع الجديد بالدرهم المغربي (فارغ = يُحدَّد لاحقاً)' },
+  en: { title: 'Confirm action', confirm: 'Confirm', cancel: 'Back', note: 'Reason (optional, logged)', total: 'New total in Moroccan Dirham (MAD) (empty = to be defined)' },
+  es: { title: 'Confirmar la acción', confirm: 'Confirmar', cancel: 'Volver', note: 'Motivo (opcional, registrado)', total: 'Nuevo total en Dírham marroquí (MAD) (vacío = por definir)' },
 };
 interface PendingAction {
   r: Reservation; action: string; extra: Record<string, unknown>; text: string;
@@ -383,7 +383,7 @@ function ReservationsInner() {
                               <option value="refund">Remboursement</option>
                             </select>
                           </Field>
-                          <Field label="Montant (MAD)">
+                          <Field label="Montant (Dirham marocain (MAD))">
                             <input className="adm-input" type="number" min={1} value={pay.amount}
                               onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
                           </Field>

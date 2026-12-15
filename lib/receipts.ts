@@ -89,7 +89,7 @@ td{padding:8px 0;border-bottom:1px solid #ddd}td:last-child{text-align:right}
 <tr><td>Séjour</td><td>${esc(snap.checkIn ?? '')} → ${esc(snap.checkOut ?? '')}</td></tr>
 <tr><td>Client</td><td>${esc(receipt.issued_to)}</td></tr>
 <tr><td>Méthode</td><td>${esc(receipt.method)}${snap.provider ? ' (' + esc(snap.provider) + ')' : ''}</td></tr>
-<tr><td class="total">Montant</td><td class="total">${esc(receipt.amount_mad)} MAD</td></tr>
+<tr><td class="total">Montant</td><td class="total">${esc(receipt.amount_mad)} Dirham marocain (MAD)</td></tr>
 </table>
 <p class="muted">Document généré par la plateforme Centrico. Il atteste uniquement
 le montant ci-dessus, effectivement ${receipt.kind === 'refund' ? 'remboursé' : 'reçu'}.</p>

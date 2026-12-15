@@ -12,6 +12,7 @@
 // New v3- classes are styled by the CSS consolidation lane; intended
 // styles are listed in the Vision 3.0 lane report.
 import type { Metadata } from 'next';
+import { FIXED_E164, WHATSAPP_E164 } from '@/lib/contact';
 import { notFound } from 'next/navigation';
 import Chrome, { WhatsAppIcon } from '@/components/Chrome';
 import Gallery from '@/components/Gallery';
@@ -329,7 +330,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
             '@id': `${SITE}/proprietes/${property.slug}#lodging`,
             name: property.name,
             url: `${SITE}${p(`/proprietes/${property.slug}`)}`,
-            telephone: ['+212660021117', '+212539434740'],
+            telephone: [WHATSAPP_E164, FIXED_E164],
             checkinTime: '14:00',
             checkoutTime: '12:00',
           },

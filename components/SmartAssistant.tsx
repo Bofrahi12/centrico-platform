@@ -284,7 +284,7 @@ export default function SmartAssistant({
     { label: A.surface[lang], value: (u) => u.sizeM2 != null && !u.disputed.includes('surface') ? `${u.sizeM2} m²` : A.toConfirm[lang] },
     { label: A.floor[lang], value: (u) => u.floor != null ? String(u.floor) : A.toConfirm[lang] },
     { label: A.terrace[lang], value: (u) => u.terrace === 'yes' ? A.yes[lang] : u.terrace === 'toConfirm' ? A.toConfirm[lang] : '—' },
-    { label: A.budget[lang], value: (u) => u.priceMad != null ? fill(A.priceIndicative[lang], { price: u.priceMad }) : A.priceOnDates[lang] },
+    { label: A.budget[lang], value: (u) => u.priceMad != null ? fill(A.priceIndicative[lang], { price: u.priceMad }) + (u.priceUnverified ? ` (${A.priceUnverified[lang]})` : '') : A.priceOnDates[lang] },
     { label: A.rating[lang], value: ratingLine },
     { label: A.bestFor[lang], value: (u) => u.bestFor ?? '—' },
   ];
@@ -403,11 +403,11 @@ export default function SmartAssistant({
                 <h3>{A.datesTitle[lang]}</h3>
                 <div className="sa-dates-row">
                   <label>{A.checkIn[lang]}
-                    <input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+                    <input type="date" value={checkIn} onChange={(e) => { setCheckIn(e.target.value); setAvail(null); }} />
                   </label>
                   <label>{A.checkOut[lang]}
                     <input type="date" value={checkOut} min={checkIn || undefined}
-                      onChange={(e) => setCheckOut(e.target.value)} />
+                      onChange={(e) => { setCheckOut(e.target.value); setAvail(null); }} />
                   </label>
                   <button type="button" className="sa-btn" onClick={checkDates}
                     disabled={availState === 'loading'}>
@@ -441,7 +441,8 @@ export default function SmartAssistant({
                         {u.character && <p className="sa-char">{u.character}</p>}
                         <p className="sa-price">
                           {u.priceMad != null
-                            ? fill(A.priceIndicative[lang], { price: u.priceMad })
+                            ? fill(A.priceIndicative[lang], { price: u.priceMad }) +
+                              (u.priceUnverified ? ` (${A.priceUnverified[lang]})` : '')
                             : A.priceOnDates[lang]}
                         </p>
                         <p className="sa-rating">{ratingLine(u)}</p>
@@ -463,7 +464,7 @@ export default function SmartAssistant({
                           <a className="sa-link wa"
                             href={waHref(fill(A.waMessage[lang], { name: u.name }))}
                             target="_blank" rel="noopener noreferrer"
-                            onClick={() => trackFirstPartyEvent('whatsapp_click', { location: 'assistant_card', lang })}>
+                            onClick={() => trackFirstPartyEvent('whatsapp_click', { location: 'assistant_card', unit: u.slug, lang })}>
                             <WhatsAppIcon size={15} /> {A.whatsapp[lang]}
                           </a>
                           <button type="button" className="sa-link"

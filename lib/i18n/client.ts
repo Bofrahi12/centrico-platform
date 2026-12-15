@@ -29,10 +29,10 @@ export function intlLocale(lang: Lang): string {
 
 export function formatMadLang(lang: Lang, amount: number): string {
   const n = new Intl.NumberFormat(intlLocale(lang)).format(amount);
-  if (lang === 'ar') return `${n} درهم`;
-  if (lang === 'en') return `MAD ${n}`;
-  if (lang === 'es') return `${n} MAD`;
-  return `${n.replace(/ | /g, ' ')} MAD`;
+  if (lang === 'ar') return `${n} درهم مغربي`;
+  if (lang === 'en') return `${n} Moroccan Dirham (MAD)`;
+  if (lang === 'es') return `${n} Dírham marroquí (MAD)`;
+  return `${n.replace(/ | /g, ' ')} Dirham marocain (MAD)`;
 }
 
 export function formatDateLang(lang: Lang, iso: string): string {

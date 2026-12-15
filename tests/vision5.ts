@@ -101,9 +101,9 @@ async function main() {
     post.length === 1 && post[0].status === 'logged_only');
 
   // ---- BI stats from actual records ----
-  await S.recordEvent('availability_search', '', 'fr', db);
-  await S.recordEvent('availability_search', '', 'fr', db);
-  await S.recordEvent('booking_request', 'centrico-1', 'fr', db);
+  await S.recordEvent('availability_search', '', 'fr', db, { trusted: true });
+  await S.recordEvent('availability_search', '', 'fr', db, { trusted: true });
+  await S.recordEvent('booking_request', 'centrico-1', 'fr', db, { trusted: true });
   check('events: non-allowlisted event rejected',
     !(await S.recordEvent('evil_event', '', 'fr', db)));
   const stats = await S.businessStats(db, day(0));
@@ -114,7 +114,7 @@ async function main() {
     stats.funnel30d.searchToRequestPercent === 50);
   const c1 = stats.perUnit.find((u) => u.slug === 'centrico-1');
   check('bi: per-unit occupancy + ADR computed',
-    !!c1 && c1.confirmedStays === 1 && c1.adrMad === 688, JSON.stringify(c1));
+    !!c1 && c1.confirmedStays === 1 && c1.adrMad === 620, JSON.stringify(c1)); // C1 Booking price
   check('bi: returning rate 100% for the single guest',
     stats.totals.returningRatePercent === 100);
 

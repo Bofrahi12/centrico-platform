@@ -11,6 +11,7 @@
 // New v3- classes are styled by the CSS consolidation lane; intended
 // styles are listed in the Vision 3.0 lane report.
 import type { Metadata } from 'next';
+import { FIXED_E164, WHATSAPP_E164 } from '@/lib/contact';
 import { notFound } from 'next/navigation';
 import Chrome, { WhatsAppIcon } from '@/components/Chrome';
 import LuxImage from '@/components/LuxImage';
@@ -60,10 +61,10 @@ const V3 = {
     'أربع شقق واسعة، غرفتا نوم، خمسة ضيوف. الطابقان العلويان (الرابع والخامس) يُبلغان بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا لكم.',
    'Cuatro amplios apartamentos, dos dormitorios, cinco huéspedes. A las plantas altas (4.ª y 5.ª) se llega por las escaleras, sin ascensor señalado — díganos si es importante para usted.',),
   bendibanPractical: tri(
-    'Treize appartements : des pieds-à-terre pour trois voyageurs (chambres de Centrico 12 à confirmer), et quatre grands deux-chambres familiaux pour cinq (affectation de certaines unités à confirmer). Balcons face au jardin, baies vitrées face au vert, patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
-    'Thirteen apartments: pieds-à-terre for three guests (Centrico 12 bedrooms to be confirmed), and four large family two-bedrooms for five (some units’ assignment to be confirmed). Garden balconies, picture windows facing the green, a yellow-walled patio: choose by character, not only by size.',
-    'ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف (عدد غرف سنتريكو 12 قيد التأكيد)، وأربع شقق عائلية كبيرة بغرفتين لخمسة (انتماء بعض الوحدات قيد التأكيد). بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
-   'Trece apartamentos: refugios para tres huéspedes (dormitorios de Centrico 12 por confirmar) y cuatro amplios apartamentos familiares de dos dormitorios para cinco (asignación de algunas unidades por confirmar). Balcones al jardín, ventanales frente al verde, patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
+    'Treize appartements : des pieds-à-terre pour trois voyageurs, et quatre grands deux-chambres familiaux pour cinq (affectation de certaines unités à confirmer). Balcons face au jardin, baies vitrées face au vert, patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
+    'Thirteen apartments: pieds-à-terre for three guests, and four large family two-bedrooms for five (some units’ assignment to be confirmed). Garden balconies, picture windows facing the green, a yellow-walled patio: choose by character, not only by size.',
+    'ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف، وأربع شقق عائلية كبيرة بغرفتين لخمسة (انتماء بعض الوحدات قيد التأكيد). بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
+   'Trece apartamentos: refugios para tres huéspedes y cuatro amplios apartamentos familiares de dos dormitorios para cinco (asignación de algunas unidades por confirmar). Balcones al jardín, ventanales frente al verde, patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
   otherEyebrow: tri('L’autre adresse de la maison', 'The house’s other address', 'العنوان الآخر للبيت', 'La otra dirección de la casa'),
   otherCta: tri('Découvrir cette adresse', 'Discover this address', 'اكتشفوا هذا العنوان', 'Descubrir esta dirección'),
   featuredNoteIdrissia: tri(
@@ -274,7 +275,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     '@id': `${SITE}/proprietes/${property.slug}#lodging`,
     name: ed ? `${property.name} — ${ed.district[lang]}` : property.name,
     url: `https://centrico.ma${p(`/proprietes/${property.slug}`)}`,
-    telephone: ['+212660021117', '+212539434740'],
+    telephone: [WHATSAPP_E164, FIXED_E164],
     parentOrganization: { '@id': ORG_ID },
     image: heroPhoto ? `https://centrico.ma${heroPhoto}` : undefined,
     checkinTime: '14:00',

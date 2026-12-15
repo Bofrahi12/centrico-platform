@@ -2,6 +2,8 @@
 // from the original site); AR is written MSA hospitality copy; EN is complete.
 // Verified facts only — «à confirmer» items stay marked as such in all three.
 
+import { FIXED_DISPLAY, WHATSAPP_DISPLAY } from '../contact';
+
 const fr = {
   meta: {
     siteTitle: 'Centrico Hospitality — Apparthôtel de luxe à Tanger',
@@ -498,7 +500,7 @@ const fr = {
   contact: {
     metaTitle: 'Contact à Tanger : WhatsApp et adresses | CENTRICO',
     metaDescription:
-      'Contactez Centrico Hospitality à Tanger : WhatsApp +212 6 60 02 11 17, fixe 05 39 43 47 40. CENTRICO 1 Idrissia et CENTRICO 2 Bendiban.',
+      'Contactez Centrico Hospitality à Tanger : WhatsApp ' + WHATSAPP_DISPLAY + ', fixe ' + FIXED_DISPLAY + '. CENTRICO 1 Idrissia et CENTRICO 2 Bendiban.',
     eyebrow: 'Contact',
     titleA: 'Parlons de',
     titleB: 'votre séjour',
@@ -531,7 +533,7 @@ const fr = {
     checkIn: '• Arrivée : {value}',
     checkOut: '• Départ : {value}',
     guests: '• Voyageurs : {value}',
-    estimate: '• Estimation : {value} MAD (paiement à l’arrivée)',
+    estimate: '• Estimation : {value} Dirham marocain (MAD) (paiement à l’arrivée)',
     reference: '• Référence : {value}',
     bookingOutro: 'Merci de me confirmer la disponibilité.',
     surprises:
@@ -1026,7 +1028,7 @@ const en: Dict = {
   contact: {
     metaTitle: 'Contact in Tangier: WhatsApp & addresses | CENTRICO',
     metaDescription:
-      'Contact Centrico Hospitality in Tangier: WhatsApp +212 6 60 02 11 17, landline 05 39 43 47 40. CENTRICO 1 Idrissia and CENTRICO 2 Bendiban.',
+      'Contact Centrico Hospitality in Tangier: WhatsApp ' + WHATSAPP_DISPLAY + ', landline ' + FIXED_DISPLAY + '. CENTRICO 1 Idrissia and CENTRICO 2 Bendiban.',
     eyebrow: 'Contact',
     titleA: 'Let’s talk about',
     titleB: 'your stay',
@@ -1059,7 +1061,7 @@ const en: Dict = {
     checkIn: '• Check-in: {value}',
     checkOut: '• Check-out: {value}',
     guests: '• Guests: {value}',
-    estimate: '• Estimate: {value} MAD (payment on arrival)',
+    estimate: '• Estimate: {value} Moroccan Dirham (MAD) (payment on arrival)',
     reference: '• Reference: {value}',
     bookingOutro: 'Please confirm availability. Thank you.',
     surprises: 'Hello CENTRICO HOSPITALITY, I would like a romantic surprise for my stay. Could you share the details?',
@@ -1552,7 +1554,7 @@ const ar: Dict = {
   contact: {
     metaTitle: 'الاتصال في طنجة: واتساب والعناوين | CENTRICO',
     metaDescription:
-      'اتصلوا بسنتريكو للضيافة في طنجة: واتساب ‎+212 6 60 02 11 17‎، الهاتف الثابت ‎05 39 43 47 40‎. سنتريكو 1 الإدريسية وسنتريكو 2 بندبان.',
+      'اتصلوا بسنتريكو للضيافة في طنجة: واتساب ‎' + WHATSAPP_DISPLAY + '‎، الهاتف الثابت ‎' + FIXED_DISPLAY + '‎. سنتريكو 1 الإدريسية وسنتريكو 2 بندبان.',
     eyebrow: 'تواصلوا معنا',
     titleA: 'لنتحدث عن',
     titleB: 'إقامتكم',
@@ -1585,7 +1587,7 @@ const ar: Dict = {
     checkIn: '• الوصول: {value}',
     checkOut: '• المغادرة: {value}',
     guests: '• الضيوف: {value}',
-    estimate: '• التقدير: {value} درهم (الدفع عند الوصول)',
+    estimate: '• التقدير: {value} درهم مغربي (الدفع عند الوصول)',
     reference: '• المرجع: {value}',
     bookingOutro: 'يرجى تأكيد التوفر. شكرًا لكم.',
     surprises: 'مرحبًا CENTRICO HOSPITALITY، أود مفاجأة رومانسية لإقامتي. هل يمكنكم إعطائي التفاصيل؟',
@@ -2093,7 +2095,7 @@ const es: Dict = {
   contact: {
     metaTitle: 'Contacto en Tánger: WhatsApp y direcciones | CENTRICO',
     metaDescription:
-      'Contacte con Centrico Hospitality en Tánger: WhatsApp +212 6 60 02 11 17, fijo 05 39 43 47 40. CENTRICO 1 Idrissia y CENTRICO 2 Bendiban.',
+      'Contacte con Centrico Hospitality en Tánger: WhatsApp ' + WHATSAPP_DISPLAY + ', fijo ' + FIXED_DISPLAY + '. CENTRICO 1 Idrissia y CENTRICO 2 Bendiban.',
     eyebrow: 'Contacto',
     titleA: 'Hablemos de',
     titleB: 'su estancia',
@@ -2126,7 +2128,7 @@ const es: Dict = {
     checkIn: '• Llegada: {value}',
     checkOut: '• Salida: {value}',
     guests: '• Huéspedes: {value}',
-    estimate: '• Estimación: {value} MAD (pago a la llegada)',
+    estimate: '• Estimación: {value} Dírham marroquí (MAD) (pago a la llegada)',
     reference: '• Referencia: {value}',
     bookingOutro: 'Por favor, confírmenme la disponibilidad.',
     surprises:

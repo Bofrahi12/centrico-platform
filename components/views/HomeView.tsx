@@ -2,6 +2,7 @@
 // Luxury redesign 2026-12-11: cinematic hero slideshow (real photos, Ken Burns), docked availability search, two distinct building chapters,
 // selected apartments, real-photo gallery, click-to-play surprises film.
 import type { Metadata } from 'next';
+import { FIXED_E164, WHATSAPP_E164 } from '@/lib/contact';
 import Chrome, { WhatsAppIcon } from '@/components/Chrome';
 import AvailabilitySearch from '@/components/AvailabilitySearch';
 import LazyVideo from '@/components/LazyVideo';
@@ -208,7 +209,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     parentOrganization: { '@id': ORG_ID },
     slogan: 'Luxury fit into your stay',
     url: localeUrl(lang, '/'),
-    telephone: ['+212660021117', '+212539434740'],
+    telephone: [WHATSAPP_E164, FIXED_E164],
     image: 'https://centrico.ma/media/units/centrico-16-1.jpg',
     checkinTime: '14:00',
     checkoutTime: '12:00',
@@ -218,7 +219,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       '@id': `${SITE}/proprietes/${prop.slug}#lodging`,
       name: prop.name,
       url: `${SITE}${p(`/proprietes/${prop.slug}`)}`,
-      telephone: ['+212660021117', '+212539434740'],
+      telephone: [WHATSAPP_E164, FIXED_E164],
       parentOrganization: { '@id': ORG_ID },
       // Filtered like the building page: unattested security, on-request
       // surprises and per-unit terraces are not building amenities.

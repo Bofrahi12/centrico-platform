@@ -103,8 +103,9 @@ async function main() {
   check('flags: BUILDING_TO_CONFIRM = 6,7,8,10,11',
     JSON.stringify([...BUILDING_TO_CONFIRM].sort()) ===
     JSON.stringify(['centrico-10', 'centrico-11', 'centrico-6', 'centrico-7', 'centrico-8']));
-  check('flags: C12 bedrooms+beds, C14/C15 beds, C2 surface disputed',
-    DISPUTED_SPECS['centrico-12'].join() === 'bedrooms,beds' &&
+  check('flags: C8/C12 resolved 2026-12-15, C10 bedrooms, C14/C15 beds, C2 surface disputed',
+    !DISPUTED_SPECS['centrico-12'] && !DISPUTED_SPECS['centrico-8'] &&
+    DISPUTED_SPECS['centrico-10'].join() === 'bedrooms' &&
     DISPUTED_SPECS['centrico-14'].join() === 'beds' &&
     DISPUTED_SPECS['centrico-15'].join() === 'beds' &&
     DISPUTED_SPECS['centrico-2'].join() === 'surface');

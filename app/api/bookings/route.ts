@@ -105,7 +105,7 @@ export async function POST(req: Request) {
     if (!out.duplicate)
       void import('@/lib/stats').then((m) => m.recordEvent(
         'booking_request', parsed.data.unitSlug, lang, undefined,
-        { attribution: parsed.data.attribution })).catch(() => {});
+        { attribution: parsed.data.attribution, trusted: true })).catch(() => {});
     // Deliver queued email if SMTP is configured; never blocks/fails the booking.
     void flushEmailQueue().catch(() => {});
     // Status label/message follow the REAL outcome: manual pending by

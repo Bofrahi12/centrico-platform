@@ -65,7 +65,7 @@ export async function POST(req: Request) {
   if (parsed.data.track !== false) {
     void import('@/lib/stats').then((m) => m.recordEvent(
       'availability_search', parsed.data.unitSlug ?? '', lang, undefined,
-      { attribution: parsed.data.attribution })).catch(() => {});
+      { attribution: parsed.data.attribution, trusted: true })).catch(() => {});
   }
   const { getDb } = await import('@/lib/db');
   const photos = new Map<number, string>();

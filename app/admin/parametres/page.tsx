@@ -5,9 +5,10 @@ import {
 } from '@/components/admin/shared';
 import UsersSection from '@/components/admin/UsersSection';
 import FlagsSection from '@/components/admin/FlagsSection';
+import { FIXED_DISPLAY, WHATSAPP_DISPLAY } from '@/lib/contact';
 
 const KEYS = [
-  'whatsapp_number', 'phone_display', 'phone_fixed', 'currency', 'timezone',
+  'currency', 'timezone',
   'checkin_window', 'checkout_window', 'cancellation_policy',
   'ga4_id', 'google_ads_id', 'smtp_host', 'smtp_user', 'smtp_from', 'smtp_port',
   'pending_hold_hours', 'admin_alert_email', 'admin_whatsapp_number',
@@ -51,14 +52,11 @@ export default function SettingsPage() {
           <section className="adm-card">
             <h2>Contact</h2>
             <div className="adm-form-grid">
-              <Field label="Numéro WhatsApp" hint="format international, ex. 2126…">
-                <input className="adm-input" value={f.whatsapp_number ?? ''} onChange={set('whatsapp_number')} placeholder="2126XXXXXXXX" />
+              <Field label="WhatsApp / mobile (source unique)" hint="numéro public unique (lib/contact.ts) : affichage, liens wa.me et tel: en dérivent — non modifiable ici pour éviter toute divergence">
+                <input className="adm-input" value={WHATSAPP_DISPLAY} readOnly />
               </Field>
-              <Field label="Téléphone affiché">
-                <input className="adm-input" value={f.phone_display ?? ''} onChange={set('phone_display')} placeholder="+212 6 …" />
-              </Field>
-              <Field label="Téléphone fixe">
-                <input className="adm-input" value={f.phone_fixed ?? ''} onChange={set('phone_fixed')} placeholder="+212 5 …" />
+              <Field label="Téléphone fixe (source unique)">
+                <input className="adm-input" value={FIXED_DISPLAY} readOnly />
               </Field>
               <Field label="Devise"><input className="adm-input" value={f.currency ?? ''} onChange={set('currency')} placeholder="MAD" /></Field>
               <Field label="Fuseau horaire"><input className="adm-input" value={f.timezone ?? ''} onChange={set('timezone')} placeholder="Africa/Casablanca" /></Field>

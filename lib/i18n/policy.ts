@@ -60,8 +60,8 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       {
         ul: [
           'Le nombre de voyageurs ne peut dépasser la capacité indiquée pour l’appartement réservé.',
-          'Règle indiquée sur les annonces Airbnb de nos appartements (à l’exception de Centrico 2, à confirmer par l’administration) : séjour destiné uniquement aux familles, aux couples mariés et aux amis de même sexe ; pour Centrico 4, aux familles et aux couples mariés uniquement.',
-          'Sécurité, selon les annonces Airbnb de nos appartements (à l’exception de Centrico 2, à confirmer par l’administration) : aucun détecteur de fumée ni détecteur de monoxyde de carbone n’est indiqué comme installé.',
+          'Règle indiquée sur les annonces Airbnb de nos appartements : séjour destiné uniquement aux familles, aux couples mariés et aux amis de même sexe ; pour Centrico 4, aux familles et aux couples mariés uniquement.',
+          'Sécurité, selon les annonces Airbnb de nos appartements : aucun détecteur de fumée ni détecteur de monoxyde de carbone n’est indiqué comme installé.',
           'Les animaux sont acceptés **sur demande** préalable ; les conditions éventuelles sont à confirmer par l’administration.',
           '**Parking gratuit dans la rue** ; il n’y a pas de parking privé au bâtiment.',
           'Le voyageur s’engage à respecter l’appartement, son mobilier et le voisinage. Toute dégradation pourra être facturée ; les modalités (caution éventuelle, état des lieux) sont **à confirmer par l’administration**.',
@@ -128,8 +128,8 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       {
         ul: [
           'The number of guests may not exceed the capacity stated for the booked apartment.',
-          'Rule stated on our apartments’ Airbnb listings (except Centrico 2, to be confirmed by our team): stays are intended only for families, married couples and same-gender friends; for Centrico 4, for families and married couples only.',
-          'Safety, according to our apartments’ Airbnb listings (except Centrico 2, to be confirmed by our team): no smoke alarm and no carbon-monoxide alarm are listed as installed.',
+          'Rule stated on our apartments’ Airbnb listings: stays are intended only for families, married couples and same-gender friends; for Centrico 4, for families and married couples only.',
+          'Safety, according to our apartments’ Airbnb listings: no smoke alarm and no carbon-monoxide alarm are listed as installed.',
           'Pets are welcome **on prior request**; any conditions are to be confirmed by our team.',
           '**Free street parking**; there is no private parking at the building.',
           'Guests undertake to respect the apartment, its furnishings and the neighbours. Any damage may be charged; the arrangements (any deposit, inventory) are **to be confirmed by our team**.',
@@ -196,8 +196,8 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       {
         ul: [
           'لا يجوز أن يتجاوز عدد الضيوف السعة المذكورة للشقة المحجوزة.',
-          'قاعدة مذكورة في إعلانات Airbnb الخاصة بشققنا (باستثناء سنتريكو 2، قيد تأكيد فريق الإدارة): الإقامة مخصصة فقط للعائلات والأزواج المتزوجين والأصدقاء من نفس الجنس؛ وبالنسبة لسنتريكو 4، للعائلات والأزواج المتزوجين فقط.',
-          'السلامة، حسب إعلانات Airbnb الخاصة بشققنا (باستثناء سنتريكو 2، قيد تأكيد فريق الإدارة): لا يُذكر وجود كاشف دخان ولا كاشف أول أكسيد الكربون مركّبًا.',
+          'قاعدة مذكورة في إعلانات Airbnb الخاصة بشققنا: الإقامة مخصصة فقط للعائلات والأزواج المتزوجين والأصدقاء من نفس الجنس؛ وبالنسبة لسنتريكو 4، للعائلات والأزواج المتزوجين فقط.',
+          'السلامة، حسب إعلانات Airbnb الخاصة بشققنا: لا يُذكر وجود كاشف دخان ولا كاشف أول أكسيد الكربون مركّبًا.',
           'الحيوانات الأليفة مرحب بها **عند الطلب** المسبق؛ والشروط المحتملة قيد تأكيد فريق الإدارة.',
           '**موقف مجاني في الشارع**؛ لا يوجد موقف خاص بالمبنى.',
           'يلتزم الضيف باحترام الشقة وأثاثها والجيران. وقد تُفوتر أي أضرار؛ والإجراءات (الكفالة المحتملة، ومحضر المعاينة) **قيد تأكيد فريق الإدارة**.',
@@ -264,8 +264,8 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       {
         ul: [
           'El número de huéspedes no puede superar la capacidad indicada para el apartamento reservado.',
-          'Regla indicada en los anuncios de Airbnb de nuestros apartamentos (excepto Centrico 2, por confirmar por la administración): la estancia está destinada únicamente a familias, parejas casadas y amigos del mismo sexo; para Centrico 4, solo a familias y parejas casadas.',
-          'Seguridad, según los anuncios de Airbnb de nuestros apartamentos (excepto Centrico 2, por confirmar por la administración): no se indica ningún detector de humo ni de monóxido de carbono instalado.',
+          'Regla indicada en los anuncios de Airbnb de nuestros apartamentos: la estancia está destinada únicamente a familias, parejas casadas y amigos del mismo sexo; para Centrico 4, solo a familias y parejas casadas.',
+          'Seguridad, según los anuncios de Airbnb de nuestros apartamentos: no se indica ningún detector de humo ni de monóxido de carbono instalado.',
           'Las mascotas se admiten **bajo petición** previa; las posibles condiciones están por confirmar por la administración.',
           '**Aparcamiento gratuito en la calle**; no hay aparcamiento privado del edificio.',
           'El huésped se compromete a respetar el apartamento, su mobiliario y al vecindario. Cualquier deterioro podrá facturarse; las modalidades (posible fianza, inventario) están **por confirmar por la administración**.',

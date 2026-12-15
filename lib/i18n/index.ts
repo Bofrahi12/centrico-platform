@@ -144,10 +144,10 @@ export function pageMetadata(o: PageMetaOpts): Metadata {
 
 export function formatMadLang(lang: Lang, amount: number): string {
   const n = new Intl.NumberFormat(intlLocale(lang)).format(amount);
-  if (lang === 'ar') return `${n} درهم`;
-  if (lang === 'en') return `MAD ${n}`;
-  if (lang === 'es') return `${n} MAD`;
-  return `${n.replace(/ | /g, ' ')} MAD`;
+  if (lang === 'ar') return `${n} درهم مغربي`;
+  if (lang === 'en') return `${n} Moroccan Dirham (MAD)`;
+  if (lang === 'es') return `${n} Dírham marroquí (MAD)`;
+  return `${n.replace(/ | /g, ' ')} Dirham marocain (MAD)`;
 }
 
 export function formatDateLang(lang: Lang, iso: string): string {
@@ -172,7 +172,7 @@ export function nightsLabelLang(lang: Lang, n: number): string {
   return n === 1 ? t.nightOne : tpl(t.nightMany, { n });
 }
 
-/** «dès 685 MAD / nuit» / «from MAD 685 / night» / «ابتداءً من 685 درهم / ليلة». */
+/** «environ 685 Dirham marocain (MAD) / nuit» / «about 685 Moroccan Dirham (MAD) / night» / «حوالي 685 درهم مغربي / ليلة» / «unos 685 Dírham marroquí (MAD) / noche». */
 export function priceLabelLang(lang: Lang, basePriceMad: number | null): string {
   if (basePriceMad == null) return dict(lang).common.priceOnDates;
   const amount = formatMadLang(lang, basePriceMad);

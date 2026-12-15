@@ -4,12 +4,13 @@
 // coordinates in markup (coordinates are not verified — omitted);
 // disputed specs never enter schema or FAQ answers as fact.
 import { localeUrl, type Lang } from './i18n';
+import { FIXED_E164, WHATSAPP_E164 } from './contact';
 
 export const SITE = 'https://centrico.ma';
 export const ORG_ID = `${SITE}/#organization`;
 export const WEBSITE_ID = `${SITE}/#website`;
-export const PHONE_E164 = '+212660021117';
-export const FIXED_E164 = '+212539434740';
+export const PHONE_E164 = WHATSAPP_E164;
+export { FIXED_E164 };
 
 /** Serialize JSON-LD safely for inline <script>: escape <, >, & so
  *  admin-editable DB strings can never break out of the script tag. */
@@ -143,9 +144,9 @@ export function unitFaqs(lang: Lang, u: UnitFaqInput): Faq[] {
       `What is the price of ${shortName}?`,
       `ما هو سعر ${shortName}؟`, `¿Cuál es el precio de ${shortName}?`),
     priceA: u.priceMad != null
-      ? tri(`À titre indicatif, ${shortName} est proposé dès ${u.priceMad} MAD par nuit selon les dates. Le prix définitif est confirmé par notre administration avant votre arrivée.`,
-          `Indicatively, ${shortName} starts from MAD ${u.priceMad} per night depending on dates. The final price is confirmed by our team before arrival.`,
-          `على سبيل الإرشاد، تُعرض ${shortName} ابتداءً من ${u.priceMad} درهم لليلة حسب التواريخ. تؤكد الإدارة السعر النهائي قبل وصولكم.`, `A título orientativo, ${shortName} se ofrece desde ${u.priceMad} MAD por noche según las fechas. El precio definitivo lo confirma nuestra administración antes de su llegada.`)
+      ? tri(`À titre indicatif, ${shortName} est proposé dès ${u.priceMad} Dirham marocain (MAD) par nuit selon les dates. Le prix définitif est confirmé par notre administration avant votre arrivée.`,
+          `Indicatively, ${shortName} starts from ${u.priceMad} Moroccan Dirham (MAD) per night depending on dates. The final price is confirmed by our team before arrival.`,
+          `على سبيل الإرشاد، تُعرض ${shortName} ابتداءً من ${u.priceMad} درهم مغربي لليلة حسب التواريخ. تؤكد الإدارة السعر النهائي قبل وصولكم.`, `A título orientativo, ${shortName} se ofrece desde ${u.priceMad} Dírham marroquí (MAD) por noche según las fechas. El precio definitivo lo confirma nuestra administración antes de su llegada.`)
       : tri(`Le prix de ${shortName} dépend des dates : demandez-nous vos dates sur WhatsApp ou via le formulaire, notre administration vous confirme le tarif exact. Aucun prépaiement en ligne.`,
           `The price of ${shortName} depends on your dates: send us your dates on WhatsApp or via the form and our team confirms the exact rate. No online prepayment.`,
           `يعتمد سعر ${shortName} على التواريخ: أرسلوا تواريخكم عبر واتساب أو النموذج وتؤكد الإدارة السعر الدقيق. لا دفع مسبق عبر الإنترنت.`, `El precio de ${shortName} depende de las fechas: envíenos sus fechas por WhatsApp o mediante el formulario y nuestra administración le confirmará la tarifa exacta. Sin pago anticipado en línea.`),

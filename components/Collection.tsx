@@ -8,7 +8,7 @@
 //   indicative. Every other unit reads «selon les dates» — never a number.
 // - Price sort ranks ONLY priced units; unpriced units follow in
 //   recommended order and the UI says so explicitly (count computed live).
-// - Disputed specs (C12 bedrooms/beds, C14 beds — DISPUTED_SPECS) render
+// - Disputed specs (C14/C15 beds, C10 bedrooms — DISPUTED_SPECS) render
 //   «à confirmer» and are excluded from the bedroom filter (audit B1).
 // - Amenity filters use BUILDING-level facilities from the property record
 //   and are labelled as such; there are no per-unit amenities in the data,
@@ -105,7 +105,7 @@ const STR = {
     bedroomsToConfirm: 'Chambres : à confirmer',
     bedsToConfirm: 'Couchages : à confirmer',
     toConfirmNote: 'Certaines caractéristiques sont en cours de confirmation par l’administration.',
-    fromPrice: 'dès {amount} MAD / nuit',
+    fromPrice: 'dès {amount} Dirham marocain (MAD) / nuit',
     priceNote: 'tarif indicatif, selon les dates',
     priceOnDates: 'Selon les dates',
     priceConfirmedAdmin: 'tarif confirmé par l’administration',
@@ -145,7 +145,7 @@ const STR = {
     bedroomsToConfirm: 'Bedrooms: to be confirmed',
     bedsToConfirm: 'Beds: to be confirmed',
     toConfirmNote: 'Some details are being confirmed by our team.',
-    fromPrice: 'from MAD {amount} / night',
+    fromPrice: 'from {amount} Moroccan Dirham (MAD) / night',
     priceNote: 'indicative rate, depending on dates',
     priceOnDates: 'Depending on dates',
     priceConfirmedAdmin: 'rate confirmed by our team',
@@ -185,7 +185,7 @@ const STR = {
     bedroomsToConfirm: 'غرف النوم: قيد التأكيد',
     bedsToConfirm: 'الأسرّة: قيد التأكيد',
     toConfirmNote: 'بعض التفاصيل قيد التأكيد من فريق الإدارة.',
-    fromPrice: 'ابتداءً من {amount} درهم / ليلة',
+    fromPrice: 'ابتداءً من {amount} درهم مغربي / ليلة',
     priceNote: 'سعر استرشادي، حسب التواريخ',
     priceOnDates: 'حسب التواريخ',
     priceConfirmedAdmin: 'يؤكده فريق الإدارة',
@@ -225,7 +225,7 @@ const STR = {
     bedroomsToConfirm: 'Dormitorios: por confirmar',
     bedsToConfirm: 'Camas: por confirmar',
     toConfirmNote: 'Algunas características están en curso de confirmación por la administración.',
-    fromPrice: 'desde {amount} MAD / noche',
+    fromPrice: 'desde {amount} Dírham marroquí (MAD) / noche',
     priceNote: 'tarifa orientativa, según las fechas',
     priceOnDates: 'Según las fechas',
     priceConfirmedAdmin: 'tarifa confirmada por la administración',

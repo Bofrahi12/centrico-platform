@@ -110,7 +110,7 @@ export function UnitChapter({
 }
 
 /** Elegant index row for the rest of the collection. Disputed specs
- *  (DISPUTED_SPECS — C12 bedrooms/beds, C14 beds) are shown «à confirmer»,
+ *  (DISPUTED_SPECS — C14/C15 beds, C10 bedrooms, C2 surface) are shown «à confirmer»,
  *  never asserted, matching Specs/Collection/ApartmentView. */
 export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; photo?: string; lang?: Lang }) {
   const t = dict(lang);

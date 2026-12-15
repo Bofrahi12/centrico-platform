@@ -1,4 +1,5 @@
 import { getDb, type Db } from './db';
+import { todayCasablanca } from './booking';
 
 // Growth Engine (2026-12-14): honest funnel + capacity math.
 // Requests are NEVER reported as confirmed bookings. Visitors stay
@@ -63,7 +64,10 @@ export async function growthReport(db: Db = getDb()) {
     `SELECT status, COUNT(*) AS n FROM notification_logs GROUP BY status`)
     .all().catch(() => []) as any[];
 
-  const today = new Date().toISOString().slice(0, 10);
+  // Africa/Casablanca day: arrivals/departures today must follow
+  // property time, not UTC (drifted 1h, 0h during Ramadan).
+  const today = todayCasablanca();
+  const nowMs = Date.now();
   const qualified = res.filter((r) =>
     !['REJECTED', 'EXPIRED'].includes(r.status));
   const funnel = {
@@ -71,7 +75,13 @@ export async function growthReport(db: Db = getDb()) {
     unitViews30d: ev.unit_view ?? 0,
     availabilitySearches30d: ev.availability_search ?? 0,
     formStarts30d: ev.booking_form_start ?? 0,
+    // ALL-TIME count (kept for compatibility) next to 30d event
+    // counts above — use bookingRequests30d for funnel ratios.
     bookingRequests: res.length,
+    bookingRequests30d: res.filter((r) =>
+      nowMs - Date.parse(String(r.created_at).replace(' ', 'T') + 'Z') < 30 * 86400_000).length,
+    windowDays: 30,
+    windowTimezone: 'UTC (rolling, event timestamps)',
     qualifiedRequests: qualified.length,
     pendingDecision: res.filter((r) => PENDING.includes(r.status)).length,
     approvedReservations: res.filter((r) => APPROVED.includes(r.status)).length,
@@ -93,7 +103,7 @@ export async function growthReport(db: Db = getDb()) {
     .map((r) => ({
       reference: r.reference, unit: r.unit_name, status: r.status,
       checkIn: r.check_in, checkOut: r.check_out, totalMad: r.total_mad,
-      ageHours: Math.round((now - Date.parse(r.created_at)) / 3600_000),
+      ageHours: Math.round((now - Date.parse(String(r.created_at).replace(' ', 'T') + 'Z')) / 3600_000),
       channel: r.attribution_channel || 'unknown',
       source: r.attribution_source || null,
       action: PENDING.includes(r.status)
@@ -109,7 +119,7 @@ export async function growthReport(db: Db = getDb()) {
       APPROVED.includes(r.status)).length,
     pendingDecisions: funnel.pendingDecision,
     requestsLast24h: res.filter((r) =>
-      now - Date.parse(r.created_at) < 86400_000).length,
+      now - Date.parse(String(r.created_at).replace(' ', 'T') + 'Z') < 86400_000).length,
     notificationsByStatus: Object.fromEntries(
       notif.map((n: any) => [n.status, Number(n.n)])),
   };

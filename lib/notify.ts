@@ -4,6 +4,7 @@ import { getDb, getSetting, ensurePhase2Schema, isPostgres, type Db } from './db
 import { isSafeEmail, safeHeaderValue } from './security';
 import { guestLang, guestNotification } from './i18n/notifications';
 import { guestUnitName } from './i18n/index';
+import { normalizePhoneDigits } from './contact';
 
 // Phase 2 schema migration lives in lib/db.ts and runs on DB open; re-exported
 // here for existing importers.
@@ -209,6 +210,53 @@ export async function notify(db: Db, n: {
       reservationId: n.reservationId, subject: n.subject, body: n.body });
   }
   return { status, smtpConfigured: smtp.configured, inserted };
+}
+
+/** Guest notification with honest fallback (P1-tech 2026-12-15).
+ *  E-mail is optional on the booking form, so decision messages used
+ *  to vanish for guests without one. Routing, in order:
+ *   1. valid e-mail -> e-mail channel (queued only if SMTP configured,
+ *      else logged_only — notify() decides, never claimed sent);
+ *   2. no/invalid e-mail -> WhatsApp MANUAL queue: logged_only row
+ *      addressed to the guest's normalized phone, ready-to-send text
+ *      in Notifications (wa.me link), marked sent by an admin. No
+ *      WhatsApp Business API exists here and none is claimed;
+ *   3. no usable phone either -> admin_dashboard alert carrying the
+ *      intended message, so it is visible instead of silently lost
+ *      (never queued to the house number as a guess).
+ *  dedupeKey is suffixed per channel so replays cannot duplicate. */
+export async function notifyGuest(db: Db, n: {
+  reservationId?: number; email?: string | null; phone?: string | null;
+  event: NotificationEvent; subject: string; body: string;
+  dedupeKey?: string;
+}): Promise<{ channel: 'email' | 'whatsapp' | 'admin_dashboard';
+              status: string; inserted: boolean; recipient: string }> {
+  const email = (n.email || '').trim();
+  if (email && isSafeEmail(email)) {
+    const out = await notify(db, { reservationId: n.reservationId,
+      channel: 'email', recipient: email, event: n.event,
+      subject: n.subject, body: n.body,
+      dedupeKey: n.dedupeKey ? `${n.dedupeKey}:email` : undefined });
+    return { channel: 'email', recipient: email, ...out };
+  }
+  const phone = normalizePhoneDigits(n.phone);
+  if (phone) {
+    const out = await notify(db, { reservationId: n.reservationId,
+      channel: 'whatsapp', recipient: phone, event: n.event,
+      subject: n.subject, body: n.body,
+      dedupeKey: n.dedupeKey ? `${n.dedupeKey}:wa` : undefined,
+      forceLoggedOnly: 'Client sans e-mail : message WhatsApp NON envoyé ' +
+        'automatiquement (aucune API WhatsApp Business connectée). ' +
+        'Envoi manuel via le lien wa.me dans Notifications, puis « Marquer envoyé ».' });
+    return { channel: 'whatsapp', recipient: phone, ...out };
+  }
+  const out = await notify(db, { reservationId: n.reservationId,
+    channel: 'admin_dashboard', recipient: 'admin', event: n.event,
+    subject: `Client injoignable par e-mail/WhatsApp — ${n.subject}`,
+    body: 'Aucun e-mail valide ni numéro WhatsApp utilisable pour ce ' +
+      `client : message à transmettre manuellement.\n\n${n.body}`,
+    dedupeKey: n.dedupeKey ? `${n.dedupeKey}:admin` : undefined });
+  return { channel: 'admin_dashboard', recipient: 'admin', ...out };
 }
 
 /** Tomorrow arrival/departure alerts (deduped). On-read from admin overview /

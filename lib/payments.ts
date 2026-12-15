@@ -1,7 +1,7 @@
 import { getDb, tx, type Db } from './db';
 import { getFlags, depositPercent } from './flags';
 import {
-  insertIntent, providerStatus, signWebhookPayload, verifyWebhookSignature,
+  checkoutGate, insertIntent, providerStatus, signWebhookPayload, verifyWebhookSignature,
   type PaymentIntentRow, type PaymentPurpose,
 } from './payment-intents';
 import {
@@ -59,8 +59,10 @@ export async function createIntentForReservation(input: {
     throw coded('Acompte en ligne désactivé (flag deposit_enabled OFF).', 'FLAG_OFF');
   if (input.purpose !== 'deposit' && !flags.online_payment_enabled)
     throw coded('Paiement en ligne désactivé (flag online_payment_enabled OFF).', 'FLAG_OFF');
-  const provider = await providerStatus(db);
-  if (!provider.usable) throw coded(provider.note, 'PROVIDER_UNAVAILABLE');
+  // Hard checkout gate: no intent without a checkout the guest can open.
+  const gate = await checkoutGate(db, flags);
+  if (!gate.ready || !gate.usable)
+    throw coded(gate.reason, 'CHECKOUT_NOT_READY');
   return tx(async (d) => {
     const r = await d.prepare('SELECT * FROM reservations WHERE reference = ? FOR UPDATE')
       .get(input.reference) as any;
@@ -84,11 +86,15 @@ export async function createIntentForReservation(input: {
     if (input.purpose === 'deposit' && r.deposit_due_mad == null)
       await d.prepare('UPDATE reservations SET deposit_due_mad = ? WHERE id = ?')
         .run(amount, r.id);
-    return insertIntent(d, {
-      reservationId: r.id, provider: provider.usable as string,
+    const intent = await insertIntent(d, {
+      reservationId: r.id, provider: gate.usable as string,
       purpose: input.purpose, amountMad: amount, actor: input.actor,
       idempotencyKey: input.idempotencyKey,
     });
+    if (!intent.checkout_url)
+      throw coded('Checkout indisponible : aucun lien de paiement produit.',
+        'CHECKOUT_NOT_READY');
+    return intent;
   });
 }
 
@@ -270,7 +276,7 @@ export async function simulateMockPayment(
     amountMad: intent.amount_mad, currency: intent.currency,
   };
   const raw = JSON.stringify(payload);
-  // In production the mock requires a real configured secret (providerStatus);
+  // The mock is hard-disabled in production (providerStatus gate);
   // locally a fixed test secret keeps the simulation self-contained. The
   // webhook handler verifies against env, so align them here.
   if (!process.env.PAYMENT_WEBHOOK_SECRET && process.env.NODE_ENV !== 'production')

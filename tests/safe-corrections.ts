@@ -20,8 +20,8 @@ const LANGS = ['fr', 'en', 'ar', 'es'] as const;
 const slugs = AUDIT_UNITS.map((u) => u.slug);
 
 // House rule: 16 fetched units, C4 narrower, C2 excluded (inaccessible).
-check('house rule present for 16 units, absent C2',
-  slugs.filter((s) => houseRuleCopy(s)).length === 16 && houseRuleCopy('centrico-2') === null);
+check('house rule present for 17 units incl C2 (live 2026-12-15)',
+  slugs.filter((s) => houseRuleCopy(s)).length === 17 && houseRuleCopy('centrico-2') !== null);
 check('house rule C4 narrower (no friends) all languages',
   LANGS.every((l) => !/amis|friends|الأصدقاء|amigos/.test(houseRuleCopy('centrico-4')![l])));
 check('house rule standard mentions same-gender friends all languages',
@@ -40,8 +40,8 @@ check('construction copy carries 31 Dec + 10–18 all languages',
     /10/.test(constructionCopy('centrico-17', '2026-12-13')![l])));
 
 // Safety disclosure: 16 units, C2 excluded.
-check('safety copy 16 units, absent C2, smoke+CO all languages',
-  slugs.filter((s) => safetyCopy(s)).length === 16 && safetyCopy('centrico-2') === null &&
+check('safety copy 17 units incl C2, smoke+CO all languages',
+  slugs.filter((s) => safetyCopy(s)).length === 17 && safetyCopy('centrico-2') !== null &&
   LANGS.every((l) => /fumée|smoke|دخان|humo/.test(safetyCopy('centrico-16')![l])));
 
 // Rating dates: Airbnb refreshed 13/12, Booking stored date untouched.
@@ -73,8 +73,9 @@ for (const l of LANGS) {
 }
 
 // Conflicts untouched: disputed specs + provisional building flags kept.
-check('disputed specs kept C12/C14/C15 (+C2 surface)',
-  JSON.stringify(DISPUTED_SPECS['centrico-12']) === '["bedrooms","beds"]' &&
+check('disputed specs kept C10/C14/C15 (+C2 surface); C8/C12 resolved 2026-12-15',
+  !DISPUTED_SPECS['centrico-12'] && !DISPUTED_SPECS['centrico-8'] &&
+  JSON.stringify(DISPUTED_SPECS['centrico-10']) === '["bedrooms"]' &&
   JSON.stringify(DISPUTED_SPECS['centrico-14']) === '["beds"]' &&
   JSON.stringify(DISPUTED_SPECS['centrico-15']) === '["beds"]');
 check('building-to-confirm kept 6/7/8/10/11',
