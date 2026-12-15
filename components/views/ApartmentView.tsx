@@ -248,13 +248,20 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
   const variant = unitVariant(unit.slug, unit.property_slug || '', unit.bedrooms);
   const character = characterVariant(unit.slug, unit.capacity, unit.bedrooms, unit.has_terrace ?? 0);
   const cover = photos[0];
-  // Related rail: same-property units first, never itself (preserved).
-  const others = (await listUnits())
-    .filter((u) => u.slug !== slug)
-    .sort((a, b) =>
-      Number(b.property_slug === unit.property_slug) -
-      Number(a.property_slug === unit.property_slug))
-    .slice(0, 4);
+  // Related rail (quality gate 2026-12-15): deterministic cyclic
+  // rotation by unit index so indegree evens out (C10-C15 were
+  // near-orphans): next 3 same-property units cyclically + 1
+  // cross-property unit, never itself.
+  const allUnits = await listUnits();
+  const selfIdx = Math.max(0, allUnits.findIndex((u) => u.slug === slug));
+  const sameProp = allUnits.filter((u) => u.slug !== slug && u.property_slug === unit.property_slug);
+  const crossProp = allUnits.filter((u) => u.slug !== slug && u.property_slug !== unit.property_slug);
+  const rotate = <T,>(arr: T[], by: number): T[] =>
+    arr.length ? arr.map((_, i) => arr[(i + by) % arr.length]) : arr;
+  const others = [
+    ...rotate(sameProp, selfIdx).slice(0, 3),
+    ...rotate(crossProp, selfIdx).slice(0, 1),
+  ];
   const coverOf = (u: (typeof others)[number]) =>
     orderUnitPhotos(u.slug, allPhotos.get(u.id) ?? [])[0]?.url;
 
@@ -391,7 +398,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               {unit.property_name}
               {building ? ` · ${building.district[lang]}${BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}` : ''} · {t.common.tangier}
             </p>
-            <h1>{name}</h1>
+            {(() => { const kw = unitKeyword(unit.slug); const short = name.split(' — ')[0]; return <h1>{kw ? `${short} — ${kw.differentiator[lang]}` : name}</h1>; })()}
             {ed && <p className="ph-character v3-accent-rule">{ed.character[lang]}</p>}
             {hasRatings && (
               <div className="unit-badges v3-rating-pills">

@@ -7,6 +7,7 @@
 import { randomBytes } from 'node:crypto';
 import { setSetting, tx, type Db } from './db';
 import { ensurePhase2Schema } from './notify';
+import { PHOTO_ROOMS, ROOM_LABELS } from './editorial';
 
 // ---------------------------------------------------------------------------
 // Listings audit 2026-12-11 (docs/LISTINGS-AUDIT-2026-12-11.md, read-only
@@ -185,16 +186,30 @@ export async function applyUnitPhotos(db: Db): Promise<void> {
       .get(slug) as { id: number; name: string } | undefined;
     if (!unit) continue;
     const existing = await db.prepare(
-      'SELECT url, data_base64 FROM unit_photos WHERE unit_id = ? ORDER BY sort_order, id')
+      'SELECT url, alt, data_base64 FROM unit_photos WHERE unit_id = ? ORDER BY sort_order, id')
       .all(unit.id) as any[];
     if (existing.some((p) => p.data_base64)) continue; // admin uploads win
     const wanted = files.map((n) => `/media/units/${slug}-${n}.jpg`);
-    if (existing.length === wanted.length && existing.every((p, i) => p.url === wanted[i])) continue;
+    const altFor = (n: number) => {
+      const room = PHOTO_ROOMS[slug]?.[n];
+      const short = unit.name.replace(' (à vérifier)', '').split(' — ')[0];
+      return room ? `${ROOM_LABELS[room].fr} — ${short}, photo réelle` : `${short} — photo réelle`;
+    };
+    if (existing.length === wanted.length && existing.every((p, i) => p.url === wanted[i])) {
+      // Quality gate 2026-12-15: refresh generic seed alt text to
+      // room-specific alt (documented classification only).
+      for (let i = 0; i < wanted.length; i++) {
+        const want = altFor(files[i]);
+        if ((existing[i] as any).alt !== want)
+          await db.prepare('UPDATE unit_photos SET alt = ? WHERE unit_id = ? AND url = ?')
+            .run(want, unit.id, wanted[i]);
+      }
+      continue;
+    }
     await db.prepare('DELETE FROM unit_photos WHERE unit_id = ?').run(unit.id);
     const ins = db.prepare('INSERT INTO unit_photos(unit_id,url,alt,sort_order) VALUES(?,?,?,?)');
     for (let i = 0; i < wanted.length; i++)
-      await ins.run(unit.id, wanted[i],
-        `${unit.name.replace(' (à vérifier)', '')} — photo réelle de l’appartement`, i);
+      await ins.run(unit.id, wanted[i], altFor(files[i]), i);
   }
 }
 
