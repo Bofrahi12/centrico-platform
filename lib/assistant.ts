@@ -3,7 +3,7 @@
 // RULE-BASED ONLY: no external AI, no API keys, no network calls in this
 // module. Every fact it can state comes from the AssistantUnit DTOs built
 // server-side from the real DB rows (lib/booking listUnits, seeded from
-// lib/seed AUDIT_UNITS + AIRBNB_PRICE_SNAPSHOT) joined with the documented
+// lib/seed AUDIT_UNITS + BOOKING_PRICE_SNAPSHOT) joined with the documented
 // editorial layer (lib/editorial: character/bestFor, DISPUTED_SPECS,
 // BUILDING_TO_CONFIRM, BALCONY_TO_CONFIRM, PHOTO_ROOMS) and the sourced
 // disclosures (lib/disclosures: amenities/house-rule/safety/works/floor

@@ -1,7 +1,7 @@
-// Management-confirmed facts relayed 2026-12-13: Airbnb prices,
+// Final owner policy 2026-12-14: Booking.com authoritative prices;
 // free cancellation until 7 days before arrival, free street parking
 // (not private to the building).
-import { AIRBNB_PRICE_SNAPSHOT } from '../lib/seed';
+import { BOOKING_PRICE_SNAPSHOT, PRICE_SOURCE_STATUS } from '../lib/seed';
 import { CONDITIONS, ANNULATION } from '../lib/i18n/policy';
 import { fr, en, ar, es } from '../lib/i18n/dict';
 import { cancellationFeeMad } from '../lib/flags';
@@ -14,12 +14,13 @@ function check(name: string, ok: boolean, detail = '') {
 }
 const LANGS = ['fr', 'en', 'ar', 'es'] as const;
 
-// Prices: 16 priced, C10 null (unavailable on Airbnb sampled dates).
-const entries = Object.entries(AIRBNB_PRICE_SNAPSHOT);
+// Prices: Booking.com authoritative; 13 verified, C6/C7/C10/C12 unverified.
+const entries = Object.entries(BOOKING_PRICE_SNAPSHOT);
 check('snapshot covers 17 units', entries.length === 17);
-check('16 units priced, C10 null',
-  entries.filter(([, v]) => v != null).length === 16 &&
-  AIRBNB_PRICE_SNAPSHOT['centrico-10'] === null);
+check('17 units priced indicative', entries.every(([, v]) => v != null));
+check('13 verified-booking, 4 unverified flagged',
+  Object.values(PRICE_SOURCE_STATUS).filter((x) => x.status === 'verified-booking').length === 13 &&
+  ['centrico-6','centrico-7','centrico-10','centrico-12'].every((k) => PRICE_SOURCE_STATUS[k].status === 'unverified-no-booking-price'));
 check('all prices sane MAD/night',
   entries.every(([, v]) => v == null || (v >= 300 && v <= 1500)));
 

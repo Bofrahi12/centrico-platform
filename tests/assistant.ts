@@ -1,7 +1,7 @@
 // Smart Assistant rule-engine tests (Phase 3 staging, 2026-12-14).
 // Run: npx tsx tests/assistant.ts
 // Fixtures are built exactly like components/AssistantMount.tsx, but
-// from the seed constants (lib/seed AUDIT_UNITS + AIRBNB_PRICE_SNAPSHOT)
+// from the seed constants (lib/seed AUDIT_UNITS + BOOKING_PRICE_SNAPSHOT)
 // instead of DB rows, joined with lib/editorial + lib/disclosures.
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import {
   unitsWithAmenity, type AssistantUnit,
 } from '../lib/assistant';
 import { A } from '../lib/assistant-copy';
-import { AUDIT_UNITS, AIRBNB_PRICE_SNAPSHOT } from '../lib/seed';
+import { AUDIT_UNITS, BOOKING_PRICE_SNAPSHOT } from '../lib/seed';
 import {
   BALCONY_TO_CONFIRM, BUILDING_TO_CONFIRM, DISPUTED_SPECS, PHOTO_ROOMS,
   unitEditorial,
@@ -38,7 +38,7 @@ function buildUnits(lang: Lang): AssistantUnit[] {
       capacity: u.capacity, bedrooms: u.bedrooms, beds: u.beds,
       bathrooms: u.bathrooms, sizeM2: u.sizeM2, floor: u.floor,
       terrace: u.terrace ? 'yes' : BALCONY_TO_CONFIRM.has(u.slug) ? 'toConfirm' : null,
-      priceMad: AIRBNB_PRICE_SNAPSHOT[u.slug],
+      priceMad: BOOKING_PRICE_SNAPSHOT[u.slug],
       bookingRating: u.bookingRating, bookingReviews: u.bookingReviews,
       airbnbRating: u.airbnbRating, airbnbReviews: u.airbnbReviews,
       bookingCheckedAt: u.ratingsCheckedAt,
@@ -69,11 +69,11 @@ check('17 units, Idrissia 1-4 / Bendiban 5-17, provisional flags preserved', () 
   assert.deepEqual(bySlug.get('centrico-2')!.disputed, ['surface']);
 });
 
-check('prices = Airbnb snapshot indicative; C10 null, never invented', () => {
-  assert.equal(bySlug.get('centrico-10')!.priceMad, null);
-  assert.equal(bySlug.get('centrico-9')!.priceMad, 474);
-  assert.equal(bySlug.get('centrico-1')!.priceMad, 688);
-  assert.equal(cheapest(units)!.slug, 'centrico-9');
+check('prices = Booking.com snapshot indicative (owner policy 2026-12-14)', () => {
+  assert.equal(bySlug.get('centrico-10')!.priceMad, 1436);
+  assert.equal(bySlug.get('centrico-9')!.priceMad, 744);
+  assert.equal(bySlug.get('centrico-1')!.priceMad, 620);
+  assert.equal(cheapest(units)!.slug, 'centrico-17');
   for (const lang of ['fr', 'en', 'ar', 'es'] as Lang[]) {
     assert.ok(/indicatif|indicative|إرشادي|indicativa/.test(A.priceIndicative[lang]), lang);
   }
@@ -84,14 +84,14 @@ check('filters: guests / bedrooms / building / budget', () => {
   assert.ok(filterUnits(units, { guests: 5 }).units.every((u) => u.capacity >= 5));
   assert.equal(filterUnits(units, { bedrooms: 2 }).units.length, 8);
   assert.equal(filterUnits(units, { building: 'idrissia' }).units.length, 4);
-  const budget = filterUnits(units, { maxBudgetMad: 550 });
+  const budget = filterUnits(units, { maxBudgetMad: 700 });
   assert.deepEqual(budget.units.map((u) => u.slug).sort(),
-    ['centrico-11', 'centrico-15', 'centrico-5', 'centrico-8', 'centrico-9'].sort());
-  assert.equal(budget.excludedUnknownPrice, 1); // C10 excluded, reported
-  assert.ok(budget.units.every((u) => (u.priceMad ?? 1e9) <= 550));
+    ['centrico-1', 'centrico-12', 'centrico-15', 'centrico-16', 'centrico-17', 'centrico-6', 'centrico-7', 'centrico-8'].sort());
+  assert.equal(budget.excludedUnknownPrice, 0);
+  assert.ok(budget.units.every((u) => (u.priceMad ?? 1e9) <= 700));
   const combo = filterUnits(units, { guests: 5, building: 'bendiban', maxBudgetMad: 650 });
   assert.deepEqual(combo.units.map((u) => u.slug), ['centrico-17']);
-  assert.equal(combo.excludedUnknownPrice, 1);
+  assert.equal(combo.excludedUnknownPrice, 0);
 });
 
 check('amenities only where disclosures document them (9 units, Nespresso 6)', () => {

@@ -1,6 +1,6 @@
 // Server-side Smart Assistant mount (Phase 3 staging, 2026-12-14).
 // Builds the sanitized AssistantUnit DTOs from the REAL database rows
-// (listUnits — seeded from lib/seed AUDIT_UNITS + AIRBNB_PRICE_SNAPSHOT,
+// (listUnits — seeded from lib/seed AUDIT_UNITS + BOOKING_PRICE_SNAPSHOT,
 // admin-editable thereafter) joined with lib/editorial (character,
 // bestFor, disputed/building/balcony flags, PHOTO_ROOMS) and
 // lib/disclosures (sourced amenities/house-rule/safety/works/floor
