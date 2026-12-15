@@ -39,9 +39,9 @@ async function main() {
       pagePrimaries.every((p) => !primaries.includes(p)));
   }
   const c12 = UNIT_KEYWORDS.find((u) => u.slug === 'centrico-12')!;
-  check('keywords: C12 disputed bedrooms/beds never claimed',
-    !/chambre|bedroom|غرفة/.test(c12.primary.fr + c12.primary.en + c12.primary.ar) &&
-    /disputed/.test(c12.missingFacts));
+  check('keywords: C12 resolved 2026-12-15, surface still missing',
+    /double bed \+ child bed/.test(c12.intent) &&
+    /Surface unknown/.test(c12.missingFacts));
   const c2 = UNIT_KEYWORDS.find((u) => u.slug === 'centrico-2')!;
   check('keywords: C2 surface dispute recorded, not claimed',
     !/m²/.test(c2.primary.fr) && /disputed/.test(c2.missingFacts));

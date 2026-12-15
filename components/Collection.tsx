@@ -8,7 +8,7 @@
 //   indicative. Every other unit reads «selon les dates» — never a number.
 // - Price sort ranks ONLY priced units; unpriced units follow in
 //   recommended order and the UI says so explicitly (count computed live).
-// - Disputed specs (C12 bedrooms/beds, C14 beds — DISPUTED_SPECS) render
+// - Disputed specs (C14/C15 beds, C10 bedrooms — DISPUTED_SPECS) render
 //   «à confirmer» and are excluded from the bedroom filter (audit B1).
 // - Amenity filters use BUILDING-level facilities from the property record
 //   and are labelled as such; there are no per-unit amenities in the data,

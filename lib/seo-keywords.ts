@@ -3,7 +3,7 @@
 // One primary keyword per indexable page. Unit primaries are derived
 // only from verified characteristics (district, capacity, bedrooms,
 // confirmed terrace, documented photo/editorial character). Disputed
-// specs (C2 surface, C12 bedrooms/beds, C14/C15 beds) and unconfirmed
+// specs (C2 surface, C10 bedrooms, C14/C15 beds; C8/C12 resolved 2026-12-15) and unconfirmed
 // balconies are never used as keyword claims. No search volumes are
 // asserted anywhere — none have been measured for this property.
 
@@ -278,7 +278,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — two-bedroom stay for up to 5 guests in Tangier (building assignment provisional, not claimed).',
     differentiator: tri('deux chambres familiales', 'family two-bedroom', 'شقة عائلية بغرفتين', 'apartamento familiar de dos dormitorios'),
-    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony mirror-only mention; official direct price.',
+    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); balcony mirror-only mention; official direct price.',
   },
   {
     slug: 'centrico-7', propertySlug: 'centrico-2',
@@ -298,7 +298,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — one-bedroom stay for up to 3 guests with garden-facing balcony photo (building provisional).',
     differentiator: tri('séjour ouvert et balcon jardin', 'open living room and garden balcony', 'صالون مفتوح وبالكون على الحديقة', 'salón abierto y balcón al jardín'),
-    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony status to confirm; official direct price.',
+    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); balcony status to confirm; official direct price.',
   },
   {
     slug: 'centrico-9', propertySlug: 'centrico-2',
@@ -342,9 +342,9 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
       ar: ['إقامة قصيرة بندبان طنجة', 'شقة للأزواج طنجة'],
       es: ['corta estancia Bendiban Tánger', 'apartamento para parejas Tánger'],
     },
-    intent: 'Transactional — Bendiban stay for up to 3 guests (bedrooms/beds disputed, not claimed).',
+    intent: 'Transactional — Bendiban one-bedroom stay for up to 3 guests, double bed + child bed (management relayed 2026-12-15).',
     differentiator: tri('séjour avec terrasse photographiée', 'stay with photographed terrace', 'إقامة بتراس مصوّر', 'estancia con terraza fotografiada'),
-    missingFacts: 'Bedrooms/beds disputed between listings; official direct price.',
+    missingFacts: 'Surface unknown; official direct price.',
   },
   {
     slug: 'centrico-13', propertySlug: 'centrico-2',
@@ -354,7 +354,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — two-bedroom Bendiban family stay for up to 5 guests (Bendiban confirmed on Airbnb).',
     differentiator: tri('deux chambres familiales, lits jumeaux', 'family two-bedroom, twin beds', 'شقة عائلية بغرفتين بسريرين منفصلين', 'apartamento familiar de dos dormitorios, camas gemelas'),
-    missingFacts: 'Surface unknown; balcony status to confirm; official direct price.',
+    missingFacts: 'Balcony status to confirm; official direct price.',
   },
   {
     slug: 'centrico-14', propertySlug: 'centrico-2',
@@ -393,7 +393,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — light-filled one-bedroom Bendiban stay, up to 3 guests.',
     differentiator: tri('baies vitrées face au vert', 'picture windows facing the green', 'نوافذ واسعة تطل على الخضرة', 'ventanales frente al verde'),
-    missingFacts: 'Surface unknown; air-conditioning confirmation; official direct price.',
+    missingFacts: 'Air-conditioning confirmation; official direct price.',
   },
   {
     slug: 'centrico-17', propertySlug: 'centrico-2',

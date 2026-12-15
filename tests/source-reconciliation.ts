@@ -10,8 +10,8 @@ ok(PRICE_SOURCE_STATUS['centrico-6'].status.startsWith('unverified'),'C6 unverif
 ok(PRICE_SOURCE_STATUS['centrico-7'].status.startsWith('unverified'),'C7 unverified');
 ok(PRICE_SOURCE_STATUS['centrico-12'].status.startsWith('unverified'),'C12 unverified');
 ok(DISPUTED_SPECS['centrico-10']?.includes('bedrooms'),'C10 bedrooms disputed');
-ok(DISPUTED_SPECS['centrico-8']?.includes('bedrooms'),'C8 bedrooms disputed');
-ok(DISPUTED_SPECS['centrico-12']?.join()==='bedrooms,beds','C12 disputed');
+ok(!DISPUTED_SPECS['centrico-8'],'C8 resolved 2026-12-15 (1BR/2 beds/45m2)');
+ok(!DISPUTED_SPECS['centrico-12'],'C12 resolved 2026-12-15 (1BR double+child)');
 ok(DISPUTED_SPECS['centrico-14']?.includes('beds')&&DISPUTED_SPECS['centrico-15']?.includes('beds'),'C14/C15 beds disputed');
 ok(!unitEditorial('centrico-7')!.bestFor.fr.includes('40'),'C7 no unsupported 40m2');
 ok(!unitEditorial('centrico-8')!.bestFor.fr.includes('rouge'),'C8 no red-kitchen claim');
@@ -29,4 +29,12 @@ ok(constructionCopy('centrico-10','2027-01-01')===null,'construction auto-hides'
 ok(BUILDING_TO_CONFIRM.size===5,'building provisional 5');
 const ed=readFileSync('lib/editorial.ts','utf8');
 ok(!ed.includes('format compact 40'),'no compact40 editorial');
+const U=(n:string)=>AUDIT_UNITS.find(u=>u.slug===n)!;
+// Management facts relayed by user 2026-12-15 (source URLs pending)
+ok(U('centrico-6').bedrooms===2&&U('centrico-6').beds===4&&U('centrico-6').sizeM2===70,'C6 2BR/4beds/70m2 Booking');
+ok(U('centrico-8').bedrooms===1&&U('centrico-8').beds===2&&U('centrico-8').sizeM2===45,'C8 1BR/2beds/45m2 Booking');
+ok(U('centrico-12').bedrooms===1&&U('centrico-12').beds===2,'C12 1BR double+child Airbnb');
+ok(U('centrico-13').bedrooms===2&&U('centrico-13').beds===4&&U('centrico-13').sizeM2===75,'C13 2BR/4beds/~75m2 Booking');
+ok(U('centrico-15').bedrooms===1&&U('centrico-15').sizeM2===40,'C15 1BR/40m2 Booking');
+ok(U('centrico-16').bedrooms===1&&U('centrico-16').beds===2&&U('centrico-16').sizeM2===50,'C16 1BR/2beds/50m2 Booking');
 console.log(`\n${pass}/${pass+fail}`); if(fail)process.exit(1);

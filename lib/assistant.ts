@@ -20,7 +20,7 @@
 //   show what POST /api/availability returns for chosen dates, and
 //   every booking stays a request confirmed manually by the team,
 //   payment on arrival.
-// - Disputed specs (C12 bedrooms/beds, C14/C15 beds, C2 surface) and
+// - Disputed specs (C10 bedrooms, C14/C15 beds, C2 surface; C8/C12 resolved 2026-12-15) and
 //   provisional building assignment (6/7/8/10/11) keep their
 //   « à confirmer » flags in cards, comparison and answers.
 // - Amenities are only claimed where lib/disclosures documents them
