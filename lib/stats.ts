@@ -21,6 +21,7 @@ export const EVENT_ALLOWLIST = [
   'collection_filter', 'collection_sort', 'search_result_click',
   'gallery_open', 'faq_open', 'language_switch',
   'reservation_view', 'confirmation_view', 'payment_start',
+  'assistant_open', 'assistant_query', 'assistant_availability',
 ] as const;
 
 export interface RecordEventOptions {

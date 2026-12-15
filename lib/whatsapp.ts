@@ -3,8 +3,14 @@ import { getSetting } from './db';
 // WhatsApp deep links only. A WhatsApp message is NOT a confirmed reservation;
 // the administration reviews and registers it in the central calendar.
 // No automatic sending is claimed (no WhatsApp Business API credentials).
+export function normalizeWhatsapp(raw: string): string {
+  let d = (raw || '').replace(/[^\d]/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = '212' + d.slice(1);
+  return d.length >= 9 ? d : '212660021117';
+}
 export async function whatsappNumber(): Promise<string> {
-  return ((await getSetting('whatsapp_number', '+212660021117')) || '+212660021117').replace(/[^\d]/g, '');
+  return normalizeWhatsapp((await getSetting('whatsapp_number', '+212660021117')) || '+212660021117');
 }
 
 export function whatsappLinkFor(number: string, message: string): string {

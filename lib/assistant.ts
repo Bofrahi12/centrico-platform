@@ -199,7 +199,7 @@ export function parseQuery(raw: string): ParsedQuery {
   const guestMatch = q.match(/(\d{1,2})\s*(voyageurs?|personnes?|guests?|people|ضيوف|ضيف|أشخاص|huespedes|personas)/)
     || q.match(/(pour|for|لـ|para)\s*(\d{1,2})\b/);
   if (guestMatch) {
-    const n = Number(guestMatch[1] ?? guestMatch[2]);
+    const n = Number(guestMatch[2] ?? guestMatch[1]); // prep form captures number in group 2
     if (n >= 1 && n <= 10) filters.guests = n;
   }
   const bedMatch = q.match(/(\d)\s*(chambres?|bedrooms?|غرف|dormitorios?|habitaciones)/)

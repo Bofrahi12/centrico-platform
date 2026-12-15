@@ -320,7 +320,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
       fr: ['deux chambres famille Tanger', 'appartement séjour généreux Tanger'], en: ['two bedrooms family Tangier', 'apartment generous living room Tangier'], ar: ['غرفتا نوم عائلة طنجة', 'شقة بصالون واسع طنجة'], es: ['dos dormitorios familia Tánger', 'apartamento salón generoso Tánger'],
     },
     intent: 'Transactional — two-bedroom family stay for up to 5 guests (building assignment provisional, not claimed).',
-    differentiator: tri('grand séjour, deux chambres', 'large living room, two bedrooms', 'صالون كبير وغرفتا نوم', 'salón amplio, dos dormitorios'),
+    differentiator: tri('grand séjour, jusqu’à cinq voyageurs', 'large living room, up to five guests', 'صالون كبير، حتى خمسة ضيوف', 'salón amplio, hasta cinco huéspedes'),
     missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony status to confirm; official direct price.',
   },
   {

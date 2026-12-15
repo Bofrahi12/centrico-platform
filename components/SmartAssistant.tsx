@@ -403,11 +403,11 @@ export default function SmartAssistant({
                 <h3>{A.datesTitle[lang]}</h3>
                 <div className="sa-dates-row">
                   <label>{A.checkIn[lang]}
-                    <input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+                    <input type="date" value={checkIn} onChange={(e) => { setCheckIn(e.target.value); setAvail(null); }} />
                   </label>
                   <label>{A.checkOut[lang]}
                     <input type="date" value={checkOut} min={checkIn || undefined}
-                      onChange={(e) => setCheckOut(e.target.value)} />
+                      onChange={(e) => { setCheckOut(e.target.value); setAvail(null); }} />
                   </label>
                   <button type="button" className="sa-btn" onClick={checkDates}
                     disabled={availState === 'loading'}>

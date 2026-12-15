@@ -835,10 +835,15 @@ export async function decideReservation(reference: string, decision: AdminDecisi
     }
     const stampCol = { CHECKED_IN: 'checked_in_at', CHECKED_OUT: 'checked_out_at',
       COMPLETED: 'completed_at', CANCELLED: 'cancelled_at', NO_SHOW: 'no_show_at' }[target as string];
-    // Entering AWAITING_PAYMENT by admin action starts a payment deadline;
-    // every other transition clears the hold.
+    // Entering AWAITING_PAYMENT starts a payment deadline; moving to
+    // ADMIN_REVIEW / back to pending PRESERVES the existing hold (audit
+    // 2026-12-15: clearing it made the request never expire and stop
+    // blocking dates); terminal/confirmed transitions clear it.
     const holdExpires = target === 'AWAITING_PAYMENT'
-      ? new Date(Date.now() + (await paymentHoldHours(db)) * 3600_000).toISOString() : null;
+      ? new Date(Date.now() + (await paymentHoldHours(db)) * 3600_000).toISOString()
+      : (target === 'ADMIN_REVIEW' || target === 'PENDING_ADMIN_CONFIRMATION')
+        ? (r.hold_expires_at ?? new Date(Date.now() + 24 * 3600_000).toISOString())
+        : null;
     await db.prepare(`UPDATE reservations SET status = ?, hold_expires_at = ?,
                 ${stampCol ? `${stampCol} = datetime('now'),` : ''} updated_at = datetime('now')
                 WHERE id = ?`).run(target, holdExpires, r.id);

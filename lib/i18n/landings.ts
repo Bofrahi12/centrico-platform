@@ -187,7 +187,7 @@ export const LANDINGS: Landing[] = [
         titleA: 'Appartements familiaux',
         titleB: 'à Tanger',
         intro:
-          'En famille, on ne cherche pas une chambre : on cherche un lieu de vie. Nos huit appartements de deux chambres accueillent jusqu’à cinq voyageurs, avec un séjour où l’on se retrouve, une cuisine équipée et deux vraies chambres séparées — à Idrissia comme à Bendiban.',
+          'En famille, on ne cherche pas une chambre : on cherche un lieu de vie. Nos sept appartements de deux chambres confirmés accueillent jusqu’à cinq voyageurs, avec un séjour où l’on se retrouve, une cuisine équipée et deux vraies chambres séparées — à Idrissia comme à Bendiban.',
         sections: [
           {
             h: 'Idrissia, l’adresse des familles',
@@ -215,12 +215,12 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Family Apartments in Tangier | CENTRICO',
         metaDescription:
-          'Family apartments in Tangier: eight two-bedrooms for five guests in Idrissia and Bendiban, equipped kitchen, direct booking, payment on arrival.',
+          'Family apartments in Tangier: seven confirmed two-bedrooms for five guests in Idrissia and Bendiban, equipped kitchen, direct booking, payment on arrival.',
         eyebrow: 'Staying as a family',
         titleA: 'Family apartments',
         titleB: 'in Tangier',
         intro:
-          'As a family, you are not looking for a room: you are looking for a place to live. Our eight two-bedroom apartments host up to five guests, with a living room to gather in, an equipped kitchen and two real separate bedrooms — in Idrissia and Bendiban alike.',
+          'As a family, you are not looking for a room: you are looking for a place to live. Our seven confirmed two-bedroom apartments host up to five guests, with a living room to gather in, an equipped kitchen and two real separate bedrooms — in Idrissia and Bendiban alike.',
         sections: [
           {
             h: 'Idrissia, the family address',
@@ -248,12 +248,12 @@ export const LANDINGS: Landing[] = [
       ar: {
         metaTitle: 'شقق عائلية في طنجة | CENTRICO',
         metaDescription:
-          'شقق عائلية مفروشة في طنجة: ثماني شقق بغرفتين لخمسة ضيوف في الإدريسية وبندبان، مطبخ مجهز، حجز مباشر، دفع عند الوصول.',
+          'شقق عائلية مفروشة في طنجة: سبع شقق مؤكدة بغرفتين لخمسة ضيوف في الإدريسية وبندبان، مطبخ مجهز، حجز مباشر، دفع عند الوصول.',
         eyebrow: 'الإقامة مع العائلة',
         titleA: 'شقق عائلية',
         titleB: 'في طنجة',
         intro:
-          'مع العائلة، لا تبحثون عن غرفة: تبحثون عن مكان للعيش. شققنا الثماني بغرفتي نوم تستقبل ما يصل إلى خمسة ضيوف، مع صالون تلتقون فيه ومطبخ مجهز وغرفتي نوم منفصلتين حقيقيتين — في الإدريسية كما في بندبان.',
+          'مع العائلة، لا تبحثون عن غرفة: تبحثون عن مكان للعيش. شققنا السبع المؤكدة بغرفتي نوم تستقبل ما يصل إلى خمسة ضيوف، مع صالون تلتقون فيه ومطبخ مجهز وغرفتي نوم منفصلتين حقيقيتين — في الإدريسية كما في بندبان.',
         sections: [
           {
             h: 'الإدريسية، عنوان العائلات',
@@ -281,12 +281,12 @@ export const LANDINGS: Landing[] = [
       es: {
         metaTitle: 'Apartamentos familiares en Tánger | CENTRICO',
         metaDescription:
-          'Apartamentos familiares en Tánger: ocho de dos dormitorios para cinco huéspedes en Idrissia y Bendiban, cocina equipada, reserva directa, pago a la llegada.',
+          'Apartamentos familiares en Tánger: siete de dos dormitorios para cinco huéspedes, cocina equipada, reserva directa, pago a la llegada.',
         eyebrow: 'Alojarse en familia',
         titleA: 'Apartamentos familiares',
         titleB: 'en Tánger',
         intro:
-          'En familia no se busca una habitación: se busca un lugar donde vivir. Nuestros ocho apartamentos de dos dormitorios acogen hasta cinco huéspedes, con un salón donde reunirse, una cocina equipada y dos dormitorios separados de verdad — tanto en Idrissia como en Bendiban.',
+          'En familia no se busca una habitación: se busca un lugar donde vivir. Nuestros siete apartamentos confirmados de dos dormitorios acogen hasta cinco huéspedes, con un salón donde reunirse, una cocina equipada y dos dormitorios separados de verdad — tanto en Idrissia como en Bendiban.',
         sections: [
           {
             h: 'Idrissia, la dirección de las familias',
