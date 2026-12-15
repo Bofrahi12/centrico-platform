@@ -369,6 +369,20 @@ export async function applyManagementFacts(db: Db): Promise<void> {
     }
     await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_correction_2026_12_14_v2','airbnb-c6-c7-c10-c12')").run();
   }
+  // Final owner policy 2026-12-14: Booking.com authoritative. One-time
+  // reconciliation to BOOKING_PRICE_SNAPSHOT (staging first; production
+  // already carries these values, no prod deploy in this change).
+  const corrected3 = await db.prepare(
+    "SELECT value FROM settings WHERE key = 'price_policy_booking_2026_12_14'").get() as { value: string } | undefined;
+  if (!corrected3) {
+    for (const [slug, price] of Object.entries(BOOKING_PRICE_SNAPSHOT)) {
+      if (price == null) continue;
+      await db.prepare(`UPDATE accommodation_units
+          SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+          WHERE slug = ?`).run(price, slug);
+    }
+    await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_policy_booking_2026_12_14','booking-authoritative')").run();
+  }
 }
 
 export async function ensureSeeded(): Promise<void> {
