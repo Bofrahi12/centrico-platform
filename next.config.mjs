@@ -23,6 +23,7 @@ const csp = [
 ].join('; ');
 
 export default {
+  poweredByHeader: false,
   // Photos are PRE-GENERATED static WebP variants (scripts/gen-webp.mjs,
   // widths 480/828/1280/1600) served via LuxImage srcset. Runtime
   // AVIF/WebP transcoding in next/image collapsed the Render free
@@ -30,6 +31,16 @@ export default {
   // the optimizer is disabled entirely.
   images: { unoptimized: true },
   experimental: { serverActions: { bodySizeLimit: '5mb' } },
+  async redirects() {
+    // Bare listings path has no page (only /appartements/[slug] units):
+    // send it to the home collection section, per language.
+    return [
+      { source: '/appartements', destination: '/#collection', permanent: false },
+      { source: '/ar/appartements', destination: '/ar#collection', permanent: false },
+      { source: '/en/appartements', destination: '/en#collection', permanent: false },
+      { source: '/es/appartements', destination: '/es#collection', permanent: false },
+    ];
+  },
   async headers() {
     return [
     // Static media (unit photos/videos): cache 1 day in browsers/CDN.

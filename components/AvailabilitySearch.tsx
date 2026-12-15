@@ -171,7 +171,7 @@ export default function AvailabilitySearch({
                 <a className="r-thumb" href={p(`/appartements/${r.unit.slug}`)} aria-hidden="true" tabIndex={-1}
                   onClick={() => trackFirstPartyEvent('search_result_click', { lang, unit: r.unit.slug, location: 'search_thumb' })}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={r.unit.photo && r.unit.photo.startsWith('/media/') ? r.unit.photo.replace(/\.(jpe?g|png)$/i, '-480.webp') : `/media/units/${r.unit.slug}-1-480.webp`} alt={localizeUnitName(lang, displayName(r.unit.name))} loading="lazy"
+                  <img src={r.unit.photo && r.unit.photo.startsWith('/media/') ? r.unit.photo.replace(/\.(jpe?g|png)$/i, '-480.webp') : `/media/units/${r.unit.slug}-1-480.webp`} alt="" loading="lazy" decoding="async" fetchPriority="low"
                     onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = 'none'; }} />
                 </a>
                 <div className="r-main">
