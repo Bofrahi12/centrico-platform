@@ -52,7 +52,6 @@ export interface CollectionUnit {
   bedsDisputed: boolean;
   sizeM2: number | null;
   priceMad: number | null;
-  priceUnverified?: boolean;
   bookingRating: number | null;
   bookingReviews: number | null;
   airbnbRating: number | null;
@@ -94,8 +93,8 @@ const STR = {
     sort: 'Trier',
     sortRecommended: 'Recommandés',
     sortGuests: 'Capacité (voyageurs)',
-    sortPrice: 'Tarif indicatif croissant',
-    priceSortNote: '{priced} appartements avec tarif indicatif d’abord ; les {unpriced} autres sont « selon les dates » (prix sur demande) et ne sont pas classés par prix.',
+    sortPrice: 'Tarif croissant',
+    priceSortNote: '{priced} appartements classés par tarif confirmé.',
     count: '{shown} / {total} appartements',
     reset: 'Réinitialiser les filtres',
     emptyTitle: 'Aucun appartement ne correspond à ces critères.',
@@ -107,8 +106,7 @@ const STR = {
     bedsToConfirm: 'Couchages : à confirmer',
     toConfirmNote: 'Certaines caractéristiques sont en cours de confirmation par l’administration.',
     fromPrice: 'dès {amount} Dirham marocain (MAD) / nuit',
-    priceNote: 'tarif indicatif, selon les dates',
-    priceToConfirm: 'Tarif à confirmer par notre équipe',
+    priceNote: 'tarif confirmé par nuit',
     priceOnDates: 'Selon les dates',
     priceConfirmedAdmin: 'tarif confirmé par l’administration',
     reviews: '{n} avis',
@@ -136,7 +134,7 @@ const STR = {
     sortRecommended: 'Recommended',
     sortGuests: 'Capacity (guests)',
     sortPrice: 'Indicative rate, low to high',
-    priceSortNote: '{priced} apartments with an indicative rate first; the other {unpriced} are priced depending on dates (on request) and are not ranked by price.',
+    priceSortNote: '{priced} apartments ranked by confirmed rate.',
     count: '{shown} / {total} apartments',
     reset: 'Reset filters',
     emptyTitle: 'No apartment matches these criteria.',
@@ -148,8 +146,7 @@ const STR = {
     bedsToConfirm: 'Beds: to be confirmed',
     toConfirmNote: 'Some details are being confirmed by our team.',
     fromPrice: 'from {amount} Moroccan Dirham (MAD) / night',
-    priceNote: 'indicative rate, depending on dates',
-    priceToConfirm: 'Rate to be confirmed by our team',
+    priceNote: 'confirmed rate per night',
     priceOnDates: 'Depending on dates',
     priceConfirmedAdmin: 'rate confirmed by our team',
     reviews: '{n} reviews',
@@ -176,8 +173,8 @@ const STR = {
     sort: 'الترتيب',
     sortRecommended: 'الموصى بها',
     sortGuests: 'السعة (الضيوف)',
-    sortPrice: 'السعر الاسترشادي تصاعديًا',
-    priceSortNote: '{priced} شقق بسعر استرشادي أولًا؛ والشقق الـ{unpriced} الأخرى أسعارها حسب التواريخ (عند الطلب) ولا تُرتَّب حسب السعر.',
+    sortPrice: 'السعر تصاعديًا',
+    priceSortNote: '{priced} شقق مرتبة حسب السعر المؤكد.',
     count: '{shown} / {total} شقة',
     reset: 'إعادة تعيين عوامل التصفية',
     emptyTitle: 'لا توجد شقة تطابق هذه المعايير.',
@@ -189,8 +186,7 @@ const STR = {
     bedsToConfirm: 'الأسرّة: قيد التأكيد',
     toConfirmNote: 'بعض التفاصيل قيد التأكيد من فريق الإدارة.',
     fromPrice: 'ابتداءً من {amount} درهم مغربي / ليلة',
-    priceNote: 'سعر استرشادي، حسب التواريخ',
-    priceToConfirm: 'السعر تؤكده إدارتنا',
+    priceNote: 'سعر مؤكد لليلة',
     priceOnDates: 'حسب التواريخ',
     priceConfirmedAdmin: 'يؤكده فريق الإدارة',
     reviews: '{n} تقييمًا',
@@ -217,8 +213,8 @@ const STR = {
     sort: 'Ordenar',
     sortRecommended: 'Recomendados',
     sortGuests: 'Capacidad (huéspedes)',
-    sortPrice: 'Tarifa orientativa creciente',
-    priceSortNote: '{priced} apartamentos con tarifa orientativa primero; los otros {unpriced} son «según las fechas» (precio bajo petición) y no se ordenan por precio.',
+    sortPrice: 'Tarifa creciente',
+    priceSortNote: '{priced} apartamentos ordenados por tarifa confirmada.',
     count: '{shown} / {total} apartamentos',
     reset: 'Restablecer los filtros',
     emptyTitle: 'Ningún apartamento coincide con estos criterios.',
@@ -230,8 +226,7 @@ const STR = {
     bedsToConfirm: 'Camas: por confirmar',
     toConfirmNote: 'Algunas características están en curso de confirmación por la administración.',
     fromPrice: 'desde {amount} Dírham marroquí (MAD) / noche',
-    priceNote: 'tarifa orientativa, según las fechas',
-    priceToConfirm: 'Tarifa a confirmar por nuestro equipo',
+    priceNote: 'tarifa confirmada por noche',
     priceOnDates: 'Según las fechas',
     priceConfirmedAdmin: 'tarifa confirmada por la administración',
     reviews: '{n} opiniones',
@@ -497,10 +492,10 @@ export default function Collection({
                   <div className="v3-card-foot">
                     <p className="v3-price">
                       <span className="v3-price-amount">
-                        {u.priceMad != null ? fill(t.fromPrice, { amount: amount(u.priceMad) }) : t.priceOnDates}
+                        {u.priceMad != null ? fill(t.fromPrice, { amount: amount(u.priceMad) }) : ''}
                       </span>
                       <span className="v3-price-note">
-                        {u.priceMad != null ? (u.priceUnverified ? t.priceToConfirm : t.priceNote) : t.priceConfirmedAdmin}
+                        {u.priceMad != null ? t.priceNote : ''}
                       </span>
                     </p>
                     <a className="btn small-btn v3-request" href={u.reserveHref}>{t.request}</a>

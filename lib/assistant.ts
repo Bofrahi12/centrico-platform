@@ -12,7 +12,7 @@
 //
 // Honesty rules enforced here and in the UI copy:
 // - Prices are the Booking.com-policy snapshot (C10 management 700;
-//   C6/C7/C12 unverified), ALWAYS labelled indicative /
+//   all 17 prices confirmed), ALWAYS labelled indicative /
 //   « selon les dates »; a unit with no snapshot price is never
 //   given one, and a budget filter excludes unknown prices
 //   while reporting how many were excluded for that reason.
@@ -44,13 +44,8 @@ export interface AssistantUnit {
   sizeM2: number | null;
   floor: number | null;
   terrace: 'yes' | 'toConfirm' | null;
-  /** Indicative nightly MAD (Booking.com policy; unverified units flagged) (indicative) or null = selon les dates. */
+  /** Indicative nightly MAD (Booking.com policy; confirmed) or null = selon les dates. */
   priceMad: number | null;
-  /** True when the displayed price has no verified Booking.com source
-   *  (C6 observed-not-applied, C7/C12 no listing — PRICE_SOURCE_STATUS
-   *  in lib/seed). Rendered as an explicit « à confirmer » suffix so
-   *  these never look as settled as verified-booking snapshots. */
-  priceUnverified: boolean;
   bookingRating: number | null;
   bookingReviews: number | null;
   airbnbRating: number | null;

@@ -174,7 +174,7 @@ export function nightsLabelLang(lang: Lang, n: number): string {
 
 /** «environ 685 Dirham marocain (MAD) / nuit» / «about 685 Moroccan Dirham (MAD) / night» / «حوالي 685 درهم مغربي / ليلة» / «unos 685 Dírham marroquí (MAD) / noche». */
 export function priceLabelLang(lang: Lang, basePriceMad: number | null): string {
-  if (basePriceMad == null) return dict(lang).common.priceOnDates;
+  if (basePriceMad == null) return '—';
   const amount = formatMadLang(lang, basePriceMad);
   if (lang === 'ar') return `حوالي ${amount} / ليلة`;
   if (lang === 'en') return `about ${amount} / night`;

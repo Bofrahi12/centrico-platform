@@ -284,7 +284,7 @@ export default function SmartAssistant({
     { label: A.surface[lang], value: (u) => u.sizeM2 != null && !u.disputed.includes('surface') ? `${u.sizeM2} m²` : A.toConfirm[lang] },
     { label: A.floor[lang], value: (u) => u.floor != null ? String(u.floor) : A.toConfirm[lang] },
     { label: A.terrace[lang], value: (u) => u.terrace === 'yes' ? A.yes[lang] : u.terrace === 'toConfirm' ? A.toConfirm[lang] : '—' },
-    { label: A.budget[lang], value: (u) => u.priceMad != null ? fill(A.priceIndicative[lang], { price: u.priceMad }) + (u.priceUnverified ? ` (${A.priceUnverified[lang]})` : '') : A.priceOnDates[lang] },
+    { label: A.budget[lang], value: (u) => u.priceMad != null ? fill(A.priceIndicative[lang], { price: u.priceMad }) : A.priceOnDates[lang] },
     { label: A.rating[lang], value: ratingLine },
     { label: A.bestFor[lang], value: (u) => u.bestFor ?? '—' },
   ];
@@ -441,8 +441,7 @@ export default function SmartAssistant({
                         {u.character && <p className="sa-char">{u.character}</p>}
                         <p className="sa-price">
                           {u.priceMad != null
-                            ? fill(A.priceIndicative[lang], { price: u.priceMad }) +
-                              (u.priceUnverified ? ` (${A.priceUnverified[lang]})` : '')
+                            ? fill(A.priceIndicative[lang], { price: u.priceMad })
                             : A.priceOnDates[lang]}
                         </p>
                         <p className="sa-rating">{ratingLine(u)}</p>

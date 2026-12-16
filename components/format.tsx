@@ -54,7 +54,7 @@ export function priceLabel(basePriceMad: number | null): string {
     ? `dès ${formatMad(basePriceMad)} / nuit`
     : 'Selon les dates';
 }
-export const PRICE_NOTE = 'tarif indicatif, selon les dates';
+export const PRICE_NOTE = 'tarif confirmé par nuit';
 
 /** Google Maps embed for a verified address. */
 export function mapEmbedUrl(query: string): string {

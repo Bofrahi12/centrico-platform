@@ -21,7 +21,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
       { ul: [
         'Quatre appartements de deux chambres, jusqu’à 5 voyageurs chacun.',
         'Idéal en famille ou entre amis : deux chambres séparées, séjour généreux.',
-        'Tarifs indicatifs affichés sur les fiches quand ils sont confirmés ; sinon, prix selon les dates, confirmé par l’administration.',
+        'Tarifs confirmés affichés sur les fiches des 17 appartements.',
       ] },
       { h: 'CENTRICO 2 — Bendiban, la collection pied-à-terre' },
       { p: '[CENTRICO 2](/proprietes/centrico-2), rue Florencia Lt 74 à Bendiban, décline treize appartements : surtout des pieds-à-terre d’une chambre pour trois voyageurs — balcons face au jardin, baies vitrées face au vert, patio au mur jaune — plus quatre grands deux-chambres familiaux pour cinq voyageurs — dont [Centrico 17](/appartements/centrico-17), 65 m² (affectation de certaines unités à confirmer).' },
@@ -83,7 +83,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
       { ul: [
         'أربع شقق بغرفتي نوم، حتى 5 ضيوف لكل منها.',
         'مثالية للعائلات أو الأصدقاء: غرفتا نوم منفصلتان وصالون واسع.',
-        'أسعار إرشادية في صفحات الشقق عند تأكيدها؛ وإلا فالسعر حسب التواريخ، تؤكده الإدارة.',
+        'أسعار مؤكدة في صفحات الشقق الـ17.',
       ] },
       { h: 'سنتريكو 2 — بندبان، مجموعة الشقق الصغيرة' },
       { p: 'تقدم [CENTRICO 2](/proprietes/centrico-2)، بشارع فلورنسيا رقم 74 في بندبان، ثلاث عشرة شقة: أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — بالكونات تطل على الحديقة، ونوافذ واسعة تطل على الخضرة، وفناء بجدار أصفر — إضافة إلى أربع شقق عائلية كبيرة بغرفتين لخمسة ضيوف — منها [سنتريكو 17](/appartements/centrico-17) بمساحة 65 مترًا مربعًا (انتماء بعض الوحدات قيد التأكيد).' },
@@ -114,7 +114,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
       { ul: [
         'Cuatro apartamentos de dos dormitorios, hasta 5 huéspedes cada uno.',
         'Ideal en familia o con amigos: dos dormitorios separados, salón generoso.',
-        'Tarifas orientativas mostradas en las fichas cuando están confirmadas; si no, precio según las fechas, confirmado por la administración.',
+        'Tarifas confirmadas mostradas en las fichas de los 17 apartamentos.',
       ] },
       { h: 'CENTRICO 2 — Bendiban, la colección refugio' },
       { p: '[CENTRICO 2](/proprietes/centrico-2), calle Florencia Lt 74 en Bendiban, ofrece trece apartamentos: sobre todo refugios de un dormitorio para tres huéspedes — balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — además de cuatro amplios apartamentos familiares de dos dormitorios para cinco huéspedes — entre ellos [Centrico 17](/appartements/centrico-17), de 65 m² (asignación de algunas unidades por confirmar).' },

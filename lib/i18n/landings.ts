@@ -63,7 +63,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Les appartements signature',
-        unitsLead: 'Photos réelles et capacités indiquées, confirmées lors de la demande. Tarifs indicatifs selon les dates, prix définitif confirmé par l’administration.',
+        unitsLead: 'Photos réelles et capacités indiquées, confirmées lors de la demande. Tarifs confirmés par nuit.',
         faqs: [
           { q: 'Quel est l’appartement le plus luxueux de la collection ?', a: 'Centrico 4, à Idrissia, est notre signature : longue terrasse au cinquième étage, séjour au plafond de bois, deux chambres pour cinq voyageurs. À Bendiban, Centrico 17 (65 m²) est le grand format de la maison.' },
           { q: 'Les notes affichées sont-elles vérifiables ?', a: 'Oui. Chaque note vient de l’annonce Booking.com ou Airbnb de l’appartement concerné, relevée les 11–13/12/2026, avec son nombre d’avis. Nous ne publions ni note de la maison, ni témoignage inventé.' },
@@ -96,7 +96,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'The signature apartments',
-        unitsLead: 'Real photos and stated capacities, confirmed when you enquire. Indicative rates depending on dates, final price confirmed by our team.',
+        unitsLead: 'Real photos and stated capacities, confirmed when you enquire. Confirmed rates per night.',
         faqs: [
           { q: 'Which is the most luxurious apartment in the collection?', a: 'Centrico 4 in Idrissia is our signature: a long fifth-floor terrace, a wood-ceilinged living room, two bedrooms for five guests. In Bendiban, Centrico 17 (65 m²) is the house’s large format.' },
           { q: 'Can the ratings shown be verified?', a: 'Yes. Each rating comes from that apartment’s Booking.com or Airbnb listing, checked on 11–13 Dec 2026, with its review count. We publish no house rating and no invented testimonial.' },
@@ -129,7 +129,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'شقق البصمة',
-        unitsLead: 'صور حقيقية وطاقة استيعابية مذكورة، تُؤكد عند الطلب. أسعار إرشادية حسب التواريخ، والثمن النهائي تؤكده الإدارة.',
+        unitsLead: 'صور حقيقية وطاقة استيعابية مذكورة، تُؤكد عند الطلب. أسعار مؤكدة لليلة.',
         faqs: [
           { q: 'ما هي أفخم شقة في المجموعة؟', a: 'سنتريكو 4 في الإدريسية هي بصمتنا: تراس طويل في الطابق الخامس، صالون بسقف خشبي، غرفتا نوم لخمسة ضيوف. وفي بندبان، سنتريكو 17 (65 مترًا مربعًا) هي الصيغة الكبيرة للبيت.' },
           { q: 'هل يمكن التحقق من التقييمات المعروضة؟', a: 'نعم. كل تقييم يأتي من إعلان الشقة المعنية على Booking.com أو Airbnb، تم التحقق منه في 11–13/12/2026، مع عدد آرائه. لا ننشر أي تقييم للبيت ولا أي شهادة مخترعة.' },
@@ -162,7 +162,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Los apartamentos firma',
-        unitsLead: 'Fotos reales y capacidades indicadas, confirmadas al solicitar. Tarifas orientativas según las fechas, precio definitivo confirmado por la administración.',
+        unitsLead: 'Fotos reales y capacidades indicadas, confirmadas al solicitar. Tarifas confirmadas por noche.',
         faqs: [
           { q: '¿Cuál es el apartamento más lujoso de la colección?', a: 'Centrico 4, en Idrissia, es nuestra firma: larga terraza en la quinta planta, salón con techo de madera, dos dormitorios para cinco huéspedes. En Bendiban, Centrico 17 (65 m²) es el formato grande de la casa.' },
           { q: '¿Se pueden verificar las valoraciones mostradas?', a: 'Sí. Cada valoración procede del anuncio de Booking.com o Airbnb del apartamento correspondiente, consultado el 11–13/12/2026, con su número de opiniones. No publicamos ninguna nota de la casa ni testimonios inventados.' },
@@ -203,7 +203,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Nos deux-chambres familiaux',
-        unitsLead: 'Cinq appartements, cinq voyageurs chacun. Capacités indiquées (confirmées lors de la demande), photos réelles, tarifs indicatifs selon les dates.',
+        unitsLead: 'Cinq appartements, cinq voyageurs chacun. Capacités indiquées (confirmées lors de la demande), photos réelles, tarifs confirmés par nuit.',
         faqs: [
           { q: 'Combien de voyageurs accueillent les appartements familiaux ?', a: 'Jusqu’à cinq voyageurs chacun, avec deux chambres séparées. La capacité exacte est vérifiée par notre administration lors de la confirmation.' },
           { q: 'Y a-t-il des lits jumeaux pour les enfants ?', a: 'Centrico 1 et Centrico 17 disposent d’une chambre aux lits jumeaux, visible sur leurs photos réelles. Pour les autres appartements, demandez-nous la configuration exacte sur WhatsApp avant de réserver.' },
@@ -236,7 +236,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Our family two-bedrooms',
-        unitsLead: 'Five apartments, five guests each. Stated capacities (confirmed when you enquire), real photos, indicative rates depending on dates.',
+        unitsLead: 'Five apartments, five guests each. Stated capacities (confirmed when you enquire), real photos, confirmed rates per night.',
         faqs: [
           { q: 'How many guests do the family apartments host?', a: 'Up to five guests each, with two separate bedrooms. Exact capacity is checked by our team when confirming.' },
           { q: 'Are there twin beds for children?', a: 'Centrico 1 and Centrico 17 have a twin bedroom, shown in their real photos. For the other apartments, ask us for the exact layout on WhatsApp before booking.' },
@@ -269,7 +269,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'شققنا العائلية بغرفتين',
-        unitsLead: 'خمس شقق، خمسة ضيوف لكل منها. طاقة استيعابية مذكورة (تُؤكد عند الطلب)، صور حقيقية، أسعار إرشادية حسب التواريخ.',
+        unitsLead: 'خمس شقق، خمسة ضيوف لكل منها. طاقة استيعابية مذكورة (تُؤكد عند الطلب)، صور حقيقية، أسعار مؤكدة لليلة.',
         faqs: [
           { q: 'كم عدد الضيوف الذين تستقبلهم الشقق العائلية؟', a: 'ما يصل إلى خمسة ضيوف لكل منها، مع غرفتي نوم منفصلتين. تتحقق الإدارة من الطاقة الاستيعابية الدقيقة عند التأكيد.' },
           { q: 'هل توجد أسرّة منفصلة للأطفال؟', a: 'لدى سنتريكو 1 وسنتريكو 17 غرفة بسريرين منفصلين، ظاهرة في صورهما الحقيقية. لبقية الشقق، اسألونا عن التوزيع الدقيق عبر واتساب قبل الحجز.' },
@@ -302,7 +302,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Nuestros apartamentos familiares de dos dormitorios',
-        unitsLead: 'Cinco apartamentos, cinco huéspedes cada uno. Capacidades indicadas (confirmadas al solicitar), fotos reales, tarifas orientativas según las fechas.',
+        unitsLead: 'Cinco apartamentos, cinco huéspedes cada uno. Capacidades indicadas (confirmadas al solicitar), fotos reales, tarifas confirmadas por noche.',
         faqs: [
           { q: '¿Cuántos huéspedes acogen los apartamentos familiares?', a: 'Hasta cinco huéspedes cada uno, con dos dormitorios separados. La capacidad exacta la verifica nuestra administración al confirmar.' },
           { q: '¿Hay camas gemelas para los niños?', a: 'Centrico 1 y Centrico 17 disponen de un dormitorio de camas gemelas, visible en sus fotos reales. Para los demás apartamentos, pregúntenos la distribución exacta por WhatsApp antes de reservar.' },

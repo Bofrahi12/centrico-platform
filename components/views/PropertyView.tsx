@@ -297,6 +297,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
       '@id': `${SITE}/appartements/${u.slug}#apartment`,
       name: localizeUnitName(lang, toUnitCard(u).name),
       url: `${SITE}${p(`/appartements/${u.slug}`)}`,
+      ...(u.base_price_mad != null ? { offers: { '@type': 'Offer', price: u.base_price_mad, priceCurrency: 'MAD', url: `${SITE}${p(`/appartements/${u.slug}`)}` } } : {}),
     })),
   };
   const crumbs = breadcrumbLd([

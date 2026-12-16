@@ -21,7 +21,6 @@ import {
 } from '@/lib/disclosures';
 import { localizeUnitName, type Lang } from '@/lib/i18n';
 import { todayCasablanca } from '@/lib/booking';
-import { PRICE_SOURCE_STATUS } from '@/lib/seed';
 
 export async function buildAssistantUnits(lang: Lang): Promise<AssistantUnit[]> {
   const [rows, photos] = await Promise.all([listUnits(), getPhotosByUnit()]);
@@ -42,7 +41,6 @@ export async function buildAssistantUnits(lang: Lang): Promise<AssistantUnit[]> 
       floor: u.floor ?? null,
       terrace: u.has_terrace ? 'yes' : BALCONY_TO_CONFIRM.has(u.slug) ? 'toConfirm' : null,
       priceMad: u.base_price_mad,
-      priceUnverified: false,
       bookingRating: u.booking_rating ?? null,
       bookingReviews: u.booking_reviews ?? null,
       airbnbRating: u.airbnb_rating ?? null,

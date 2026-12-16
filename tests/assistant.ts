@@ -39,7 +39,6 @@ function buildUnits(lang: Lang): AssistantUnit[] {
       bathrooms: u.bathrooms, sizeM2: u.sizeM2, floor: u.floor,
       terrace: u.terrace ? 'yes' : BALCONY_TO_CONFIRM.has(u.slug) ? 'toConfirm' : null,
       priceMad: BOOKING_PRICE_SNAPSHOT[u.slug],
-      priceUnverified: PRICE_SOURCE_STATUS[u.slug].status.startsWith('unverified'),
       bookingRating: u.bookingRating, bookingReviews: u.bookingReviews,
       airbnbRating: u.airbnbRating, airbnbReviews: u.airbnbReviews,
       bookingCheckedAt: u.ratingsCheckedAt,

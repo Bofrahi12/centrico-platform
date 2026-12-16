@@ -28,7 +28,6 @@ import {
   BUILDING_TO_CONFIRM, DISPUTED_SPECS, buildingEditorial, lux, orderUnitPhotos, roomCaption, unitEditorial,
 } from '@/lib/editorial';
 import { HOME_SECTIONS } from '@/lib/i18n/home-sections';
-import { isPriceUnverified } from '@/lib/price-unverified';
 import { LANDINGS } from '@/lib/i18n/landings';
 import {
   bookingWhatsappMessageLang, dict, localePath, localeUrl, localizeFacility,
@@ -183,7 +182,6 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       // C2 surface is disputed (70 vs 45 m²): never shown as fact.
       sizeM2: u.slug === 'centrico-2' ? null : card.size_m2,
       priceMad: card.base_price_mad,
-      priceUnverified: isPriceUnverified(u.slug),
       bookingRating: card.booking_rating,
       bookingReviews: card.booking_reviews,
       airbnbRating: card.airbnb_rating,

@@ -42,7 +42,6 @@ import {
   bookingWhatsappMessageLang, dict, localePath, localizeCity, localizeFacility, ratingScoreLabel, scoreLabel,
   localizeUnitDescription, localizeUnitName, pageMetadata, priceLabelLang, ratingCheckedLabel, ratingDateLabel, tpl, type Lang,
 } from '@/lib/i18n';
-import { isPriceUnverified } from '@/lib/price-unverified';
 
 function addDaysIso(isoDate: string, days: number): string {
   const d = new Date(`${isoDate}T12:00:00Z`);
@@ -303,7 +302,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     buildingToConfirm: BUILDING_TO_CONFIRM.has(unit.slug),
     priceMad: unit.base_price_mad,
   });
-  // Apartment (not LodgingBusiness) per unit; no ratings/prices/geo in
+  // Apartment (not LodgingBusiness) per unit; confirmed visible price in Offer, no ratings/geo in
   // markup, disputed specs omitted (Organic Growth V1.0).
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -314,6 +313,11 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     url: `${SITE}${p(`/appartements/${unit.slug}`)}`,
     image: photos.slice(0, 4).map((ph) => `${SITE}${ph.url}`),
     occupancy: { '@type': 'QuantitativeValue', maxValue: unit.capacity, unitText: 'guests' },
+    ...(unit.base_price_mad != null ? { offers: {
+      '@type': 'Offer', price: unit.base_price_mad, priceCurrency: 'MAD',
+      url: `${SITE}${p(`/appartements/${unit.slug}`)}`,
+      priceSpecification: { '@type': 'UnitPriceSpecification', price: unit.base_price_mad, priceCurrency: 'MAD', unitText: 'night' },
+    } } : {}),
     ...(unit.bedrooms != null && !disputedEarly.includes('bedrooms')
       ? { numberOfBedrooms: unit.bedrooms } : {}),
     ...(unit.bathrooms != null ? { numberOfBathroomsTotal: unit.bathrooms } : {}),
@@ -626,7 +630,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               unitName={name}
               capacity={unit.capacity}
               priceText={priceLabelLang(lang, unit.base_price_mad)}
-              priceNote={unit.base_price_mad != null ? (isPriceUnverified(unit.slug) ? t.common.priceToConfirm : t.common.priceNote) : t.common.priceConfirmedAdmin}
+              priceNote={unit.base_price_mad != null ? (t.common.priceNote) : ''}
               whatsappHref={wa}
               lang={lang}
               initialCheckIn={addDaysIso(todayCasablanca(), 7)}

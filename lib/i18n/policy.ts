@@ -41,7 +41,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '2. Tarifs' },
       {
-        p: 'Les tarifs affichés sur ce site sont **indicatifs et varient selon les dates** (« tarif indicatif, selon les dates »). Lorsque aucun tarif n’est affiché (« Selon les dates »), le prix vous est communiqué par l’administration. Le prix définitif de votre séjour est celui confirmé par l’administration avant votre arrivée.',
+        p: 'Les tarifs affichés sur ce site pour les 17 appartements sont **confirmés par nuit** en Dirham marocain (MAD). Le total de la demande est calculé à partir du tarif confirmé et du nombre de nuits.',
       },
       { h: '3. Paiement' },
       {
@@ -109,7 +109,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '2. Rates' },
       {
-        p: 'The rates shown on this website are **indicative and vary depending on dates** (“indicative rate, depending on dates”). Where no rate is shown (“Depending on dates”), the price will be given to you by our team. The final price of your stay is the one confirmed by our team before you arrive.',
+        p: 'The rates shown on this website for all 17 apartments are **confirmed per night** in Moroccan Dirham (MAD). The request total is calculated from the confirmed rate and number of nights.',
       },
       { h: '3. Payment' },
       {
@@ -177,7 +177,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '2. الأسعار' },
       {
-        p: 'الأسعار المعروضة على هذا الموقع **استرشادية وتتغير حسب التواريخ** («سعر استرشادي، حسب التواريخ»). وعندما لا يُعرض أي سعر («حسب التواريخ»)، يبلغكم فريق الإدارة بالثمن. والثمن النهائي لإقامتكم هو الذي يؤكده فريق الإدارة قبل وصولكم.',
+        p: 'الأسعار المعروضة على هذا الموقع للشقق الـ17 **مؤكدة لليلة** بالدرهم المغربي. ويُحسب مجموع الطلب من السعر المؤكد وعدد الليالي.',
       },
       { h: '3. الدفع' },
       {
@@ -245,7 +245,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '2. Tarifas' },
       {
-        p: 'Las tarifas mostradas en este sitio son **orientativas y varían según las fechas** («tarifa orientativa, según las fechas»). Cuando no se muestra ninguna tarifa («Según las fechas»), el precio se lo comunica la administración. El precio definitivo de su estancia es el confirmado por la administración antes de su llegada.',
+        p: 'Las tarifas mostradas en este sitio para los 17 apartamentos están **confirmadas por noche** en Dírham marroquí (MAD). El total de la solicitud se calcula a partir de la tarifa confirmada y el número de noches.',
       },
       { h: '3. Pago' },
       {

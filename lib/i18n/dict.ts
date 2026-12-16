@@ -41,8 +41,7 @@ const fr = {
     noParking: 'Parking gratuit dans la rue (pas de parking privé)',
     freeCancellation: 'Annulation gratuite jusqu’à 7 jours avant l’arrivée ; passé ce délai, la première nuit est due',
     checkInOut: 'Arrivée {checkin} · départ {checkout}',
-    priceNote: 'tarif indicatif, selon les dates',
-    priceToConfirm: 'Tarif à confirmer par notre équipe',
+    priceNote: 'tarif confirmé par nuit',
     priceOnDates: 'Selon les dates',
     priceConfirmedAdmin: 'tarif confirmé par l’administration',
     priceOnRequestShort: 'sur demande',
@@ -163,7 +162,7 @@ const fr = {
     collectionTitleA: 'Nos appartements',
     collectionTitleB: 'à Tanger',
     collectionLead:
-      'Photos réelles de nos appartements. Les tarifs sont indicatifs et varient selon les dates ; le prix définitif vous est confirmé par notre administration avant votre arrivée.',
+      'Photos réelles de nos appartements. Les tarifs affichés sont confirmés par nuit.',
     alsoEyebrow: 'Et aussi',
     alsoTitle: 'Le reste de la collection',
     servicesEyebrow: 'Services & informations pratiques',
@@ -240,7 +239,7 @@ const fr = {
     gkPayment: 'Paiement à l’arrivée — aucun prépaiement en ligne',
     gkPets: 'Animaux sur demande (à confirmer)',
     gkParking: 'Parking gratuit dans la rue (pas de parking privé)',
-    gkPriceIndicative: 'Tarif indicatif, selon les dates',
+    gkPriceIndicative: 'Tarif confirmé par nuit',
     gkPriceOnDates: 'Tarif selon les dates, confirmé par l’administration',
     surpriseStrong: 'Une surprise romantique ?',
     surpriseText: 'Notre équipe peut préparer une attention romantique dans votre appartement, sur demande.',
@@ -300,9 +299,9 @@ const fr = {
     facilityAt: 'À {name} — détails confirmés par l’administration selon l’appartement.',
     apartmentsEyebrow: 'Les appartements',
     stayAtA: 'Séjourner à',
-    countOne: '1 appartement à cette adresse. Tarifs indicatifs, selon les dates — prix définitif confirmé par l’administration.',
+    countOne: '1 appartement à cette adresse. Tarifs confirmés par nuit.',
     countMany:
-      '{n} appartements à cette adresse. Tarifs indicatifs, selon les dates — prix définitif confirmé par l’administration.',
+      '{n} appartements à cette adresse. Tarifs confirmés par nuit.',
     none: 'Aucun appartement n’est actuellement proposé à cette adresse en ligne — écrivez-nous sur WhatsApp.',
     practicalEyebrow: 'Services & informations pratiques',
     practicalTitleA: 'Bon à',
@@ -385,7 +384,7 @@ const fr = {
     availNo: 'Non disponible',
     availUnknown: 'À vérifier',
     sumTotal: 'Total estimé',
-    sumNoteIndicative: '{note} — prix définitif confirmé par l’administration. Paiement à l’arrivée.',
+    sumNoteIndicative: '{note}. Paiement à l’arrivée.',
     sumNoteOnDates: 'Tarif selon les dates, confirmé par l’administration. Paiement à l’arrivée.',
   },
   confirmation: {
@@ -478,7 +477,7 @@ const fr = {
     noRef:
       'Si vous venez d’envoyer une demande, conservez la référence affichée à l’envoi. Pour toute question, écrivez-nous sur WhatsApp.',
     fromTo: 'Du {from} au {to}',
-    totalEstimated: 'Total estimé : {total} (tarif indicatif, selon les dates)',
+    totalEstimated: 'Total estimé : {total} (tarif confirmé par nuit)',
     steps: [
       {
         title: '1 · Vérification',
@@ -586,8 +585,7 @@ const en: Dict = {
     noParking: 'Free street parking (no private parking)',
     freeCancellation: 'Free cancellation up to 7 days before arrival; after that deadline, the first night is due',
     checkInOut: 'Check-in {checkin} · check-out {checkout}',
-    priceNote: 'indicative rate, depending on dates',
-    priceToConfirm: 'Rate to be confirmed by our team',
+    priceNote: 'confirmed rate per night',
     priceOnDates: 'Depending on dates',
     priceConfirmedAdmin: 'rate confirmed by our team',
     priceOnRequestShort: 'on request',
@@ -707,7 +705,7 @@ const en: Dict = {
     collectionTitleA: 'Our apartments',
     collectionTitleB: 'in Tangier',
     collectionLead:
-      'Real photos of our apartments. Rates are indicative and vary with your dates; the final price is confirmed by our team before you arrive.',
+      'Real photos of our apartments. Displayed rates are confirmed per night.',
     alsoEyebrow: 'And more',
     alsoTitle: 'The rest of the collection',
     servicesEyebrow: 'Services & practical information',
@@ -783,7 +781,7 @@ const en: Dict = {
     gkPayment: 'Payment on arrival — no online prepayment',
     gkPets: 'Pets on request (to be confirmed)',
     gkParking: 'Free street parking (no private parking)',
-    gkPriceIndicative: 'Indicative rate, depending on dates',
+    gkPriceIndicative: 'Confirmed rate per night',
     gkPriceOnDates: 'Rate depending on dates, confirmed by our team',
     surpriseStrong: 'A romantic surprise?',
     surpriseText: 'Our team can prepare a romantic touch in your apartment, on request.',
@@ -841,9 +839,9 @@ const en: Dict = {
     facilityAt: 'At {name} — details confirmed by our team for each apartment.',
     apartmentsEyebrow: 'The apartments',
     stayAtA: 'Stay at',
-    countOne: '1 apartment at this address. Indicative rates, depending on dates — final price confirmed by our team.',
+    countOne: '1 apartment at this address. Confirmed rates per night.',
     countMany:
-      '{n} apartments at this address. Indicative rates, depending on dates — final price confirmed by our team.',
+      '{n} apartments at this address. Confirmed rates per night.',
     none: 'No apartment is currently offered online at this address — message us on WhatsApp.',
     practicalEyebrow: 'Services & practical information',
     practicalTitleA: 'Good to',
@@ -924,7 +922,7 @@ const en: Dict = {
     availNo: 'Not available',
     availUnknown: 'To be checked',
     sumTotal: 'Estimated total',
-    sumNoteIndicative: '{note} — final price confirmed by our team. Payment on arrival.',
+    sumNoteIndicative: '{note}. Payment on arrival.',
     sumNoteOnDates: 'Rate depending on dates, confirmed by our team. Payment on arrival.',
   },
   confirmation: {
@@ -1013,7 +1011,7 @@ const en: Dict = {
     noRef:
       'If you have just sent a request, keep the reference shown when you sent it. For any question, message us on WhatsApp.',
     fromTo: 'From {from} to {to}',
-    totalEstimated: 'Estimated total: {total} (indicative rate, depending on dates)',
+    totalEstimated: 'Estimated total: {total} (confirmed rate per night)',
     steps: [
       { title: '1 · Review', text: 'Our team checks the availability of your apartment for your dates.' },
       {
@@ -1113,8 +1111,7 @@ const ar: Dict = {
     noParking: 'موقف مجاني في الشارع (لا موقف خاص بالمبنى)',
     freeCancellation: 'الإلغاء مجاني حتى 7 أيام قبل الوصول؛ وبعد هذا الأجل تُستحق الليلة الأولى',
     checkInOut: 'الوصول {checkin} · المغادرة {checkout}',
-    priceNote: 'سعر استرشادي، حسب التواريخ',
-    priceToConfirm: 'السعر تؤكده إدارتنا',
+    priceNote: 'سعر مؤكد لليلة',
     priceOnDates: 'حسب التواريخ',
     priceConfirmedAdmin: 'يؤكده فريق الإدارة',
     priceOnRequestShort: 'عند الطلب',
@@ -1234,7 +1231,7 @@ const ar: Dict = {
     collectionTitleA: 'شققنا',
     collectionTitleB: 'في طنجة',
     collectionLead:
-      'صور حقيقية لشققنا. الأسعار استرشادية وتتغير حسب التواريخ؛ ويؤكد فريق الإدارة الثمن النهائي قبل وصولكم.',
+      'صور حقيقية لشققنا. الأسعار المعروضة مؤكدة لليلة.',
     alsoEyebrow: 'وأيضًا',
     alsoTitle: 'بقية المجموعة',
     servicesEyebrow: 'الخدمات والمعلومات العملية',
@@ -1310,7 +1307,7 @@ const ar: Dict = {
     gkPayment: 'الدفع عند الوصول — لا دفع مسبق عبر الإنترنت',
     gkPets: 'الحيوانات الأليفة عند الطلب (قيد التأكيد)',
     gkParking: 'موقف مجاني في الشارع (لا موقف خاص بالمبنى)',
-    gkPriceIndicative: 'سعر استرشادي، حسب التواريخ',
+    gkPriceIndicative: 'سعر مؤكد لليلة',
     gkPriceOnDates: 'السعر حسب التواريخ، ويؤكده فريق الإدارة',
     surpriseStrong: 'مفاجأة رومانسية؟',
     surpriseText: 'يمكن لفريقنا أن يهيئ لمسة رومانسية في شقتكم عند الطلب.',
@@ -1368,9 +1365,9 @@ const ar: Dict = {
     facilityAt: 'في {name} — يؤكد فريق الإدارة التفاصيل حسب كل شقة.',
     apartmentsEyebrow: 'الشقق',
     stayAtA: 'أقيموا في',
-    countOne: 'شقة واحدة في هذا العنوان. أسعار استرشادية حسب التواريخ — ويؤكد فريق الإدارة الثمن النهائي.',
+    countOne: 'شقة واحدة في هذا العنوان. أسعار مؤكدة لليلة.',
     countMany:
-      '{n} شقق في هذا العنوان. أسعار استرشادية حسب التواريخ — ويؤكد فريق الإدارة الثمن النهائي.',
+      '{n} شقق في هذا العنوان. أسعار مؤكدة لليلة.',
     none: 'لا تُعرض أي شقة عبر الإنترنت في هذا العنوان حاليًا — راسلونا عبر واتساب.',
     practicalEyebrow: 'الخدمات والمعلومات العملية',
     practicalTitleA: 'من المفيد',
@@ -1451,7 +1448,7 @@ const ar: Dict = {
     availNo: 'غير متوفرة',
     availUnknown: 'قيد التحقق',
     sumTotal: 'المجموع التقديري',
-    sumNoteIndicative: '{note} — يؤكد فريق الإدارة الثمن النهائي. الدفع عند الوصول.',
+    sumNoteIndicative: '{note}. الدفع عند الوصول.',
     sumNoteOnDates: 'السعر حسب التواريخ، ويؤكده فريق الإدارة. الدفع عند الوصول.',
   },
   confirmation: {
@@ -1540,7 +1537,7 @@ const ar: Dict = {
     noRef:
       'إذا كنتم قد أرسلتم طلبًا للتو، فاحتفظوا بالمرجع الذي ظهر عند الإرسال. ولأي سؤال، راسلونا عبر واتساب.',
     fromTo: 'من {from} إلى {to}',
-    totalEstimated: 'المجموع التقديري: {total} (سعر استرشادي، حسب التواريخ)',
+    totalEstimated: 'المجموع التقديري: {total} (سعر مؤكد لليلة)',
     steps: [
       { title: '1 · التحقق', text: 'يتحقق فريق الإدارة من توفر شقتكم في تواريخكم.' },
       {
@@ -1642,8 +1639,7 @@ const es: Dict = {
     noParking: 'Aparcamiento gratuito en la calle (sin aparcamiento privado)',
     freeCancellation: 'Cancelación gratuita hasta 7 días antes de la llegada; pasado ese plazo, se deberá la primera noche',
     checkInOut: 'Llegada {checkin} · salida {checkout}',
-    priceNote: 'tarifa orientativa, según las fechas',
-    priceToConfirm: 'Tarifa a confirmar por nuestro equipo',
+    priceNote: 'tarifa confirmada por noche',
     priceOnDates: 'Según las fechas',
     priceConfirmedAdmin: 'tarifa confirmada por la administración',
     priceOnRequestShort: 'bajo petición',
@@ -1764,7 +1760,7 @@ const es: Dict = {
     collectionTitleA: 'Nuestros apartamentos',
     collectionTitleB: 'en Tánger',
     collectionLead:
-      'Fotos reales de nuestros apartamentos. Las tarifas son orientativas y varían según las fechas; el precio definitivo se lo confirma nuestra administración antes de su llegada.',
+      'Fotos reales de nuestros apartamentos. Las tarifas mostradas están confirmadas por noche.',
     alsoEyebrow: 'Y además',
     alsoTitle: 'El resto de la colección',
     servicesEyebrow: 'Servicios e información práctica',
@@ -1841,7 +1837,7 @@ const es: Dict = {
     gkPayment: 'Pago a la llegada — sin pago anticipado en línea',
     gkPets: 'Mascotas bajo petición (por confirmar)',
     gkParking: 'Aparcamiento gratuito en la calle (sin aparcamiento privado)',
-    gkPriceIndicative: 'Tarifa orientativa, según las fechas',
+    gkPriceIndicative: 'Tarifa confirmada por noche',
     gkPriceOnDates: 'Tarifa según las fechas, confirmada por la administración',
     surpriseStrong: '¿Una sorpresa romántica?',
     surpriseText: 'Nuestro equipo puede preparar un detalle romántico en su apartamento, bajo petición.',
@@ -1901,9 +1897,9 @@ const es: Dict = {
     facilityAt: 'En {name} — detalles confirmados por la administración según el apartamento.',
     apartmentsEyebrow: 'Los apartamentos',
     stayAtA: 'Alojarse en',
-    countOne: '1 apartamento en esta dirección. Tarifas orientativas, según las fechas — precio definitivo confirmado por la administración.',
+    countOne: '1 apartamento en esta dirección. Tarifas confirmadas por noche.',
     countMany:
-      '{n} apartamentos en esta dirección. Tarifas orientativas, según las fechas — precio definitivo confirmado por la administración.',
+      '{n} apartamentos en esta dirección. Tarifas confirmadas por noche.',
     none: 'Actualmente no se ofrece ningún apartamento en esta dirección en línea — escríbanos por WhatsApp.',
     practicalEyebrow: 'Servicios e información práctica',
     practicalTitleA: 'Conviene',
@@ -1986,7 +1982,7 @@ const es: Dict = {
     availNo: 'No disponible',
     availUnknown: 'Por comprobar',
     sumTotal: 'Total estimado',
-    sumNoteIndicative: '{note} — precio definitivo confirmado por la administración. Pago a la llegada.',
+    sumNoteIndicative: '{note}. Pago a la llegada.',
     sumNoteOnDates: 'Tarifa según las fechas, confirmada por la administración. Pago a la llegada.',
   },
   confirmation: {
@@ -2076,7 +2072,7 @@ const es: Dict = {
     noRef:
       'Si acaba de enviar una solicitud, conserve la referencia mostrada al enviarla. Para cualquier pregunta, escríbanos por WhatsApp.',
     fromTo: 'Del {from} al {to}',
-    totalEstimated: 'Total estimado: {total} (tarifa orientativa, según las fechas)',
+    totalEstimated: 'Total estimado: {total} (tarifa confirmada por noche)',
     steps: [
       {
         title: '1 · Verificación',
