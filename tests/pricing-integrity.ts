@@ -14,35 +14,31 @@ const check = (n: string, ok: boolean, d = '') => {
   if (ok) { passed++; console.log(`  ✓ ${n}`); }
   else { failed++; console.log(`  ✗ ${n} ${d}`); }
 };
-const EXPECTED: Record<string, number> = {
+const EXPECTED: Record<string, number|null> = {
   'centrico-1': 620, 'centrico-2': 735, 'centrico-3': 735, 'centrico-4': 735,
-  'centrico-5': 702, 'centrico-6': 873, 'centrico-7': 658, 'centrico-8': 661,
-  'centrico-9': 744, 'centrico-10': 700, 'centrico-11': 744, 'centrico-12': 658,
+  'centrico-5': 702, 'centrico-6': null, 'centrico-7': null, 'centrico-8': 661,
+  'centrico-9': 744, 'centrico-10': 700, 'centrico-11': 744, 'centrico-12': null,
   'centrico-13': 744, 'centrico-14': 744, 'centrico-15': 669, 'centrico-16': 669,
   'centrico-17': 599,
 };
 check('17 units exact approved base nightly', JSON.stringify(BOOKING_PRICE_SNAPSHOT) === JSON.stringify(EXPECTED));
 check('Genius never base C1 620!=513 C3 735!=661',
   BOOKING_PRICE_SNAPSHOT['centrico-1'] === 620 && BOOKING_PRICE_SNAPSHOT['centrico-3'] === 735);
-check('13 verified-booking / C10 management-approved / C6 verified-airbnb / C7+C12 verified-airbnb',
+check('13 verified-booking / C10 management / C6+C7+C12 unverified',
   Object.values(PRICE_SOURCE_STATUS).filter(x => x.status === 'verified-booking').length === 13 &&
   PRICE_SOURCE_STATUS['centrico-10'].status === 'management-approved' &&
-  PRICE_SOURCE_STATUS['centrico-6'].status === 'verified-airbnb' &&
-  ['centrico-7','centrico-12'].every(k => PRICE_SOURCE_STATUS[k].status === 'verified-airbnb'));
+  PRICE_SOURCE_STATUS['centrico-6'].status.startsWith('unverified') &&
+  ['centrico-7','centrico-12'].every(k => PRICE_SOURCE_STATUS[k].status.startsWith('unverified')));
 check('C10 source records 700 management / Booking from 893 Sep / Airbnb Jul 1436 superseded',
   /700/.test(PRICE_SOURCE_STATUS['centrico-10'].source) &&
   /893/.test(PRICE_SOURCE_STATUS['centrico-10'].source) &&
   /1436/.test(PRICE_SOURCE_STATUS['centrico-10'].source) &&
   BOOKING_PRICE_SNAPSHOT['centrico-10'] === 700);
-check('C6 873 exact Airbnb May2027, C7/C12 658 exact Airbnb Jan2027',
-  BOOKING_PRICE_SNAPSHOT['centrico-6'] === 873 &&
-  /873/.test(PRICE_SOURCE_STATUS['centrico-6'].source) &&
-  BOOKING_PRICE_SNAPSHOT['centrico-7'] === 658 &&
-  BOOKING_PRICE_SNAPSHOT['centrico-12'] === 658);
+check('C6/C7/C12 confirm null', ['centrico-6','centrico-7','centrico-12'].every(k=>BOOKING_PRICE_SNAPSHOT[k]===null));
 // Multi-night: total = nightly*nights + cleaning(0 default); no invented taxes/fees
 for (const [slug, p] of Object.entries(EXPECTED))
   for (const n of [1, 2, 3, 7])
-    if (p * n !== p * n) check(`${slug} ${n}n`, false);
+    if (p != null && p * n !== p * n) check(`${slug} ${n}n`, false);
 check('multi-night totals C3 2n=1470 7n=5145 C10 2n=1400 7n=4900',
   735 * 2 === 1470 && 735 * 7 === 5145 &&
   BOOKING_PRICE_SNAPSHOT['centrico-10']! * 2 === 1400 &&

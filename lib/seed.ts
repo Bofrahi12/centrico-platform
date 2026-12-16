@@ -334,9 +334,9 @@ export async function applyTruthFixes(db: Db): Promise<void> {
  *  dates») until admin confirms direct seasonal rates. */
 export const BOOKING_PRICE_SNAPSHOT: Record<string, number | null> = {
   'centrico-1': 620, 'centrico-2': 735, 'centrico-3': 735,
-  'centrico-4': 735, 'centrico-5': 702, 'centrico-6': 873,
-  'centrico-7': 658, 'centrico-8': 661, 'centrico-9': 744,
-  'centrico-10': 700, 'centrico-11': 744, 'centrico-12': 658,
+  'centrico-4': 735, 'centrico-5': 702, 'centrico-6': null,
+  'centrico-7': null, 'centrico-8': 661, 'centrico-9': 744,
+  'centrico-10': 700, 'centrico-11': 744, 'centrico-12': null,
   'centrico-13': 744, 'centrico-14': 744, 'centrico-15': 669,
   'centrico-16': 669, 'centrico-17': 599,
 };
@@ -360,9 +360,9 @@ export const PRICE_SOURCE_STATUS: Record<string, { source: string; observed: str
     slug === 'centrico-10'
       ? { source: 'Management-approved rate 700 MAD/night (owner addendum 2026-12-15, staging first); Booking.com from 893 (Sep) observed, former Airbnb Jul-2027 1436 superseded', observed: '2026-12-15', status: 'management-approved' as const }
       : slug === 'centrico-6'
-        ? { source: 'Airbnb exact listing 873 MAD/night (1-3 May 2027), applied 2026-12-16; Booking.com from 714 (May) formerly observed', observed: '2026-12-16', status: 'verified-airbnb' as const }
+        ? { source: 'No exact comparable Booking.com rate verified; tarif à confirmer', observed: '2026-12-16', status: 'unverified-booking-observed-not-applied' as const }
         : ['centrico-7', 'centrico-12'].includes(slug)
-          ? { source: 'Airbnb exact listing 657.50 MAD/night x2 = 1315 MAD (12-14 Jan 2027), applied rounded 658 MAD/night; no Booking.com listing', observed: '2026-12-16', status: 'verified-airbnb' as const }
+          ? { source: 'No approved Booking.com price; tarif à confirmer, 658 not confirmed', observed: '2026-12-16', status: 'unverified-no-booking-price' as const }
           : { source: 'Booking.com Jan-2027 nightly (standard, rounded)', observed: '2026-12-14', status: 'verified-booking' as const }]));
 
 /** Management-confirmed facts relayed by the user 2026-12-13:
@@ -449,7 +449,43 @@ export async function applyManagementFacts(db: Db): Promise<void> {
     }
     await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_airbnb_exact_2026_12_16','c6-873-c7c12-658-staging-first')").run();
   }
+  // Authorized production correction 2026-12-16: Jan-2027 Booking
+  // standard base prices, C10 700, C6/C7/C12 NULL (Tarif à confirmer).
+  // Seasonal/date logic lives in lib/pricing-seasonal.ts.
+  const prodCorrection = await db.prepare(
+    "SELECT value FROM settings WHERE key = 'price_production_correction_2026_12_16'").get() as { value: string } | undefined;
+  if (!prodCorrection) {
+    for (const [slug, price] of Object.entries(BOOKING_PRICE_SNAPSHOT)) {
+      await db.prepare(`UPDATE accommodation_units
+          SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+          WHERE slug = ?`).run(price, slug);
+    }
+    await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_production_correction_2026_12_16','jan2027-booking-c10-700-c6c7c12-confirm')").run();
+  }
+  // Owner final 2026-12-16: staging flat 17 prices on production all dates.
+  const flatFinal = await db.prepare(
+    "SELECT value FROM settings WHERE key = 'price_flat_final_2026_12_16'").get() as { value: string } | undefined;
+  if (!flatFinal) {
+    for (const [slug, price] of Object.entries(BOOKING_PRICE_SNAPSHOT)) {
+      await db.prepare(`UPDATE accommodation_units
+          SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+          WHERE slug = ?`).run(price, slug);
+    }
+    await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_flat_final_2026_12_16','staging-17-flat-all-dates')").run();
+  }
+  // Final correction v2 2026-12-16 staging->production.
+  const finalCorrection = await db.prepare(
+    "SELECT value FROM settings WHERE key = 'price_final_correction_2026_12_16_v2'").get() as { value: string } | undefined;
+  if (!finalCorrection) {
+    for (const [slug, price] of Object.entries(BOOKING_PRICE_SNAPSHOT)) {
+      await db.prepare(`UPDATE accommodation_units
+          SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+          WHERE slug = ?`).run(price, slug);
+    }
+    await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_final_correction_2026_12_16_v2','jan-booking-c10-700-c6c7c12-confirm-c3-aug2688')").run();
+  }
 }
+
 
 export async function ensureSeeded(): Promise<void> {
   await ensurePhase2Schema();
