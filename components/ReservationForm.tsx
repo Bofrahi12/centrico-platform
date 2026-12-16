@@ -131,7 +131,7 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
       const res = await fetch('/api/availability', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkIn, checkOut, guests: Math.max(1, guests), lang, track: false }),
+        body: JSON.stringify({ checkIn, checkOut, guests: Math.max(1, guests), lang, track: false, unitSlug }),
       });
       const data = await res.json().catch(() => null);
       // A slow earlier response must not overwrite the quote for the

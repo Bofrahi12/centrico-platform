@@ -302,40 +302,55 @@ export interface AvailabilityResult {
   unit: UnitRow; available: boolean; conflicts: string[]; quote: PriceQuote;
 }
 
+let lastExpireSweepMs = 0;
 export async function searchAvailability(checkIn: string, checkOut: string, guests: number,
-  propertySlug?: string): Promise<AvailabilityResult[]> {
+  propertySlug?: string, unitSlug?: string): Promise<AvailabilityResult[]> {
   assertStayDates(checkIn, checkOut);
   const db = getDb();
-  await expirePendingReservations(db); // on-read sweep: expired holds never block
-  const units = (await listUnits())
-    .filter((u) => u.capacity >= guests && (!propertySlug || u.property_slug === propertySlug));
-  if (!units.length) return [];
-  // Batched reads (2026-12-14 prod hang): the per-unit fan-out ran
-  // ~68 queries (4/unit); on Render free Postgres each round-trip can
-  // take seconds, so availability alternated 6-42 s and timed out
-  // >90 s while simple reads stayed <1 s. Four set-based queries for
-  // all units, conflicts/quotes computed in memory with the exact
-  // same semantics as findConflictsDetailed/quotePrice.
-  const ids = units.map((u) => u.id);
-  const marks = ids.map(() => '?').join(',');
-  const [resRows, blockRows, extRows, seasonRows] = await Promise.all([
+  // Phase 8 (2026-12-16): measured 8.6-12.2 s prod / 14.9-26.7 s staging.
+  // Root cause: SEQUENTIAL remote-DB round-trips (photos -> expire probe
+  // -> listUnits -> 4 parallel queries), each round-trip costing seconds
+  // on the hosted Postgres link. Fix: ONE parallel batch. The expire
+  // sweep is throttled + non-blocking here because conflict logic below
+  // already ignores holds whose hold_expires_at has passed, so display
+  // accuracy never depended on the sweep; booking creation and admin
+  // decisions still sweep synchronously before any write, so no stale
+  // availability can be booked (no caching of availability anywhere).
+  const nowMs = Date.now();
+  if (nowMs - lastExpireSweepMs > 60_000) {
+    lastExpireSweepMs = nowMs;
+    void expirePendingReservations(db).catch(() => {});
+  }
+  // Batched reads: five set-based queries in parallel (units + 4 conflict/
+  // season sets scoped by subquery, so no sequential id lookup first),
+  // conflicts/quotes computed in memory with the exact same semantics
+  // as findConflictsDetailed/quotePrice.
+  const ACTIVE = `SELECT u2.id FROM accommodation_units u2
+    JOIN properties p2 ON p2.id = u2.property_id
+    WHERE u2.status='active' AND p2.status='active'`;
+  const [allUnits, resRows, blockRows, extRows, seasonRows] = await Promise.all([
+    listUnits(),
     db.prepare(
       `SELECT unit_id, reference, status, hold_expires_at FROM reservations
-       WHERE unit_id IN (${marks}) AND check_in < ? AND check_out > ?
+       WHERE unit_id IN (${ACTIVE}) AND check_in < ? AND check_out > ?
          AND status IN ('CONFIRMED','CHECKED_IN','PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')`
-    ).all(...ids, checkOut, checkIn) as Promise<any[]>,
+    ).all(checkOut, checkIn) as Promise<any[]>,
     db.prepare(
       `SELECT unit_id, start_date, end_date, reason FROM availability_blocks
-       WHERE unit_id IN (${marks}) AND start_date < ? AND end_date > ?`
-    ).all(...ids, checkOut, checkIn) as Promise<any[]>,
+       WHERE unit_id IN (${ACTIVE}) AND start_date < ? AND end_date > ?`
+    ).all(checkOut, checkIn) as Promise<any[]>,
     db.prepare(
       `SELECT unit_id, channel, check_in, check_out FROM external_reservations
-       WHERE unit_id IN (${marks}) AND check_in < ? AND check_out > ?`
-    ).all(...ids, checkOut, checkIn) as Promise<any[]>,
+       WHERE unit_id IN (${ACTIVE}) AND check_in < ? AND check_out > ?`
+    ).all(checkOut, checkIn) as Promise<any[]>,
     db.prepare(
-      `SELECT * FROM seasonal_prices WHERE unit_id IN (${marks}) ORDER BY start_date`
-    ).all(...ids) as Promise<any[]>,
+      `SELECT * FROM seasonal_prices WHERE unit_id IN (${ACTIVE}) ORDER BY start_date`
+    ).all() as Promise<any[]>,
   ]);
+  const units = allUnits.filter((u) => u.capacity >= guests &&
+    (!propertySlug || u.property_slug === propertySlug) &&
+    (!unitSlug || u.slug === unitSlug));
+  if (!units.length) return [];
   const byUnit = <T extends { unit_id: number }>(rows: T[]) => {
     const m = new Map<number, T[]>();
     for (const r of rows) { const a = m.get(r.unit_id) ?? []; a.push(r); m.set(r.unit_id, a); }
