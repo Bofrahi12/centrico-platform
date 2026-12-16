@@ -47,20 +47,24 @@ export function houseRuleCopy(slug: string): Tri | null {
   return slug === 'centrico-4' ? HOUSE_RULE_COPY.centrico4 : HOUSE_RULE_COPY.standard;
 }
 
-/** Bendiban building works stated on the Airbnb listings of units 5–17:
- *  1 Nov–31 Dec 2026, 10:00–18:00 (extended from 15 Dec). Shown only
- *  while the notice is current; it disappears by itself after 31 Dec. */
-export const CONSTRUCTION_NOTICE_END = '2026-12-31';
+/** Bendiban building works stated on the exact Airbnb listings of units
+ *  5–17, re-checked live on 2026-12-16: every listing now states works
+ *  01/11–10/01, 10:00–18:00 (the year is not printed; read in context as
+ *  1 Nov 2026–10 Jan 2027, extending the earlier 31 Dec 2026 notice).
+ *  Management confirmation of the extension is still pending, so guest
+ *  copy stays attributed to each unit's Airbnb listing. The notice
+ *  disappears by itself after 10 Jan 2027. */
+export const CONSTRUCTION_NOTICE_END = '2027-01-10';
 export const CONSTRUCTION_UNITS = new Set([
   'centrico-5', 'centrico-6', 'centrico-7', 'centrico-8', 'centrico-9',
   'centrico-10', 'centrico-11', 'centrico-12', 'centrico-13',
   'centrico-14', 'centrico-15', 'centrico-16', 'centrico-17',
 ]);
 export const CONSTRUCTION_COPY: Tri = tri(
-  'Travaux signalés sur l’annonce Airbnb de cet appartement : des travaux dans le bâtiment sont annoncés jusqu’au 31 décembre 2026, de 10 h à 18 h.',
-  'Works stated on this apartment’s Airbnb listing: building works are announced until 31 December 2026, from 10:00 to 18:00.',
-  'أشغال مذكورة في إعلان Airbnb الخاص بهذه الشقة: أُعلن عن أشغال في المبنى حتى 31 دجنبر 2026، من الساعة 10 إلى 18.',
-  'Obras indicadas en el anuncio de Airbnb de este apartamento: se anuncian obras en el edificio hasta el 31 de diciembre de 2026, de 10:00 a 18:00.');
+  'Travaux signalés sur l’annonce Airbnb de cet appartement : des travaux dans le bâtiment sont annoncés jusqu’au 10 janvier 2027, de 10 h à 18 h.',
+  'Works stated on this apartment’s Airbnb listing: building works are announced until 10 January 2027, from 10:00 to 18:00.',
+  'أشغال مذكورة في إعلان Airbnb الخاص بهذه الشقة: أُعلن عن أشغال في المبنى حتى 10 يناير 2027، من الساعة 10 إلى 18.',
+  'Obras indicadas en el anuncio de Airbnb de este apartamento: se anuncian obras en el edificio hasta el 10 de enero de 2027, de 10:00 a 18:00.');
 
 export function constructionCopy(slug: string, todayIso: string): Tri | null {
   if (!CONSTRUCTION_UNITS.has(slug)) return null;
