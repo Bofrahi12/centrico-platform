@@ -5,6 +5,8 @@
 // disputed specs never enter schema or FAQ answers as fact.
 import { localeUrl, type Lang } from './i18n';
 import { FIXED_E164, WHATSAPP_E164 } from './contact';
+import { MAPS_PROFILES } from './maps-profiles';
+export { MAPS_PROFILES, mapsProfileLd } from './maps-profiles';
 
 export const SITE = 'https://centrico.ma';
 export const ORG_ID = `${SITE}/#organization`;
@@ -62,7 +64,7 @@ export function organizationLd(lang: Lang) {
       { '@type': 'ContactPoint', telephone: PHONE_E164, contactType: 'reservations', availableLanguage: ['fr', 'ar', 'en', 'es'] },
       { '@type': 'ContactPoint', telephone: FIXED_E164, contactType: 'customer service', availableLanguage: ['fr', 'ar', 'en', 'es'] },
     ],
-    sameAs: ['https://www.instagram.com/centrico_hospitality_tanger'],
+    sameAs: ['https://www.instagram.com/centrico_hospitality_tanger', MAPS_PROFILES['centrico-1'].url, MAPS_PROFILES['centrico-2'].url],
   };
 }
 

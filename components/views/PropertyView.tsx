@@ -22,7 +22,7 @@ import SmartCta from '@/components/SmartCta';
 import Marquee from '@/components/Marquee';
 import { DistanceChips, FacilitiesGrid, FaqList, MapCard, UnitChapter, UnitIndexRow } from '@/components/Sections';
 import PageView from '@/components/PageView';
-import { buildingFaqs, breadcrumbLd, faqLd, ORG_ID, postalAddress, SITE, jsonLdScript } from '@/lib/seo';
+import { buildingFaqs, breadcrumbLd, faqLd, mapsProfileLd, MAPS_PROFILES, ORG_ID, postalAddress, SITE, jsonLdScript } from '@/lib/seo';
 import {
   getPhotosByUnit, getProperties, getPropertyBySlug, listUnits, toUnitCard, parseFacilities,
 } from '@/components/server-data';
@@ -39,6 +39,7 @@ type Tri = Record<Lang, string>;
 const tri = (fr: string, en: string, ar: string, es: string): Tri => ({ fr, en, ar, es });
 
 const V3 = {
+  mapsLabel: tri('Voir sur Google Maps', 'See us on Google Maps', 'شوفنا في Google Maps', 'Ver en Google Maps'),
   proofEyebrow: tri('Preuve, adresse par adresse', 'Proof, address by address', 'الدليل، عنوانًا بعنوان', 'Prueba, dirección por dirección'),
   proofTitleA: tri('Ce que les voyageurs ont noté', 'What guests rated', 'ما قيّمه الضيوف', 'Lo que valoraron los huéspedes'),
   proofTitleB: tri('à cette adresse', 'at this address', 'في هذا العنوان', 'en esta dirección'),
@@ -282,6 +283,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     checkoutTime: '12:00',
     currenciesAccepted: 'MAD',
     petsAllowed: false,
+    ...mapsProfileLd(property.slug),
     description,
     amenityFeature: facilities
       .filter((name) => !/sécurité|securite|surprise|terrasse|balcon/i.test(name))
@@ -346,6 +348,11 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
               <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'property_hero', property: slug, lang }} className="btn wa">
                 <WhatsAppIcon size={18} /> WhatsApp
               </TrackLink>
+              {MAPS_PROFILES[slug] && (
+                <a className="btn light" href={MAPS_PROFILES[slug].url} target="_blank" rel="noopener noreferrer">
+                  {V3.mapsLabel[lang]}
+                </a>
+              )}
             </div>
           </div>
           <span className="v3-hero-caption">{heroCaption}</span>

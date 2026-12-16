@@ -30,7 +30,8 @@
     "test:p1-tech": "tsx tests/p1-tech.ts",
     "test:final-staging": "tsx tests/final-staging-fix-2026-12-16.ts",
     "test:setup-center": "tsx tests/setup-center-2026-12-16.ts",
-    "test:organic-growth": "tsx tests/multilingual-organic-2026-12-16.ts"
+    "test:organic-growth": "tsx tests/multilingual-organic-2026-12-16.ts",
+    "test:maps-linking": "tsx tests/maps-linking-2026-12-16.ts"
   },
   "keywords": [],
   "author": "",

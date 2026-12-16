@@ -8,6 +8,7 @@ import {
   LANGS, LANG_COOKIE, LANG_LABELS, LANG_SHORT, localePath, tpl, type Lang,
 } from '@/lib/i18n/client';
 import type { Dict } from '@/lib/i18n/dict';
+import { MAPS_PROFILES } from '@/lib/maps-profiles';
 
 /** Vision 3.0 local strings (dict untouched by this lane). */
 const V3 = {
@@ -15,28 +16,28 @@ const V3 = {
     artOfStaying: 'THE ART OF STAYING',
     menuTagline: 'Deux adresses, une même attention.',
     footerBuildings: 'Nos établissements',
-    discoverBuilding: 'Découvrir',
+    discoverBuilding: 'Découvrir', mapsProfile: 'Voir sur Google Maps',
     landingLuxe: 'Appartements de luxe', landingFamille: 'Appartements familiaux', landingRomantique: 'Séjour romantique', landingCentre: 'Appartements au centre',
   },
   en: {
     artOfStaying: 'THE ART OF STAYING',
     menuTagline: 'Two addresses, the same attention.',
     footerBuildings: 'Our properties',
-    discoverBuilding: 'Discover',
+    discoverBuilding: 'Discover', mapsProfile: 'See us on Google Maps',
     landingLuxe: 'Luxury apartments', landingFamille: 'Family apartments', landingRomantique: 'Romantic stay', landingCentre: 'Central apartments',
   },
   ar: {
     artOfStaying: 'THE ART OF STAYING',
     menuTagline: 'عنوانان، وعناية واحدة.',
     footerBuildings: 'منشآتنا',
-    discoverBuilding: 'اكتشفوا',
+    discoverBuilding: 'اكتشفوا', mapsProfile: 'شوفنا في Google Maps',
     landingLuxe: 'شقق فاخرة', landingFamille: 'شقق عائلية', landingRomantique: 'إقامة رومانسية', landingCentre: 'شقق في الوسط',
   },
   es: {
     artOfStaying: 'THE ART OF STAYING',
     menuTagline: 'Dos direcciones, la misma atención.',
     footerBuildings: 'Nuestros establecimientos',
-    discoverBuilding: 'Descubrir',
+    discoverBuilding: 'Descubrir', mapsProfile: 'Ver en Google Maps',
     landingLuxe: 'Apartamentos de lujo', landingFamille: 'Apartamentos familiares', landingRomantique: 'Estancia romántica', landingCentre: 'Apartamentos céntricos',
   },
 } as const;
@@ -427,6 +428,8 @@ export default function Chrome({
                   <span className="v3-footer-building-addr">Rue Florencia Lt 74, {t.common.tangier}</span>
                   <span className="v3-footer-building-cta">{v3.discoverBuilding} <span aria-hidden="true">→</span></span>
                 </a>
+                <a href={MAPS_PROFILES['centrico-1'].url} target="_blank" rel="noopener noreferrer">CENTRICO 1 — {v3.mapsProfile}</a>
+                <a href={MAPS_PROFILES['centrico-2'].url} target="_blank" rel="noopener noreferrer">CENTRICO 2 — {v3.mapsProfile}</a>
               </div>
             </div>
             <div className="v3-footer-col">

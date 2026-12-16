@@ -11,7 +11,7 @@ import Reveal, { Parallax } from '@/components/Reveal';
 import TrackLink from '@/components/TrackLink';
 import SmartCta from '@/components/SmartCta';
 import PageView from '@/components/PageView';
-import { organizationLd, websiteLd, ORG_ID, SITE, jsonLdScript } from '@/lib/seo';
+import { organizationLd, websiteLd, ORG_ID, SITE, jsonLdScript , mapsProfileLd } from '@/lib/seo';
 import {
   DirectBooking, DistanceChips, FacilitiesGrid, FaqSection, MapCard, RatingsGrid, UnitChapter,
 } from '@/components/Sections';
@@ -230,6 +230,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       telephone: [WHATSAPP_E164, FIXED_E164],
       parentOrganization: { '@id': ORG_ID },
       petsAllowed: false,
+      ...mapsProfileLd(prop.slug),
       // Filtered like the building page: unattested security, on-request
       // surprises and per-unit terraces are not building amenities.
       amenityFeature: parseFacilities(prop.facilities)
