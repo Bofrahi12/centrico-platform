@@ -192,8 +192,7 @@ export default function AvailabilitySearch({
                     </>
                   ) : (
                     <>
-                      <div className="r-total" style={{ fontSize: 24 }}>{t.common.priceOnDates}</div>
-                      <div className="small">{t.common.priceConfirmedAdmin}</div>
+                      <div className="r-total" style={{ fontSize: 24 }}>{t.common.priceToConfirm}</div>
                     </>
                   )}
                 </div>

@@ -9,6 +9,7 @@ import {
   localizeUnitName, nightsLabelLang, tpl, type Lang,
 } from '@/lib/i18n/client';
 import type { Dict } from '@/lib/i18n/dict';
+import { isPriceUnverified } from '@/lib/price-unverified';
 
 export interface ResaUnit {
   slug: string; name: string; propertyName: string; capacity: number;
@@ -440,11 +441,11 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
           <span>{t.reservation.sumTotal}</span>
           <b>{quote.totalMad != null
             ? formatMadLang(lang, quote.totalMad + addonsTotalMad)
-            : t.common.priceOnDates}</b>
+            : t.common.priceToConfirm}</b>
         </div>
         <p className="small" style={{ color: 'rgba(247,242,233,.65)' }}>
           {quote.totalMad != null
-            ? tpl(t.reservation.sumNoteIndicative, { note: t.common.priceNote })
+            ? tpl(t.reservation.sumNoteIndicative, { note: isPriceUnverified(unitSlug) ? t.common.priceToConfirm : t.common.priceNote })
             : t.reservation.sumNoteOnDates}
         </p>
       </aside>

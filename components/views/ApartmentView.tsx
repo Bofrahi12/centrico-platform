@@ -42,6 +42,7 @@ import {
   bookingWhatsappMessageLang, dict, localePath, localizeCity, localizeFacility, ratingScoreLabel, scoreLabel,
   localizeUnitDescription, localizeUnitName, pageMetadata, priceLabelLang, ratingCheckedLabel, ratingDateLabel, tpl, type Lang,
 } from '@/lib/i18n';
+import { isPriceUnverified } from '@/lib/price-unverified';
 
 function addDaysIso(isoDate: string, days: number): string {
   const d = new Date(`${isoDate}T12:00:00Z`);
@@ -625,7 +626,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
               unitName={name}
               capacity={unit.capacity}
               priceText={priceLabelLang(lang, unit.base_price_mad)}
-              priceNote={unit.base_price_mad != null ? t.common.priceNote : t.common.priceConfirmedAdmin}
+              priceNote={unit.base_price_mad != null ? (isPriceUnverified(unit.slug) ? t.common.priceToConfirm : t.common.priceNote) : t.common.priceConfirmedAdmin}
               whatsappHref={wa}
               lang={lang}
               initialCheckIn={addDaysIso(todayCasablanca(), 7)}

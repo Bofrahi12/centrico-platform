@@ -52,6 +52,7 @@ export interface CollectionUnit {
   bedsDisputed: boolean;
   sizeM2: number | null;
   priceMad: number | null;
+  priceUnverified?: boolean;
   bookingRating: number | null;
   bookingReviews: number | null;
   airbnbRating: number | null;
@@ -107,6 +108,7 @@ const STR = {
     toConfirmNote: 'Certaines caractéristiques sont en cours de confirmation par l’administration.',
     fromPrice: 'dès {amount} Dirham marocain (MAD) / nuit',
     priceNote: 'tarif indicatif, selon les dates',
+    priceToConfirm: 'Tarif à confirmer par notre équipe',
     priceOnDates: 'Selon les dates',
     priceConfirmedAdmin: 'tarif confirmé par l’administration',
     reviews: '{n} avis',
@@ -147,6 +149,7 @@ const STR = {
     toConfirmNote: 'Some details are being confirmed by our team.',
     fromPrice: 'from {amount} Moroccan Dirham (MAD) / night',
     priceNote: 'indicative rate, depending on dates',
+    priceToConfirm: 'Rate to be confirmed by our team',
     priceOnDates: 'Depending on dates',
     priceConfirmedAdmin: 'rate confirmed by our team',
     reviews: '{n} reviews',
@@ -187,6 +190,7 @@ const STR = {
     toConfirmNote: 'بعض التفاصيل قيد التأكيد من فريق الإدارة.',
     fromPrice: 'ابتداءً من {amount} درهم مغربي / ليلة',
     priceNote: 'سعر استرشادي، حسب التواريخ',
+    priceToConfirm: 'السعر تؤكده إدارتنا',
     priceOnDates: 'حسب التواريخ',
     priceConfirmedAdmin: 'يؤكده فريق الإدارة',
     reviews: '{n} تقييمًا',
@@ -227,6 +231,7 @@ const STR = {
     toConfirmNote: 'Algunas características están en curso de confirmación por la administración.',
     fromPrice: 'desde {amount} Dírham marroquí (MAD) / noche',
     priceNote: 'tarifa orientativa, según las fechas',
+    priceToConfirm: 'Tarifa a confirmar por nuestro equipo',
     priceOnDates: 'Según las fechas',
     priceConfirmedAdmin: 'tarifa confirmada por la administración',
     reviews: '{n} opiniones',
@@ -495,7 +500,7 @@ export default function Collection({
                         {u.priceMad != null ? fill(t.fromPrice, { amount: amount(u.priceMad) }) : t.priceOnDates}
                       </span>
                       <span className="v3-price-note">
-                        {u.priceMad != null ? t.priceNote : t.priceConfirmedAdmin}
+                        {u.priceMad != null ? (u.priceUnverified ? t.priceToConfirm : t.priceNote) : t.priceConfirmedAdmin}
                       </span>
                     </p>
                     <a className="btn small-btn v3-request" href={u.reserveHref}>{t.request}</a>

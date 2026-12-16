@@ -14,6 +14,7 @@ import { issueReceiptForPayment } from './receipts';
 import { rateLimit } from './ratelimit';
 import { guestLang, guestNotification } from './i18n/notifications';
 import { guestUnitName, type Lang } from './i18n/index';
+import { verifiedNightPrice } from './pricing-seasonal';
 
 // ---- date helpers (stay dates are YYYY-MM-DD, checkout exclusive) ----
 /** Strict calendar date: format AND real day (2027-02-31 is rejected —
@@ -284,24 +285,16 @@ export async function quotePrice(db: Db, unit: UnitRow, checkIn: string, checkOu
     .all(unit.id) as any[];
   let minStay = unit.min_stay;
   const breakdown = eachNight(checkIn, checkOut).map((date) => {
-    const dow = new Date(date + 'T00:00:00Z').getUTCDay();
-    const season = seasons.find((s) => date >= s.start_date && date <= s.end_date);
+    const season = seasons.find((x) => date >= x.start_date && date <= x.end_date);
     if (season?.min_stay) minStay = Math.max(minStay, season.min_stay);
-    let price: number | null = unit.base_price_mad;
-    let label = 'Tarif de base';
-    if (season) {
-      price = (dow === 5 || dow === 6) && season.weekend_price_mad != null
-        ? season.weekend_price_mad : season.nightly_price_mad;
-      label = season.label || 'Tarif saisonnier';
-      if (season.discount_percent && price != null) price = Math.round(price * (1 - season.discount_percent / 100));
-    }
-    return { date, priceMad: price, label };
+    const v = verifiedNightPrice(unit.slug, date);
+    return { date, priceMad: v.priceMad, label: v.label };
   });
   const allPriced = breakdown.every((b) => b.priceMad != null);
   const totalMad = allPriced
     ? breakdown.reduce((s, b) => s + (b.priceMad as number), 0) + unit.cleaning_fee_mad
     : null;
-  return { nights: breakdown.length, totalMad, priceVerified: unit.price_verified === 1,
+  return { nights: breakdown.length, totalMad, priceVerified: allPriced,
     breakdown, minStay, cleaningFeeMad: unit.cleaning_fee_mad };
 }
 
@@ -371,19 +364,10 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
     const seasons = seasonBy.get(unit.id) ?? [];
     let minStay = unit.min_stay;
     const breakdown = nights.map((date) => {
-      const dow = new Date(date + 'T00:00:00Z').getUTCDay();
-      const season = seasons.find((s) => date >= s.start_date && date <= s.end_date);
+      const season = seasons.find((x) => date >= x.start_date && date <= x.end_date);
       if (season?.min_stay) minStay = Math.max(minStay, season.min_stay);
-      let price: number | null = unit.base_price_mad;
-      let label = 'Tarif de base';
-      if (season) {
-        price = (dow === 5 || dow === 6) && season.weekend_price_mad != null
-          ? season.weekend_price_mad : season.nightly_price_mad;
-        label = season.label || 'Tarif saisonnier';
-        if (season.discount_percent && price != null)
-          price = Math.round(price * (1 - season.discount_percent / 100));
-      }
-      return { date, priceMad: price, label };
+      const v = verifiedNightPrice(unit.slug, date);
+      return { date, priceMad: v.priceMad, label: v.label };
     });
     const allPriced = breakdown.every((b) => b.priceMad != null);
     const quote: PriceQuote = {
@@ -391,7 +375,7 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
       totalMad: allPriced
         ? breakdown.reduce((s, b) => s + (b.priceMad as number), 0) + unit.cleaning_fee_mad
         : null,
-      priceVerified: unit.price_verified === 1,
+      priceVerified: allPriced,
       breakdown, minStay, cleaningFeeMad: unit.cleaning_fee_mad,
     };
     if (quote.nights < quote.minStay)

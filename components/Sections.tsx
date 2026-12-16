@@ -13,6 +13,7 @@ import LuxImage from './LuxImage';
 import MapFacade from './MapFacade';
 import { BUILDING_TO_CONFIRM, DISPUTED_SPECS, lux, unitEditorial } from '@/lib/editorial';
 import { airbnbRatingCheckedAt } from '@/lib/disclosures';
+import { isPriceUnverified } from '@/lib/price-unverified';
 
 const I = {
   users: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6" /></svg>,
@@ -50,7 +51,7 @@ export function PriceLine({ unit, lang = 'fr' }: { unit: UnitCard; lang?: Lang }
     <div className="price-line">
       <span className="amount">{priceLabelLang(lang, unit.base_price_mad)}</span>
       <span className="per">
-        {unit.base_price_mad != null ? t.common.priceNote : t.common.priceConfirmedAdmin}
+        {unit.base_price_mad != null ? (isPriceUnverified(unit.slug) ? t.common.priceToConfirm : t.common.priceNote) : t.common.priceConfirmedAdmin}
       </span>
     </div>
   );
@@ -141,7 +142,7 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
       </span>
       <span className="idx-price">
         {priceLabelLang(lang, unit.base_price_mad)}
-        <small>{unit.base_price_mad != null ? t.common.priceNote : t.common.priceOnRequestShort}</small>
+        <small>{unit.base_price_mad != null ? (isPriceUnverified(unit.slug) ? t.common.priceToConfirm : t.common.priceNote) : t.common.priceOnRequestShort}</small>
       </span>
       <span className="arrow" aria-hidden="true">→</span>
     </a>
