@@ -51,7 +51,7 @@ export function guestsLabel(n: number): string {
 /** Price treatment: indicative label, or «Selon les dates» when unpriced. */
 export function priceLabel(basePriceMad: number | null): string {
   return basePriceMad != null
-    ? `dès ${formatMad(basePriceMad)} / nuit`
+    ? `${formatMad(basePriceMad)} / nuit`
     : 'Selon les dates';
 }
 export const PRICE_NOTE = 'tarif confirmé par nuit';

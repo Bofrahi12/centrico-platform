@@ -176,10 +176,10 @@ export function nightsLabelLang(lang: Lang, n: number): string {
 export function priceLabelLang(lang: Lang, basePriceMad: number | null): string {
   if (basePriceMad == null) return '—';
   const amount = formatMadLang(lang, basePriceMad);
-  if (lang === 'ar') return `حوالي ${amount} / ليلة`;
-  if (lang === 'en') return `about ${amount} / night`;
-  if (lang === 'es') return `unos ${amount} / noche`;
-  return `environ ${amount} / nuit`;
+  if (lang === 'ar') return `${amount} / ليلة`;
+  if (lang === 'en') return `${amount} / night`;
+  if (lang === 'es') return `${amount} / noche`;
+  return `${amount} / nuit`;
 }
 
 /** Rating score with the decimal separator of the language (9,1 / 9.1 / 9,1). */
