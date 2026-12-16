@@ -79,7 +79,7 @@ export default function SettingsPage() {
             <div style={{ marginTop: 13 }}>
               <Field label="Politique d'annulation">
                 <textarea className="adm-textarea" value={f.cancellation_policy ?? ''} onChange={set('cancellation_policy')}
-                  placeholder="Ex. : annulation gratuite jusqu'à 7 jours avant l'arrivée…" />
+                  placeholder="Ex. : conditions d’annulation confirmées par l’administration lors de la réservation…" />
               </Field>
             </div>
           </section>

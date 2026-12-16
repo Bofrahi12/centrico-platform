@@ -73,7 +73,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '7. Annulation et modification' },
       {
-        p: 'Voir notre [politique d’annulation et de modification](/annulation). Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, en cas d’annulation tardive ou de non-présentation, la première nuit est due. Le paiement s’effectuant à l’arrivée, ce montant reste dû et est confirmé par l’administration.',
+        p: 'Voir notre [politique d’annulation et de modification](/annulation). Les conditions d’annulation sont confirmées par l’administration lors de la réservation. Le paiement s’effectue à l’arrivée, sans prépaiement en ligne.',
       },
       { h: '8. Données personnelles' },
       {
@@ -141,7 +141,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '7. Cancellation and changes' },
       {
-        p: 'See our [cancellation and change policy](/annulation). Free cancellation up to 7 days before arrival. After that deadline, in the event of late cancellation or no-show, the first night is due. As payment is made on arrival, this amount remains payable and is confirmed by our team.',
+        p: 'See our [cancellation and change policy](/annulation). Cancellation conditions are confirmed by our team at booking. Payment is made on arrival, with no online prepayment.',
       },
       { h: '8. Personal data' },
       {
@@ -209,7 +209,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '7. الإلغاء والتعديل' },
       {
-        p: 'انظروا [سياسة الإلغاء والتعديل](/annulation) لدينا. الإلغاء مجاني حتى 7 أيام قبل الوصول. وبعد هذا الأجل، في حال الإلغاء المتأخر أو عدم الحضور، تُستحق الليلة الأولى. وبما أن الدفع يتم عند الوصول، يبقى هذا المبلغ مستحقاً وتؤكده الإدارة.',
+        p: 'انظروا [سياسة الإلغاء والتعديل](/annulation) لدينا. تؤكد الإدارة شروط الإلغاء عند الحجز. والدفع يتم عند الوصول، دون دفع مسبق عبر الإنترنت.',
       },
       { h: '8. المعطيات الشخصية' },
       {
@@ -276,7 +276,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '7. Cancelación y modificación' },
       {
-        p: 'Consulte nuestra [política de cancelación y modificación](/annulation). Cancelación gratuita hasta 7 días antes de la llegada. Pasado ese plazo, en caso de cancelación tardía o no presentación, se deberá la primera noche. Como el pago se realiza a la llegada, este importe queda pendiente y lo confirma la administración.',
+        p: 'Consulte nuestra [política de cancelación y modificación](/annulation). Las condiciones de cancelación las confirma la administración al reservar. El pago se realiza a la llegada, sin pago anticipado en línea.',
       },
       { h: '8. Datos personales' },
       {
@@ -318,7 +318,7 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
         p: 'Pour annuler ou modifier une réservation confirmée (changement de dates, d’appartement ou de nombre de voyageurs), contactez-nous dès que possible sur WhatsApp au {mobile} ou par téléphone au {fixed}, avec votre référence de réservation. Toute modification reste soumise à la disponibilité de l’appartement.',
       },
       {
-        note: '**Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, en cas d’annulation tardive ou de non-présentation, la première nuit est due. Le paiement s’effectuant à l’arrivée, ce montant reste dû et est confirmé par l’administration.**',
+        note: '**Les conditions d’annulation sont confirmées par l’administration lors de la réservation. Le paiement s’effectue à l’arrivée, sans prépaiement en ligne.**',
       },
       { h: 'Réservations via d’autres plateformes' },
       {
@@ -349,7 +349,7 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
         p: 'To cancel or change a confirmed booking (different dates, apartment or number of guests), contact us as soon as possible on WhatsApp at {mobile} or by phone at {fixed}, with your booking reference. Any change remains subject to the apartment’s availability.',
       },
       {
-        note: '**Free cancellation up to 7 days before arrival. After that deadline, in the event of late cancellation or no-show, the first night is due. As payment is made on arrival, this amount remains payable and is confirmed by our team.**',
+        note: '**Cancellation conditions are confirmed by our team at booking. Payment is made on arrival, with no online prepayment.**',
       },
       { h: 'Bookings through other platforms' },
       {
@@ -380,7 +380,7 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
         p: 'لإلغاء حجز مؤكد أو تعديله (تغيير التواريخ أو الشقة أو عدد الضيوف)، اتصلوا بنا في أقرب وقت عبر واتساب على {mobile} أو بالهاتف على {fixed}، مع مرجع حجزكم. ويبقى أي تعديل خاضعًا لتوفر الشقة.',
       },
       {
-        note: '**الإلغاء مجاني حتى 7 أيام قبل الوصول. وبعد هذا الأجل، في حال الإلغاء المتأخر أو عدم الحضور، تُستحق الليلة الأولى. وبما أن الدفع يتم عند الوصول، يبقى هذا المبلغ مستحقاً وتؤكده الإدارة.**',
+        note: '**تؤكد الإدارة شروط الإلغاء عند الحجز. والدفع يتم عند الوصول، دون دفع مسبق عبر الإنترنت.**',
       },
       { h: 'الحجوزات عبر منصات أخرى' },
       {
@@ -411,7 +411,7 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
         p: 'Para cancelar o modificar una reserva confirmada (cambio de fechas, de apartamento o de número de huéspedes), contáctenos lo antes posible por WhatsApp al {mobile} o por teléfono al {fixed}, con su referencia de reserva. Toda modificación queda sujeta a la disponibilidad del apartamento.',
       },
       {
-        note: '**Cancelación gratuita hasta 7 días antes de la llegada. Pasado ese plazo, en caso de cancelación tardía o no presentación, se deberá la primera noche. Como el pago se realiza a la llegada, este importe queda pendiente y lo confirma la administración.**',
+        note: '**Las condiciones de cancelación las confirma la administración al reservar. El pago se realiza a la llegada, sin pago anticipado en línea.**',
       },
       { h: 'Reservas a través de otras plataformas' },
       {

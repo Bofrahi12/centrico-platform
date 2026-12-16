@@ -102,9 +102,9 @@ async function main() {
   check('llms: parking = free street, no private (not stale no-parking)',
     llms.includes('free street parking') && llms.includes('no private') &&
     !llms.includes('No on-site parking at either building; the team guides'));
-  check('llms: cancellation 7 days / first night',
-    llms.includes('free up to 7 days before arrival') &&
-    llms.includes('first night is due'));
+  check('llms: cancellation pending owner approval, no 7-day/first-night promise',
+    llms.includes('conditions are confirmed by the administration at') &&
+    !llms.includes('free up to 7 days') && !llms.includes('first night is due'));
   check('llms: prices indicative, final confirmed, none invented',
     llms.includes('indicative per-unit prices') &&
     llms.includes('final price is confirmed') &&

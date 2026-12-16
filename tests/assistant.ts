@@ -149,7 +149,7 @@ check('copy complete in FR/AR/EN/ES, honest general facts', () => {
   };
   walk(A, 'A');
   assert.ok(A.answers.parking.fr.includes('rue') && A.answers.parking.fr.includes('pas de parking privé'));
-  assert.ok(A.answers.cancellation.fr.includes('7 jours') && A.answers.cancellation.fr.includes('première nuit'));
+  assert.ok(A.answers.cancellation.fr.includes('confirmées par l’administration lors de la réservation') && !A.answers.cancellation.fr.includes('7 jours'));
   assert.ok(A.answers.checkin.fr.includes('14:00') && A.answers.checkin.fr.includes('12:00'));
   assert.ok(A.answers.payment.fr.includes('paiement') || A.answers.payment.fr.includes('payez à l’arrivée'));
   assert.ok(A.datesHint.fr.includes('je ne peux pas affirmer'));

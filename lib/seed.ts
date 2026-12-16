@@ -367,19 +367,19 @@ export const PRICE_SOURCE_STATUS: Record<string, { source: string; observed: str
           : { source: 'Booking.com Jan-2027 nightly (standard, rounded)', observed: '2026-12-14', status: 'verified-booking' as const }]));
 
 /** Management-confirmed facts relayed by the user 2026-12-13:
- *  cancellation free until 7 days before arrival; late cancellation /
- *  no-show = first night due (standard hotel practice, user decision
- *  2026-12-13; payment at arrival so the amount stays due, confirmed by
- *  admin — never auto-charged), parking free on the street (copy-only,
+ *  cancellation conditions confirmed by administration at booking
+ *  (2026-12-16: no deadline/fee is owner-approved for publication;
+ *  payment at arrival, no online prepayment), parking free on the street (copy-only,
  *  lib/i18n), prices = Booking.com prices per final owner policy 2026-12-14 (snapshot in BOOKING_PRICE_SNAPSHOT; see docs/PRICE-POLICY-BOOKING-2026-12-14.md).
  *  Idempotent; only replaces placeholder/unset settings so admin edits
  *  are never clobbered. */
 export async function applyManagementFacts(db: Db): Promise<void> {
-  const policy = 'Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, en cas d’annulation tardive ou de non-présentation, la première nuit est due. Le paiement s’effectuant à l’arrivée, ce montant reste dû et est confirmé par l’administration.';
+  const policy = 'Les conditions d’annulation sont confirmées par l’administration lors de la réservation. Le paiement s’effectue à l’arrivée, sans prépaiement en ligne.';
   await db.prepare(`INSERT INTO settings(key,value) VALUES('cancellation_policy',?)
       ON CONFLICT(key) DO UPDATE SET value = excluded.value
       WHERE settings.value LIKE 'À confirmer%'
-         OR settings.value LIKE '%les conditions applicables sont précisées par l’administration%'`).run(policy);
+         OR settings.value LIKE '%les conditions applicables sont précisées par l’administration%'
+         OR settings.value LIKE '%Annulation gratuite jusqu%7 jours%'`).run(policy);
   await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('cancellation_free_days','7')").run();
   await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('cancellation_late_fee_mode','first_night')").run();
   // One-time 2026-12-14 Booking-price correction: apply to every unit
@@ -592,7 +592,7 @@ export async function ensureSeeded(): Promise<void> {
     await setSetting('timezone', 'Africa/Casablanca', db);
     await setSetting('checkin_window', '14:00–23:00', db);
     await setSetting('checkout_window', '08:00–12:00', db);
-    await setSetting('cancellation_policy', 'Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, en cas d’annulation tardive ou de non-présentation, la première nuit est due. Le paiement s’effectuant à l’arrivée, ce montant reste dû et est confirmé par l’administration.', db);
+    await setSetting('cancellation_policy', 'Les conditions d’annulation sont confirmées par l’administration lors de la réservation. Le paiement s’effectue à l’arrivée, sans prépaiement en ligne.', db);
     await setSetting('cancellation_free_days', '7', db);
     await setSetting('cancellation_late_fee_mode', 'first_night', db);
     await setSetting('ga4_id', 'G-XXXXXXXXXX', db);

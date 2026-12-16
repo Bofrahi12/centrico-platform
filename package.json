@@ -27,7 +27,8 @@
     "test:p0-email": "tsx tests/p0-email-confirmation.ts",
     "test:lane-a-perf-seo": "tsx tests/lane-a-perf-seo.ts",
     "test:p2p3": "tsx tests/p2p3-hardening.ts",
-    "test:p1-tech": "tsx tests/p1-tech.ts"
+    "test:p1-tech": "tsx tests/p1-tech.ts",
+    "test:final-staging": "tsx tests/final-staging-fix-2026-12-16.ts"
   },
   "keywords": [],
   "author": "",

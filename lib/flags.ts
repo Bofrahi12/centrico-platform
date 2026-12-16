@@ -91,9 +91,10 @@ export async function paymentHoldHours(db: Db = getDb()): Promise<number> {
 }
 
 // --- Cancellation rules (config, not invented policy) ----------------------
-// Stored as settings so management owns the numbers. Management policy
-// (2026-12-13, standard hotel practice): free until 7 days before arrival;
-// late cancellation / no-show = first night due (mode 'first_night').
+// Stored as settings so management owns the numbers. NOTE 2026-12-16:
+// no cancellation deadline/fee is owner-approved for public promise;
+// public copy stays neutral (conditions confirmed at booking) until
+// management approves a policy. Internal values unchanged.
 // Percent mode remains available if management reconfigures it. The fee
 // is recorded as due — payment is at arrival, never auto-charged.
 export interface CancellationRules {

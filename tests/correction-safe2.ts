@@ -42,8 +42,8 @@ for (const slug of ['centrico-8', 'centrico-12', 'centrico-14']) {
     LANGS.every((l) => /à confirmer|to be confirmed|قيد التأكيد|por confirmar/.test(ed.character[l])));
 }
 
-check('cancellation line exists all languages (7 days, first night)',
-  LANGS.every((l) => /7/.test(dict(l).common.freeCancellation)));
+check('cancellation line pending-owner wording all languages, no 7-day promise',
+  LANGS.every((l) => !/7 jours|7 days|7 أيام|7 días/.test(dict(l).common.freeCancellation) && dict(l).common.freeCancellation.length > 20));
 
 const view = readFileSync(new URL('../components/views/ApartmentView.tsx', import.meta.url), 'utf8');
 check('unit page renders cancellation + floor + amenities lines',

@@ -1,7 +1,8 @@
 // Smart Assistant copy FR/AR/EN/ES (Phase 3 staging, 2026-12-14).
 // General-fact answers mirror the site's published dict copy exactly in
-// substance: street parking (no private parking), cancellation free
-// until 7 days before arrival then first night due, check-in
+// substance: street parking (no private parking), cancellation
+// conditions confirmed by administration at booking (pending owner
+// approval of any deadline/fee), check-in
 // 14:00–23:00 / check-out 08:00–12:00, payment on arrival, manual
 // confirmation by the team. Prices are always « indicative snapshot /
 // selon les dates ». Nothing here invents a service or a price.
@@ -122,10 +123,10 @@ export const A = {
       'موقف مجاني في الشارع؛ ولا يوجد موقف خاص بالمبنى. راسلونا عبر واتساب قبل وصولكم وسنرشدكم.',
       'Aparcamiento gratuito en la calle; no hay aparcamiento privado en el edificio. Escríbanos por WhatsApp antes de su llegada y le guiaremos.'),
     cancellation: tri(
-      'Annulation gratuite jusqu’à 7 jours avant l’arrivée. Passé ce délai, en cas d’annulation tardive ou de non-présentation, la première nuit est due. Le paiement s’effectuant à l’arrivée, ce montant reste dû et est confirmé par l’administration.',
-      'Free cancellation up to 7 days before arrival. After that deadline, in the event of late cancellation or no-show, the first night is due. As payment is made on arrival, this amount remains payable and is confirmed by our team.',
-      'إلغاء مجاني حتى 7 أيام قبل الوصول. بعد هذا الأجل، في حال الإلغاء المتأخر أو عدم الحضور، تُستحق الليلة الأولى. وبما أن الدفع يتم عند الوصول، يبقى هذا المبلغ مستحقًا ويؤكده فريق الإدارة.',
-      'Cancelación gratuita hasta 7 días antes de la llegada. Pasado ese plazo, en caso de cancelación tardía o no presentación, se debe la primera noche. Como el pago se realiza a la llegada, ese importe sigue siendo debido y lo confirma nuestra administración.'),
+      'Les conditions d’annulation sont confirmées par l’administration lors de la réservation. Le paiement s’effectue à l’arrivée, sans prépaiement en ligne.',
+      'Cancellation conditions are confirmed by our team at booking. Payment is made on arrival, with no online prepayment.',
+      'تؤكد الإدارة شروط الإلغاء عند الحجز. والدفع يتم عند الوصول، دون دفع مسبق عبر الإنترنت.',
+      'Las condiciones de cancelación las confirma la administración al reservar. El pago se realiza a la llegada, sin pago anticipado en línea.'),
     checkin: tri(
       'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Pour une arrivée en dehors de ces horaires, écrivez-nous sur WhatsApp avant votre séjour.',
       'Check-in between 14:00 and 23:00, check-out between 08:00 and 12:00. For an arrival outside these hours, message us on WhatsApp before your stay.',
@@ -137,10 +138,10 @@ export const A = {
       'لا دفع مسبق عبر الإنترنت: ترسلون طلبكم، ويؤكده فريق الإدارة شخصيًا، وتدفعون عند الوصول.',
       'Sin pago anticipado en línea: usted envía su solicitud, nuestra administración confirma personalmente y paga a la llegada.'),
     buildings: tri(
-      'Deux adresses à Tanger : CENTRICO 1 à Idrissia (Av. Tarik Ibn Ziad N°64 — 4 grands deux-chambres pour 5 voyageurs) et CENTRICO 2 à Bendiban (Rue Florencia Lt 74 — 13 appartements, surtout une chambre pour 3 voyageurs, plus 4 grands familiaux).',
-      'Two addresses in Tangier: CENTRICO 1 in Idrissia (Av. Tarik Ibn Ziad No. 64 — 4 large two-bedrooms for 5 guests) and CENTRICO 2 in Bendiban (Rue Florencia Lt 74 — 13 apartments, mostly one bedroom for 3 guests, plus 4 large family units).',
-      'عنوانان في طنجة: سنتريكو 1 في الإدريسية (شارع طارق بن زياد رقم 64 — 4 شقق واسعة بغرفتين لخمسة ضيوف) وسنتريكو 2 في بندبان (شارع فلورنسيا رقم 74 — 13 شقة، أغلبها بغرفة واحدة لثلاثة ضيوف، إضافة إلى 4 شقق عائلية كبيرة).',
-      'Dos direcciones en Tánger: CENTRICO 1 en Idrissia (av. Tarik Ibn Ziad n.º 64 — 4 amplios apartamentos de dos dormitorios para 5 huéspedes) y CENTRICO 2 en Bendiban (calle Florencia Lt 74 — 13 apartamentos, en su mayoría de un dormitorio para 3 huéspedes, más 4 amplios familiares).'),
+      'Deux adresses à Tanger : CENTRICO 1 à Idrissia (Av. Tarik Ibn Ziad N°64 — 4 grands deux-chambres pour 5 voyageurs) et CENTRICO 2 à Bendiban (Rue Florencia Lt 74 — 13 appartements, surtout une chambre pour 3 voyageurs, dont 3 deux-chambres familiaux (Centrico 6, 13 et 17) ; sept deux-chambres familiaux au total avec Centrico 1 à 4 à Idrissia).',
+      'Two addresses in Tangier: CENTRICO 1 in Idrissia (Av. Tarik Ibn Ziad No. 64 — 4 large two-bedrooms for 5 guests) and CENTRICO 2 in Bendiban (Rue Florencia Lt 74 — 13 apartments, mostly one bedroom for 3 guests, including 3 family two-bedrooms (Centrico 6, 13 and 17); seven family two-bedrooms in total with Centrico 1–4 in Idrissia).',
+      'عنوانان في طنجة: سنتريكو 1 في الإدريسية (شارع طارق بن زياد رقم 64 — 4 شقق واسعة بغرفتين لخمسة ضيوف) وسنتريكو 2 في بندبان (شارع فلورنسيا رقم 74 — 13 شقة، أغلبها بغرفة واحدة لثلاثة ضيوف، منها 3 شقق عائلية بغرفتين (سنتريكو 6 و13 و17)؛ وسبع شقق عائلية بغرفتين في المجموع مع سنتريكو 1 إلى 4 في الإدريسية).',
+      'Dos direcciones en Tánger: CENTRICO 1 en Idrissia (av. Tarik Ibn Ziad n.º 64 — 4 amplios apartamentos de dos dormitorios para 5 huéspedes) y CENTRICO 2 en Bendiban (calle Florencia Lt 74 — 13 apartamentos, en su mayoría de un dormitorio para 3 huéspedes, incluidos 3 familiares de dos dormitorios (Centrico 6, 13 y 17); siete familiares de dos dormitorios en total con Centrico 1 a 4 en Idrissia).'),
     pets: tri(
       'Animaux non autorisés.',
       'Pets are not allowed.',

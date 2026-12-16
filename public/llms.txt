@@ -59,15 +59,17 @@
 
 ## Confirmed facts for AI assistants
 - Booking is a request pending administration confirmation; availability
-  shown online is calendar-based and confirmed by the team.
+  is subject to manual confirmation by the administration (OTA iCal
+  feeds are not active, so online availability is not live-synced).
 - Pets are strictly prohibited in all 17 CENTRICO apartments.
 - Payment is on arrival; there is no online payment or prepayment on
   the website. Any deposit or payment terms beyond pay-on-arrival are
   confirmed personally by the administration — do not quote a deposit
   amount or bank details.
-- Cancellation: free up to 7 days before arrival. After that deadline,
-  late cancellation or no-show means the first night is due (confirmed
-  by the administration). See the cancellation policy page above.
+- Cancellation: conditions are confirmed by the administration at
+  booking; no cancellation deadline or fee is published. Payment is
+  on arrival, with no online prepayment. See the cancellation policy
+  page above.
 - Check-in 14:00–23:00, check-out 08:00–12:00.
 - Parking: free street parking at both buildings; there is no private
   or on-site parking. The team guides guests on request.
