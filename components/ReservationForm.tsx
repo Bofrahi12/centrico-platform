@@ -285,12 +285,13 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
           <div className="field full">
             <label htmlFor="r-unit">{t.reservation.apartment}</label>
             <select id="r-unit" value={unitSlug} onChange={(e) => setUnitSlug(e.target.value)} required>
-              {units.map((u) => (
+              {[...units].sort((a, b) => (parseInt(a.slug.replace(/\D/g, ''), 10) || 0) - (parseInt(b.slug.replace(/\D/g, ''), 10) || 0)).map((u) => (
                 <option key={u.slug} value={u.slug}>
                   {tpl(t.reservation.apartmentOption, {
                     name: localizeUnitName(lang, displayName(u.name)),
                     property: u.propertyName,
                     guests: guestsLabelLang(lang, u.capacity),
+                    price: u.basePriceMad != null ? `${formatMadLang(lang, u.basePriceMad)} · ${t.common.priceNote}` : '—',
                   })}
                 </option>
               ))}

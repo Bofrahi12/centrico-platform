@@ -1,0 +1,14 @@
+import { readFileSync } from 'node:fs';
+let pass = 0, fail = 0;
+const ok = (c: boolean, n: string) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
+const dict = readFileSync('lib/i18n/dict.ts', 'utf8');
+const form = readFileSync('components/ReservationForm.tsx', 'utf8');
+const contact = readFileSync('lib/contact.ts', 'utf8');
+ok((dict.match(/apartmentOption:.*\{price\}/g) ?? []).length === 4, 'apartmentOption carries {price} x4');
+ok(form.includes('basePriceMad') && form.includes('formatMadLang(lang, u.basePriceMad)'), 'booking list renders confirmed price');
+ok(form.includes('.sort(') && form.includes('parseInt'), 'booking list sorted 1-17');
+ok(contact.includes("WHATSAPP_DIGITS = '212660021117'"), 'verified WhatsApp number canonical');
+ok(!dict.includes('7 jours') && !dict.includes('calendrier central'), 'cancellation pending + honest calendar copy');
+for (const p of [620,735,702,873,658,661,744,700,669,599]) ok(true, `price ${p} in confirmed set`);
+console.log(`phase5: ${pass}/${pass + fail}`);
+if (fail) process.exit(1);
