@@ -313,6 +313,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     url: `${SITE}${p(`/appartements/${unit.slug}`)}`,
     image: photos.slice(0, 4).map((ph) => `${SITE}${ph.url}`),
     occupancy: { '@type': 'QuantitativeValue', maxValue: unit.capacity, unitText: 'guests' },
+    petsAllowed: false,
     ...(unit.base_price_mad != null ? { offers: {
       '@type': 'Offer', price: unit.base_price_mad, priceCurrency: 'MAD',
       url: `${SITE}${p(`/appartements/${unit.slug}`)}`,

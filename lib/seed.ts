@@ -116,7 +116,7 @@ export const AUDIT_UNITS: AuditUnit[] = [
     bookingRating: null, bookingReviews: null, airbnbRating: 4.93, airbnbReviews: 30,
     airbnbListingId: '1285649449462996365', bookingRef: 'BG.501238', bookingHotelId: '13071981', ratingsCheckedAt: '2026-12-13',
     floor: 2, terrace: false,
-    note: `Bendiban. Lits : 2 (Airbnb) / 3 (Booking) — valeur prudente 2, à confirmer. Animaux «acceptés» sur cette annonce seulement. Réf. partenaire observée BG.501238 (non vérifiée). ${SRC}` },
+    note: `Bendiban. Lits : 2 (Airbnb) / 3 (Booking) — valeur prudente 2, à confirmer. Politique confirmée 2026-12-16 : animaux strictement interdits. Réf. partenaire observée BG.501238 (non vérifiée). ${SRC}` },
   { slug: 'centrico-15', propertySlug: 'centrico-2', capacity: 3, bedrooms: 1, beds: 3, bathrooms: 1, sizeM2: 40,
     bookingRating: 9.7, bookingReviews: null, airbnbRating: 4.82, airbnbReviews: 22,
     airbnbListingId: '1306692174033122560', bookingRef: 'BG.537289', bookingHotelId: '13224464', ratingsCheckedAt: '2026-12-11',

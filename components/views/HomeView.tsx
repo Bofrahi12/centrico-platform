@@ -214,6 +214,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     checkinTime: '14:00',
     checkoutTime: '12:00',
     currenciesAccepted: 'MAD',
+    petsAllowed: false,
     department: properties.map((prop) => ({
       '@type': 'LodgingBusiness',
       '@id': `${SITE}/proprietes/${prop.slug}#lodging`,
@@ -221,6 +222,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       url: `${SITE}${p(`/proprietes/${prop.slug}`)}`,
       telephone: [WHATSAPP_E164, FIXED_E164],
       parentOrganization: { '@id': ORG_ID },
+      petsAllowed: false,
       // Filtered like the building page: unattested security, on-request
       // surprises and per-unit terraces are not building amenities.
       amenityFeature: parseFacilities(prop.facilities)

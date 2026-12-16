@@ -199,7 +199,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Le pratique, sans surprise',
-            p: 'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Aucun prépaiement en ligne : vous payez à l’arrivée, après confirmation personnelle de notre administration. Parking gratuit dans la rue, pas de parking privé au bâtiment — écrivez-nous avant l’arrivée, nous vous guiderons. Pour les animaux, demandez-nous avant de réserver. L’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km, à titre indicatif.',
+            p: 'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Aucun prépaiement en ligne : vous payez à l’arrivée, après confirmation personnelle de notre administration. Parking gratuit dans la rue, pas de parking privé au bâtiment — écrivez-nous avant l’arrivée, nous vous guiderons. Les animaux sont strictement interdits. L’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km, à titre indicatif.',
           },
         ],
         unitsTitle: 'Nos deux-chambres familiaux',
@@ -232,7 +232,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'The practical side, no surprises',
-            p: 'Check-in 14:00–23:00, check-out 08:00–12:00. No online prepayment: you pay on arrival, after personal confirmation by our team. Free street parking (no private parking) — message us before arrival and we will guide you. For pets, please ask us before booking. Tangier airport is about 11 km away and the beach about 2.5 km, indicatively.',
+            p: 'Check-in 14:00–23:00, check-out 08:00–12:00. No online prepayment: you pay on arrival, after personal confirmation by our team. Free street parking (no private parking) — message us before arrival and we will guide you. Pets are strictly prohibited. Tangier airport is about 11 km away and the beach about 2.5 km, indicatively.',
           },
         ],
         unitsTitle: 'Our family two-bedrooms',
@@ -265,7 +265,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'الجانب العملي، دون مفاجآت',
-            p: 'الوصول بين 14:00 و23:00 والمغادرة بين 08:00 و12:00. لا دفع مسبق عبر الإنترنت: تدفعون عند الوصول، بعد تأكيد شخصي من الإدارة. موقف مجاني في الشارع، ولا موقف خاص بالمبنى — راسلونا قبل الوصول وسنرشدكم. بالنسبة للحيوانات الأليفة، اسألونا قبل الحجز. يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم، على سبيل الإرشاد.',
+            p: 'الوصول بين 14:00 و23:00 والمغادرة بين 08:00 و12:00. لا دفع مسبق عبر الإنترنت: تدفعون عند الوصول، بعد تأكيد شخصي من الإدارة. موقف مجاني في الشارع، ولا موقف خاص بالمبنى — راسلونا قبل الوصول وسنرشدكم. الحيوانات الأليفة ممنوعة منعاً باتاً. يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم، على سبيل الإرشاد.',
           },
         ],
         unitsTitle: 'شققنا العائلية بغرفتين',
@@ -298,7 +298,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Lo práctico, sin sorpresas',
-            p: 'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Sin pago anticipado en línea: paga a la llegada, tras la confirmación personal de nuestra administración. Aparcamiento gratuito en la calle, sin aparcamiento privado del edificio — escríbanos antes de llegar y le guiaremos. Para mascotas, pregúntenos antes de reservar. El aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km, a título orientativo.',
+            p: 'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Sin pago anticipado en línea: paga a la llegada, tras la confirmación personal de nuestra administración. Aparcamiento gratuito en la calle, sin aparcamiento privado del edificio — escríbanos antes de llegar y le guiaremos. Las mascotas están estrictamente prohibidas. El aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km, a título orientativo.',
           },
         ],
         unitsTitle: 'Nuestros apartamentos familiares de dos dormitorios',

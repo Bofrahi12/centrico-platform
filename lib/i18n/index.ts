@@ -230,9 +230,9 @@ const PROPERTY_DESCRIPTIONS: Record<string, Partial<Record<Lang, string>>> = {
     es: 'Apartahotel en Idrissia, Tánger: cuatro apartamentos amueblados de dos dormitorios, cada uno para hasta cinco huéspedes. Reserva directa, confirmación del equipo y pago a la llegada.',
   },
   'centrico-2': {
-    en: 'Aparthotel in Bendiban, Tangier: thirteen furnished apartments, mostly one-bedroom for three guests, plus four large family two-bedrooms (some units’ assignment to be confirmed). Direct booking, team confirmation, payment on arrival.',
-    ar: 'شقق فندقية في بندبان بطنجة: ثلاث عشرة شقة مفروشة، أغلبها بغرفة واحدة لثلاثة ضيوف، إضافة إلى أربع شقق عائلية كبيرة بغرفتين (انتماء بعض الوحدات قيد التأكيد). حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
-    es: 'Apartahotel en Bendiban, Tánger: trece apartamentos amueblados, en su mayoría de un dormitorio para tres huéspedes, además de cuatro amplios apartamentos familiares de dos dormitorios (asignación de algunas unidades por confirmar). Reserva directa, confirmación del equipo y pago a la llegada.',
+    en: 'Aparthotel in Bendiban, Tangier: thirteen furnished apartments, mostly one-bedroom for three guests, plus four large family two-bedrooms. Direct booking, team confirmation, payment on arrival.',
+    ar: 'شقق فندقية في بندبان بطنجة: ثلاث عشرة شقة مفروشة، أغلبها بغرفة واحدة لثلاثة ضيوف، إضافة إلى أربع شقق عائلية كبيرة بغرفتين. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
+    es: 'Apartahotel en Bendiban, Tánger: trece apartamentos amueblados, en su mayoría de un dormitorio para tres huéspedes, además de cuatro amplios apartamentos familiares de dos dormitorios. Reserva directa, confirmación del equipo y pago a la llegada.',
   },
 };
 

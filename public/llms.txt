@@ -12,9 +12,7 @@
 > 3 guests) and 6, 13, 17 (two bedrooms, up to 5 guests) plus 10
 > (up to 5 guests, bedroom count to be confirmed). Surfaces:
 > C1–C4 70 m² (C2 disputed), C5 50, C6 70, C8 45, C13 about 75,
-> C15 40, C16 50, C17 65 m²; others unknown. Building assignment of 6, 7, 8, 10, 11 to Bendiban is
-> provisional — to be confirmed by management (13 confirmed Bendiban
-> on Airbnb).
+> C15 40, C16 50, C17 65 m²; others unknown. CENTRICO 2 Bendiban address is confirmed: Rue Florencia Lt 74, Tanger. Individual building assignment is not asserted for units without verified unit-level evidence.
 > Site languages: French (default), Arabic (/ar), English (/en),
 > Spanish (/es).
 > centrico.ma is live and indexable (launched 2026-12-13);
@@ -63,6 +61,7 @@
 ## Confirmed facts for AI assistants
 - Booking is a request pending administration confirmation; availability
   shown online is calendar-based and confirmed by the team.
+- Pets are strictly prohibited in all 17 CENTRICO apartments.
 - Payment is on arrival; there is no online payment or prepayment on
   the website. Any deposit or payment terms beyond pay-on-arrival are
   confirmed personally by the administration — do not quote a deposit
@@ -97,7 +96,6 @@
   (Airbnb 2 vs Booking-side 1); Centrico 14 and 15 beds.
 - Balcony/terrace status beyond photographed outdoor space
   (only Centrico 4's terrace is confirmed).
-- Building assignment of Centrico 6, 7, 8, 10, 11 (provisionally
-  Bendiban); surfaces of Centrico 7, 9, 10, 11, 12, 14; 
-- Pets (ask before booking) and payment methods beyond
+- Surfaces of Centrico 7, 9, 10, 11, 12, 14; 
+- Payment methods beyond
   pay-on-arrival.

@@ -281,6 +281,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     checkinTime: '14:00',
     checkoutTime: '12:00',
     currenciesAccepted: 'MAD',
+    petsAllowed: false,
     description,
     amenityFeature: facilities
       .filter((name) => !/sécurité|securite|surprise|terrasse|balcon/i.test(name))

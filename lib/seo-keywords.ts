@@ -63,7 +63,7 @@ export const PAGE_KEYWORDS: PageKeyword[] = [
       ar: ['شقة صغيرة بندبان', 'شقة بغرفة واحدة طنجة', 'شقق فندقية بندبان'],
       es: ['refugio Bendiban', 'apartamento de un dormitorio Tánger', 'apartahotel Bendiban'],
     },
-    intent: 'Local transactional — 13 furnished apartments at the Bendiban address (some units’ assignment to be confirmed), mostly one-bedroom for 3 guests plus four large family two-bedrooms.',
+    intent: 'Local transactional — 13 furnished apartments at the Bendiban address, mostly one-bedroom for 3 guests plus four large family two-bedrooms.',
   },
   {
     path: '/a-propos',

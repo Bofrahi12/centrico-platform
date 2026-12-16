@@ -40,7 +40,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   en: {
     metaTitle: 'Idrissia or Bendiban? Tangier Apartment | CENTRICO',
     metaDescription:
-      'Idrissia (4 two-bedrooms) or Bendiban (13 apartments, 5 to confirm)? Addresses, capacities, direct booking in Tangier, payment on arrival.',
+      'Idrissia (4 two-bedrooms) or Bendiban (13 apartments)? Addresses, capacities, direct booking in Tangier, payment on arrival.',
     eyebrow: 'Local guide',
     titleA: 'Idrissia or Bendiban,',
     titleB: 'which apartment to choose?',
@@ -71,7 +71,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   ar: {
     metaTitle: 'الإدريسية أم بندبان؟ شقة في طنجة | CENTRICO',
     metaDescription:
-      'الإدريسية (4 شقق بغرفتين) أم بندبان (13 شقة، منها 5 قيد التأكيد)؟ العناوين والطاقة الاستيعابية والحجز المباشر في طنجة، والدفع عند الوصول.',
+      'الإدريسية (4 شقق بغرفتين) أم بندبان (13 شقة)؟ العناوين والطاقة الاستيعابية والحجز المباشر في طنجة، والدفع عند الوصول.',
     eyebrow: 'دليل محلي',
     titleA: 'الإدريسية أم بندبان،',
     titleB: 'أي شقة تختارون؟',
@@ -102,7 +102,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   es: {
     metaTitle: '¿Idrissia o Bendiban? Apartamento en Tánger | CENTRICO',
     metaDescription:
-      '¿Idrissia (4 de dos dormitorios) o Bendiban (13 apartamentos, 5 por confirmar)? Direcciones, capacidades, reserva directa en Tánger, pago a la llegada.',
+      '¿Idrissia (4 de dos dormitorios) o Bendiban (13 apartamentos)? Direcciones, capacidades, reserva directa en Tánger, pago a la llegada.',
     eyebrow: 'Guía local',
     titleA: 'Idrissia o Bendiban,',
     titleB: '¿qué apartamento elegir?',
