@@ -19,7 +19,7 @@ const NAV: [string, Record<'fr' | 'ar' | 'en', string>, string[]][] = [
   ['/admin/statistiques', { fr: 'Statistiques', ar: 'الإحصائيات', en: 'Statistics' }, ['owner', 'admin', 'marketing']],
   ['/admin/croissance', { fr: 'Croissance', ar: 'النمو', en: 'Growth' }, ['owner', 'admin', 'marketing']],
   ['/admin/synchronisation', { fr: 'Synchronisation', ar: 'المزامنة', en: 'Synchronisation' }, ['owner', 'admin']],
-  ['/admin/integrations', { fr: 'Intégrations', ar: 'التكاملات', en: 'Integrations' }, ['owner', 'admin']],
+  ['/admin/integrations', { fr: 'Intégration & configuration', ar: 'التكاملات', en: 'Integrations' }, ['owner', 'admin']],
   ['/admin/notifications', { fr: 'Notifications', ar: 'الإشعارات', en: 'Notifications' }, ['owner', 'admin', 'staff']],
   ['/admin/parametres', { fr: 'Paramètres', ar: 'الإعدادات', en: 'Settings' }, ['owner', 'admin']],
 ];

@@ -6,18 +6,18 @@ import { ErrorBox, Loading, PageHead, SuccessBox, apiFetch, useLoad } from '@/co
 // test buttons, explicit activation. Secrets are write-only (masked status).
 type Lang = 'fr' | 'ar';
 const T = {
-  fr: { title: 'Centre d’intégration', sub: 'Configurez iCal, WhatsApp et e-mail en une session guidée. Rien ne s’active automatiquement.',
-    overview: 'Vue d’ensemble', ical: 'Calendriers iCal (Airbnb / Booking.com)', wa: 'WhatsApp Business', email: 'E-mail / SMTP',
-    report: 'Rapport final', save: 'Enregistrer', test: 'Tester', activate: 'Activer', deactivate: 'Désactiver',
+  fr: { title: 'Centre d’intégration & configuration des appartements', sub: 'iCal, WhatsApp, e-mail/Gmail SMTP, politique d’annulation et preuves appartements. Rien ne s’active ni ne se publie automatiquement.',
+    overview: 'Vue d’ensemble', ical: 'Calendriers iCal (Airbnb / Booking.com)', wa: 'WhatsApp Business', email: 'E-mail / Gmail SMTP',
+    report: 'Rapport final', cancellation: 'Politique d’annulation', evidence: 'Preuves appartements', save: 'Enregistrer', test: 'Tester', activate: 'Activer', deactivate: 'Désactiver',
     notConfigured: 'NON CONFIGURÉ', configured: 'Configuré', active: 'ACTIF', inactive: 'Inactif',
     secretSet: 'Secret enregistré (masqué)', secretMissing: 'Secret manquant',
     icalHelp: 'Collez l’URL iCal d’export de chaque appartement (Airbnb : Calendrier → Exporter ; Booking.com : Calendrier → Synchroniser). Testez, puis activez. Les réservations directes ne sont jamais écrasées.',
     waHelp: 'Depuis Meta Business : WABA ID, Phone Number ID et un token permanent. Le webhook ci-dessous se colle dans Meta. Aucun envoi avant activation.',
     emailHelp: 'Boîte existante contact@centrico.ma sur mail.centrico.ma (pas Gmail). Demandez host/port/mot de passe au technicien.',
     progress: 'Progression', syncNow: 'Synchroniser', conflicts: 'Conflits détectés', lastSync: 'Dernière sync' },
-  ar: { title: 'مركز التكاملات', sub: 'ضبط iCal وواتساب والإيميل في جلسة موجهة. لا شيء يتفعل تلقائياً.',
+  ar: { title: 'مركز التكامل وإعداد الشقق', sub: 'iCal وواتساب والإيميل وسياسة الإلغاء وأدلة الشقق. لا شيء يتفعل أو يُنشر تلقائياً.',
     overview: 'نظرة عامة', ical: 'تقويمات iCal (Airbnb / Booking.com)', wa: 'واتساب بيزنس', email: 'الإيميل / SMTP',
-    report: 'التقرير النهائي', save: 'حفظ', test: 'اختبار', activate: 'تفعيل', deactivate: 'إيقاف',
+    report: 'التقرير النهائي', cancellation: 'سياسة الإلغاء', evidence: 'أدلة الشقق', save: 'حفظ', test: 'اختبار', activate: 'تفعيل', deactivate: 'إيقاف',
     notConfigured: 'غير مضبوط', configured: 'مضبوط', active: 'مفعّل', inactive: 'غير مفعّل',
     secretSet: 'السر محفوظ (مخفي)', secretMissing: 'السر ناقص',
     icalHelp: 'الصق رابط iCal لكل شقة، اختبره، ثم فعّل. الحجوزات المباشرة لا تُمس أبداً.',
@@ -35,11 +35,13 @@ export default function IntegrationsPage() {
   const [form, setForm] = useState<Record<string, string>>({});
   const [secrets, setSecrets] = useState<Record<string, string>>({});
   const [urls, setUrls] = useState<Record<string, string>>({});
+  const [ev, setEv] = useState<Record<string, any>>({});
+  const [canc, setCanc] = useState<Record<string, string>>({});
   const t = T[lang];
   if (loading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
   const cfg = { ...data.config, ...form };
-  const steps = [t.overview, t.ical, t.wa, t.email, t.report];
+  const steps = [t.overview, t.ical, t.wa, t.email, t.cancellation, t.evidence, t.report];
   const icalDone = data.units.filter((u: any) => u.ical_booking_url || u.ical_airbnb_url).length;
   const waDone = Boolean(cfg.int_whatsapp_phone_id && data.secrets.whatsapp_token.set);
   const emailDone = Boolean(cfg.smtp_host && cfg.smtp_user && (data.secrets.smtp_password_ui.set));
@@ -104,29 +106,37 @@ export default function IntegrationsPage() {
         <p>iCal : {icalDone}/17 appartements avec URL · {data.active.ical ? t.active : t.inactive}</p>
         <p>WhatsApp : {waDone ? t.configured : t.notConfigured} · {data.active.whatsapp ? t.active : t.inactive}</p>
         <p>E-mail : {emailDone ? t.configured : t.notConfigured} · {data.active.email ? t.active : t.inactive}</p>
-        <p>{t.conflicts} : {data.conflicts.length}</p></div>}
+        <p>{t.conflicts} : {data.conflicts.length}</p>
+        <p>WhatsApp — dernier test : {data.lastTests?.whatsapp ? `${data.lastTests.whatsapp.at} (${data.lastTests.whatsapp.ok ? 'OK' : 'échec'})` : 'jamais testé'}</p>
+        <p>E-mail — dernier test : {data.lastTests?.email ? `${data.lastTests.email.at} (${data.lastTests.email.ok ? 'OK' : 'échec'})` : 'jamais testé'}</p>
+        <p>Annulation : {data.cancellation?.status === 'approved_published' ? 'approuvée et publiée' : 'EN ATTENTE d’approbation direction'}</p>
+        <p>Preuves appartements : {(data.evidence || []).filter((e: any) => e.approval_status === 'approved').length} approuvée(s), {(data.evidence || []).filter((e: any) => e.approval_status === 'pending').length} en attente</p></div>}
 
       {step === 1 && <div className="adm-card">{moduleHead(t.ical, 'ical', icalDone > 0)}
         <p>{t.icalHelp}</p>
         {data.units.map((u: any) => (
           <div key={u.id} style={{ borderTop: '1px solid #eee3cb', padding: '10px 0' }}>
             <strong>{u.name}</strong> <span>({u.property_name})</span>
-            {(['booking_com', 'airbnb'] as const).map((ch) => {
+            {(['booking_com', 'airbnb'] as const).filter((ch) => ch !== 'booking_com' || u.hasBookingListing).map((ch) => {
               const k = `${u.id}:${ch}`;
               const current = ch === 'booking_com' ? u.ical_booking_url : u.ical_airbnb_url;
               const last = ch === 'booking_com' ? u.booking : u.airbnb;
               return <div key={ch} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
                 <span style={{ minWidth: 110 }}>{ch === 'booking_com' ? 'Booking.com' : 'Airbnb'}</span>
+                <span className={current ? 'adm-badge-green' : 'adm-badge-amber'}>{current ? t.configured : t.notConfigured}</span>
+                <span>{data.active.ical && current ? t.active : t.inactive}</span>
                 <input value={urls[k] ?? current ?? ''} placeholder="https://…/calendar.ics"
                   onChange={(e) => setUrls({ ...urls, [k]: e.target.value })}
                   style={{ flex: 1, minWidth: 200, padding: 8, borderRadius: 8, border: '1px solid #d8cdb4' }} />
                 <button disabled={busy !== ''} onClick={() => act('save-' + k,
                   { action: 'save_ical_url', unitId: u.id, channel: ch, url: urls[k] ?? current ?? '' })}>{t.save}</button>
                 <button disabled={busy !== ''} onClick={() => act('test-' + k,
-                  { action: 'test_ical', url: urls[k] ?? current ?? '' })}>{t.test}</button>
-                <span>{last ? `${t.lastSync} : ${last.created_at} (${last.status}, ${last.imported_count})` : ''}</span>
+                  { action: 'test_ical', unitId: u.id, channel: ch, url: urls[k] ?? current ?? '' })}>{t.test}</button>
+                <span>{last ? `${t.lastSync} : ${last.created_at} (${last.status}, ${last.imported_count})` : `${t.lastSync} : jamais`}</span>
+                <span>{u.lastTest?.[ch] ? `Dernier test : ${u.lastTest[ch].at} (${u.lastTest[ch].ok ? 'OK' : 'échec — ' + u.lastTest[ch].detail})` : 'Dernier test : jamais'}</span>
               </div>;
             })}
+            {!u.hasBookingListing && <p>Pas d’annonce Booking.com pour cet appartement — aucune URL iCal Booking requise (Airbnb uniquement).</p>}
             <button disabled={busy !== ''} style={{ marginTop: 6 }}
               onClick={() => act('sync-' + u.id, { action: 'manual_sync', unitId: u.id })}>{t.syncNow}</button>
           </div>))}
@@ -169,11 +179,78 @@ export default function IntegrationsPage() {
           <button disabled={busy !== ''} onClick={() => act('em-test', { action: 'test_email' })}>{t.test}</button>
         </div></div>}
 
-      {step === 4 && <div className="adm-card"><h2>{t.report}</h2>
+      {step === 4 && <div className="adm-card"><h2>{t.cancellation}</h2>
+        <p>Statut : <strong>{data.cancellation.status === 'approved_published'
+          ? `approuvée et publiée par ${data.cancellation.approvedBy} le ${data.cancellation.approvedAt}`
+          : 'EN ATTENTE — le site public affiche des conditions neutres, aucun délai ni frais promis.'}</strong></p>
+        <p>Saisissez les conditions approuvées par la direction, enregistrez le brouillon, puis utilisez le bouton explicite « Approuver et publier ». Rien n’est publié avant cette action.</p>
+        {([['freeDays', 'Annulation gratuite jusqu’à (jours avant arrivée)'],
+           ['lateFeePercent', 'Frais annulation tardive (% du total, si mode %)'],
+           ['noShowFeePercent', 'Frais non-présentation (% du total)']] as const).map(([k, label]) => (
+          <label key={k} style={{ display: 'block', marginBottom: 10 }}>{label}
+            <input value={canc[k] ?? data.cancellation[k] ?? ''} inputMode="numeric"
+              onChange={(e) => setCanc({ ...canc, [k]: e.target.value })}
+              style={{ display: 'block', width: '100%', padding: 10, marginTop: 4, borderRadius: 8, border: '1px solid #d8cdb4' }} />
+          </label>))}
+        <label style={{ display: 'block', marginBottom: 10 }}>Mode frais tardifs
+          <select value={canc.lateFeeMode ?? data.cancellation.lateFeeMode}
+            onChange={(e) => setCanc({ ...canc, lateFeeMode: e.target.value })}
+            style={{ display: 'block', width: '100%', padding: 10, marginTop: 4, borderRadius: 8, border: '1px solid #d8cdb4' }}>
+            <option value="percent">Pourcentage du total</option>
+            <option value="first_night">Première nuit</option>
+          </select></label>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button disabled={busy !== ''} onClick={() => act('canc-draft', { action: 'save_cancellation_draft',
+            cancellation: { freeDays: canc.freeDays ?? data.cancellation.freeDays ?? '',
+              lateFeeMode: canc.lateFeeMode ?? data.cancellation.lateFeeMode,
+              lateFeePercent: canc.lateFeePercent ?? data.cancellation.lateFeePercent ?? '',
+              noShowFeePercent: canc.noShowFeePercent ?? data.cancellation.noShowFeePercent ?? '' } })}>{t.save} (brouillon)</button>
+          <button disabled={busy !== ''} onClick={() => act('canc-publish',
+            { action: 'approve_publish_cancellation' })}>Approuver et publier</button>
+          {data.cancellation.status === 'approved_published' &&
+            <button disabled={busy !== ''} onClick={() => act('canc-unpublish',
+              { action: 'unpublish_cancellation' })}>Retirer la publication</button>}
+        </div></div>}
+
+      {step === 5 && <div className="adm-card"><h2>{t.evidence}</h2>
+        <p>Enregistrez chambres, lits, types de lits, source et date de vérification. Toute modification repasse en « en attente ». Les spécifications contestées restent masquées sur le site public tant qu’elles ne sont pas approuvées ici puis intégrées dans une version ultérieure.</p>
+        {data.units.map((u: any) => {
+          const saved = (data.evidence || []).find((e: any) => e.unit_slug === u.slug) || {};
+          const f = { ...saved, ...(ev[u.slug] || {}) };
+          const set = (k: string, v: any) => setEv({ ...ev, [u.slug]: { ...(ev[u.slug] || {}), [k]: v } });
+          const inp = (label: string, k: string, type = 'text') => (
+            <label style={{ display: 'block' }}>{label}
+              <input type={type} value={f[k] ?? ''} onChange={(e) => set(k, e.target.value)}
+                style={{ display: 'block', width: '100%', padding: 8, marginTop: 4, borderRadius: 8, border: '1px solid #d8cdb4' }} />
+            </label>);
+          return <div key={u.slug} style={{ borderTop: '1px solid #eee3cb', padding: '10px 0' }}>
+            <strong>{u.name}</strong> <span className={saved.approval_status === 'approved' ? 'adm-badge-green' : 'adm-badge-amber'}>
+              {saved.approval_status || 'aucune preuve'}</span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 8, marginTop: 8 }}>
+              {inp('Chambres', 'bedrooms', 'number')}{inp('Lits (nombre)', 'beds', 'number')}
+              {inp('Types de lits', 'bed_types')}{inp('Source de vérification', 'source')}
+              {inp('Date vérifiée', 'verified_date', 'date')}
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+              <button disabled={busy !== ''} onClick={() => act('ev-' + u.slug, { action: 'save_evidence',
+                unitSlug: u.slug,
+                bedrooms: f.bedrooms === '' || f.bedrooms == null ? null : Number(f.bedrooms),
+                beds: f.beds === '' || f.beds == null ? null : Number(f.beds),
+                bedTypes: f.bed_types || '', source: f.source || '', verifiedDate: f.verified_date || '' })}>{t.save}</button>
+              <button disabled={busy !== '' || !saved.unit_slug} onClick={() => act('ev-ok-' + u.slug,
+                { action: 'set_evidence_status', unitSlug: u.slug, evidenceStatus: 'approved' })}>Approuver</button>
+              <button disabled={busy !== '' || !saved.unit_slug} onClick={() => act('ev-no-' + u.slug,
+                { action: 'set_evidence_status', unitSlug: u.slug, evidenceStatus: 'rejected' })}>Rejeter</button>
+            </div></div>;
+        })}</div>}
+
+      {step === 6 && <div className="adm-card"><h2>{t.report}</h2>
         <ul>
           <li>iCal : {icalDone}/17 URL · {data.active.ical ? t.active : t.inactive} · {t.conflicts} {data.conflicts.length}</li>
           <li>WhatsApp : {waDone ? t.configured : t.notConfigured} · {data.active.whatsapp ? t.active : t.inactive}</li>
           <li>E-mail : {emailDone ? t.configured : t.notConfigured} · {data.active.email ? t.active : t.inactive}</li>
+          <li>Annulation : {data.cancellation.status === 'approved_published' ? 'approuvée/publiée' : 'en attente d’approbation direction'}</li>
+          <li>Preuves : {(data.evidence || []).length}/17 appartement(s) avec preuve enregistrée</li>
         </ul>
         <p>Manquant côté management : URL iCal par appartement, identifiants Meta WhatsApp,
           mot de passe SMTP du technicien. Rien n’est envoyé ni synchronisé sans activation explicite.</p>

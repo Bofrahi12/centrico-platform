@@ -9,6 +9,11 @@ import {
   moduleActive, saveIntegrationConfig, secretStatus, setModuleActive,
   setSecret, testIcalUrl, testSmtp, testWhatsApp, validateWhatsAppTemplates,
 } from '@/lib/integrations';
+import {
+  cancellationApproval, hasBookingListing, lastTestResult, listEvidence,
+  approvePublishCancellation, recordTestResult, saveCancellationDraft,
+  saveEvidence, setEvidenceStatus, unpublishCancellation,
+} from '@/lib/setup-center';
 
 // Admin Integration Center API. Owner/admin only (sync:read/mutate).
 // Mutations require same-origin (CSRF guard on top of SameSite=Lax cookie).
@@ -25,13 +30,16 @@ export async function GET() {
   catch { return NextResponse.json({ error: 'Non autorisé' }, { status: 401 }); }
   const db = getDb();
   const units = await db.prepare(
-    `SELECT u.id, u.name, u.ical_booking_url, u.ical_airbnb_url, p.name AS property_name
+    `SELECT u.id, u.slug, u.name, u.ical_booking_url, u.ical_airbnb_url, p.name AS property_name
      FROM accommodation_units u JOIN properties p ON p.id = u.property_id ORDER BY u.id`).all() as any[];
   const unitRows = await Promise.all(units.map(async (u) => {
     const last = async (channel: string) => db.prepare(
       `SELECT status, imported_count, message, created_at FROM sync_logs
        WHERE unit_id = ? AND channel = ? ORDER BY id DESC LIMIT 1`).get(u.id, channel) as any;
-    return { ...u, booking: await last('booking_com'), airbnb: await last('airbnb') };
+    return { ...u, hasBookingListing: hasBookingListing(u.slug),
+      booking: await last('booking_com'), airbnb: await last('airbnb'),
+      lastTest: { booking_com: await lastTestResult(`ical_${u.id}_booking_com`),
+        airbnb: await lastTestResult(`ical_${u.id}_airbnb`) } };
   }));
   const active: Record<string, boolean> = {};
   for (const m of INTEGRATION_MODULES) active[m] = await moduleActive(m);
@@ -43,12 +51,18 @@ export async function GET() {
     emailProvider: { reference: 'contact@centrico.ma', mx: 'mail.centrico.ma',
       note: 'Serveur mail du domaine (Contabo), pas Gmail. SMTP probable : mail.centrico.ma:587 STARTTLS ou 465 SSL — à confirmer par le technicien.' },
     webhookUrl: '/api/integrations/whatsapp/webhook',
+    evidence: await listEvidence(),
+    cancellation: await cancellationApproval(),
+    lastTests: { whatsapp: await lastTestResult('whatsapp'),
+      email: await lastTestResult('email') },
   });
 }
 
 const Body = z.object({
   action: z.enum(['save_config', 'save_secret', 'save_ical_url', 'test_ical',
-    'manual_sync', 'test_whatsapp', 'validate_templates', 'test_email', 'set_active']),
+    'manual_sync', 'test_whatsapp', 'validate_templates', 'test_email', 'set_active',
+    'save_evidence', 'set_evidence_status', 'save_cancellation_draft',
+    'approve_publish_cancellation', 'unpublish_cancellation']),
   config: z.record(z.string(), z.string().max(2000)).optional(),
   secretKey: z.enum(['whatsapp_token', 'whatsapp_verify_token', 'smtp_password_ui']).optional(),
   secretValue: z.string().min(4).max(4000).optional(),
@@ -57,6 +71,15 @@ const Body = z.object({
   url: z.string().max(2000).optional(),
   module: z.enum(INTEGRATION_MODULES).optional(),
   active: z.boolean().optional(),
+  unitSlug: z.string().max(40).optional(),
+  bedrooms: z.number().int().min(0).max(20).nullable().optional(),
+  beds: z.number().int().min(0).max(30).nullable().optional(),
+  bedTypes: z.string().max(500).optional(),
+  source: z.string().max(500).optional(),
+  verifiedDate: z.string().max(20).optional(),
+  evidenceStatus: z.enum(['pending', 'approved', 'rejected']).optional(),
+  cancellation: z.object({ freeDays: z.string().max(10), lateFeeMode: z.string().max(20),
+    lateFeePercent: z.string().max(10), noShowFeePercent: z.string().max(10) }).optional(),
 });
 
 export async function POST(req: Request) {
@@ -98,6 +121,12 @@ export async function POST(req: Request) {
       case 'save_ical_url': {
         if (!b.unitId || !b.channel)
           return NextResponse.json({ error: 'Appartement/canal manquant.' }, { status: 400 });
+        if (b.channel === 'booking_com') {
+          const u = await db.prepare('SELECT slug FROM accommodation_units WHERE id = ?')
+            .get(b.unitId) as any;
+          if (u && !hasBookingListing(u.slug))
+            return NextResponse.json({ error: 'Cet appartement n’a pas d’annonce Booking.com : aucune URL iCal Booking requise.' }, { status: 400 });
+        }
         const url = (b.url || '').trim();
         if (url) {
           const guard = validateIcalUrl(url);
@@ -112,20 +141,58 @@ export async function POST(req: Request) {
       }
       case 'test_ical': {
         if (!b.url) return NextResponse.json({ error: 'URL manquante.' }, { status: 400 });
-        return NextResponse.json(await testIcalUrl(b.url.trim()));
+        const out = await testIcalUrl(b.url.trim());
+        if (b.unitId && b.channel) await recordTestResult(`ical_${b.unitId}_${b.channel}`,
+          out.ok, out.ok ? `${out.events} événements` : (out.error || 'échec'));
+        return NextResponse.json(out);
       }
       case 'manual_sync': {
         if (!b.unitId) return NextResponse.json({ error: 'Appartement manquant.' }, { status: 400 });
         return NextResponse.json(await manualSyncUnit(b.unitId, admin.email));
       }
-      case 'test_whatsapp': return NextResponse.json(await testWhatsApp());
+      case 'test_whatsapp': {
+        const out = await testWhatsApp();
+        await recordTestResult('whatsapp', out.ok, out.ok ? 'lecture seule OK' : (out.error || 'échec'));
+        return NextResponse.json(out);
+      }
       case 'validate_templates': return NextResponse.json(await validateWhatsAppTemplates());
-      case 'test_email': return NextResponse.json(await testSmtp());
+      case 'test_email': {
+        const out: any = await testSmtp();
+        await recordTestResult('email', out.ok, out.ok ? 'bannière SMTP OK, aucun envoi' : (out.error || 'échec'));
+        return NextResponse.json(out);
+      }
       case 'set_active': {
         if (!b.module || b.active === undefined)
           return NextResponse.json({ error: 'Module/état manquant.' }, { status: 400 });
         await setModuleActive(b.module, b.active, admin.email);
         return NextResponse.json({ ok: true, module: b.module, active: b.active });
+      }
+      case 'save_evidence': {
+        if (!b.unitSlug) return NextResponse.json({ error: 'Appartement manquant.' }, { status: 400 });
+        await saveEvidence({ unitSlug: b.unitSlug, bedrooms: b.bedrooms ?? null,
+          beds: b.beds ?? null, bedTypes: b.bedTypes || '', source: b.source || '',
+          verifiedDate: b.verifiedDate || '' }, admin.email);
+        return NextResponse.json({ ok: true, note: 'Preuve enregistrée (statut : en attente). Rien n’est publié.' });
+      }
+      case 'set_evidence_status': {
+        if (!b.unitSlug || !b.evidenceStatus)
+          return NextResponse.json({ error: 'Appartement/statut manquant.' }, { status: 400 });
+        const out = await setEvidenceStatus(b.unitSlug, b.evidenceStatus, admin.email);
+        return NextResponse.json(out, { status: out.ok ? 200 : 400 });
+      }
+      case 'save_cancellation_draft': {
+        if (!b.cancellation) return NextResponse.json({ error: 'Conditions manquantes.' }, { status: 400 });
+        await saveCancellationDraft(b.cancellation, admin.email);
+        return NextResponse.json({ ok: true, note: 'Brouillon enregistré. Politique publique toujours en attente.' });
+      }
+      case 'approve_publish_cancellation': {
+        const out = await approvePublishCancellation(admin.email);
+        return NextResponse.json(out.ok ? { ok: true, note: 'Conditions approuvées et publiées.' } : out,
+          { status: out.ok ? 200 : 400 });
+      }
+      case 'unpublish_cancellation': {
+        await unpublishCancellation(admin.email);
+        return NextResponse.json({ ok: true, note: 'Publication retirée : retour au statut en attente.' });
       }
     }
   } catch (e: any) {
