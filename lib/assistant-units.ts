@@ -42,7 +42,7 @@ export async function buildAssistantUnits(lang: Lang): Promise<AssistantUnit[]> 
       floor: u.floor ?? null,
       terrace: u.has_terrace ? 'yes' : BALCONY_TO_CONFIRM.has(u.slug) ? 'toConfirm' : null,
       priceMad: u.base_price_mad,
-      priceUnverified: u.slug !== 'centrico-10',
+      priceUnverified: ['centrico-6','centrico-7','centrico-12'].includes(u.slug),
       bookingRating: u.booking_rating ?? null,
       bookingReviews: u.booking_reviews ?? null,
       airbnbRating: u.airbnb_rating ?? null,
