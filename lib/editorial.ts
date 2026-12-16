@@ -130,10 +130,10 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
   'centrico-2': {
     accent: '#6e6250',
     character: tri(
-      'Deux chambres, un coin bureau et le balcon la nuit.',
-      'Two bedrooms, a work corner and the balcony by night.',
-      'غرفتا نوم وركن للعمل والبالكون ليلًا.',
-     'Dos dormitorios, un rincón de trabajo y el balcón de noche.',),
+      'Deux chambres, un coin bureau et le balcon photographié la nuit.',
+      'Two bedrooms, a work corner and the balcony photographed by night.',
+      'غرفتا نوم وركن للعمل والبالكون المصور ليلًا.',
+     'Dos dormitorios, un rincón de trabajo y el balcón fotografiado de noche.',),
     story: tri(
       'Au troisième étage d’Idrissia, Centrico 2 déploie deux chambres pour cinq voyageurs. Ses photos montrent un coin bureau dédié — précieux pour travailler au calme — et un balcon photographié à la tombée de la nuit, face aux lumières de la ville.',
       'On Idrissia’s third floor, Centrico 2 offers two bedrooms for five guests. Its photos show a dedicated work corner — precious for working in peace — and a balcony photographed at nightfall, facing the city lights.',
@@ -268,8 +268,9 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
     bestFor: tri('Familles jusqu’à 5, grand séjour deux chambres', 'Families up to 5, large living room, two bedrooms', 'العائلات حتى 5، صالون كبير وغرفتا نوم', 'Familias hasta 5, salón amplio y dos dormitorios'),
   },
 
-  // 2026-12-13 units (Airbnb public facts; building of 6/7/8/10/11
-  // provisional — editorial deliberately does not claim a district).
+  // 2026-12-13 units (Airbnb public facts; C6/C7/C8 linked to Bendiban
+  // 2026-12-16, C10/C11 building still unproven — editorial does not
+  // claim a district for C10/C11).
   'centrico-6': {
     accent: '#8a6a42',
     character: tri(
@@ -308,7 +309,7 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
     story: tri(
       '45 m², une chambre, deux lits : Centrico 8 ouvre son séjour sur la cuisine. Trois voyageurs, au deuxième étage sans ascenseur — chaque pièce en photo réelle.',
       '45 m², one bedroom, two beds: Centrico 8 opens its living room onto the kitchen. Three guests, on the second floor without a lift — every room in real photos.',
-      '45 مترًا مربعًا وغرفة نوم واحدة وسريران: تفتح سنتريكو 8 صالونها على المطبخ وبالكونها المصور في مواجهة الحديقة. ثلاثة ضيوف، في الطابق الثاني دون مصعد — كل غرفة بصورة حقيقية.',
+      '45 مترًا مربعًا وغرفة نوم واحدة وسريران: تفتح سنتريكو 8 صالونها على المطبخ. ثلاثة ضيوف، في الطابق الثاني دون مصعد — كل غرفة بصورة حقيقية.',
      '45 m², un dormitorio, dos camas: Centrico 8 abre su salón a la cocina. Tres huéspedes, en la segunda planta sin ascensor — cada estancia en fotos reales.',),
     bestFor: tri('Couples et séjours à trois, séjour ouvert', 'Couples and stays for three, open living room', 'الأزواج والإقامات لثلاثة، صالون مفتوح', 'Parejas y estancias para tres, salón abierto'),
   },
@@ -338,7 +339,7 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
       'Centrico 11’s rust-coloured sofa sets the tone: a warm living room, one bedroom, three guests. Dining corner and kitchen photographed as they are, on the second floor without a lift.',
       'أريكة سنتريكو 11 بلون الصدأ تحدد الطابع: صالون دافئ وغرفة نوم واحدة وثلاثة ضيوف. ركن الطعام والمطبخ مصوران كما هما، في الطابق الثاني دون مصعد.',
      'El sofá color óxido de Centrico 11 marca el tono: un salón cálido, un dormitorio, tres huéspedes. Rincón de comedor y cocina fotografiados tal cual, en la segunda planta sin ascensor.',),
-    bestFor: tri('Couples et séjours à trois, balcon face au jardin', 'Couples and stays for three, garden-facing balcony', 'الأزواج والإقامات لثلاثة، بالكون يطل على الحديقة', 'Parejas y estancias para tres, balcón frente al jardín'),
+    bestFor: tri('Couples et séjours à trois, séjour aux tons chauds', 'Couples and stays for three, warm-toned living room', 'الأزواج والإقامات لثلاثة، صالون بألوان دافئة', 'Parejas y estancias para tres, salón de tonos cálidos'),
   },
   'centrico-13': {
     accent: '#8c6a3c',
@@ -522,6 +523,6 @@ export const BALCONY_TO_CONFIRM = new Set([
   'centrico-14', 'centrico-16',
   // 2026-12-13 units: balcony/patio listed or photographed, has_terrace
   // unconfirmed (C6: mirror-only mention).
-  'centrico-6', 'centrico-7',
+  'centrico-6', 'centrico-7', 'centrico-8',
   'centrico-10', 'centrico-11', 'centrico-13',
 ]);

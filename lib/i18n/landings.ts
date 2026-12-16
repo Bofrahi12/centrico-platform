@@ -55,7 +55,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Le grand format de Bendiban',
-            p: 'Rue Florencia, Centrico 17 est un grand appartement de Bendiban : 65 m², deux chambres, cinq voyageurs, et un balcon photographié au coucher du soleil face à la ville. À côté, Centrico 16 mise sur la lumière : des baies vitrées d’angle ouvrent le séjour sur le vert, prolongées par le balcon et sa table pour deux.',
+            p: 'Rue Florencia, Centrico 17 est un grand appartement de Bendiban : 65 m², deux chambres, cinq voyageurs, et un balcon photographié au coucher du soleil face à la ville. À côté, Centrico 16 mise sur la lumière : des baies vitrées d’angle ouvrent le séjour sur le vert, prolongées par le balcon photographié et sa table pour deux.',
           },
           {
             h: 'Un service à taille humaine',
@@ -88,7 +88,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban’s large format',
-            p: 'On Rue Florencia, Centrico 17 is a large Bendiban apartment: 65 m², two bedrooms, five guests, and a balcony photographed at sunset facing the city. Beside it, Centrico 16 bets on light: corner picture windows open the living room onto the green, extended by the balcony and its table for two.',
+            p: 'On Rue Florencia, Centrico 17 is a large Bendiban apartment: 65 m², two bedrooms, five guests, and a balcony photographed at sunset facing the city. Beside it, Centrico 16 bets on light: corner picture windows open the living room onto the green, extended by the photographed balcony and its table for two.',
           },
           {
             h: 'Human-scale service',
@@ -121,7 +121,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'الصيغة الكبيرة في بندبان',
-            p: 'في شارع فلورنسيا، سنتريكو 17 هي شقة كبيرة في بندبان: 65 مترًا مربعًا، غرفتا نوم، خمسة ضيوف، وبالكون مصور عند الغروب يطل على المدينة. وبجانبها، تراهن سنتريكو 16 على الضوء: نوافذ واسعة في الزاوية تفتح الصالون على الخضرة، يمدها البالكون وطاولته لشخصين.',
+            p: 'في شارع فلورنسيا، سنتريكو 17 هي شقة كبيرة في بندبان: 65 مترًا مربعًا، غرفتا نوم، خمسة ضيوف، وبالكون مصور عند الغروب يطل على المدينة. وبجانبها، تراهن سنتريكو 16 على الضوء: نوافذ واسعة في الزاوية تفتح الصالون على الخضرة، يمدها البالكون المصور وطاولته لشخصين.',
           },
           {
             h: 'خدمة على مقاس الإنسان',
@@ -154,7 +154,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'El formato grande de Bendiban',
-            p: 'En la calle Florencia, Centrico 17 es un apartamento grande de Bendiban: 65 m², dos dormitorios, cinco huéspedes y un balcón fotografiado al atardecer frente a la ciudad. A su lado, Centrico 16 apuesta por la luz: ventanales esquineros abren el salón al verde, prolongados por el balcón y su mesa para dos.',
+            p: 'En la calle Florencia, Centrico 17 es un apartamento grande de Bendiban: 65 m², dos dormitorios, cinco huéspedes y un balcón fotografiado al atardecer frente a la ciudad. A su lado, Centrico 16 apuesta por la luz: ventanales esquineros abren el salón al verde, prolongados por el balcón fotografiado y su mesa para dos.',
           },
           {
             h: 'Un servicio a escala humana',
@@ -368,7 +368,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'The apartments for two',
-            p: 'Centrico 4 and its long fifth-floor terrace in Idrissia for evenings outside. In Bendiban, Centrico 5 and its yellow-walled patio, Centrico 12 and its two balcony armchairs facing the garden, Centrico 16 and its picture windows facing the green. One-bedroom pieds-à-terre for up to three guests — couple-sized, with a real living room and an equipped kitchen.',
+            p: 'Centrico 4 and its long fifth-floor terrace in Idrissia for evenings outside. In Bendiban, Centrico 5 and its yellow-walled patio, Centrico 12 and its bright living room, Centrico 16 and its picture windows facing the green. One-bedroom pieds-à-terre for up to three guests — couple-sized, with a real living room and an equipped kitchen.',
           },
           {
             h: 'Book direct, simply',
@@ -401,7 +401,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'شقق اللحظات لشخصين',
-            p: 'سنتريكو 4 وتراسها الطويل في الطابق الخامس بالإدريسية لأمسيات في الخارج. وفي بندبان، سنتريكو 5 وفناؤها ذو الجدار الأصفر، وسنتريكو 12 وكرسيا بالكونها المطلان على الحديقة، وسنتريكو 16 ونوافذها الواسعة المطلة على الخضرة. شقق صغيرة بغرفة واحدة لثلاثة ضيوف كحد أقصى — على مقاس الأزواج، مع صالون حقيقي ومطبخ مجهز.',
+            p: 'سنتريكو 4 وتراسها الطويل في الطابق الخامس بالإدريسية لأمسيات في الخارج. وفي بندبان، سنتريكو 5 وفناؤها ذو الجدار الأصفر، وسنتريكو 12 وصالونها المشرق، وسنتريكو 16 ونوافذها الواسعة المطلة على الخضرة. شقق صغيرة بغرفة واحدة لثلاثة ضيوف كحد أقصى — على مقاس الأزواج، مع صالون حقيقي ومطبخ مجهز.',
           },
           {
             h: 'الحجز المباشر، ببساطة',
@@ -412,7 +412,7 @@ export const LANDINGS: Landing[] = [
         unitsLead: 'تراس مؤكد، وبالكونات وفناء مصورة كما هي. مفاجأة رومانسية عند الطلب في كل منها.',
         faqs: [
           { q: 'كيف أطلب مفاجأة رومانسية؟', a: 'راسلونا عبر واتساب مع مناسبتكم وتاريخكم: يهيئ فريقنا المفاجأة في شقتكم وتؤكد الإدارة المحتوى والسعر قبل وصولكم.' },
-          { q: 'أي شقة لإقامة زوجين؟', a: 'سنتريكو 4 لتراس الإدريسية البصمة؛ وفي بندبان، سنتريكو 5 (الفناء الأصفر) أو سنتريكو 12 (بالكون الحديقة) أو سنتريكو 16 (النوافذ الواسعة على الخضرة).' },
+          { q: 'أي شقة لإقامة زوجين؟', a: 'سنتريكو 4 لتراس الإدريسية البصمة؛ وفي بندبان، سنتريكو 5 (الفناء الأصفر) أو سنتريكو 12 (الصالون المشرق) أو سنتريكو 16 (النوافذ الواسعة على الخضرة).' },
           { q: 'هل البالكونات مؤكدة؟', a: 'تراس سنتريكو 4 وحده مؤكد دون تحفظ. بالكونات الشقق الأخرى ظاهرة في صورها الحقيقية والتأكيد الدقيق قيد الإنجاز لدى الإدارة — اسألونا عن تواريخكم.' },
           { q: 'هل يمكن الوصول متأخرًا لمناسبة خاصة؟', a: 'الوصول بين 14:00 و23:00. للوصول خارج هذه الأوقات، راسلونا مسبقًا: يبقى خاضعًا لموافقة الإدارة.' },
         ],
@@ -434,7 +434,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Los apartamentos para dos',
-            p: 'Centrico 4 y su larga terraza en la quinta planta de Idrissia para las noches al aire libre. En Bendiban, Centrico 5 y su patio de pared amarilla, Centrico 12 y sus dos sillones de balcón frente al jardín, Centrico 16 y sus ventanales frente al verde. Refugios de un dormitorio para hasta tres huéspedes — a tamaño de pareja, con un salón de verdad y cocina equipada.',
+            p: 'Centrico 4 y su larga terraza en la quinta planta de Idrissia para las noches al aire libre. En Bendiban, Centrico 5 y su patio de pared amarilla, Centrico 12 y su salón luminoso, Centrico 16 y sus ventanales frente al verde. Refugios de un dormitorio para hasta tres huéspedes — a tamaño de pareja, con un salón de verdad y cocina equipada.',
           },
           {
             h: 'Reservar directamente, con sencillez',
@@ -445,7 +445,7 @@ export const LANDINGS: Landing[] = [
         unitsLead: 'Terraza confirmada, balcones y patio fotografiados tal cual. Sorpresa romántica bajo petición en cada uno.',
         faqs: [
           { q: '¿Cómo pido una sorpresa romántica?', a: 'Escríbanos por WhatsApp con su ocasión y su fecha: nuestro equipo prepara la sorpresa en su apartamento y la administración le confirma el contenido y la tarifa antes de la llegada.' },
-          { q: '¿Qué apartamento elegir para una estancia en pareja?', a: 'Centrico 4 por la terraza firma de Idrissia; en Bendiban, Centrico 5 (patio amarillo), Centrico 12 (balcón frente al jardín) o Centrico 16 (ventanales frente al verde).' },
+          { q: '¿Qué apartamento elegir para una estancia en pareja?', a: 'Centrico 4 por la terraza firma de Idrissia; en Bendiban, Centrico 5 (patio amarillo), Centrico 12 (salón luminoso) o Centrico 16 (ventanales frente al verde).' },
           { q: '¿Los balcones están confirmados?', a: 'Solo la terraza de Centrico 4 está confirmada sin reservas. Los balcones de los demás apartamentos se ven en sus fotos reales y su confirmación exacta está en curso con la administración — pregúntenos para sus fechas.' },
           { q: '¿Se puede llegar tarde para una ocasión especial?', a: 'La llegada es entre las 14:00 y las 23:00. Para llegar fuera de estos horarios, escríbanos con antelación: queda sujeto al acuerdo de la administración.' },
         ],

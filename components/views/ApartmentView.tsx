@@ -275,8 +275,8 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     orderUnitPhotos(u.slug, allPhotos.get(u.id) ?? [])[0]?.url;
 
   // Room chapters from the documented photo classification, in tour
-  // order. A room with no real photo gets no chapter (e.g. C5 has no
-  // bathroom photo — the gap stays a gap, stated in good-to-know).
+  // order. A room with no real photo gets no chapter — the gap stays
+  // a gap, stated in good-to-know.
   const ROOM_ORDER: RoomKey[] = ['living', 'terrace', 'bedroom', 'kitchen', 'bathroom', 'other', 'entrance'];
   const roomChapters = ROOM_ORDER.flatMap((room) => {
     const photo = photos.find((ph) => ph.room === room);

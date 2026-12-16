@@ -255,7 +255,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — two-bedroom with confirmed terrace in Idrissia, up to 5 guests.',
     differentiator: tri('terrasse confirmée au 5e étage', 'confirmed fifth-floor terrace', 'تراس مؤكد في الطابق الخامس', 'terraza confirmada en la 5.ª planta'),
-    missingFacts: 'Official direct price (indicative only).',
+    missingFacts: '', // price 735 MAD confirmed 2026-12-16 (seed snapshot)
   },
   {
     slug: 'centrico-5', propertySlug: 'centrico-2',
@@ -268,7 +268,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — bright one-bedroom pied-à-terre in Bendiban, up to 3 guests.',
     differentiator: tri('pied-à-terre lumineux au patio jaune', 'bright pied-à-terre with yellow patio', 'شقة صغيرة مشرقة بفناء أصفر', 'refugio luminoso con patio amarillo'),
-    missingFacts: 'No bathroom photo; ',
+    missingFacts: 'Balcony status to confirm; ', // bathroom photo verified (centrico-5-9.jpg) 2026-12-16
   },
   {
     slug: 'centrico-6', propertySlug: 'centrico-2',
@@ -276,9 +276,9 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     secondary: {
       fr: ['appartement familial Tanger centre', 'deux chambres court séjour Tanger'], en: ['family apartment central Tangier', 'two-bedroom short stay Tangier'], ar: ['شقة عائلية وسط طنجة', 'إقامة قصيرة بغرفتين طنجة'], es: ['apartamento familiar centro Tánger', 'corta estancia de dos dormitorios Tánger'],
     },
-    intent: 'Transactional — two-bedroom stay for up to 5 guests in Tangier (building assignment provisional, not claimed).',
+    intent: 'Transactional — two-bedroom stay for up to 5 guests in Bendiban, Tangier (building linked 2026-12-16).',
     differentiator: tri('deux chambres familiales', 'family two-bedroom', 'شقة عائلية بغرفتين', 'apartamento familiar de dos dormitorios'),
-    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); balcony mirror-only mention; ',
+    missingFacts: 'Balcony status to confirm (mirror-only mention); ',
   },
   {
     slug: 'centrico-7', propertySlug: 'centrico-2',
@@ -286,19 +286,19 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     secondary: {
       fr: ['pied-à-terre Tanger 3 voyageurs', 'appartement une chambre centre Tanger'], en: ['Tangier pied-à-terre 3 guests', 'one-bedroom apartment central Tangier'], ar: ['شقة صغيرة طنجة 3 ضيوف', 'شقة بغرفة واحدة وسط طنجة'], es: ['refugio Tánger 3 huéspedes', 'apartamento de un dormitorio centro Tánger'],
     },
-    intent: 'Transactional — one-bedroom pied-à-terre for up to 3 guests (building assignment provisional, not claimed).',
+    intent: 'Transactional — one-bedroom pied-à-terre for up to 3 guests in Bendiban, Tangier (building linked 2026-12-16).',
     differentiator: tri('pied-à-terre à la cuisine rouge', 'pied-à-terre with red kitchen', 'شقة صغيرة بمطبخ أحمر', 'refugio de cocina roja'),
-    missingFacts: 'Building assignment provisional (Bendiban historical title only); surface unknown; no Booking hotel_id (NONE); ',
+    missingFacts: 'Surface unknown; no Booking hotel_id (NONE); balcony status to confirm; ',
   },
   {
     slug: 'centrico-8', propertySlug: 'centrico-2',
-    primary: tri('appartement meublé balcon jardin Tanger', 'furnished apartment garden balcony Tangier', 'شقة مفروشة ببالكون على الحديقة طنجة', 'apartamento amueblado balcón al jardín Tánger'),
+    primary: tri('appartement meublé séjour ouvert Tanger', 'furnished apartment open living room Tangier', 'شقة مفروشة بصالون مفتوح طنجة', 'apartamento amueblado salón abierto Tánger'),
     secondary: {
-      fr: ['pied-à-terre balcon Tanger', 'appartement 3 voyageurs centre Tanger'], en: ['balcony pied-à-terre Tangier', 'apartment for 3 guests central Tangier'], ar: ['شقة صغيرة ببالكون طنجة', 'شقة لثلاثة ضيوف وسط طنجة'], es: ['refugio con balcón Tánger', 'apartamento para 3 huéspedes centro Tánger'],
+      fr: ['pied-à-terre 45 m² Tanger', 'appartement 3 voyageurs centre Tanger'], en: ['45 m² pied-à-terre Tangier', 'apartment for 3 guests central Tangier'], ar: ['شقة صغيرة 45 مترًا طنجة', 'شقة لثلاثة ضيوف وسط طنجة'], es: ['refugio de 45 m² Tánger', 'apartamento para 3 huéspedes centro Tánger'],
     },
-    intent: 'Transactional — one-bedroom stay for up to 3 guests with garden-facing balcony photo (building provisional).',
-    differentiator: tri('séjour ouvert et balcon jardin', 'open living room and garden balcony', 'صالون مفتوح وبالكون على الحديقة', 'salón abierto y balcón al jardín'),
-    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); balcony status to confirm; ',
+    intent: 'Transactional — one-bedroom 45 m² stay for up to 3 guests with open living room in Bendiban, Tangier (building linked 2026-12-16; balcony unconfirmed, not claimed).',
+    differentiator: tri('séjour ouvert sur la cuisine', 'living room open to the kitchen', 'صالون مفتوح على المطبخ', 'salón abierto a la cocina'),
+    missingFacts: 'Balcony status to confirm; ',
   },
   {
     slug: 'centrico-9', propertySlug: 'centrico-2',
@@ -350,11 +350,11 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     slug: 'centrico-13', propertySlug: 'centrico-2',
     primary: tri('appartement meublé 2 chambres Bendiban', 'two-bedroom furnished apartment Bendiban', 'شقة مفروشة بغرفتين بندبان', 'apartamento amueblado de 2 dormitorios Bendiban'),
     secondary: {
-      fr: ['appartement familial Bendiban 5 voyageurs', 'deux chambres lits jumeaux Tanger'], en: ['family apartment Bendiban 5 guests', 'two bedrooms twin beds Tangier'], ar: ['شقة عائلية بندبان 5 ضيوف', 'غرفتا نوم بسريرين منفصلين طنجة'], es: ['apartamento familiar Bendiban 5 huéspedes', 'dos dormitorios camas gemelas Tánger'],
+      fr: ['appartement familial Bendiban 5 voyageurs', 'séjour familial Bendiban Tanger'], en: ['family apartment Bendiban 5 guests', 'family living room Bendiban Tangier'], ar: ['شقة عائلية بندبان 5 ضيوف', 'صالون عائلي بندبان طنجة'], es: ['apartamento familiar Bendiban 5 huéspedes', 'salón familiar Bendiban Tánger'],
     },
     intent: 'Transactional — two-bedroom Bendiban family stay for up to 5 guests (Bendiban confirmed on Airbnb).',
-    differentiator: tri('deux chambres familiales, lits jumeaux', 'family two-bedroom, twin beds', 'شقة عائلية بغرفتين بسريرين منفصلين', 'apartamento familiar de dos dormitorios, camas gemelas'),
-    missingFacts: 'Balcony status to confirm; ',
+    differentiator: tri('deux chambres familiales, environ 75 m²', 'family two-bedroom, about 75 m²', 'شقة عائلية بغرفتين، حوالي 75 مترًا مربعًا', 'apartamento familiar de dos dormitorios, unos 75 m²'),
+    missingFacts: 'Balcony status to confirm; beds disputed (twin beds photo/editorial only, not claimed); ',
   },
   {
     slug: 'centrico-14', propertySlug: 'centrico-2',
