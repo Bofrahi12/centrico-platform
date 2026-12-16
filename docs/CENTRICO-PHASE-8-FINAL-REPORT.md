@@ -39,7 +39,14 @@ social, ads or GBP edits. Thierry booking untouched.
 - **After (local, SQLite, same payload):** 0.056 s cold, 0.009–0.010 s
   warm, 17 results, totals exact (C1 1240, C2/C3 1470 MAD/2 nights),
   cover photos present; unitSlug returns exactly 1 result (C3, 1470).
-  Staging warm timing after single-query deploy: delivery report.
+  Staging after single-query deploy: 8.39–14.19 s warm from this VM,
+  totals exact, unitSlug=1 result. **Root-cause refinement:** an
+  invalid-date POST (rejected before any DB work) also took 12.49 s
+  warm, /api/events POST 6.97–9.90 s, /api/bookings invalid POST
+  7.50–9.32 s, while GET DB endpoints answer 0.84–0.88 s. The
+  remaining latency is the POST/hosting path as measured from this
+  VM, not query count; code-side query work is now one round-trip.
+  Real-user timing needs GA4/field data or owner phone test.
 
 ### Organic / conversion / GA4 — VERIFIED, no risky change needed
 - Existing pages already carry the Phase 1–7 work (titles, hreflang,
