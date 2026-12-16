@@ -6,9 +6,9 @@ import { AMENITIES_UNITS, FLOOR_ELEVATOR_UNITS, houseRuleCopy, safetyCopy, const
 let pass=0,fail=0; const ok=(c:boolean,n:string)=>{c?pass++:fail++;console.log(c?'PASS':'FAIL',n)};
 ok(AUDIT_UNITS.length===17,'17 units');
 ok(BOOKING_PRICE_SNAPSHOT['centrico-10']===700,'C10 700 preserved');
-ok(PRICE_SOURCE_STATUS['centrico-6'].status.startsWith('unverified'),'C6 unverified');
-ok(PRICE_SOURCE_STATUS['centrico-7'].status.startsWith('unverified'),'C7 unverified');
-ok(PRICE_SOURCE_STATUS['centrico-12'].status.startsWith('unverified'),'C12 unverified');
+ok(PRICE_SOURCE_STATUS['centrico-6'].status==='verified-airbnb','C6 verified Airbnb 873');
+ok(PRICE_SOURCE_STATUS['centrico-7'].status==='verified-airbnb','C7 verified Airbnb 658');
+ok(PRICE_SOURCE_STATUS['centrico-12'].status==='verified-airbnb','C12 verified Airbnb 658');
 ok(DISPUTED_SPECS['centrico-10']?.includes('bedrooms'),'C10 bedrooms disputed');
 ok(!DISPUTED_SPECS['centrico-8'],'C8 resolved 2026-12-15 (1BR/2 beds/45m2)');
 ok(!DISPUTED_SPECS['centrico-12'],'C12 resolved 2026-12-15 (1BR double+child)');

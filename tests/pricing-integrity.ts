@@ -16,7 +16,7 @@ const check = (n: string, ok: boolean, d = '') => {
 };
 const EXPECTED: Record<string, number> = {
   'centrico-1': 620, 'centrico-2': 735, 'centrico-3': 735, 'centrico-4': 735,
-  'centrico-5': 702, 'centrico-6': 669, 'centrico-7': 658, 'centrico-8': 661,
+  'centrico-5': 702, 'centrico-6': 873, 'centrico-7': 658, 'centrico-8': 661,
   'centrico-9': 744, 'centrico-10': 700, 'centrico-11': 744, 'centrico-12': 658,
   'centrico-13': 744, 'centrico-14': 744, 'centrico-15': 669, 'centrico-16': 669,
   'centrico-17': 599,
@@ -24,19 +24,19 @@ const EXPECTED: Record<string, number> = {
 check('17 units exact approved base nightly', JSON.stringify(BOOKING_PRICE_SNAPSHOT) === JSON.stringify(EXPECTED));
 check('Genius never base C1 620!=513 C3 735!=661',
   BOOKING_PRICE_SNAPSHOT['centrico-1'] === 620 && BOOKING_PRICE_SNAPSHOT['centrico-3'] === 735);
-check('13 verified-booking / C10 management-approved / C6 observed-not-applied / C7+C12 unverified',
+check('13 verified-booking / C10 management-approved / C6 verified-airbnb / C7+C12 verified-airbnb',
   Object.values(PRICE_SOURCE_STATUS).filter(x => x.status === 'verified-booking').length === 13 &&
   PRICE_SOURCE_STATUS['centrico-10'].status === 'management-approved' &&
-  PRICE_SOURCE_STATUS['centrico-6'].status === 'unverified-booking-observed-not-applied' &&
-  ['centrico-7','centrico-12'].every(k => PRICE_SOURCE_STATUS[k].status === 'unverified-no-booking-price'));
+  PRICE_SOURCE_STATUS['centrico-6'].status === 'verified-airbnb' &&
+  ['centrico-7','centrico-12'].every(k => PRICE_SOURCE_STATUS[k].status === 'verified-airbnb'));
 check('C10 source records 700 management / Booking from 893 Sep / Airbnb Jul 1436 superseded',
   /700/.test(PRICE_SOURCE_STATUS['centrico-10'].source) &&
   /893/.test(PRICE_SOURCE_STATUS['centrico-10'].source) &&
   /1436/.test(PRICE_SOURCE_STATUS['centrico-10'].source) &&
   BOOKING_PRICE_SNAPSHOT['centrico-10'] === 700);
-check('C6 unchanged 669 (Booking from 714 May not applied), C7/C12 unchanged 658',
-  BOOKING_PRICE_SNAPSHOT['centrico-6'] === 669 &&
-  /714/.test(PRICE_SOURCE_STATUS['centrico-6'].source) &&
+check('C6 873 exact Airbnb May2027, C7/C12 658 exact Airbnb Jan2027',
+  BOOKING_PRICE_SNAPSHOT['centrico-6'] === 873 &&
+  /873/.test(PRICE_SOURCE_STATUS['centrico-6'].source) &&
   BOOKING_PRICE_SNAPSHOT['centrico-7'] === 658 &&
   BOOKING_PRICE_SNAPSHOT['centrico-12'] === 658);
 // Multi-night: total = nightly*nights + cleaning(0 default); no invented taxes/fees

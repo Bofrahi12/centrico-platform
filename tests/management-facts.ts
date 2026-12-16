@@ -17,17 +17,17 @@ function check(name: string, ok: boolean, detail = '') {
 const LANGS = ['fr', 'en', 'ar', 'es'] as const;
 
 // Prices: Booking.com authoritative; 13 verified-booking, C10
-// management-approved 700, C6/C7/C12 unverified (unchanged).
+// management-approved 700, C6/C7/C12 verified-airbnb (unchanged).
 const entries = Object.entries(BOOKING_PRICE_SNAPSHOT);
 check('snapshot covers 17 units', entries.length === 17);
 check('17 units priced indicative', entries.every(([, v]) => v != null));
-check('13 verified-booking, C10 management-approved 700, C6/C7/C12 unverified',
+check('13 verified-booking, C10 management-approved 700, C6 unverified, C7/C12 verified-airbnb',
   Object.values(PRICE_SOURCE_STATUS).filter((x) => x.status === 'verified-booking').length === 13 &&
   PRICE_SOURCE_STATUS['centrico-10'].status === 'management-approved' &&
   BOOKING_PRICE_SNAPSHOT['centrico-10'] === 700 &&
-  PRICE_SOURCE_STATUS['centrico-6'].status === 'unverified-booking-observed-not-applied' &&
-  BOOKING_PRICE_SNAPSHOT['centrico-6'] === 669 &&
-  ['centrico-7','centrico-12'].every((k) => PRICE_SOURCE_STATUS[k].status === 'unverified-no-booking-price'));
+  PRICE_SOURCE_STATUS['centrico-6'].status === 'verified-airbnb' &&
+  BOOKING_PRICE_SNAPSHOT['centrico-6'] === 873 &&
+  ['centrico-7','centrico-12'].every((k) => PRICE_SOURCE_STATUS[k].status === 'verified-airbnb'));
 check('all prices sane MAD/night',
   entries.every(([, v]) => v == null || (v >= 300 && v <= 1500)));
 

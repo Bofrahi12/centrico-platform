@@ -71,11 +71,11 @@ async function main() {
     assert.equal(await recordEvent('not_a_real_event', '', 'fr', fakeDb), false);
   });
 
-  await check('unverified price set is exactly C6/C7/C12', () => {
+  await check('unverified price set is empty', () => {
     const unverified = Object.entries(PRICE_SOURCE_STATUS)
       .filter(([, v]) => v.status.startsWith('unverified'))
       .map(([k]) => k).sort();
-    assert.deepEqual(unverified, ['centrico-12', 'centrico-6', 'centrico-7']);
+    assert.deepEqual(unverified, []);
     assert.equal(PRICE_SOURCE_STATUS['centrico-10'].status, 'management-approved');
   });
 

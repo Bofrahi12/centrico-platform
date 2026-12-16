@@ -325,14 +325,16 @@ export async function applyTruthFixes(db: Db): Promise<void> {
  *  available period then) — never a Booking.com or base rate; later
  *  Booking.com evidence showed C10 from 893 (Sep, summer higher).
  *  Booking.com stays authoritative generally; the management rate is
- *  the explicit approved exception for C10. C6 669 / C7 658 / C12 658
- *  are unchanged and remain UNVERIFIED (see PRICE_SOURCE_STATUS and
+ *  the explicit approved exception for C10. C6 873 verified 2026-12-16
+ *  via exact Airbnb listing (1-3 May 2027);
+ *  C7/C12 658 verified 2026-12-16 via exact Airbnb listings
+ *  (657.50 MAD/night x2 = 1,315 MAD, 12-14 Jan 2027) (see PRICE_SOURCE_STATUS and
  *  docs/PRICING-RECONCILIATION-C6-C7-C10-C12-2026-12-15.md). Values
  *  stay INDICATIVE (price_verified=0, «tarif indicatif, selon les
  *  dates») until admin confirms direct seasonal rates. */
 export const BOOKING_PRICE_SNAPSHOT: Record<string, number | null> = {
   'centrico-1': 620, 'centrico-2': 735, 'centrico-3': 735,
-  'centrico-4': 735, 'centrico-5': 702, 'centrico-6': 669,
+  'centrico-4': 735, 'centrico-5': 702, 'centrico-6': 873,
   'centrico-7': 658, 'centrico-8': 661, 'centrico-9': 744,
   'centrico-10': 700, 'centrico-11': 744, 'centrico-12': 658,
   'centrico-13': 744, 'centrico-14': 744, 'centrico-15': 669,
@@ -349,6 +351,7 @@ export const BOOKING_PRICE_SNAPSHOT: Record<string, number | null> = {
  *  explicit management-approved 700 governs. */
 export type PriceSourceStatus =
   | 'verified-booking'
+  | 'verified-airbnb'
   | 'management-approved'
   | 'unverified-booking-observed-not-applied'
   | 'unverified-no-booking-price';
@@ -357,9 +360,9 @@ export const PRICE_SOURCE_STATUS: Record<string, { source: string; observed: str
     slug === 'centrico-10'
       ? { source: 'Management-approved rate 700 MAD/night (owner addendum 2026-12-15, staging first); Booking.com from 893 (Sep) observed, former Airbnb Jul-2027 1436 superseded', observed: '2026-12-15', status: 'management-approved' as const }
       : slug === 'centrico-6'
-        ? { source: 'Booking.com from 714 MAD/night (May) observed later; displayed 669 not yet reconciled — owner approval required before changing', observed: '2026-12-15', status: 'unverified-booking-observed-not-applied' as const }
+        ? { source: 'Airbnb exact listing 873 MAD/night (1-3 May 2027), applied 2026-12-16; Booking.com from 714 (May) formerly observed', observed: '2026-12-16', status: 'verified-airbnb' as const }
         : ['centrico-7', 'centrico-12'].includes(slug)
-          ? { source: 'none (no Booking.com listing)', observed: '2026-12-15', status: 'unverified-no-booking-price' as const }
+          ? { source: 'Airbnb exact listing 657.50 MAD/night x2 = 1315 MAD (12-14 Jan 2027), applied rounded 658 MAD/night; no Booking.com listing', observed: '2026-12-16', status: 'verified-airbnb' as const }
           : { source: 'Booking.com Jan-2027 nightly (standard, rounded)', observed: '2026-12-14', status: 'verified-booking' as const }]));
 
 /** Management-confirmed facts relayed by the user 2026-12-13:
@@ -433,6 +436,18 @@ export async function applyManagementFacts(db: Db): Promise<void> {
         SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
         WHERE slug = 'centrico-10'`).run(BOOKING_PRICE_SNAPSHOT['centrico-10']);
     await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_c10_management_2026_12_15','management-700-staging-first')").run();
+  }
+  // 2026-12-16 exact Airbnb evidence (staging first): C6 873
+  // (1-3 May 2027), C7/C12 658 (657.50x2=1315, 12-14 Jan 2027).
+  const airbnbExact = await db.prepare(
+    "SELECT value FROM settings WHERE key = 'price_airbnb_exact_2026_12_16'").get() as { value: string } | undefined;
+  if (!airbnbExact) {
+    for (const slug of ['centrico-6', 'centrico-7', 'centrico-12']) {
+      await db.prepare(`UPDATE accommodation_units
+          SET base_price_mad = ?, price_verified = 0, updated_at = datetime('now')
+          WHERE slug = ?`).run(BOOKING_PRICE_SNAPSHOT[slug], slug);
+    }
+    await db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('price_airbnb_exact_2026_12_16','c6-873-c7c12-658-staging-first')").run();
   }
 }
 
