@@ -139,8 +139,8 @@ const fr = {
     keywords: ['appartements meublés Tanger', 'location appartement Tanger nuit', 'location courte durée Tanger', 'appartement familial Tanger', 'Centrico Hospitality'],
     heroAlt: 'Séjour lumineux d’un appartement Centrico à Bendiban, baies vitrées face au vert',
     heroEyebrow: 'Site officiel · Apparthôtel de luxe · Tanger',
-    heroTitleA: 'Découvrez un séjour',
-    heroTitleB: 'plus raffiné à Tanger',
+    heroTitleA: 'Appartements meublés',
+    heroTitleB: 'à Tanger',
     heroSub:
       'Deux adresses à Idrissia et Bendiban, dix-sept appartements de 599 à 873 MAD la nuit : réservation directe, confirmation par l’administration, paiement à l’arrivée.',
     ratingsAria: 'Notes des voyageurs',
@@ -686,8 +686,8 @@ const en: Dict = {
     keywords: ['furnished apartments Tangier', 'short stay apartment Tangier', 'direct booking apartment Tangier', 'family apartment Tangier', 'apartment rental Tangier Morocco'],
     heroAlt: 'Bright living room of a Centrico apartment in Bendiban, picture windows facing the green',
     heroEyebrow: 'Official site · Luxury aparthotel · Tangier',
-    heroTitleA: 'Discover a More',
-    heroTitleB: 'Refined Stay in Tangier',
+    heroTitleA: 'Furnished apartments',
+    heroTitleB: 'in Tangier',
     heroSub:
       'Two addresses in Idrissia and Bendiban, seventeen apartments from 599 to 873 MAD a night: direct booking, team confirmation, payment on arrival.',
     ratingsAria: 'Guest ratings',
@@ -1216,8 +1216,8 @@ const ar: Dict = {
     keywords: ['شقق مفروشة في طنجة', 'كراء شقق باليوم طنجة', 'شقق للكراء اليومي طنجة', 'حجز شقة طنجة مباشرة', 'شقق عائلية طنجة', 'سنتريكو للضيافة'],
     heroAlt: 'صالون مشرق في إحدى شقق سنتريكو ببندبان، نوافذ واسعة تطل على الخضرة',
     heroEyebrow: 'الموقع الرسمي · شقق فندقية فاخرة · طنجة',
-    heroTitleA: 'اكتشفوا إقامة',
-    heroTitleB: 'أرقى في طنجة',
+    heroTitleA: 'شقق مفروشة',
+    heroTitleB: 'في طنجة',
     heroSub:
       'عنوانان في الإدريسية وبندبان، وسبع عشرة شقة مفروشة من 599 إلى 873 درهمًا لليلة: حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
     ratingsAria: 'تقييمات الضيوف',
@@ -1749,8 +1749,8 @@ const es: Dict = {
     keywords: ['apartamentos amueblados Tánger', 'alquiler apartamento por días Tánger', 'reserva directa apartamento Tánger', 'Centrico Hospitality'],
     heroAlt: 'Salón luminoso de un apartamento Centrico en Bendiban, ventanales frente al verde',
     heroEyebrow: 'Sitio oficial · Apartahotel de lujo · Tánger',
-    heroTitleA: 'Descubra una estancia',
-    heroTitleB: 'más refinada en Tánger',
+    heroTitleA: 'Apartamentos amueblados',
+    heroTitleB: 'en Tánger',
     heroSub:
       'Dos direcciones en Idrissia y Bendiban, diecisiete apartamentos de 599 a 873 MAD por noche: reserva directa, confirmación de la administración, pago a la llegada.',
     ratingsAria: 'Valoraciones de los huéspedes',

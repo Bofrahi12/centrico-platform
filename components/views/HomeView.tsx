@@ -298,15 +298,17 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           <p className="r26-wordmark" dir="ltr" aria-hidden="true" style={{ '--hero-i': 1 } as React.CSSProperties}>
             <span className="r26-wordmark-rule" />CENTRICO<span className="r26-wordmark-rule" />
           </p>
-          <h1 className="r26-hero-title" dir="ltr" aria-label="THE ART OF STAYING" style={{ '--hero-i': 2 } as React.CSSProperties}>
+          {/* Brand slogan stays visual only; the semantic H1 below is the
+              localized descriptive heading (Phase 11). */}
+          <p className="r26-hero-title" dir="ltr" aria-hidden="true" style={{ '--hero-i': 2 } as React.CSSProperties}>
             <span aria-hidden="true">
               <span className="r26-hero-line"><HeroWords text="THE ART" offset={0} /></span>
               <span className="r26-hero-line"><em><HeroWords text="OF STAYING" offset={2} /></em></span>
             </span>
-          </h1>
-          <p className="r26-hero-support" style={{ '--hero-i': 3 } as React.CSSProperties}>
-            {t.home.heroTitleA} <em>{t.home.heroTitleB}</em>
           </p>
+          <h1 className="r26-hero-support" style={{ '--hero-i': 3 } as React.CSSProperties}>
+            {t.home.heroTitleA} <em>{t.home.heroTitleB}</em>
+          </h1>
           <p className="hero-sub" style={{ '--hero-i': 4 } as React.CSSProperties}>{t.home.heroSub}</p>
           <div className="hero-ctas r26-hero-ctas" style={{ '--hero-i': 5 } as React.CSSProperties}>
             <Magnetic><a className="btn light r26-cta-explore" href="#collection">{lux(lang, 'exploreApartments')} <span className="r26-cta-arrow" aria-hidden="true">→</span></a></Magnetic>

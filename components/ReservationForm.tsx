@@ -439,9 +439,11 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
         )}
         <div className="sum-total">
           <span>{t.reservation.sumTotal}</span>
-          <b>{quote.totalMad != null
+          <b aria-live="polite">{quote.totalMad != null
             ? formatMadLang(lang, quote.totalMad + addonsTotalMad)
-            : '—'}</b>
+            : quote.status === 'loading'
+              ? t.reservation.availChecking
+              : '—'}</b>
         </div>
         <p className="small" style={{ color: 'rgba(247,242,233,.65)' }}>
           {quote.totalMad != null
