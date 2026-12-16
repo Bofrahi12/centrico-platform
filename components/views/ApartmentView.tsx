@@ -25,7 +25,7 @@ import UnitBookingPanel from '@/components/UnitBookingPanel';
 import Marquee from '@/components/Marquee';
 import { DistanceChips, FaqList, MapCard, UnitIndexRow, facilityIcon } from '@/components/Sections';
 import PageView from '@/components/PageView';
-import { breadcrumbLd, faqLd, postalAddress, unitFaqs, SITE, jsonLdScript } from '@/lib/seo';
+import { breadcrumbLd, faqLd, postalAddress, unitFaqs, webPageLd, SITE, jsonLdScript } from '@/lib/seo';
 import { unitKeyword } from '@/lib/seo-keywords';
 import {
   getPhotosByUnit, getPropertyBySlug, getUnitPhotos, listUnits, toUnitCard, parseFacilities,
@@ -376,6 +376,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
       <PageView event="unit_view" unitSlug={unit.slug} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(crumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(webPageLd(lang, `/appartements/${unit.slug}`, name, ed ? ed.story[lang] : description)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqLd(faqs)) }} />
       <div
         className={`unit-page ${variant} v3-unit-page ${character} v3-booking-accent`}
@@ -689,6 +690,14 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
             </div>
             <div className="cta-row">
               <a className="btn ghost" href={`${p('/')}#collection`}>{t.unit.wholeCollection}</a>
+              <a className="btn ghost" href={p(unit.capacity >= 5 ? '/appartements-famille-tanger' : '/appartements-centre-tanger')}>
+                {unit.capacity >= 5
+                  ? (lang === 'ar' ? 'شقق عائلية في طنجة' : lang === 'en' ? 'Family apartments in Tangier' : lang === 'es' ? 'Apartamentos familiares en Tánger' : 'Appartements famille à Tanger')
+                  : (lang === 'ar' ? 'شقق في وسط طنجة' : lang === 'en' ? 'Central apartments in Tangier' : lang === 'es' ? 'Apartamentos céntricos en Tánger' : 'Appartements au centre de Tanger')}
+              </a>
+              <a className="btn ghost" href={p('/guide-tanger')}>
+                {lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : lang === 'es' ? 'Guía de Tánger' : 'Guide de Tanger'}
+              </a>
               <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'unit_bottom', unit: slug, lang }} className="btn wa">
                 <WhatsAppIcon size={18} /> WhatsApp
               </TrackLink>

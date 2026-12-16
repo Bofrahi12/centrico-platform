@@ -12,7 +12,7 @@ import TrackLink from '@/components/TrackLink';
 import SmartCta from '@/components/SmartCta';
 import PageView from '@/components/PageView';
 import { FaqList, UnitChapter } from '@/components/Sections';
-import { breadcrumbLd, faqLd, organizationLd, SITE, jsonLdScript } from '@/lib/seo';
+import { breadcrumbLd, faqLd, organizationLd, webPageLd, SITE, jsonLdScript } from '@/lib/seo';
 import { pageKeyword } from '@/lib/seo-keywords';
 import { getPhotosByUnit, listUnits, toUnitCard } from '@/components/server-data';
 import { PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL } from '@/components/format';
@@ -76,6 +76,7 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
     <Chrome common={t.common} whatsappHref={wa} variant="overlay" lang={lang} currentPath={`/${slug}`}>
       <PageView event="landing_view" lang={lang} location={slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationLd(lang)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(webPageLd(lang, `/${slug}`, c.metaTitle, c.metaDescription)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbLd([
         { name: t.common.navHome, path: '/' },
         { name: c.navLabel, path: `/${slug}` },
@@ -88,6 +89,10 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
           <LuxImage src={landing.heroPhoto} alt={`${c.titleA} ${c.titleB} — CENTRICO, ${t.common.tangier}`} sizes="100vw" priority />
         </div>
         <div className="wrap landing-hero-in">
+          <nav className="crumbs" aria-label={t.common.breadcrumb}>
+            <a href={p('/')}>{t.common.navHome}</a><span aria-hidden="true">/</span>
+            <span aria-current="page">{c.navLabel}</span>
+          </nav>
           <p className="eyebrow light">{c.eyebrow}</p>
           <p className="hero-art" dir="ltr" aria-hidden="true">
             <span className="hero-art-rule" />THE ART OF STAYING<span className="hero-art-rule" />
@@ -177,6 +182,18 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
             <a className="landing-other" href={p('/guide-tanger')}>
               <span>{lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : lang === 'es' ? 'Guía de Tánger' : 'Guide de Tanger'}</span>
               <span aria-hidden="true">→</span>
+            </a>
+            <a className="landing-other" href={p('/proprietes/centrico-1')}>
+              <span>CENTRICO 1 · Idrissia</span><span aria-hidden="true">→</span>
+            </a>
+            <a className="landing-other" href={p('/proprietes/centrico-2')}>
+              <span>CENTRICO 2 · Bendiban</span><span aria-hidden="true">→</span>
+            </a>
+            <a className="landing-other" href={p('/reservation')}>
+              <span>{t.common.reserve}</span><span aria-hidden="true">→</span>
+            </a>
+            <a className="landing-other" href={p('/contact')}>
+              <span>{t.common.navContact}</span><span aria-hidden="true">→</span>
             </a>
             <a className="landing-other" href={p('/guide-idrissia-bendiban')}>
               <span>{lang === 'ar' ? 'الإدريسية أم بندبان؟' : lang === 'en' ? 'Idrissia or Bendiban?' : lang === 'es' ? '¿Idrissia o Bendiban?' : 'Idrissia ou Bendiban ?'}</span>

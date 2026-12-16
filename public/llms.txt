@@ -27,13 +27,26 @@
 - [Spanish home](https://centrico.ma/es)
 - [CENTRICO 1 Idrissia](https://centrico.ma/proprietes/centrico-1)
 - [CENTRICO 2 Bendiban](https://centrico.ma/proprietes/centrico-2)
-- [All 17 apartments](https://centrico.ma/#collection) — unit pages
-  [Centrico 1](https://centrico.ma/appartements/centrico-1),
-  [Centrico 5](https://centrico.ma/appartements/centrico-5),
-  [Centrico 12](https://centrico.ma/appartements/centrico-12),
-  [Centrico 17](https://centrico.ma/appartements/centrico-17)
-  (same pattern centrico-1 … centrico-17)
+- [All 17 apartments](https://centrico.ma/#collection)
+  - [Centrico 1](https://centrico.ma/appartements/centrico-1) — 620 MAD/night confirmed
+  - [Centrico 2](https://centrico.ma/appartements/centrico-2) — 735 MAD/night confirmed
+  - [Centrico 3](https://centrico.ma/appartements/centrico-3) — 735 MAD/night confirmed
+  - [Centrico 4](https://centrico.ma/appartements/centrico-4) — 735 MAD/night confirmed
+  - [Centrico 5](https://centrico.ma/appartements/centrico-5) — 702 MAD/night confirmed
+  - [Centrico 6](https://centrico.ma/appartements/centrico-6) — 873 MAD/night confirmed
+  - [Centrico 7](https://centrico.ma/appartements/centrico-7) — 658 MAD/night confirmed
+  - [Centrico 8](https://centrico.ma/appartements/centrico-8) — 661 MAD/night confirmed
+  - [Centrico 9](https://centrico.ma/appartements/centrico-9) — 744 MAD/night confirmed
+  - [Centrico 10](https://centrico.ma/appartements/centrico-10) — 700 MAD/night confirmed
+  - [Centrico 11](https://centrico.ma/appartements/centrico-11) — 744 MAD/night confirmed
+  - [Centrico 12](https://centrico.ma/appartements/centrico-12) — 658 MAD/night confirmed
+  - [Centrico 13](https://centrico.ma/appartements/centrico-13) — 744 MAD/night confirmed
+  - [Centrico 14](https://centrico.ma/appartements/centrico-14) — 744 MAD/night confirmed
+  - [Centrico 15](https://centrico.ma/appartements/centrico-15) — 669 MAD/night confirmed
+  - [Centrico 16](https://centrico.ma/appartements/centrico-16) — 669 MAD/night confirmed
+  - [Centrico 17](https://centrico.ma/appartements/centrico-17) — 599 MAD/night confirmed
 - [Booking request](https://centrico.ma/reservation)
+- [FAQ — booking, payment, check-in, parking, cancellation](https://centrico.ma/#faq)
 - [Tangier guide](https://centrico.ma/guide-tanger)
 - [Idrissia vs Bendiban guide](https://centrico.ma/guide-idrissia-bendiban)
 - [About CENTRICO](https://centrico.ma/a-propos)

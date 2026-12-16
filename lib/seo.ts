@@ -78,6 +78,20 @@ export function websiteLd(lang: Lang) {
   };
 }
 
+export function webPageLd(lang: Lang, path: string, name: string, description: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${localeUrl(lang, path)}#webpage`,
+    url: localeUrl(lang, path),
+    name,
+    description,
+    inLanguage: lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en' : lang === 'es' ? 'es-ES' : 'fr-MA',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORG_ID },
+  };
+}
+
 export function breadcrumbLd(items: { name: string; path: string }[], lang: Lang) {
   return {
     '@context': 'https://schema.org',
