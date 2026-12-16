@@ -9,6 +9,7 @@ import {
   CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_FIXED_TEL, displayName,
 } from '@/components/format';
 import { getPublicReservationByReference, parseBookingReference, todayCasablanca } from '@/lib/booking';
+import { cancellationApproval, overridePendingCancellation } from '@/lib/setup-center';
 import { getPropertyBySlug } from '@/components/server-data';
 import { lux, orderUnitPhotos } from '@/lib/editorial';
 import { whatsappLink } from '@/lib/whatsapp';
@@ -36,6 +37,7 @@ export function reservationMetadata(lang: Lang): Metadata {
 
 export async function ReservationView({ lang, sp }: { lang: Lang; sp: ReservationSearchParams }) {
   const t = dict(lang);
+
   const photos = await getPhotosByUnit();
   const units: ResaUnit[] = (await listUnits()).map((u) => ({
     slug: u.slug,
@@ -101,6 +103,11 @@ export function confirmationMetadata(lang: Lang): Metadata {
 
 export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: ConfirmationSearchParams }) {
   const t = dict(lang);
+  const cancApproval = await cancellationApproval().catch(() => null);
+  const cancText = cancApproval
+    ? overridePendingCancellation(t.common.freeCancellation, cancApproval, lang)
+    : t.common.freeCancellation;
+
   // P1 (audit 2026-12-12): never trust URL params. Unit/dates/guests/
   // nights/total render ONLY from the DB record found by reference;
   // an unknown/fabricated reference shows the honest no-reference state.
@@ -253,7 +260,7 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
                   <li>{lux(lang, 'addressLabel')} : {property.name} — {property.address}, {property.city}</li>
                 )}
                 <li>{t.common.petsOnRequest} · {t.common.noParking}</li>
-                <li>{t.common.freeCancellation}</li>
+                <li>{cancText}</li>
               </ul>
             </div>
             )}

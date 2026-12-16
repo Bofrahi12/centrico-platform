@@ -17,7 +17,7 @@ import './assistant-launcher.css';
 
 const SmartAssistant = dynamic(() => import('./SmartAssistant'), { ssr: false });
 
-interface AssistantData { units: AssistantUnit[]; whatsappNumber: string }
+interface AssistantData { units: AssistantUnit[]; whatsappNumber: string; cancellationText?: string }
 
 export default function AssistantLauncher({
   lang, label,
@@ -90,6 +90,7 @@ export default function AssistantLauncher({
         lang={lang}
         units={data.units}
         whatsappNumber={data.whatsappNumber}
+        cancellationText={data.cancellationText}
         initialOpen
         onClose={() => setOpen(false)}
       />

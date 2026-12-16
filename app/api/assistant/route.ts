@@ -10,6 +10,7 @@ import { buildAssistantUnits } from '@/lib/assistant-units';
 import { smartAssistantEnabled } from '@/lib/assistant';
 import { whatsappNumber } from '@/lib/whatsapp';
 import { isLang } from '@/lib/i18n';
+import { cancellationApproval, publicCancellationText } from '@/lib/setup-center';
 import { rateLimit, clientIp } from '@/lib/ratelimit';
 
 export const dynamic = 'force-dynamic';
@@ -22,11 +23,16 @@ export async function GET(req: Request) {
   const langParam = new URL(req.url).searchParams.get('lang');
   const lang = isLang(langParam) ? langParam : 'fr';
   try {
-    const [units, wa] = await Promise.all([
+    const [units, wa, approval] = await Promise.all([
       buildAssistantUnits(lang), whatsappNumber(),
+      cancellationApproval().catch(() => null),
     ]);
+    // Approved cancellation terms reach the assistant answer; pending
+    // returns the same neutral wording as the static copy.
+    const cancellationText = approval
+      ? publicCancellationText(approval, lang) : undefined;
     return NextResponse.json(
-      { units, whatsappNumber: wa },
+      { units, whatsappNumber: wa, cancellationText },
       { headers: { 'Cache-Control': 'private, no-store' } },
     );
   } catch {

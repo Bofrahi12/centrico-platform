@@ -37,6 +37,13 @@ export default function Sidebar({ email, role }: { email: string; role: string }
   useEffect(() => {
     const saved = window.localStorage.getItem('centrico_admin_lang');
     if (saved === 'fr' || saved === 'ar' || saved === 'en') setLang(saved);
+    // D2: setup center language switch updates the sidebar live.
+    const onLang = (e: Event) => {
+      const l = (e as CustomEvent).detail;
+      if (l === 'fr' || l === 'ar' || l === 'en') setLang(l);
+    };
+    window.addEventListener('centrico-admin-lang', onLang);
+    return () => window.removeEventListener('centrico-admin-lang', onLang);
   }, []);
   const pickLang = (l: 'fr' | 'ar' | 'en') => {
     setLang(l);
@@ -63,7 +70,7 @@ export default function Sidebar({ email, role }: { email: string; role: string }
   }
 
   return (
-    <aside className="adm-sidebar">
+    <aside className="adm-sidebar" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
       <div className="adm-brand">
         <div className="adm-brand-name">CENTRICO</div>
         <div className="adm-brand-sub">Administration</div>

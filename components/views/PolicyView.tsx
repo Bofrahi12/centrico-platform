@@ -8,6 +8,7 @@ import { breadcrumbLd, organizationLd, ORG_ID, SITE, jsonLdScript } from '@/lib/
 import { CHECKIN, CHECKOUT, PHONE_FIXED_DISPLAY, PHONE_MOBILE_DISPLAY } from '@/components/format';
 import { dict, htmlLang, localePath, pageMetadata, tpl, type Lang } from '@/lib/i18n';
 import type { PolicyBlock, PolicyDoc } from '@/lib/i18n/policy';
+import { cancellationApproval, overridePendingCancellation } from '@/lib/setup-center';
 
 const GUIDE_IMAGES: Record<string, string> = {
   '/guide-tanger': '/media/units/centrico-16-1.jpg',
@@ -67,10 +68,25 @@ function Block({ lang, block }: { lang: Lang; block: PolicyBlock }) {
   );
 }
 
-export default function PolicyView({
+export default async function PolicyView({
   lang, path, doc,
 }: { lang: Lang; path: string; doc: PolicyDoc }) {
   const t = dict(lang);
+  // D1 fix: approved+published cancellation terms render on the public
+  // cancellation/terms pages; pending keeps the static neutral copy.
+  // Pages are force-dynamic so approve/unpublish needs no redeploy.
+  if (path === '/annulation' || path === '/conditions') {
+    const approval = await cancellationApproval().catch(() => null);
+    if (approval?.status === 'approved_published') {
+      const ov = (txt: string) => overridePendingCancellation(txt, approval, lang);
+      doc = { ...doc, blocks: doc.blocks.map((b) =>
+        'p' in b ? { p: ov(b.p) }
+        : 'note' in b ? { note: ov(b.note) }
+        : 'small' in b ? { small: ov(b.small) }
+        : 'ul' in b ? { ul: b.ul.map(ov) }
+        : b) };
+    }
+  }
   const isGuide = path.startsWith('/guide');
   const isAbout = path === '/a-propos';
   const url = `${SITE}${localePath(lang, path)}`;

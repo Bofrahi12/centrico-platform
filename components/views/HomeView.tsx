@@ -28,6 +28,7 @@ import {
   BUILDING_TO_CONFIRM, DISPUTED_SPECS, buildingEditorial, lux, orderUnitPhotos, roomCaption, unitEditorial,
 } from '@/lib/editorial';
 import { HOME_SECTIONS } from '@/lib/i18n/home-sections';
+import { cancellationApproval, overridePendingCancellation } from '@/lib/setup-center';
 import { LANDINGS } from '@/lib/i18n/landings';
 import {
   bookingWhatsappMessageLang, dict, localePath, localeUrl, localizeFacility,
@@ -133,6 +134,12 @@ const GALLERY_PICKS: { slug: string; file: number }[] = [
 
 export default async function HomeView({ lang }: { lang: Lang }) {
   const t = dict(lang);
+  // Approved cancellation terms (admin approve+publish) override the
+  // static pending FAQ copy; pending = byte-identical dict wording.
+  const cancApproval = await cancellationApproval().catch(() => null);
+  const faqs = cancApproval
+    ? t.home.faqs.map((f) => ({ ...f, a: overridePendingCancellation(f.a, cancApproval, lang) }))
+    : t.home.faqs;
   const p = (path: string) => localePath(lang, path);
   const properties = await getProperties();
   const units = await listUnits();
@@ -257,7 +264,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           __html: jsonLdScript({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: t.home.faqs.map((f) => ({
+            mainEntity: faqs.map((f) => ({
               '@type': 'Question',
               name: f.q,
               acceptedAnswer: { '@type': 'Answer', text: f.a },
@@ -659,7 +666,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
             <Reveal variant="text"><h2>{t.home.faqTitleA} <em>{t.home.faqTitleB}</em></h2></Reveal>
             <p className="lead">{t.home.faqLead}</p>
           </div>
-          <FaqSection lang={lang} />
+          <FaqSection lang={lang} faqs={faqs} />
         </div>
       </section>
 

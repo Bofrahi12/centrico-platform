@@ -302,11 +302,11 @@ export function DirectBooking({ lang = 'fr' }: { lang?: Lang }) {
 }
 
 /** FAQ — native details/summary, accessible without JS. */
-export function FaqSection({ lang = 'fr' }: { lang?: Lang }) {
+export function FaqSection({ lang = 'fr', faqs }: { lang?: Lang; faqs?: { q: string; a: string }[] }) {
   const t = dict(lang);
   return (
     <div className="faq-list">
-      {t.home.faqs.map((faq, i) => (
+      {(faqs ?? t.home.faqs).map((faq, i) => (
         <FaqItem key={faq.q} q={faq.q} a={faq.a} lang={lang} location="home_faq" index={i} />
       ))}
     </div>

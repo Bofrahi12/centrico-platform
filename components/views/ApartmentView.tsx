@@ -13,6 +13,7 @@
 // styles are listed in the Vision 3.0 lane report.
 import type { Metadata } from 'next';
 import { FIXED_E164, WHATSAPP_E164 } from '@/lib/contact';
+import { cancellationApproval, overridePendingCancellation } from '@/lib/setup-center';
 import { notFound } from 'next/navigation';
 import Chrome, { WhatsAppIcon } from '@/components/Chrome';
 import Gallery from '@/components/Gallery';
@@ -225,6 +226,11 @@ export async function apartmentMetadata(lang: Lang, slug: string): Promise<Metad
 
 export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: string }) {
   const t = dict(lang);
+  const cancApproval = await cancellationApproval().catch(() => null);
+  const cancText = cancApproval
+    ? overridePendingCancellation(t.common.freeCancellation, cancApproval, lang)
+    : t.common.freeCancellation;
+
   const p = (path: string) => localePath(lang, path);
   const unit = await getUnitBySlug(slug);
   if (!unit || unit.status !== 'active') notFound();
@@ -594,7 +600,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                 <ul className="v3-accent-list">
                   <li>{tpl(t.unit.gkCheckInOut, { checkin: CHECKIN, checkout: CHECKOUT })}</li>
                   <li>{t.unit.gkPayment}</li>
-                  <li>{t.common.freeCancellation}</li>
+                  <li>{cancText}</li>
                   {floorElevatorCopy(unit.slug) && <li>{floorElevatorCopy(unit.slug)![lang]}</li>}
                   {amenitiesCopy(unit.slug) && <li>{amenitiesCopy(unit.slug)![lang]}</li>}
                   <li>{t.unit.gkPets}</li>

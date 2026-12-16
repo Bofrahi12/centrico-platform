@@ -29,11 +29,14 @@ interface Avail { available: boolean; nights: number; totalMad: number | null }
 const fill = (s: string, vars: Record<string, string | number>) => tpl(s, vars);
 
 export default function SmartAssistant({
-  lang, units, whatsappNumber, initialOpen = false, onClose,
+  lang, units, whatsappNumber, cancellationText, initialOpen = false, onClose,
 }: {
   lang: Lang;
   units: AssistantUnit[];
   whatsappNumber: string;
+  /** Setting-driven cancellation answer from /api/assistant (approved
+   *  terms when published, neutral pending wording otherwise). */
+  cancellationText?: string;
   /** Lane A perf: mounted by AssistantLauncher already open, after
    *  the lazy chunk + /api/assistant data arrive. onClose unmounts
    *  back to the launcher (which restores focus to its button), so
@@ -108,7 +111,7 @@ export default function SmartAssistant({
     const unit = parsed.unitSlug ? bySlug.get(parsed.unitSlug) : undefined;
     switch (parsed.topic) {
       case 'parking': setAnswer({ text: A.answers.parking[lang], slugs: null }); break;
-      case 'cancellation': setAnswer({ text: A.answers.cancellation[lang], slugs: null }); break;
+      case 'cancellation': setAnswer({ text: cancellationText ?? A.answers.cancellation[lang], slugs: null }); break;
       case 'checkin': setAnswer({ text: A.answers.checkin[lang], slugs: null }); break;
       case 'payment': setAnswer({ text: A.answers.payment[lang], slugs: null }); break;
       case 'buildings': setAnswer({ text: A.answers.buildings[lang], slugs: match.map((u) => u.slug) }); break;
@@ -195,7 +198,7 @@ export default function SmartAssistant({
       default:
         setAnswer({ text: A.answers.unknown[lang], slugs: null });
     }
-  }, [bySlug, filters, lang, units]);
+  }, [bySlug, cancellationText, filters, lang, units]);
 
   const checkDates = async () => {
     if (!checkIn || !checkOut || checkOut <= checkIn) { setAvailState('error'); return; }

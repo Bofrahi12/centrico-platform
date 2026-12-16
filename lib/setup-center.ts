@@ -137,9 +137,10 @@ export async function unpublishCancellation(actor: string, db: Db = getDb()) {
   return { ok: true };
 }
 /** Public cancellation text: neutral/pending until approve+publish.
- *  Static dict copy already carries the pending wording; this generator
- *  is the setting-driven source for any future dynamic surface and must
- *  return the pending text while status is pending. */
+ *  Wired into FAQ, /annulation + /conditions (PolicyView), apartment /
+ *  reservation bullets, the Smart Assistant (via /api/assistant) and
+ *  /llms.txt (dynamic route). Pending wording must stay byte-identical
+ *  to the static dict copy. */
 export function publicCancellationText(a: CancellationApproval, lang: 'fr' | 'en' | 'ar' | 'es') {
   if (a.status !== 'approved_published') return {
     fr: 'Les conditions d’annulation sont confirmées par l’administration lors de la réservation.',
@@ -147,11 +148,74 @@ export function publicCancellationText(a: CancellationApproval, lang: 'fr' | 'en
     ar: 'تؤكد الإدارة شروط الإلغاء عند الحجز.',
     es: 'Las condiciones de cancelación las confirma la administración al reservar.',
   }[lang];
-  const d = a.freeDays || '0';
-  return {
-    fr: `Annulation gratuite jusqu’à ${d} jours avant l’arrivée, selon les conditions approuvées par la direction.`,
-    en: `Free cancellation up to ${d} days before arrival, under the terms approved by management.`,
-    ar: `الإلغاء مجاني حتى ${d} أيام قبل الوصول، وفق الشروط المعتمدة من الإدارة.`,
-    es: `Cancelación gratuita hasta ${d} días antes de la llegada, según las condiciones aprobadas por la dirección.`,
+  const d = a.freeDays.trim();
+  const late = a.lateFeePercent.trim();
+  const noShow = a.noShowFeePercent.trim();
+  const parts: Record<string, string[]> = { fr: [], en: [], ar: [], es: [] };
+  if (d) {
+    parts.fr.push(`Annulation gratuite jusqu’à ${d} jours avant l’arrivée`);
+    parts.en.push(`Free cancellation up to ${d} days before arrival`);
+    parts.ar.push(`الإلغاء مجاني حتى ${d} أيام قبل الوصول`);
+    parts.es.push(`Cancelación gratuita hasta ${d} días antes de la llegada`);
+  }
+  if (a.lateFeeMode === 'first_night') {
+    parts.fr.push('passé ce délai, en cas d’annulation tardive ou de non-présentation, la première nuit est due');
+    parts.en.push('after that deadline, in the event of late cancellation or no-show, the first night is due');
+    parts.ar.push('وبعد هذا الأجل، في حال الإلغاء المتأخر أو عدم الحضور، تُستحق الليلة الأولى');
+    parts.es.push('pasado ese plazo, en caso de cancelación tardía o no presentación, se deberá la primera noche');
+  } else {
+    if (late) {
+      parts.fr.push(`annulation tardive : ${late} % du total du séjour dus`);
+      parts.en.push(`late cancellation: ${late}% of the stay total due`);
+      parts.ar.push(`الإلغاء المتأخر: ${late}% من مجموع الإقامة مستحق`);
+      parts.es.push(`cancelación tardía: ${late}% del total de la estancia debido`);
+    }
+    if (noShow) {
+      parts.fr.push(`non-présentation : ${noShow} % du total du séjour dus`);
+      parts.en.push(`no-show: ${noShow}% of the stay total due`);
+      parts.ar.push(`عدم الحضور: ${noShow}% من مجموع الإقامة مستحق`);
+      parts.es.push(`no presentación: ${noShow}% del total de la estancia debido`);
+    }
+  }
+  const pay = {
+    fr: 'Le paiement s’effectue à l’arrivée, sans prépaiement en ligne.',
+    en: 'Payment is made on arrival, with no online prepayment.',
+    ar: 'والدفع يتم عند الوصول، دون دفع مسبق عبر الإنترنت.',
+    es: 'El pago se realiza a la llegada, sin pago anticipado en línea.',
   }[lang];
+  const body = parts[lang].join(lang === 'ar' ? '؛ ' : '; ');
+  const cap = body ? body.charAt(0).toUpperCase() + body.slice(1) + '. ' : '';
+  return cap + pay;
+}
+
+/** Replace the static pending cancellation copy inside a public string
+ *  with the approved terms. No-op (byte-identical) while pending, so
+ *  unpublish restores the exact neutral wording. Consumes the trailing
+ *  pay-at-arrival sentence when present (approved text carries its own). */
+const PENDING_PATTERNS: Record<string, RegExp[]> = {
+  fr: [
+    /Les conditions d’annulation sont confirmées par l’administration lors de la réservation\.( Le paiement s’effectue à l’arrivée, sans prépaiement en ligne\.)?/,
+    /Conditions d’annulation confirmées par l’administration lors de la réservation — paiement à l’arrivée/,
+  ],
+  en: [
+    /Cancellation conditions are confirmed by our team at booking\.( Payment is made on arrival, with no online prepayment\.)?/,
+    /Cancellation conditions confirmed by our team at booking — payment on arrival/,
+  ],
+  ar: [
+    /تؤكد الإدارة شروط الإلغاء عند الحجز\.( والدفع يتم عند الوصول، دون دفع مسبق عبر الإنترنت\.)?/,
+    /شروط الإلغاء تؤكدها الإدارة عند الحجز — الدفع عند الوصول/,
+  ],
+  es: [
+    /Las condiciones de cancelación las confirma la administración al reservar\.( El pago se realiza a la llegada, sin pago anticipado en línea\.)?/,
+    /Condiciones de cancelación confirmadas por la administración al reservar — pago a la llegada/,
+  ],
+};
+export function overridePendingCancellation(
+  text: string, a: CancellationApproval, lang: 'fr' | 'en' | 'ar' | 'es',
+): string {
+  if (a.status !== 'approved_published') return text;
+  let out = text;
+  for (const re of PENDING_PATTERNS[lang])
+    out = out.replace(re, publicCancellationText(a, lang));
+  return out;
 }

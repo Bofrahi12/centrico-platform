@@ -9,6 +9,13 @@ import { LANG_COOKIE, LANG_HEADER, stripLocale } from '@/lib/i18n';
 import { isSameOrigin } from '@/lib/security';
 
 export function middleware(req: NextRequest) {
+  // Dynamic llms.txt: approved cancellation terms must reflect without
+  // redeploy; the static public/llms.txt stays the pending-state source.
+  if (req.nextUrl.pathname === '/llms.txt') {
+    const url = req.nextUrl.clone();
+    url.pathname = '/api/llms';
+    return NextResponse.rewrite(url);
+  }
   // CSRF: cookie-authenticated admin mutations must be same-origin
   // (defense in depth over SameSite=Lax). Public API untouched.
   if (req.nextUrl.pathname.startsWith('/api/admin/') &&
@@ -56,5 +63,5 @@ export function middleware(req: NextRequest) {
 export const config = {
   // Public pages only: skip admin, API, Next internals, media and any file
   // with an extension (sitemap.xml, robots.txt, images…).
-  matcher: ['/((?!admin|_next|media|favicon.ico|.*\\..*).*)'],
+  matcher: ['/llms.txt', '/((?!admin|_next|media|favicon.ico|.*\\..*).*)'],
 };

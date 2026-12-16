@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ErrorBox, Loading, PageHead, SuccessBox, apiFetch, useLoad } from '@/components/admin/shared';
 
 // Admin Integration Center — guided setup (FR/AR), save & resume server-side,
@@ -28,7 +28,17 @@ const T = {
 
 export default function IntegrationsPage() {
   const { data, error, loading, reload } = useLoad<any>('/api/admin/integrations');
-  const [lang, setLang] = useState<Lang>('fr');
+  const [lang, setLangState] = useState<Lang>('fr');
+  // D2: keep admin sidebar language/dir in sync with this page.
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    try { window.localStorage.setItem('centrico_admin_lang', l); } catch { /* private mode */ }
+    window.dispatchEvent(new CustomEvent('centrico-admin-lang', { detail: l }));
+  };
+  useEffect(() => {
+    const saved = window.localStorage.getItem('centrico_admin_lang');
+    if (saved === 'ar' || saved === 'fr') setLangState(saved);
+  }, []);
   const [step, setStep] = useState(0);
   const [msg, setMsg] = useState(''); const [err, setErr] = useState('');
   const [busy, setBusy] = useState('');
