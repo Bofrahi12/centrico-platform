@@ -13,7 +13,7 @@ const T = {
     secretSet: 'Secret enregistré (masqué)', secretMissing: 'Secret manquant',
     icalHelp: 'Collez l’URL iCal d’export de chaque appartement (Airbnb : Calendrier → Exporter ; Booking.com : Calendrier → Synchroniser). Testez, puis activez. Les réservations directes ne sont jamais écrasées.',
     waHelp: 'Depuis Meta Business : WABA ID, Phone Number ID et un token permanent. Le webhook ci-dessous se colle dans Meta. Aucun envoi avant activation.',
-    emailHelp: 'Boîte existante contact@centrico.ma sur mail.centrico.ma (pas Gmail). Demandez host/port/mot de passe au technicien.',
+    emailHelp: 'Boîte existante contact@centrico.ma sur mail.centrico.ma (pas Gmail). Demandez host/port/mot de passe au technicien.', smtpTestNote: 'Test de connexion uniquement — authentification non vérifiée. Aucun e-mail n’est envoyé par ce test.',
     progress: 'Progression', syncNow: 'Synchroniser', conflicts: 'Conflits détectés', lastSync: 'Dernière sync' },
   ar: { title: 'مركز التكامل وإعداد الشقق', sub: 'iCal وواتساب والإيميل وسياسة الإلغاء وأدلة الشقق. لا شيء يتفعل أو يُنشر تلقائياً.',
     overview: 'نظرة عامة', ical: 'تقويمات iCal (Airbnb / Booking.com)', wa: 'واتساب بيزنس', email: 'الإيميل / SMTP',
@@ -22,7 +22,7 @@ const T = {
     secretSet: 'السر محفوظ (مخفي)', secretMissing: 'السر ناقص',
     icalHelp: 'الصق رابط iCal لكل شقة، اختبره، ثم فعّل. الحجوزات المباشرة لا تُمس أبداً.',
     waHelp: 'من Meta Business: WABA ID وPhone Number ID وtoken دائم. لا إرسال قبل التفعيل.',
-    emailHelp: 'البريد الحالي contact@centrico.ma على mail.centrico.ma (ليس Gmail). اطلب المعلومات من التقني.',
+    emailHelp: 'البريد الحالي contact@centrico.ma على mail.centrico.ma (ليس Gmail). اطلب المعلومات من التقني.', smtpTestNote: 'اختبار اتصال فقط — المصادقة غير مُتحقق منها. لا يُرسل أي بريد في هذا الاختبار.',
     progress: 'التقدم', syncNow: 'مزامنة', conflicts: 'تعارضات', lastSync: 'آخر مزامنة' },
 } as const;
 
@@ -173,7 +173,7 @@ export default function IntegrationsPage() {
         </div></div>}
 
       {step === 3 && <div className="adm-card">{moduleHead(t.email, 'email', emailDone)}
-        <p>{t.emailHelp}</p><p>{data.emailProvider.note}</p>
+        <p>{t.emailHelp}</p><p><strong>{t.smtpTestNote}</strong></p><p>{data.emailProvider.note}</p>
         {field('SMTP Host', 'smtp_host', 'mail.centrico.ma')}
         {field('Port', 'smtp_port', '587')}
         {field('Chiffrement (STARTTLS / SSL)', 'int_email_encryption', 'STARTTLS')}

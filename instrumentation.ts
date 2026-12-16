@@ -12,8 +12,9 @@ export async function register() {
     }
     // Staging (SETUP_DISABLED=1): seed owner from env, public setup closed.
     try {
-      const { ensureEnvOwner } = await import('./lib/auth');
+      const { ensureEnvOwner, ensureStagingTestAdmin } = await import('./lib/auth');
       await ensureEnvOwner();
+      await ensureStagingTestAdmin();
     } catch (e) {
       console.error('ensureEnvOwner failed:', e);
     }

@@ -196,7 +196,7 @@ export async function testSmtp(db: Db = getDb()) {
       buf += d.toString();
       if (/^220[ -]/m.test(buf)) { sock.end(); resolve({ ok: true, configured: true,
         greeting: buf.split('\n')[0].slice(0, 120),
-        note: 'Connexion SMTP acceptée (bannière 220). Envoi réel seulement après activation du module.' }); }
+        note: 'Test de connexion SMTP uniquement (bannière 220) — authentification NON vérifiée. Aucun e-mail envoyé.' }); }
     });
     sock.on('timeout', () => { sock.destroy(); resolve({ ok: false, configured: true, error: 'SMTP timeout (10 s)' }); });
     sock.on('error', (e: any) => resolve({ ok: false, configured: true, error: e?.message || 'smtp_error' }));
