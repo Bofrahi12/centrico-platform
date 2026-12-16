@@ -25,4 +25,11 @@ Staging only. Production untouched in this phase; explicit final approval requir
 - `npm run build`: pass, shared First Load JS 103 kB.
 
 ## Live staging verification
-To be completed after staging deploy: crawl sitemap URLs, 17 units × FR/AR/EN/ES, titles/descriptions duplicates, canonical/hreflang, JSON-LD parse, booking CTA links, llms/robots, price-warning scan, mobile viewport spot checks.
+- Staging commit `4d361c3`, deployed and marker-verified on C10 FAQ.
+- Sitemap crawl: 124/124 URLs 200; one H1 each; canonical 124/124; hreflang fr/ar/en/es/x-default present (React `hrefLang` attribute); JSON-LD parses on all crawled pages.
+- No duplicate titles or meta descriptions; none empty.
+- Price/internal-note warning scan: zero `Tarif à confirmer`, `priceUnverified`, disputed bedroom/bed labels or pets hedge.
+- Internal links: 138 unique paths checked, zero broken.
+- Units: 17 × FR/AR/EN/ES all 200, confirmed price present, reservation CTA present.
+- robots.txt 200 (admin/api disallowed); llms.txt 200 with 17 unit links.
+- Mobile UA Arabic C17: 200, RTL, 599 MAD, Arabic reservation links present.
