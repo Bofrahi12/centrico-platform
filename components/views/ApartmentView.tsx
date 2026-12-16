@@ -454,7 +454,9 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                 <h2>{t.unit.about}</h2>
                 <p className="lead story-lead">{ed ? ed.story[lang] : description}</p>
                 <p>
-                  {property
+                  {/* Building-to-confirm units (C10/C11): never assert the
+                      Bendiban street address — same gate as metadata/schema. */}
+                  {property && !BUILDING_TO_CONFIRM.has(unit.slug)
                     ? tpl(t.unit.located, {
                         property: unit.property_name || '',
                         address: property.address,
@@ -645,7 +647,9 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
           </div>
         </section>
 
-        {property && (
+        {/* No map/directions for building-to-confirm units (C10/C11):
+            showing the Bendiban map would assert an unproven address. */}
+        {property && !BUILDING_TO_CONFIRM.has(unit.slug) && (
           <section className="section tint v3-unit-location">
             <div className="wrap">
               <div className="sec-head mx-io">

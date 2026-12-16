@@ -553,7 +553,7 @@ html[lang^="ar"] .hero-proof-date{letter-spacing:normal;text-transform:none;font
   .search-card{padding:18px;border-radius:22px}
   .search-grid{grid-template-columns:1fr 1fr;gap:12px}
   .search-grid .btn{grid-column:1/-1;min-height:54px}
-  .field input,.field select{min-height:52px;font-size:16px}
+  .field input,.field select,.field textarea{min-height:52px;font-size:16px}
 }
 @media(max-width:380px){
   .hero-ctas{flex-direction:column}
