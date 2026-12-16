@@ -133,7 +133,7 @@ const fr = {
   home: {
     metaTitle: 'Appartements meublés à Tanger | CENTRICO',
     metaDescription:
-      '17 appartements meublés CENTRICO à Tanger, Idrissia et Bendiban. Vérifiez vos dates et envoyez votre demande de réservation directe.',
+      '17 appartements meublés CENTRICO à Tanger, Idrissia et Bendiban, tarifs confirmés par nuit. Réservation directe, paiement à l’arrivée.',
     ogTitle: 'Appartements meublés à Tanger | CENTRICO',
     ogDescription: 'Dix-sept appartements meublés à Idrissia et Bendiban, Tanger. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
     keywords: ['appartements meublés Tanger', 'appart hôtel Tanger', 'location courte durée Tanger', 'Centrico Hospitality'],
@@ -676,7 +676,7 @@ const en: Dict = {
   home: {
     metaTitle: 'Furnished Apartments in Tangier | CENTRICO',
     metaDescription:
-      'Discover CENTRICO furnished apartments in Tangier, in Idrissia and Bendiban. Browse the homes, check availability and send your direct booking request.',
+      '17 CENTRICO furnished apartments in Tangier, Idrissia and Bendiban, with confirmed nightly rates. Book direct, pay on arrival.',
     ogTitle: 'Furnished Apartments in Tangier | CENTRICO',
     ogDescription: 'Seventeen furnished apartments in Idrissia and Bendiban, Tangier. Direct booking, team confirmation, payment on arrival.',
     keywords: ['furnished apartments Tangier', 'aparthotel Tangier', 'short stay Tangier', 'Centrico Hospitality'],
@@ -1202,7 +1202,7 @@ const ar: Dict = {
   home: {
     metaTitle: 'شقق مفروشة للإقامة في طنجة | CENTRICO',
     metaDescription:
-      'اكتشفوا شقق سنتريكو المفروشة في طنجة، في الإدريسية وبندبان. تصفحوا الشقق، تحققوا من التوفر، وأرسلوا طلب الحجز المباشر.',
+      '17 شقة مفروشة من سنتريكو في طنجة، الإدريسية وبندبان، بأسعار مؤكدة لليلة. حجز مباشر والدفع عند الوصول.',
     ogTitle: 'شقق مفروشة للإقامة في طنجة | CENTRICO',
     ogDescription: 'سبع عشرة شقة مفروشة في الإدريسية وبندبان بطنجة. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول.',
     keywords: ['شقق مفروشة طنجة', 'شقق فندقية طنجة', 'إقامة قصيرة طنجة', 'سنتريكو للضيافة'],
@@ -1731,7 +1731,7 @@ const es: Dict = {
   home: {
     metaTitle: 'Apartamentos amueblados en Tánger | CENTRICO',
     metaDescription:
-      '17 apartamentos amueblados CENTRICO en Tánger, Idrissia y Bendiban. Compruebe sus fechas y envíe su solicitud de reserva directa.',
+      '17 apartamentos amueblados CENTRICO en Tánger, Idrissia y Bendiban, con tarifas confirmadas por noche. Reserva directa, pago a la llegada.',
     ogTitle: 'Apartamentos amueblados en Tánger | CENTRICO',
     ogDescription: 'Diecisiete apartamentos amueblados en Idrissia y Bendiban, Tánger. Reserva directa, confirmación de la administración, pago a la llegada.',
     keywords: ['apartamentos amueblados Tánger', 'apartahotel Tánger', 'alquiler corta estancia Tánger', 'Centrico Hospitality'],

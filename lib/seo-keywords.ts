@@ -216,7 +216,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — spacious two-bedroom family stay in Idrissia, up to 5 guests.',
     differentiator: tri('grand deux-chambres familial', 'generous family two-bedroom', 'شقة عائلية واسعة بغرفتين', 'amplio apartamento familiar de dos dormitorios'),
-    missingFacts: 'Official direct price (indicative only); floor not published in seed data.',
+    missingFacts: 'floor not published in seed data.',
   },
   {
     slug: 'centrico-2', propertySlug: 'centrico-1',
@@ -229,7 +229,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — two-bedroom Idrissia stay with a work corner, up to 5 guests.',
     differentiator: tri('deux chambres et coin bureau', 'two bedrooms and a work corner', 'غرفتا نوم وركن للعمل', 'dos dormitorios y rincón de trabajo'),
-    missingFacts: 'Surface disputed (70 vs 45 m²); no confirmed public rating; official direct price.',
+    missingFacts: 'Surface disputed (70 vs 45 m²); no confirmed public rating; ',
   },
   {
     slug: 'centrico-3', propertySlug: 'centrico-1',
@@ -242,7 +242,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — fourth-floor family two-bedroom in Idrissia, up to 5 guests.',
     differentiator: tri('deux-chambres familial au 4e étage', 'fourth-floor family two-bedroom', 'شقة عائلية بغرفتين في الطابق الرابع', 'apartamento familiar de dos dormitorios en la 4.ª planta'),
-    missingFacts: 'Official direct price; lift/stairs detail for upper floors needs management wording.',
+    missingFacts: 'lift/stairs detail for upper floors needs management wording.',
   },
   {
     slug: 'centrico-4', propertySlug: 'centrico-1',
@@ -268,7 +268,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — bright one-bedroom pied-à-terre in Bendiban, up to 3 guests.',
     differentiator: tri('pied-à-terre lumineux au patio jaune', 'bright pied-à-terre with yellow patio', 'شقة صغيرة مشرقة بفناء أصفر', 'refugio luminoso con patio amarillo'),
-    missingFacts: 'No bathroom photo; official direct price.',
+    missingFacts: 'No bathroom photo; ',
   },
   {
     slug: 'centrico-6', propertySlug: 'centrico-2',
@@ -278,7 +278,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — two-bedroom stay for up to 5 guests in Tangier (building assignment provisional, not claimed).',
     differentiator: tri('deux chambres familiales', 'family two-bedroom', 'شقة عائلية بغرفتين', 'apartamento familiar de dos dormitorios'),
-    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); balcony mirror-only mention; official direct price.',
+    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); balcony mirror-only mention; ',
   },
   {
     slug: 'centrico-7', propertySlug: 'centrico-2',
@@ -288,7 +288,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — one-bedroom pied-à-terre for up to 3 guests (building assignment provisional, not claimed).',
     differentiator: tri('pied-à-terre à la cuisine rouge', 'pied-à-terre with red kitchen', 'شقة صغيرة بمطبخ أحمر', 'refugio de cocina roja'),
-    missingFacts: 'Building assignment provisional (Bendiban historical title only); surface unknown; no Booking hotel_id (NONE); official direct price.',
+    missingFacts: 'Building assignment provisional (Bendiban historical title only); surface unknown; no Booking hotel_id (NONE); ',
   },
   {
     slug: 'centrico-8', propertySlug: 'centrico-2',
@@ -298,7 +298,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — one-bedroom stay for up to 3 guests with garden-facing balcony photo (building provisional).',
     differentiator: tri('séjour ouvert et balcon jardin', 'open living room and garden balcony', 'صالون مفتوح وبالكون على الحديقة', 'salón abierto y balcón al jardín'),
-    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); balcony status to confirm; official direct price.',
+    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); balcony status to confirm; ',
   },
   {
     slug: 'centrico-9', propertySlug: 'centrico-2',
@@ -311,7 +311,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — one-bedroom Bendiban pied-à-terre, up to 3 guests.',
     differentiator: tri('pied-à-terre d’une chambre', 'one-bedroom pied-à-terre', 'شقة صغيرة بغرفة واحدة', 'refugio de un dormitorio'),
-    missingFacts: 'Surface unknown; official direct price.',
+    missingFacts: 'Surface unknown; ',
   },
   {
     slug: 'centrico-10', propertySlug: 'centrico-2',
@@ -321,7 +321,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — two-bedroom family stay for up to 5 guests (building assignment provisional, not claimed).',
     differentiator: tri('grand séjour, jusqu’à cinq voyageurs', 'large living room, up to five guests', 'صالون كبير، حتى خمسة ضيوف', 'salón amplio, hasta cinco huéspedes'),
-    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony status to confirm; official direct price.',
+    missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony status to confirm; ',
   },
   {
     slug: 'centrico-11', propertySlug: 'centrico-2',
@@ -331,7 +331,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — one-bedroom stay for up to 3 guests (building assignment provisional, not claimed).',
     differentiator: tri('séjour aux tons chauds', 'warm-toned living room', 'صالون بألوان دافئة', 'salón de tonos cálidos'),
-    missingFacts: 'Building assignment provisional (external Florencia snippets only); surface unknown; balcony status to confirm; official direct price.',
+    missingFacts: 'Building assignment provisional (external Florencia snippets only); surface unknown; balcony status to confirm; ',
   },
   {
     slug: 'centrico-12', propertySlug: 'centrico-2',
@@ -344,7 +344,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — Bendiban one-bedroom stay for up to 3 guests, double bed + child bed (management relayed 2026-12-15).',
     differentiator: tri('séjour avec terrasse photographiée', 'stay with photographed terrace', 'إقامة بتراس مصوّر', 'estancia con terraza fotografiada'),
-    missingFacts: 'Surface unknown; official direct price.',
+    missingFacts: 'Surface unknown; ',
   },
   {
     slug: 'centrico-13', propertySlug: 'centrico-2',
@@ -354,7 +354,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — two-bedroom Bendiban family stay for up to 5 guests (Bendiban confirmed on Airbnb).',
     differentiator: tri('deux chambres familiales, lits jumeaux', 'family two-bedroom, twin beds', 'شقة عائلية بغرفتين بسريرين منفصلين', 'apartamento familiar de dos dormitorios, camas gemelas'),
-    missingFacts: 'Balcony status to confirm; official direct price.',
+    missingFacts: 'Balcony status to confirm; ',
   },
   {
     slug: 'centrico-14', propertySlug: 'centrico-2',
@@ -367,7 +367,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — one-bedroom Bendiban stay with corner living room, up to 3 guests.',
     differentiator: tri('séjour d’angle lumineux', 'bright corner living room', 'صالون زاوية مشرق', 'salón esquinero luminoso'),
-    missingFacts: 'Beds disputed; official direct price.',
+    missingFacts: 'Beds disputed; ',
   },
   {
     slug: 'centrico-15', propertySlug: 'centrico-2',
@@ -380,7 +380,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — compact 40 m² Bendiban stay, up to 3 guests.',
     differentiator: tri('format compact de 40 m²', 'compact 40 m² format', 'صيغة مدمجة بمساحة 40 مترًا مربعًا', 'formato compacto de 40 m²'),
-    missingFacts: 'Beds disputed; checkout-time listing conflict; official direct price.',
+    missingFacts: 'Beds disputed; checkout-time listing conflict; ',
   },
   {
     slug: 'centrico-16', propertySlug: 'centrico-2',
@@ -393,7 +393,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — light-filled one-bedroom Bendiban stay, up to 3 guests.',
     differentiator: tri('baies vitrées face au vert', 'picture windows facing the green', 'نوافذ واسعة تطل على الخضرة', 'ventanales frente al verde'),
-    missingFacts: 'Air-conditioning confirmation; official direct price.',
+    missingFacts: 'Air-conditioning confirmation; ',
   },
   {
     slug: 'centrico-17', propertySlug: 'centrico-2',
@@ -406,7 +406,7 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     },
     intent: 'Transactional — large 65 m² two-bedroom family stay in Bendiban, up to 5 guests.',
     differentiator: tri('grand deux-chambres familial de 65 m²', 'large 65 m² family two-bedroom', 'شقة عائلية كبيرة بغرفتين بمساحة 65 مترًا مربعًا', 'gran apartamento familiar de dos dormitorios y 65 m²'),
-    missingFacts: 'Official direct price.',
+    missingFacts: '',
   },
 ];
 
