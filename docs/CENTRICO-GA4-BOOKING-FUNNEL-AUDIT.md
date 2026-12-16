@@ -1,0 +1,4 @@
+# GA4 Booking Funnel Audit — Phase 6
+Implemented consent-gated (code-verified): whatsapp_click (TrackLink + floating, params location/unit/lang, no PII), apartment_view as unit_view (ApartmentView PageView), booking_form_start, booking_request_submit as booking_request, landing_view. GA4 G-X3RQ865EGC loads only after consent, anonymize_ip.
+NOT implemented: booking_confirmed. Proposal (READY FOR OWNER APPROVAL): server-side event on genuine admin confirmation transition only, dedupe by booking reference hash (non-personal), value = total MAD, currency MAD, no name/phone/email/message, respect consent state stored at request, form submission never counts as confirmed.
+Funnel: Organic landing -> apartment view -> form start -> request -> confirmed. Channels separate via GA4 session source/medium + UTM on social link-in-bio (prepared Phase5). No conversion rates invented — GA4 no data yet, NOT MEASURABLE YET.

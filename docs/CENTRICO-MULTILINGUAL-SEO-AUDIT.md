@@ -12,3 +12,8 @@ Method: crawl of 124 sitemap URLs on production (read-only) + SERP sample 15 que
 - AR: Avito/Mubawab price-first classifieds; staytanger FAQ wins pay-on-arrival intent; Veluxa Idrissia rival. FR generic à la nuit = classifieds; direct rivals Location du Nord/Houzii. EN: City Housing/EdenStay direct operators. ES: saqf.ma + Airbnb; Idrissia+Bendiban query conflates Casablanca/Fnideq.
 - NOT SUPPORTED BY EVIDENCE: keyword volumes, traffic, exact Google positions.
 - REQUIRES OWNER APPROVAL: production deploy.
+
+## Phase 6 update — 2026-12-16
+- VERIFIED re-crawl: 124/124 200, canonical self-match, hreflang fr/ar/en/es/x-default reciprocal present 124/124, html lang correct, AR RTL, 0 duplicate titles/descriptions, 1 H1 each, no mixed-language H1 found in sample titles, internal inbound >=14 all URLs.
+- NOT VERIFIED: per-URL Google indexing status beyond homepage (inventory CSV), CWV field data.
+- Baseline GSC: 36 clicks / 1,117 impressions / CTR 3.2% / position 5 (3mo to 2026-12-14); AR opportunity biggest (SERP absence Day3), ES existing clicks, US 51 imp 0 clicks.
