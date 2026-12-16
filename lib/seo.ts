@@ -145,7 +145,11 @@ export function unitFaqs(lang: Lang, u: UnitFaqInput): Faq[] {
     whereQ: tri(`Où se trouve ${shortName} à Tanger ?`,
       `Where is ${shortName} in Tangier?`,
       `أين تقع ${shortName} في طنجة؟`, `¿Dónde está ${shortName} en Tánger?`),
-    whereA: tri(
+    whereA: u.buildingToConfirm ? tri(
+      `${shortName} se trouve à Tanger ; l’adresse exacte vous est confirmée par notre administration lors de la confirmation. L’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km (distances approximatives).`,
+      `${shortName} is in Tangier; the exact address is confirmed by our team when your booking is confirmed. Tangier airport is about 11 km away and Tangier beach about 2.5 km (approximate distances).`,
+      `تقع ${shortName} في طنجة؛ وتؤكد الإدارة العنوان الدقيق عند تأكيد الحجز. يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم (مسافات تقريبية).`, `${shortName} está en Tánger; la dirección exacta la confirma nuestra administración al confirmar la reserva. El aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km (distancias aproximadas).`)
+    : tri(
       `${shortName} se trouve à ${u.propertyName}, ${u.address}, ${u.city}. L’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km (distances approximatives).`,
       `${shortName} is at ${u.propertyName}, ${u.address}, ${u.city}. Tangier airport is about 11 km away and Tangier beach about 2.5 km (approximate distances).`,
       `تقع ${shortName} في ${u.propertyName}، ${u.address}، ${u.city}. يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم (مسافات تقريبية).`, `${shortName} está en ${u.propertyName}, ${u.address}, ${u.city}. El aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km (distancias aproximadas).`),
@@ -169,7 +173,11 @@ export function unitFaqs(lang: Lang, u: UnitFaqInput): Faq[] {
     parkQ: tri(`Y a-t-il un parking pour ${shortName} ?`,
       `Is there parking at ${shortName}?`,
       `هل يوجد موقف سيارات لدى ${shortName}؟`, `¿Hay aparcamiento para ${shortName}?`),
-    parkA: tri(
+    parkA: u.buildingToConfirm ? tri(
+      `Parking gratuit dans la rue ; pas de parking privé au bâtiment. Écrivez-nous avant votre arrivée, nous vous guiderons.`,
+      `Free street parking; no private parking at the building. Message us before arrival and we will guide you.`,
+      `موقف مجاني في الشارع؛ لا موقف خاص بالمبنى. راسلونا قبل الوصول وسنرشدكم.`, `Aparcamiento gratuito en la calle; sin aparcamiento privado del edificio. Escríbanos antes de llegar y le guiaremos.`)
+    : tri(
       `Parking gratuit dans la rue à ${u.propertyName} ; pas de parking privé au bâtiment. Écrivez-nous avant votre arrivée, nous vous guiderons.`,
       `Free street parking at ${u.propertyName}; no private parking at the building. Message us before arrival and we will guide you.`,
       `موقف مجاني في الشارع لدى ${u.propertyName}؛ لا موقف خاص بالمبنى. راسلونا قبل الوصول وسنرشدكم.`, `Aparcamiento gratuito en la calle en ${u.propertyName}; sin aparcamiento privado del edificio. Escríbanos antes de llegar y le guiaremos.`),
