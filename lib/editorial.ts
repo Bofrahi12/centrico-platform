@@ -200,24 +200,24 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
   'centrico-12': {
     accent: '#5d7350',
     character: tri(
-      'Le balcon face au jardin, pour trois voyageurs.',
-      'The balcony facing the garden, for three guests.',
-      'البالكون المطل على الحديقة، لثلاثة ضيوف.',
-     'El balcón frente al jardín, para tres huéspedes.',),
+      'Séjour lumineux, pour trois voyageurs.',
+      'Bright living room, for three guests.',
+      'صالون مشرق، لثلاثة ضيوف.',
+     'Salón luminoso, para tres huéspedes.',),
     story: tri(
-      'La première photo de Centrico 12 dit l’essentiel : deux fauteuils sur le balcon photographié, face au jardin et à la ville. À l’intérieur, une chambre avec lit double et lit d’enfant, un séjour à la banquette d’angle et une cuisine avec table de repas pour trois voyageurs, à Bendiban.',
-      'Centrico 12’s first photo says it all: two armchairs on the photographed balcony, facing the garden and the city. Inside, one bedroom with a double bed and a child bed, a corner-sofa living room and a kitchen with a dining table for three guests, in Bendiban.',
-      'تقول الصورة الأولى لسنتريكو 12 كل شيء: كرسيان على البالكون المصور، في مواجهة الحديقة والمدينة. وفي الداخل، غرفة نوم واحدة بسرير مزدوج وسرير أطفال، وصالون بأريكة زاوية ومطبخ بطاولة طعام لثلاثة ضيوف، في بندبان.',
-     'La primera foto de Centrico 12 lo dice todo: dos sillones en el balcón fotografiado, frente al jardín y la ciudad. Dentro, un dormitorio con cama doble y cama infantil, un salón con sofá esquinero y una cocina con mesa de comedor para tres huéspedes, en Bendiban.',),
-    bestFor: tri('Couples et séjours à trois, balcon jardin', 'Couples and stays for three, garden balcony', 'الأزواج والإقامات لثلاثة، بالكون على الحديقة', 'Parejas y estancias para tres, balcón al jardín'),
+      'À l’intérieur, une chambre avec lit double et lit d’enfant, un séjour à la banquette d’angle et une cuisine avec table de repas pour trois voyageurs, à Bendiban.',
+      'Inside, one bedroom with a double bed and a child bed, a corner-sofa living room and a kitchen with a dining table for three guests, in Bendiban.',
+      'في الداخل، غرفة نوم واحدة بسرير مزدوج وسرير أطفال، وصالون بأريكة زاوية ومطبخ بطاولة طعام لثلاثة ضيوف، في بندبان.',
+     'Dentro, un dormitorio con cama doble y cama infantil, un salón con sofá esquinero y una cocina con mesa de comedor para tres huéspedes, en Bendiban.',),
+    bestFor: tri('Couples et séjours à trois, séjour lumineux', 'Couples and stays for three, bright living room', 'الأزواج والإقامات لثلاثة، صالون مشرق', 'Parejas y estancias para tres, salón luminoso'),
   },
   'centrico-14': {
     accent: '#66755a',
     character: tri(
-      'Séjour d’angle et balcon jardin, à Bendiban.',
-      'Corner living room and garden balcony, in Bendiban.',
-      'صالون زاوية وبالكون على الحديقة، في بندبان.',
-     'Salón esquinero y balcón al jardín, en Bendiban.',),
+      'Séjour d’angle et séjour lumineux, à Bendiban.',
+      'Corner living room and bright living room, in Bendiban.',
+      'صالون زاوية وصالون مشرق، في بندبان.',
+     'Salón esquinero y salón luminoso, en Bendiban.',),
     story: tri(
       'Centrico 14 s’ouvre sur son balcon photographié — deux fauteuils face au jardin — puis sur un séjour généreux à la banquette d’angle, ouvert sur la cuisine. Trois voyageurs y trouvent l’équilibre entre dehors et dedans, au cœur de Bendiban.',
       'Centrico 14 opens onto its photographed balcony — two armchairs facing the garden — then onto a generous corner-sofa living room, open to the kitchen. Three guests find the balance between outside and in, in the heart of Bendiban.',
@@ -256,15 +256,15 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
   'centrico-17': {
     accent: '#a06a3c',
     character: tri(
-      'Le grand appartement de Bendiban, balcon photographié au couchant.',
-      'Bendiban’s large apartment, balcony photographed at sunset.',
-      'شقة بندبان الكبيرة، بالكون مصور عند الغروب.',
-     'El gran apartamento de Bendiban, balcón fotografiado al atardecer.',),
+      'Le grand appartement de Bendiban.',
+      'Bendiban’s large apartment.',
+      'شقة بندبان الكبيرة.',
+     'El gran apartamento de Bendiban.',),
     story: tri(
-      '65 m², deux chambres, cinq voyageurs : Centrico 17 est le grand format de Bendiban. Son balcon photographié au couchant, face à la ville, et sa chambre aux lits jumeaux en font l’adresse des familles qui veulent Bendiban sans renoncer à l’espace.',
-      '65 m², two bedrooms, five guests: Centrico 17 is Bendiban’s large format. Its balcony photographed at sunset, facing the city, and its twin bedroom make it the address for families who want Bendiban without giving up space.',
-      '65 مترًا مربعًا وغرفتا نوم وخمسة ضيوف: سنتريكو 17 هي الصيغة الكبيرة في بندبان. بالكونها المصور عند الغروب، في مواجهة المدينة، وغرفتها ذات السريرين المنفصلين يجعلانها عنوان العائلات التي تريد بندبان دون التخلي عن المساحة.',
-     '65 m², dos dormitorios, cinco huéspedes: Centrico 17 es el formato grande de Bendiban. Su balcón fotografiado al atardecer, frente a la ciudad, y su dormitorio de camas gemelas lo convierten en la dirección de las familias que quieren Bendiban sin renunciar al espacio.',),
+      '65 m², deux chambres, cinq voyageurs : Centrico 17 est le grand format de Bendiban. Sa chambre aux lits jumeaux en font l’adresse des familles qui veulent Bendiban sans renoncer à l’espace.',
+      '65 m², two bedrooms, five guests: Centrico 17 is Bendiban’s large format. Its twin bedroom make it the address for families who want Bendiban without giving up space.',
+      '65 مترًا مربعًا وغرفتا نوم وخمسة ضيوف: سنتريكو 17 هي الصيغة الكبيرة في بندبان. غرفتها ذات السريرين المنفصلين يجعلانها عنوان العائلات التي تريد بندبان دون التخلي عن المساحة.',
+     '65 m², dos dormitorios, cinco huéspedes: Centrico 17 es el formato grande de Bendiban. Su dormitorio de camas gemelas lo convierten en la dirección de las familias que quieren Bendiban sin renunciar al espacio.',),
     bestFor: tri('Familles jusqu’à 5, grand séjour deux chambres', 'Families up to 5, large living room, two bedrooms', 'العائلات حتى 5، صالون كبير وغرفتا نوم', 'Familias hasta 5, salón amplio y dos dormitorios'),
   },
 
@@ -301,15 +301,15 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
   'centrico-8': {
     accent: '#4e7052',
     character: tri(
-      'Séjour ouvert et balcon face au jardin, pour trois voyageurs.',
-      'Open living room and garden-facing balcony, for three guests.',
-      'صالون مفتوح وبالكون على الحديقة، لثلاثة ضيوف.',
-     'Salón abierto y balcón al jardín, para tres huéspedes.',),
+      'Séjour ouvert, pour trois voyageurs.',
+      'Open living room, for three guests.',
+      'صالون مفتوح وصالون مشرق، لثلاثة ضيوف.',
+     'Salón abierto y salón luminoso, para tres huéspedes.',),
     story: tri(
-      '45 m², une chambre, deux lits : Centrico 8 ouvre son séjour sur la cuisine et son balcon photographié face au jardin. Trois voyageurs, au deuxième étage sans ascenseur — chaque pièce en photo réelle.',
-      '45 m², one bedroom, two beds: Centrico 8 opens its living room onto the kitchen and its balcony photographed facing the garden. Three guests, on the second floor without a lift — every room in real photos.',
+      '45 m², une chambre, deux lits : Centrico 8 ouvre son séjour sur la cuisine. Trois voyageurs, au deuxième étage sans ascenseur — chaque pièce en photo réelle.',
+      '45 m², one bedroom, two beds: Centrico 8 opens its living room onto the kitchen. Three guests, on the second floor without a lift — every room in real photos.',
       '45 مترًا مربعًا وغرفة نوم واحدة وسريران: تفتح سنتريكو 8 صالونها على المطبخ وبالكونها المصور في مواجهة الحديقة. ثلاثة ضيوف، في الطابق الثاني دون مصعد — كل غرفة بصورة حقيقية.',
-     '45 m², un dormitorio, dos camas: Centrico 8 abre su salón a la cocina y su balcón fotografiado frente al jardín. Tres huéspedes, en la segunda planta sin ascensor — cada estancia en fotos reales.',),
+     '45 m², un dormitorio, dos camas: Centrico 8 abre su salón a la cocina. Tres huéspedes, en la segunda planta sin ascensor — cada estancia en fotos reales.',),
     bestFor: tri('Couples et séjours à trois, séjour ouvert', 'Couples and stays for three, open living room', 'الأزواج والإقامات لثلاثة، صالون مفتوح', 'Parejas y estancias para tres, salón abierto'),
   },
   'centrico-10': {
@@ -402,15 +402,15 @@ export const BUILDING_EDITORIAL: Record<string, BuildingEditorial> = {
     accent: '#4e7052',
     district: tri('Bendiban', 'Bendiban', 'بندبان', 'Bendiban'),
     character: tri(
-      'Neuf pieds-à-terre et quatre grands familiaux — treize appartements à taille humaine.',
-      'Nine pieds-à-terre and four large family apartments — thirteen human-scale apartments.',
-      'تسع شقق صغيرة أنيقة وأربع شقق عائلية كبيرة — ثلاث عشرة شقة على مقاس الإنسان.',
-     'Nueve refugios y cuatro amplios apartamentos familiares — trece apartamentos a escala humana.',),
+      'des appartements de tailles variées — treize appartements à taille humaine.',
+      'apartments in varied sizes — thirteen human-scale apartments.',
+      'شقق بأحجام متنوعة — ثلاث عشرة شقة على مقاس الإنسان.',
+     'apartamentos de tamaños variados — trece apartamentos a escala humana.',),
     intro: tri(
-      'Rue Florencia, à Bendiban, CENTRICO 2 décline treize appartements : des pieds-à-terre pour trois voyageurs, et quatre grands deux-chambres familiaux. Balcons face au jardin, baies vitrées face au vert, patio au mur jaune — chaque appartement y a son caractère.',
-      'On Rue Florencia, in Bendiban, CENTRICO 2 offers thirteen apartments: pieds-à-terre for three guests, and four large family two-bedrooms. Balconies facing the garden, picture windows facing the green, a yellow-walled patio — every apartment has its own character.',
-      'في شارع فلورنسيا، ببندبان، تقدم سنتريكو 2 ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف، وأربع شقق عائلية كبيرة بغرفتين. بالكونات تطل على الحديقة، ونوافذ واسعة تطل على الخضرة، وفناء بجدار أصفر — لكل شقة طابعها الخاص.',
-     'En la calle Florencia, en Bendiban, CENTRICO 2 ofrece trece apartamentos: refugios para tres huéspedes y cuatro amplios apartamentos familiares de dos dormitorios. Balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — cada apartamento tiene su carácter.',),
+      'Rue Florencia, à Bendiban, CENTRICO 2 décline treize appartements : des pieds-à-terre pour trois voyageurs, et des appartements de tailles variées. Baies vitrées et patio au mur jaune — chaque appartement y a son caractère.',
+      'On Rue Florencia, in Bendiban, CENTRICO 2 offers thirteen apartments: pieds-à-terre for three guests, and apartments in varied sizes. picture windows and a yellow-walled patio — every apartment has its own character.',
+      'في شارع فلورنسيا، ببندبان، تقدم سنتريكو 2 ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف، وشقق بأحجام متنوعة. نوافذ واسعة وفناء بجدار أصفر — لكل شقة طابعها الخاص.',
+     'En la calle Florencia, en Bendiban, CENTRICO 2 ofrece trece apartamentos: refugios para tres huéspedes y apartamentos de tamaños variados. ventanales y patio de pared amarilla — cada apartamento tiene su carácter.',),
     heroPhoto: '/media/units/centrico-16-1.jpg',
     heroUnitSlug: 'centrico-16',
     cardPhoto: '/media/units/centrico-17-2.jpg',
@@ -512,14 +512,14 @@ export const DISPUTED_SPECS: Record<string, ('bedrooms' | 'beds' | 'surface')[]>
 /** Units whose building assignment is provisional (2026-12-13):
  *  guest copy must not present Bendiban as confirmed fact for them. */
 export const BUILDING_TO_CONFIRM = new Set([
-  'centrico-6', 'centrico-7', 'centrico-8', 'centrico-10', 'centrico-11',
+  'centrico-10', 'centrico-11',
 ]);
 
 export const BALCONY_TO_CONFIRM = new Set([
-  'centrico-1', 'centrico-2', 'centrico-5', 'centrico-12',
-  'centrico-14', 'centrico-16', 'centrico-17',
+  'centrico-1', 'centrico-2', 'centrico-5',
+  'centrico-14', 'centrico-16',
   // 2026-12-13 units: balcony/patio listed or photographed, has_terrace
   // unconfirmed (C6: mirror-only mention).
-  'centrico-6', 'centrico-7', 'centrico-8',
+  'centrico-6', 'centrico-7',
   'centrico-10', 'centrico-11', 'centrico-13',
 ]);

@@ -142,9 +142,9 @@ export const A = {
       'عنوانان في طنجة: سنتريكو 1 في الإدريسية (شارع طارق بن زياد رقم 64 — 4 شقق واسعة بغرفتين لخمسة ضيوف) وسنتريكو 2 في بندبان (شارع فلورنسيا رقم 74 — 13 شقة، أغلبها بغرفة واحدة لثلاثة ضيوف، إضافة إلى 4 شقق عائلية كبيرة).',
       'Dos direcciones en Tánger: CENTRICO 1 en Idrissia (av. Tarik Ibn Ziad n.º 64 — 4 amplios apartamentos de dos dormitorios para 5 huéspedes) y CENTRICO 2 en Bendiban (calle Florencia Lt 74 — 13 apartamentos, en su mayoría de un dormitorio para 3 huéspedes, más 4 amplios familiares).'),
     pets: tri(
-      'Les animaux sont strictement interdits dans tous les appartements CENTRICO.',
-      'Pets are strictly prohibited in all CENTRICO apartments.',
-      'الحيوانات الأليفة ممنوعة منعاً باتاً في جميع شقق CENTRICO.',
+      'Animaux non autorisés.',
+      'Pets are not allowed.',
+      'الحيوانات الأليفة غير مسموح بها.',
       'Las mascotas están estrictamente prohibidas en todos los apartamentos CENTRICO.'),
     tour: tri(
       'Chaque fiche appartement propose une visite en photos réelles, pièce par pièce — uniquement les pièces réellement photographiées de cet appartement, sans substitution.',

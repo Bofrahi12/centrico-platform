@@ -121,10 +121,10 @@ const V3 = {
     'مرحبًا CENTRICO HOSPITALITY، لدي سؤال حول {name}.\n• الوصول المحتمل: \n• المغادرة المحتملة: \n• الضيوف: ',
    'Hola CENTRICO HOSPITALITY, tengo una pregunta sobre {name}.\n• Llegada prevista: \n• Salida prevista: \n• Huéspedes: ',),
   disputedNote: tri(
-    'Certains détails sont marqués « à confirmer » : les sources publiques divergent pour cet appartement, et nous préférons l’écrire plutôt que de trancher à votre place. L’administration vous les confirme avant l’arrivée.',
-    'Some details are marked “to be confirmed”: public sources disagree for this apartment, and we would rather say so than decide for you. Our team will confirm them before arrival.',
-    'بعض التفاصيل موسومة بـ«قيد التأكيد»: المصادر المنشورة متباينة لهذه الشقة، ونفضّل قول ذلك على الحسم مكانكم. سيؤكدها لكم فريق الإدارة قبل الوصول.',
-   'Algunos detalles están marcados «por confirmar»: las fuentes públicas difieren para este apartamento, y preferimos decirlo antes que decidir por usted. Nuestra administración se los confirmará antes de la llegada.',),
+    '',
+    '',
+    '',
+   '',),
   facilitiesQualifier: tri(
     'Services de l’établissement {property} — ils ne sont pas nécessairement tous dans cet appartement. Détails confirmés par l’administration selon l’appartement choisi.',
     'Services of the {property} property — they are not necessarily all inside this apartment. Details confirmed by our team for the chosen apartment.',
@@ -136,10 +136,10 @@ const V3 = {
     'طابق علوي، يُبلغ بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا.',
    'Planta alta, accesible por las escaleras, sin ascensor señalado — díganos si es importante.',),
   gkBalconyConfirm: tri(
-    'Balcon / terrasse : visible sur les photos, à confirmer par l’administration.',
-    'Balcony / terrace: visible in the photos, to be confirmed by our team.',
-    'البالكون / التراس: ظاهر في الصور، قيد تأكيد فريق الإدارة.',
-   'Balcón / terraza: visible en las fotos, por confirmar por la administración.',),
+    '',
+    '',
+    '',
+   '',),
   gkNoBathroomPhoto: tri(
     'La salle de bain n’est pas photographiée pour cet appartement — nous ne la remplaçons pas par la photo d’un autre.',
     'The bathroom is not photographed for this apartment — we do not replace it with another apartment’s photo.',

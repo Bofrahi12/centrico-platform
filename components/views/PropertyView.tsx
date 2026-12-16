@@ -61,10 +61,10 @@ const V3 = {
     'أربع شقق واسعة، غرفتا نوم، خمسة ضيوف. الطابقان العلويان (الرابع والخامس) يُبلغان بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا لكم.',
    'Cuatro amplios apartamentos, dos dormitorios, cinco huéspedes. A las plantas altas (4.ª y 5.ª) se llega por las escaleras, sin ascensor señalado — díganos si es importante para usted.',),
   bendibanPractical: tri(
-    'Treize appartements : des pieds-à-terre pour trois voyageurs, et quatre grands deux-chambres familiaux pour cinq. Balcons face au jardin, baies vitrées face au vert, patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
-    'Thirteen apartments: pieds-à-terre for three guests, and four large family two-bedrooms for five. Garden balconies, picture windows facing the green, a yellow-walled patio: choose by character, not only by size.',
-    'ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف، وأربع شقق عائلية كبيرة بغرفتين لخمسة. بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
-   'Trece apartamentos: refugios para tres huéspedes y cuatro amplios apartamentos familiares de dos dormitorios para cinco. Balcones al jardín, ventanales frente al verde, patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
+    'Treize appartements : des pieds-à-terre pour trois voyageurs, et des appartements de tailles variées. Baies vitrées et patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
+    'Thirteen apartments: pieds-à-terre for three guests, and apartments in varied sizes. Picture windows and a yellow-walled patio: choose by character, not only by size.',
+    'ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف، وشقق بأحجام متنوعة. نوافذ واسعة وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
+   'Trece apartamentos: refugios para tres huéspedes y apartamentos de tamaños variados. Ventanales y patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
   otherEyebrow: tri('L’autre adresse de la maison', 'The house’s other address', 'العنوان الآخر للبيت', 'La otra dirección de la casa'),
   otherCta: tri('Découvrir cette adresse', 'Discover this address', 'اكتشفوا هذا العنوان', 'Descubrir esta dirección'),
   featuredNoteIdrissia: tri(

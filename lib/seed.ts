@@ -287,9 +287,9 @@ export async function applyTruthFixes(db: Db): Promise<void> {
   // replace ONLY the exact seeded strings — admin edits are untouched.
   const DESCRIPTION_FIXES: Record<string, string> = {
     'Appart-hôtel de luxe au cœur de Tanger, quartier Idrissia. Appartements spacieux et lumineux, décorés avec soin, à quelques minutes de la plage et de la médina.': 'Appart-hôtel à Idrissia, Tanger : quatre appartements meublés de deux chambres, jusqu’à cinq voyageurs chacun. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
-    'Résidence moderne dans le quartier Bendiban, appartements confort et luxe au centre de Tanger.': 'Appart-hôtel à Bendiban, Tanger : treize appartements meublés, surtout d’une chambre pour trois voyageurs, plus quatre grands deux-chambres familiaux. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+    'Résidence moderne dans le quartier Bendiban, appartements confort et luxe au centre de Tanger.': 'Appart-hôtel à Bendiban, Tanger : treize appartements meublés, surtout d’une chambre pour trois voyageurs, et des appartements de tailles variées. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
     // 2026-12-13 (11 → 17 units): live DB carries the «sept» string.
-    'Appart-hôtel à Bendiban, Tanger : sept appartements meublés, surtout d’une chambre pour trois voyageurs, plus un grand deux-chambres familial. Réservation directe, confirmation par l’administration, paiement à l’arrivée.': 'Appart-hôtel à Bendiban, Tanger : treize appartements meublés, surtout d’une chambre pour trois voyageurs, plus quatre grands deux-chambres familiaux. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+    'Appart-hôtel à Bendiban, Tanger : sept appartements meublés, surtout d’une chambre pour trois voyageurs, plus un grand deux-chambres familial. Réservation directe, confirmation par l’administration, paiement à l’arrivée.': 'Appart-hôtel à Bendiban, Tanger : treize appartements meublés, surtout d’une chambre pour trois voyageurs, et des appartements de tailles variées. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
   };
   const props = await db.prepare('SELECT id, facilities, description FROM properties').all() as any[];
   for (const prop of props) {
@@ -530,7 +530,7 @@ export async function ensureSeeded(): Promise<void> {
     const p2 = await db.prepare(`INSERT INTO properties(slug,name,address,city,postal_code,description,facilities,photo,verified)
       VALUES(?,?,?,?,?,?,?,?,1)`).run(
       'centrico-2', 'CENTRICO 2', 'Rue Florencia Lt 74, Bendiban', 'Tanger', '90000',
-      'Appart-hôtel à Bendiban, Tanger : treize appartements meublés, surtout d’une chambre pour trois voyageurs, plus quatre grands deux-chambres familiaux. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
+      'Appart-hôtel à Bendiban, Tanger : treize appartements meublés, surtout d’une chambre pour trois voyageurs, et des appartements de tailles variées. Réservation directe, confirmation par l’administration, paiement à l’arrivée.',
       JSON.stringify(['Wi-Fi haut débit', 'Cuisine équipée', 'Climatisation', 'Terrasse (certains appartements)']),
       '/media/DTEXS4cjNRn-s1.jpg');
     const P1 = Number(p1.lastInsertRowid), P2 = Number(p2.lastInsertRowid);

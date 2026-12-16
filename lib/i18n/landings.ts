@@ -199,7 +199,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Le pratique, sans surprise',
-            p: 'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Aucun prépaiement en ligne : vous payez à l’arrivée, après confirmation personnelle de notre administration. Parking gratuit dans la rue, pas de parking privé au bâtiment — écrivez-nous avant l’arrivée, nous vous guiderons. Les animaux sont strictement interdits. L’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km, à titre indicatif.',
+            p: 'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Aucun prépaiement en ligne : vous payez à l’arrivée, après confirmation personnelle de notre administration. Parking gratuit dans la rue, pas de parking privé au bâtiment — écrivez-nous avant l’arrivée, nous vous guiderons. Animaux non autorisés. L’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km, à titre indicatif.',
           },
         ],
         unitsTitle: 'Nos deux-chambres familiaux',
@@ -232,7 +232,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'The practical side, no surprises',
-            p: 'Check-in 14:00–23:00, check-out 08:00–12:00. No online prepayment: you pay on arrival, after personal confirmation by our team. Free street parking (no private parking) — message us before arrival and we will guide you. Pets are strictly prohibited. Tangier airport is about 11 km away and the beach about 2.5 km, indicatively.',
+            p: 'Check-in 14:00–23:00, check-out 08:00–12:00. No online prepayment: you pay on arrival, after personal confirmation by our team. Free street parking (no private parking) — message us before arrival and we will guide you. Pets are not allowed. Tangier airport is about 11 km away and the beach about 2.5 km, indicatively.',
           },
         ],
         unitsTitle: 'Our family two-bedrooms',
@@ -265,7 +265,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'الجانب العملي، دون مفاجآت',
-            p: 'الوصول بين 14:00 و23:00 والمغادرة بين 08:00 و12:00. لا دفع مسبق عبر الإنترنت: تدفعون عند الوصول، بعد تأكيد شخصي من الإدارة. موقف مجاني في الشارع، ولا موقف خاص بالمبنى — راسلونا قبل الوصول وسنرشدكم. الحيوانات الأليفة ممنوعة منعاً باتاً. يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم، على سبيل الإرشاد.',
+            p: 'الوصول بين 14:00 و23:00 والمغادرة بين 08:00 و12:00. لا دفع مسبق عبر الإنترنت: تدفعون عند الوصول، بعد تأكيد شخصي من الإدارة. موقف مجاني في الشارع، ولا موقف خاص بالمبنى — راسلونا قبل الوصول وسنرشدكم. الحيوانات الأليفة غير مسموح بها. يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم، على سبيل الإرشاد.',
           },
         ],
         unitsTitle: 'شققنا العائلية بغرفتين',
@@ -298,7 +298,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Lo práctico, sin sorpresas',
-            p: 'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Sin pago anticipado en línea: paga a la llegada, tras la confirmación personal de nuestra administración. Aparcamiento gratuito en la calle, sin aparcamiento privado del edificio — escríbanos antes de llegar y le guiaremos. Las mascotas están estrictamente prohibidas. El aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km, a título orientativo.',
+            p: 'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Sin pago anticipado en línea: paga a la llegada, tras la confirmación personal de nuestra administración. Aparcamiento gratuito en la calle, sin aparcamiento privado del edificio — escríbanos antes de llegar y le guiaremos. No se admiten mascotas. El aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km, a título orientativo.',
           },
         ],
         unitsTitle: 'Nuestros apartamentos familiares de dos dormitorios',
@@ -322,7 +322,7 @@ export const LANDINGS: Landing[] = [
       fr: {
         metaTitle: 'Séjour romantique à Tanger | CENTRICO',
         metaDescription:
-          'Séjour romantique à Tanger : terrasse signature, balcons face au jardin, surprises sur demande, réservation directe, paiement à l’arrivée.',
+          'Séjour romantique à Tanger : terrasse signature, surprises sur demande, réservation directe, paiement à l’arrivée.',
         eyebrow: 'Notre signature',
         titleA: 'Séjour romantique',
         titleB: 'à Tanger',
@@ -335,7 +335,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Les appartements du moment à deux',
-            p: 'Centrico 4 et sa longue terrasse au cinquième étage d’Idrissia pour les soirées dehors. À Bendiban, Centrico 5 et son patio au mur jaune, Centrico 12 et ses deux fauteuils de balcon face au jardin, Centrico 16 et ses baies vitrées face au vert. Des pieds-à-terre d’une chambre pour trois voyageurs au plus — à taille de couple, avec un vrai séjour et une cuisine équipée.',
+            p: 'Centrico 4 et sa longue terrasse au cinquième étage d’Idrissia pour les soirées dehors. À Bendiban, Centrico 5 et son patio au mur jaune, Centrico 12 et son séjour lumineux, Centrico 16 et ses baies vitrées face au vert. Des pieds-à-terre d’une chambre pour trois voyageurs au plus — à taille de couple, avec un vrai séjour et une cuisine équipée.',
           },
           {
             h: 'Réserver en direct, en toute simplicité',
@@ -346,7 +346,7 @@ export const LANDINGS: Landing[] = [
         unitsLead: 'Terrasse confirmée, balcons et patio photographiés tels quels. Surprise romantique sur demande dans chacun.',
         faqs: [
           { q: 'Comment demander une surprise romantique ?', a: 'Écrivez-nous sur WhatsApp avec votre occasion et votre date : notre équipe prépare la surprise dans votre appartement et l’administration vous confirme le contenu et le tarif avant l’arrivée.' },
-          { q: 'Quel appartement choisir pour un séjour en couple ?', a: 'Centrico 4 pour la terrasse signature d’Idrissia ; à Bendiban, Centrico 5 (patio jaune), Centrico 12 (balcon face au jardin) ou Centrico 16 (baies vitrées face au vert).' },
+          { q: 'Quel appartement choisir pour un séjour en couple ?', a: 'Centrico 4 pour la terrasse signature d’Idrissia ; à Bendiban, Centrico 5 (patio jaune), Centrico 12 (séjour lumineux) ou Centrico 16 (baies vitrées face au vert).' },
           { q: 'Les balcons sont-ils confirmés ?', a: 'Seule la terrasse de Centrico 4 est confirmée sans réserve. Les balcons des autres appartements sont visibles sur leurs photos réelles et leur confirmation exacte est en cours auprès de l’administration — demandez-nous pour vos dates.' },
           { q: 'Peut-on arriver tard pour une occasion spéciale ?', a: 'L’arrivée se fait entre 14:00 et 23:00. Pour une arrivée en dehors de ces horaires, écrivez-nous à l’avance : elle reste soumise à l’accord de l’administration.' },
         ],
@@ -355,7 +355,7 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Romantic Stay in Tangier | CENTRICO',
         metaDescription:
-          'Romantic stay in Tangier in a furnished apartment: signature terrace, garden balconies, romantic surprises on request, direct booking and payment on arrival.',
+          'Romantic stay in Tangier in a furnished apartment: signature terrace, romantic surprises on request, direct booking and payment on arrival.',
         eyebrow: 'Our signature',
         titleA: 'Romantic stay',
         titleB: 'in Tangier',
@@ -379,7 +379,7 @@ export const LANDINGS: Landing[] = [
         unitsLead: 'Confirmed terrace, balconies and patio photographed as they are. Romantic surprise on request in each.',
         faqs: [
           { q: 'How do I request a romantic surprise?', a: 'Message us on WhatsApp with your occasion and date: our team prepares the surprise in your apartment and confirms the content and price before you arrive.' },
-          { q: 'Which apartment for a couple’s stay?', a: 'Centrico 4 for Idrissia’s signature terrace; in Bendiban, Centrico 5 (yellow patio), Centrico 12 (garden balcony) or Centrico 16 (picture windows facing the green).' },
+          { q: 'Which apartment for a couple’s stay?', a: 'Centrico 4 for Idrissia’s signature terrace; in Bendiban, Centrico 5 (yellow patio), Centrico 12 (bright living room) or Centrico 16 (picture windows facing the green).' },
           { q: 'Are the balconies confirmed?', a: 'Only Centrico 4’s terrace is confirmed without reservation. The other apartments’ balconies are visible in their real photos and exact confirmation is pending with our team — ask us for your dates.' },
           { q: 'Can we arrive late for a special occasion?', a: 'Check-in is 14:00–23:00. For arrival outside these hours, message us in advance: it remains subject to our team’s agreement.' },
         ],
@@ -388,7 +388,7 @@ export const LANDINGS: Landing[] = [
       ar: {
         metaTitle: 'إقامة رومانسية في طنجة | CENTRICO',
         metaDescription:
-          'إقامة رومانسية في طنجة في شقة مفروشة: تراس بصمة، بالكونات تطل على الحديقة، مفاجآت رومانسية عند الطلب، حجز مباشر ودفع عند الوصول.',
+          'إقامة رومانسية في طنجة في شقة مفروشة: تراس بصمة، مفاجآت رومانسية عند الطلب، حجز مباشر ودفع عند الوصول.',
         eyebrow: 'بصمتنا',
         titleA: 'إقامة رومانسية',
         titleB: 'في طنجة',
@@ -475,7 +475,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Rue Florencia Lt 74, treize appartements à taille humaine : surtout des pieds-à-terre d’une chambre pour trois voyageurs — balcons face au jardin, baies vitrées face au vert, patio au mur jaune — plus quatre grands deux-chambres familiaux pour cinq voyageurs. L’adresse des courts séjours et des couples.',
+            p: 'Rue Florencia Lt 74, treize appartements à taille humaine : surtout des pieds-à-terre d’une chambre pour trois voyageurs — Baies vitrées et patio au mur jaune — et des appartements de tailles variées. L’adresse des courts séjours et des couples.',
           },
           {
             h: 'Ce qu’il faut savoir, en toute honnêteté',
@@ -508,7 +508,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Rue Florencia Lt 74: thirteen human-scale apartments, mostly one-bedroom pieds-à-terre for three guests — garden balconies, picture windows facing the green, a yellow-walled patio — plus four large family two-bedrooms for five guests. The address for short stays and couples.',
+            p: 'Rue Florencia Lt 74: thirteen human-scale apartments, mostly one-bedroom pieds-à-terre for three guests — Picture windows and a yellow-walled patio — and apartments in varied sizes. The address for short stays and couples.',
           },
           {
             h: 'What to know, honestly',
@@ -541,7 +541,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'بندبان — سنتريكو 2',
-            p: 'شارع فلورنسيا رقم 74: ثلاث عشرة شقة على مقاس الإنسان، أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر — إضافة إلى أربع شقق عائلية كبيرة بغرفتين لخمسة ضيوف. عنوان الإقامات القصيرة والأزواج.',
+            p: 'شارع فلورنسيا رقم 74: ثلاث عشرة شقة على مقاس الإنسان، أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — نوافذ واسعة وفناء بجدار أصفر — وشقق بأحجام متنوعة. عنوان الإقامات القصيرة والأزواج.',
           },
           {
             h: 'ما يجب معرفته، بكل صدق',
@@ -574,7 +574,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Calle Florencia Lt 74: trece apartamentos a escala humana, sobre todo refugios de un dormitorio para tres huéspedes — balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — además de cuatro amplios apartamentos familiares de dos dormitorios para cinco huéspedes. La dirección de las cortas estancias y las parejas.',
+            p: 'Calle Florencia Lt 74: trece apartamentos a escala humana, sobre todo refugios de un dormitorio para tres huéspedes — ventanales y patio de pared amarilla — y apartamentos de tamaños variados. La dirección de las cortas estancias y las parejas.',
           },
           {
             h: 'Lo que conviene saber, con honestidad',
