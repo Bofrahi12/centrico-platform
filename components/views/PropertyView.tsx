@@ -161,23 +161,23 @@ export async function propertyMetadata(lang: Lang, slug: string): Promise<Metada
   // «quelques minutes de la plage» proximity claim) is no longer used
   // as the meta description.
   const seoTitle = lang === 'ar'
-    ? `${prop.name} — شقة مفروشة في ${district}، طنجة | CENTRICO`
+    ? `${prop.name} — شقق مفروشة في ${district} طنجة | CENTRICO`
     : lang === 'en'
-      ? `${prop.name} — Furnished apartment in ${district}, Tangier | CENTRICO`
+      ? `${prop.name} — Furnished apartments ${district} Tangier | CENTRICO`
       : lang === 'es'
-        ? `${prop.name} — Apartamento amueblado en ${district}, Tánger | CENTRICO`
-        : `${prop.name} — Appartement meublé à ${district}, Tanger | CENTRICO`;
+        ? `${prop.name} — Apartamentos amueblados en ${district}, Tánger | CENTRICO`
+        : `${prop.name} — Appartement meublé ${district} Tanger | CENTRICO`;
   // Bendiban count includes 5 provisional assignments — meta must flag
   // it, not assert 13 confirmed Bendiban units (senior audit lane C).
   const provisional = prop.slug === 'centrico-2';
   const place = provisional ? district : `${district} (${prop.address})`;
   const seoDescription = lang === 'ar'
-    ? `${units.length} شقق مفروشة في ${place} بطنجة، حتى ${maxGuests} ضيوف${provisional ? '' : ''}. اطلبوا مباشرة — الدفع عند الوصول.`
+    ? `${units.length} شقق مفروشة في ${place} بطنجة، حتى ${maxGuests} ضيوف${provisional ? '' : ''}. حجز مباشر بلا دفع مسبق — الدفع عند الوصول.`
     : lang === 'en'
-      ? `${units.length} furnished apartments in ${place}, Tangier, up to ${maxGuests} guests${provisional ? '' : ''}. Book direct — payment on arrival.`
+      ? `${units.length} furnished apartments in ${place}, Tangier, up to ${maxGuests} guests${provisional ? '' : ''}. Book direct, pay on arrival, no prepayment.`
       : lang === 'es'
-        ? `${units.length} apartamentos en ${place}, Tánger, hasta ${maxGuests} huéspedes${provisional ? '' : ''}. Reserva directa, pago a la llegada.`
-        : `${units.length} appartements meublés à ${place}, Tanger, jusqu’à ${maxGuests} voyageurs${provisional ? '' : ''}. Demande directe, paiement à l’arrivée.`;
+        ? `${units.length} apartamentos en ${place}, Tánger, hasta ${maxGuests} huéspedes${provisional ? '' : ''}. Reserva directa, pago a la llegada, sin pago anticipado.`
+        : `${units.length} appartements meublés à ${place}, Tanger, jusqu’à ${maxGuests} voyageurs${provisional ? '' : ''}. Réservation directe sans prépaiement, paiement à l’arrivée.`;
   return pageMetadata({
     lang,
     path: `/proprietes/${prop.slug}`,

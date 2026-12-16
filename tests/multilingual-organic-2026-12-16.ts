@@ -14,7 +14,7 @@ const count = (hay: string, needle: string) => hay.split(needle).length - 1;
 // Arabic intents (highest priority)
 for (const term of ['شقق مفروشة في طنجة', 'كراء شقق', 'بالـيوم'.replace('ـ', ''), 'للكراء اليومي', 'حجز شقة مباشرة', 'الإدريسية', 'بندبان'])
   check(`ar home intent: ${term}`, homeText(ar).includes(term));
-check('ar family landing intent', LANDINGS[1].copy.ar.metaTitle.includes('شقق عائلية في طنجة'));
+check('ar family landing intent', LANDINGS[1].copy.ar.metaTitle.includes('شقق عائلية للكراء اليومي في طنجة'));
 check('ar centre landing daily-rental intent', LANDINGS[3].copy.ar.metaDescription.includes('للكراء اليومي'));
 // French intents
 for (const term of ['location courte durée', 'à la nuit', 'réservation directe', 'Idrissia', 'Bendiban'])
@@ -49,6 +49,28 @@ check('pets prohibited x4', [fr, en, ar, es].every((d) => JSON.stringify(d).matc
 check('cancellation pending, no 7-day promise x4',
   ![fr, en, ar, es].some((d) => /7 jours|7 days|7 أيام|7 días/.test(JSON.stringify(d.home))));
 check('honest calendar wording kept', !/calendrier central|central calendar/.test(allCopy));
+
+
+// 4-day Labo-method empty-competition keywords (2026-12-16)
+import { GUIDE_COMPARE } from '../lib/i18n/guide-compare';
+import { readFileSync } from 'node:fs';
+const centre = LANDINGS[3].copy, family = LANDINGS[1].copy;
+check('ar family empty kw title', family.ar.metaTitle.includes('شقق عائلية للكراء اليومي في طنجة'));
+check('ar family pay-on-arrival desc', family.ar.metaDescription.includes('دفع عند الوصول'));
+check('ar centre no-prepayment kw', centre.ar.metaDescription.includes('حجز شقة في طنجة بلا دفع مسبق'));
+check('fr centre sans prépaiement kw', centre.fr.metaDescription.includes('Location appartement Tanger sans prépaiement'));
+check('fr centre Bendiban kw', centre.fr.metaDescription.includes('appartement meublé Bendiban'));
+check('en centre pay-on-arrival kw', centre.en.metaDescription.includes('Tangier apartment pay on arrival, no prepayment'));
+check('es centre pago a la llegada kw', centre.es.metaDescription.includes('Apartamentos amueblados en Tánger, pago a la llegada'));
+check('es centre reserva directa kw', centre.es.metaDescription.includes('alquiler por días en Tánger con reserva directa'));
+const guideText = JSON.stringify(GUIDE_COMPARE);
+for (const t of ['599','873','apparthôtel à Tanger, paiement à l’arrivée','شقق مفروشة في الإدريسية','بنديبان','furnished apartment in Idrissia'])
+  check(`guide GEO term: ${t}`, guideText.includes(t));
+const propView = readFileSync('components/views/PropertyView.tsx','utf8');
+for (const t of ['شقق مفروشة في ${district} طنجة','Appartement meublé ${district} Tanger','Furnished apartments ${district} Tangier'])
+  check(`property title kw: ${t}`, propView.includes(t));
+check('no stale most-reviewed claim', !/le plus commenté|is the most reviewed|هي الأكثر تعليقًا|es el más comentado/.test(JSON.stringify(LANDINGS)));
+check('llms price range + districts', /599–873/.test(readFileSync('public/llms.txt','utf8')));
 
 console.log(`\n${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

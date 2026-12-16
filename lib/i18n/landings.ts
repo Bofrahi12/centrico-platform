@@ -191,7 +191,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'Idrissia, l’adresse des familles',
-            p: 'CENTRICO 1, avenue Tarik Ibn Ziad, réunit quatre grands deux-chambres pour cinq voyageurs chacun. Centrico 1 combine chambre double et chambre aux lits jumeaux — la configuration que les familles demandent le plus. Centrico 2 ajoute un coin bureau pour les parents qui travaillent, Centrico 3 est le plus commenté de la collection sur Airbnb, et Centrico 4 ouvre sa longue terrasse au cinquième étage. Les étages élevés se rejoignent par les escaliers, sans ascenseur signalé : dites-le-nous si c’est un point important.',
+            p: 'CENTRICO 1, avenue Tarik Ibn Ziad, réunit quatre grands deux-chambres pour cinq voyageurs chacun. Centrico 1 combine chambre double et chambre aux lits jumeaux — la configuration que les familles demandent le plus. Centrico 2 ajoute un coin bureau pour les parents qui travaillent, Centrico 3 figure parmi les appartements les plus commentés de la collection sur Airbnb, et Centrico 4 ouvre sa longue terrasse au cinquième étage. Les étages élevés se rejoignent par les escaliers, sans ascenseur signalé : dites-le-nous si c’est un point important.',
           },
           {
             h: 'Bendiban, le grand format familial',
@@ -224,7 +224,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'Idrissia, the family address',
-            p: 'CENTRICO 1, Avenue Tarik Ibn Ziad, brings together four generous two-bedrooms for five guests each. Centrico 1 combines a double room with a twin bedroom — the layout families ask for most. Centrico 2 adds a work corner for working parents, Centrico 3 is the most reviewed of the collection on Airbnb, and Centrico 4 opens its long fifth-floor terrace. Upper floors are reached by stairs, with no lift reported: tell us if that matters to you.',
+            p: 'CENTRICO 1, Avenue Tarik Ibn Ziad, brings together four generous two-bedrooms for five guests each. Centrico 1 combines a double room with a twin bedroom — the layout families ask for most. Centrico 2 adds a work corner for working parents, Centrico 3 is among the most reviewed apartments of the collection on Airbnb, and Centrico 4 opens its long fifth-floor terrace. Upper floors are reached by stairs, with no lift reported: tell us if that matters to you.',
           },
           {
             h: 'Bendiban, the family large format',
@@ -246,9 +246,9 @@ export const LANDINGS: Landing[] = [
         navLabel: 'Family apartments',
       },
       ar: {
-        metaTitle: 'شقق عائلية في طنجة | CENTRICO',
+        metaTitle: 'شقق عائلية للكراء اليومي في طنجة | CENTRICO',
         metaDescription:
-          'شقق عائلية مفروشة في طنجة: سبع شقق مؤكدة بغرفتين لخمسة ضيوف في الإدريسية وبندبان، مطبخ مجهز، حجز مباشر، دفع عند الوصول.',
+          'شقق عائلية للكراء اليومي في طنجة، دفع عند الوصول وبلا دفع مسبق: سبع شقق بغرفتين لخمسة ضيوف في الإدريسية وبندبان، مطبخ مجهز وحجز مباشر.',
         eyebrow: 'الإقامة مع العائلة',
         titleA: 'شقق عائلية',
         titleB: 'في طنجة',
@@ -257,7 +257,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'الإدريسية، عنوان العائلات',
-            p: 'تجمع سنتريكو 1، بشارع طارق بن زياد، أربع شقق واسعة بغرفتين لخمسة ضيوف لكل منها. تجمع سنتريكو 1 بين غرفة مزدوجة وغرفة بسريرين منفصلين — التوزيع الذي تطلبه العائلات أكثر. تضيف سنتريكو 2 ركنًا للعمل للوالدين العاملين، وسنتريكو 3 هي الأكثر تعليقًا في المجموعة على Airbnb، وسنتريكو 4 تفتح تراسها الطويل في الطابق الخامس. الطوابق العلوية تُبلغ بالسلالم، دون مصعد مُعلن: أخبرونا إذا كان ذلك مهمًا لكم.',
+            p: 'تجمع سنتريكو 1، بشارع طارق بن زياد، أربع شقق واسعة بغرفتين لخمسة ضيوف لكل منها. تجمع سنتريكو 1 بين غرفة مزدوجة وغرفة بسريرين منفصلين — التوزيع الذي تطلبه العائلات أكثر. تضيف سنتريكو 2 ركنًا للعمل للوالدين العاملين، وسنتريكو 3 من أكثر شقق المجموعة تعليقًا على Airbnb، وسنتريكو 4 تفتح تراسها الطويل في الطابق الخامس. الطوابق العلوية تُبلغ بالسلالم، دون مصعد مُعلن: أخبرونا إذا كان ذلك مهمًا لكم.',
           },
           {
             h: 'بندبان، الصيغة العائلية الكبيرة',
@@ -290,7 +290,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'Idrissia, la dirección de las familias',
-            p: 'CENTRICO 1, avenida Tarik Ibn Ziad, reúne cuatro amplios apartamentos de dos dormitorios para cinco huéspedes cada uno. Centrico 1 combina dormitorio doble y dormitorio de camas gemelas — la distribución que más piden las familias. Centrico 2 añade un rincón de trabajo para los padres que trabajan, Centrico 3 es el más comentado de la colección en Airbnb y Centrico 4 abre su larga terraza en la quinta planta. A las plantas altas se llega por las escaleras, sin ascensor señalado: díganos si es importante para usted.',
+            p: 'CENTRICO 1, avenida Tarik Ibn Ziad, reúne cuatro amplios apartamentos de dos dormitorios para cinco huéspedes cada uno. Centrico 1 combina dormitorio doble y dormitorio de camas gemelas — la distribución que más piden las familias. Centrico 2 añade un rincón de trabajo para los padres que trabajan, Centrico 3 está entre los apartamentos más comentados de la colección en Airbnb y Centrico 4 abre su larga terraza en la quinta planta. A las plantas altas se llega por las escaleras, sin ascensor señalado: díganos si es importante para usted.',
           },
           {
             h: 'Bendiban, el formato familiar grande',
@@ -462,7 +462,7 @@ export const LANDINGS: Landing[] = [
       fr: {
         metaTitle: 'Appartements au centre de Tanger | CENTRICO',
         metaDescription:
-          'Appartement meublé à Tanger en réservation directe : location courte durée à Idrissia et Bendiban, dix-sept appartements, confirmation personnelle, paiement à l’arrivée.',
+          'Location appartement Tanger sans prépaiement : appartement meublé Bendiban et Idrissia en réservation directe, dix-sept appartements, paiement à l’arrivée.',
         eyebrow: 'Deux adresses en ville',
         titleA: 'Appartements au centre',
         titleB: 'de Tanger',
@@ -495,7 +495,7 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Central Apartments in Tangier | CENTRICO',
         metaDescription:
-          'Direct booking furnished apartments in Tangier: short stay rental in Idrissia and Bendiban, seventeen apartments, personal confirmation, payment on arrival.',
+          'Tangier apartment pay on arrival, no prepayment: furnished apartments in Idrissia and Bendiban, direct booking, personal confirmation by our team.',
         eyebrow: 'Two city addresses',
         titleA: 'Central apartments',
         titleB: 'in Tangier',
@@ -528,7 +528,7 @@ export const LANDINGS: Landing[] = [
       ar: {
         metaTitle: 'شقق في وسط طنجة | CENTRICO',
         metaDescription:
-          'شقق مفروشة للكراء اليومي في طنجة، في الإدريسية وبندبان: عنوانان، سبع عشرة شقة، حجز مباشر، تأكيد شخصي ودفع عند الوصول بلا دفع مسبق.',
+          'حجز شقة في طنجة بلا دفع مسبق: شقق مفروشة في الإدريسية وبندبان للكراء اليومي، سبع عشرة شقة، تأكيد شخصي من الإدارة ودفع عند الوصول.',
         eyebrow: 'عنوانان في المدينة',
         titleA: 'شقق في وسط',
         titleB: 'طنجة',
@@ -561,7 +561,7 @@ export const LANDINGS: Landing[] = [
       es: {
         metaTitle: 'Apartamentos céntricos en Tánger | CENTRICO',
         metaDescription:
-          'Reserva directa de apartamentos amueblados en Tánger: alquiler por días en Idrissia y Bendiban, 17 apartamentos, confirmación personal y pago a la llegada.',
+          'Apartamentos amueblados en Tánger, pago a la llegada: alquiler por días en Tánger con reserva directa en Idrissia y Bendiban, 17 apartamentos.',
         eyebrow: 'Dos direcciones en la ciudad',
         titleA: 'Apartamentos céntricos',
         titleB: 'en Tánger',
