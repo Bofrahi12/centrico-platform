@@ -65,7 +65,7 @@ check('17 units, Idrissia 1-4 / Bendiban 5-17, provisional flags preserved', () 
     ['centrico-1', 'centrico-2', 'centrico-3', 'centrico-4']);
   assert.deepEqual(units.filter((u) => u.buildingToConfirm).map((u) => u.slug),
     ['centrico-10', 'centrico-11']);
-  assert.deepEqual(bySlug.get('centrico-12')!.disputed, []); // resolved 2026-12-15
+  assert.deepEqual(bySlug.get('centrico-12')!.disputed, ['beds']); // live Airbnb 1 bed vs relayed 2, 2026-12-16
   assert.deepEqual(bySlug.get('centrico-2')!.disputed, ['surface']);
 });
 

@@ -1,5 +1,5 @@
-// Safe corrections from docs/DATA-VERIFICATION-2026-12-13.md (user
-// approved safe-only 2026-12-13): sourced Airbnb disclosures + Airbnb
+// Safe corrections from docs/DATA-VERIFICATION-2026-12-16.md (user
+// approved safe-only 2026-12-16): sourced Airbnb disclosures + Airbnb
 // rating-date refresh. Conflicts stay untouched / «à confirmer».
 import {
   AIRBNB_RATING_CHECKED_AT, CONSTRUCTION_UNITS, airbnbRatingCheckedAt,
@@ -45,19 +45,19 @@ check('safety copy 17 units incl C2, smoke+CO all languages',
   LANGS.every((l) => /fumée|smoke|دخان|humo/.test(safetyCopy('centrico-16')![l])));
 
 // Rating dates: Airbnb refreshed 13/12, Booking stored date untouched.
-check('airbnb date = 2026-12-13 except C2 fallback',
-  AIRBNB_RATING_CHECKED_AT === '2026-12-13' &&
-  airbnbRatingCheckedAt('centrico-1', '2026-12-11') === '2026-12-13' &&
+check('airbnb date = 2026-12-16 except C2 fallback',
+  AIRBNB_RATING_CHECKED_AT === '2026-12-16' &&
+  airbnbRatingCheckedAt('centrico-1', '2026-12-11') === '2026-12-16' &&
   airbnbRatingCheckedAt('centrico-2', '2026-12-11') === '2026-12-11');
 check('seed: Booking-rated units keep 2026-12-11 stored date',
   AUDIT_UNITS.filter((u) => u.bookingRating != null)
     .every((u) => u.ratingsCheckedAt === '2026-12-11'));
-check('seed: Airbnb-only units store 2026-12-13',
+check('seed: Airbnb-only units store 2026-12-16',
   AUDIT_UNITS.filter((u) => u.bookingRating == null && u.airbnbRating != null)
-    .every((u) => u.ratingsCheckedAt === '2026-12-13'));
+    .every((u) => u.ratingsCheckedAt === '2026-12-16'));
 check('home RATINGS dates per platform',
   RATINGS.filter((r) => r.source === 'Booking.com').every((r) => r.checkedAt === '2026-12-11') &&
-  RATINGS.filter((r) => r.source === 'Airbnb').every((r) => r.checkedAt === '2026-12-13'));
+  RATINGS.filter((r) => r.source === 'Airbnb').every((r) => r.checkedAt === '2026-12-16'));
 check('hero proof date splits Booking 11/12 vs Airbnb 13/12 all languages',
   LANGS.every((l) => lux(l, 'heroProofDate').includes('11/12/2026') ||
     lux(l, 'heroProofDate').includes('11 Dec 2026')) &&

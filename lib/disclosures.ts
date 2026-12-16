@@ -14,7 +14,7 @@ const tri = (fr: string, en: string, ar: string, es: string): Tri => ({ fr, en, 
  *  live on 2026-12-13 and matched the site exactly. Booking.com was NOT
  *  re-checked that day, so Booking dates keep their stored value — the
  *  two platforms must never share one refreshed date. */
-export const AIRBNB_RATING_CHECKED_AT = '2026-12-13';
+export const AIRBNB_RATING_CHECKED_AT = '2026-12-16';
 
 /** Display date for an Airbnb rating: the 2026-12-13 live re-check for
  *  every unit with a published Airbnb rating (all except Centrico 2,
@@ -23,7 +23,7 @@ export function airbnbRatingCheckedAt(
   slug: string,
   stored: string | null | undefined,
 ): string | null | undefined {
-  return slug === 'centrico-2' ? stored : AIRBNB_RATING_CHECKED_AT;
+  return AIRBNB_RATING_CHECKED_AT;
 }
 
 /** House rule as stated on each unit's Airbnb listing (live 2026-12-13):

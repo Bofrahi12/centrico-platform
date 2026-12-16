@@ -317,9 +317,9 @@ export const UNIT_KEYWORDS: UnitKeyword[] = [
     slug: 'centrico-10', propertySlug: 'centrico-2',
     primary: tri('grand appartement meublé 5 voyageurs Tanger', 'large furnished apartment 5 guests Tangier', 'شقة مفروشة كبيرة 5 ضيوف طنجة', 'gran apartamento amueblado 5 huéspedes Tánger'),
     secondary: {
-      fr: ['deux chambres famille Tanger', 'appartement séjour généreux Tanger'], en: ['two bedrooms family Tangier', 'apartment generous living room Tangier'], ar: ['غرفتا نوم عائلة طنجة', 'شقة بصالون واسع طنجة'], es: ['dos dormitorios familia Tánger', 'apartamento salón generoso Tánger'],
+      fr: ['appartement séjour généreux Tanger'], en: ['apartment generous living room Tangier'], ar: ['شقة بصالون واسع طنجة'], es: ['apartamento salón generoso Tánger'],
     },
-    intent: 'Transactional — two-bedroom family stay for up to 5 guests (building assignment provisional, not claimed).',
+    intent: 'Transactional — family stay for up to 5 guests (bedroom count disputed, not claimed).',
     differentiator: tri('grand séjour, jusqu’à cinq voyageurs', 'large living room, up to five guests', 'صالون كبير، حتى خمسة ضيوف', 'salón amplio, hasta cinco huéspedes'),
     missingFacts: 'Building assignment provisional (Bendiban to be confirmed); surface unknown; balcony status to confirm; ',
   },

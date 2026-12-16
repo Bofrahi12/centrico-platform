@@ -144,15 +144,15 @@ export const UNIT_EDITORIAL: Record<string, UnitEditorial> = {
   'centrico-3': {
     accent: '#7c6a52',
     character: tri(
-      'Le deux-chambres du quatrième étage, le plus commenté.',
-      'The fourth-floor two-bedroom, the most reviewed.',
-      'شقة الطابق الرابع بغرفتين، الأكثر تعليقًا.',
-     'El apartamento de dos dormitorios de la cuarta planta, el más comentado.',),
+      'Le deux-chambres du quatrième étage.',
+      'The fourth-floor two-bedroom.',
+      'شقة الطابق الرابع بغرفتين.',
+     'El apartamento de dos dormitorios de la cuarta planta.',),
     story: tri(
-      '70 m², deux chambres, cinq voyageurs : Centrico 3 partage l’ampleur des appartements d’Idrissia, au quatrième étage (escaliers, sans ascenseur signalé). C’est l’appartement qui compte le plus d’avis Airbnb de la collection — l’expérience des voyageurs y parle d’elle-même.',
-      '70 m², two bedrooms, five guests: Centrico 3 shares the generosity of the Idrissia apartments, on the fourth floor (stairs, no lift reported). It is the most-reviewed apartment of the collection on Airbnb — guest experience speaks for itself.',
-      '70 مترًا مربعًا وغرفتا نوم وخمسة ضيوف: تشارك سنتريكو 3 رحابة شقق الإدريسية، في الطابق الرابع (سلالم، دون مصعد مُعلن). وهي الشقة الأكثر تعليقًا في المجموعة على Airbnb — تجربة الضيوف تتحدث عن نفسها.',
-     '70 m², dos dormitorios, cinco huéspedes: Centrico 3 comparte la generosidad de los apartamentos de Idrissia, en la cuarta planta (escaleras, sin ascensor señalado). Es el apartamento con más opiniones de la colección en Airbnb — la experiencia de los huéspedes habla por sí sola.',),
+      '70 m², deux chambres, cinq voyageurs : Centrico 3 partage l’ampleur des appartements d’Idrissia, au quatrième étage (escaliers, sans ascenseur signalé).',
+      '70 m², two bedrooms, five guests: Centrico 3 shares the generosity of the Idrissia apartments, on the fourth floor (stairs, no lift reported).',
+      '70 مترًا مربعًا وغرفتا نوم وخمسة ضيوف: تشارك سنتريكو 3 رحابة شقق الإدريسية، في الطابق الرابع (سلالم، دون مصعد مُعلن).',
+     '70 m², dos dormitorios, cinco huéspedes: Centrico 3 comparte la generosidad de los apartamentos de Idrissia, en la cuarta planta (escaleras, sin ascensor señalado).',),
     bestFor: tri('Familles jusqu’à 5, deux-chambres du 4e étage', 'Families up to 5, fourth-floor two-bedroom', 'العائلات حتى 5، شقة بغرفتين في الطابق الرابع', 'Familias hasta 5, dos dormitorios en la 4.ª planta'),
   },
   'centrico-4': {
@@ -496,6 +496,8 @@ export function lux(lang: Lang, key: LuxKey): string {
  *  «à confirmer», never as settled fact, until management confirms. */
 export const DISPUTED_SPECS: Record<string, ('bedrooms' | 'beds' | 'surface')[]> = {
   // C12 resolved 2026-12-15 (management relayed: 1BR, double + child bed, Airbnb).
+  'centrico-12': ['beds'],
+  'centrico-13': ['beds'],
   'centrico-14': ['beds'],
   // C15 beds: 3 shown as fact vs 2 + sofa-bed in sources (audit 2026-12-12).
   'centrico-15': ['beds'],
