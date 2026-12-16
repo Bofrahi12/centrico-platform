@@ -31,13 +31,15 @@ social, ads or GBP edits. Thierry booking untouched.
   - **Availability is never cached** — every answer is a fresh DB
     read; double-booking protection unchanged (transaction + unit
     row lock + conflict recheck at creation and approval).
-- **After (local, SQLite, same payload):** 0.239 s cold, 0.014–0.017 s
-  warm, 17 results, totals exact (C1 1240, C2/C3 1470 MAD/2 nights);
-  unitSlug query returns exactly 1 result (C3, 1470). Staging
-  before/after on hosted Postgres: see commit/deploy note below —
-  expected improvement is removing 2 of 3 sequential round-trip
-  stages (estimate, not a guarantee; hosted-DB latency itself is
-  the owner's infrastructure).
+- **Iteration measured on staging:** parallel batch alone still
+  10.55–11.77 s warm (first call 72.55 s during deploy restart) —
+  every hosted-DB query costs seconds, so query COUNT is the
+  bottleneck. Final fix: ONE UNION ALL query (units + conflicts +
+  seasons + cover photo) = one round-trip.
+- **After (local, SQLite, same payload):** 0.056 s cold, 0.009–0.010 s
+  warm, 17 results, totals exact (C1 1240, C2/C3 1470 MAD/2 nights),
+  cover photos present; unitSlug returns exactly 1 result (C3, 1470).
+  Staging warm timing after single-query deploy: delivery report.
 
 ### Organic / conversion / GA4 — VERIFIED, no risky change needed
 - Existing pages already carry the Phase 1–7 work (titles, hreflang,

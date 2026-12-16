@@ -13,8 +13,8 @@ const route = read('app/api/availability/route.ts');
 const form = read('components/ReservationForm.tsx');
 const format = read('components/format.tsx');
 
-ok('availability one parallel batch', booking.includes('Promise.all([') &&
-  booking.includes('listUnits(),') && booking.includes('ACTIVE'));
+ok('availability single UNION query', booking.includes('UNION ALL') &&
+  booking.includes("'photo'") && booking.includes('ACTIVE'));
 ok('expire sweep throttled non-blocking in search',
   booking.includes('lastExpireSweepMs') && booking.includes('void expirePendingReservations'));
 ok('expired holds ignored in conflict logic',
@@ -23,8 +23,8 @@ ok('booking creation still sweeps synchronously',
   /createBookingRequest[\s\S]{0,200}await expirePendingReservations\(\)/.test(booking));
 ok('no availability cache store', !booking.includes('availabilityCache') &&
   !route.includes('Cache-Control'));
-ok('photos parallel with search', route.includes('Promise.all([') &&
-  route.includes('photoRows'));
+ok('cover photo from same query', route.includes('r.coverPhoto') &&
+  booking.includes('coverPhoto'));
 ok('unitSlug narrowing wired', route.includes('parsed.data.unitSlug') &&
   form.includes('track: false, unitSlug'));
 ok('conflicts sanitized', route.includes('MESSAGES.conflict[lang]'));

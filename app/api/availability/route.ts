@@ -67,27 +67,15 @@ export async function POST(req: Request) {
       'availability_search', parsed.data.unitSlug ?? '', lang, undefined,
       { attribution: parsed.data.attribution, trusted: true })).catch(() => {});
   }
-  const { getDb } = await import('@/lib/db');
-  // Phase 8: cover photos fetched IN PARALLEL with availability (was a
-  // sequential remote-DB round-trip before the search even started),
-  // and only cover rows are read. unitSlug narrows quote refreshes to
-  // the selected apartment. Availability itself is never cached.
-  const [photoRows, found] = await Promise.all([
-    getDb().prepare(
-      `SELECT unit_id, url FROM unit_photos WHERE sort_order = 0
-       OR (unit_id, sort_order) IN
-         (SELECT unit_id, MIN(sort_order) FROM unit_photos GROUP BY unit_id)
-       ORDER BY unit_id, sort_order, id`).all() as Promise<any[]>,
-    searchAvailability(checkIn, checkOut, guests, propertySlug, parsed.data.unitSlug),
-  ]);
-  const photos = new Map<number, string>();
-  for (const r of photoRows)
-    if (!photos.has(r.unit_id)) photos.set(r.unit_id, r.url); // cover = first photo
+  // Phase 8: single-query search (cover photo included); unitSlug
+  // narrows quote refreshes. Availability itself is never cached.
+  const found = await searchAvailability(
+    checkIn, checkOut, guests, propertySlug, parsed.data.unitSlug);
   const results = found.map((r) => ({
     unit: { slug: r.unit.slug, name: r.unit.name.replace(/ \(à vérifier\)$/, ''),
       propertyName: r.unit.property_name, propertySlug: r.unit.property_slug,
       capacity: r.unit.capacity, verified: r.unit.verified === 1,
-      photo: photos.get(r.unit.id) || null },
+      photo: r.coverPhoto || null },
     available: r.available,
     // Sanitized: never leak other guests' reservation references publicly.
     conflicts: r.available ? [] : [MESSAGES.conflict[lang]],

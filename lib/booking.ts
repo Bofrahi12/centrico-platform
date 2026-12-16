@@ -300,6 +300,7 @@ export async function quotePrice(db: Db, unit: UnitRow, checkIn: string, checkOu
 
 export interface AvailabilityResult {
   unit: UnitRow; available: boolean; conflicts: string[]; quote: PriceQuote;
+  coverPhoto?: string | null;
 }
 
 let lastExpireSweepMs = 0;
@@ -321,32 +322,67 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
     lastExpireSweepMs = nowMs;
     void expirePendingReservations(db).catch(() => {});
   }
-  // Batched reads: five set-based queries in parallel (units + 4 conflict/
-  // season sets scoped by subquery, so no sequential id lookup first),
-  // conflicts/quotes computed in memory with the exact same semantics
-  // as findConflictsDetailed/quotePrice.
+  // ONE round-trip (Phase 8 measured: parallel batch still 10-12 s warm
+  // on staging — every hosted-DB query costs seconds, so query COUNT is
+  // the bottleneck). Single UNION ALL: units + conflicts + seasons +
+  // cover photo, tagged by kind, all values text-cast for PG/SQLite
+  // parity. Semantics identical to findConflictsDetailed/quotePrice.
   const ACTIVE = `SELECT u2.id FROM accommodation_units u2
     JOIN properties p2 ON p2.id = u2.property_id
     WHERE u2.status='active' AND p2.status='active'`;
-  const [allUnits, resRows, blockRows, extRows, seasonRows] = await Promise.all([
-    listUnits(),
-    db.prepare(
-      `SELECT unit_id, reference, status, hold_expires_at FROM reservations
-       WHERE unit_id IN (${ACTIVE}) AND check_in < ? AND check_out > ?
-         AND status IN ('CONFIRMED','CHECKED_IN','PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')`
-    ).all(checkOut, checkIn) as Promise<any[]>,
-    db.prepare(
-      `SELECT unit_id, start_date, end_date, reason FROM availability_blocks
-       WHERE unit_id IN (${ACTIVE}) AND start_date < ? AND end_date > ?`
-    ).all(checkOut, checkIn) as Promise<any[]>,
-    db.prepare(
-      `SELECT unit_id, channel, check_in, check_out FROM external_reservations
-       WHERE unit_id IN (${ACTIVE}) AND check_in < ? AND check_out > ?`
-    ).all(checkOut, checkIn) as Promise<any[]>,
-    db.prepare(
-      `SELECT * FROM seasonal_prices WHERE unit_id IN (${ACTIVE}) ORDER BY start_date`
-    ).all() as Promise<any[]>,
-  ]);
+  const rows = await db.prepare(
+    `SELECT 'unit' AS kind, u.id AS unit_id, u.slug AS a, u.name AS b,
+       p.name AS c, p.slug AS d, CAST(u.capacity AS TEXT) AS e,
+       CAST(u.verified AS TEXT) AS f, CAST(u.min_stay AS TEXT) AS g,
+       CAST(u.cleaning_fee_mad AS TEXT) AS h
+     FROM accommodation_units u JOIN properties p ON p.id = u.property_id
+     WHERE u.status='active' AND p.status='active'
+     UNION ALL
+     SELECT 'res', unit_id, reference, status, hold_expires_at, NULL, NULL, NULL, NULL, NULL
+     FROM reservations WHERE unit_id IN (${ACTIVE})
+       AND check_in < ? AND check_out > ?
+       AND status IN ('CONFIRMED','CHECKED_IN','PENDING_ADMIN_CONFIRMATION','ADMIN_REVIEW','AWAITING_PAYMENT')
+     UNION ALL
+     SELECT 'block', unit_id, start_date, end_date, reason, NULL, NULL, NULL, NULL, NULL
+     FROM availability_blocks WHERE unit_id IN (${ACTIVE})
+       AND start_date < ? AND end_date > ?
+     UNION ALL
+     SELECT 'ext', unit_id, channel, check_in, check_out, NULL, NULL, NULL, NULL, NULL
+     FROM external_reservations WHERE unit_id IN (${ACTIVE})
+       AND check_in < ? AND check_out > ?
+     UNION ALL
+     SELECT 'season', unit_id, start_date, end_date,
+       CAST(min_stay AS TEXT), NULL, NULL, NULL, NULL, NULL
+     FROM seasonal_prices WHERE unit_id IN (${ACTIVE})
+     UNION ALL
+     SELECT 'photo', unit_id, url, CAST(sort_order AS TEXT), NULL, NULL, NULL, NULL, NULL, NULL
+     FROM unit_photos WHERE unit_id IN (${ACTIVE})`
+  ).all(checkOut, checkIn, checkOut, checkIn, checkOut, checkIn) as any[];
+  const allUnits: UnitRow[] = [];
+  const resRows: any[] = [], blockRows: any[] = [], extRows: any[] = [],
+    seasonRows: any[] = [], photoByUnit = new Map<number, { url: string; sort: number }>();
+  for (const r of rows) {
+    if (r.kind === 'unit') allUnits.push({
+      id: r.unit_id, slug: r.a, name: r.b, property_name: r.c,
+      property_slug: r.d, capacity: Number(r.e), verified: Number(r.f),
+      min_stay: Number(r.g), cleaning_fee_mad: Number(r.h),
+    } as UnitRow);
+    else if (r.kind === 'res') resRows.push({ unit_id: r.unit_id,
+      reference: r.a, status: r.b, hold_expires_at: r.c });
+    else if (r.kind === 'block') blockRows.push({ unit_id: r.unit_id,
+      start_date: r.a, end_date: r.b, reason: r.c });
+    else if (r.kind === 'ext') extRows.push({ unit_id: r.unit_id,
+      channel: r.a, check_in: r.b, check_out: r.c });
+    else if (r.kind === 'season') seasonRows.push({ unit_id: r.unit_id,
+      start_date: r.a, end_date: r.b,
+      min_stay: r.c == null ? null : Number(r.c) });
+    else if (r.kind === 'photo') {
+      const cur = photoByUnit.get(r.unit_id);
+      if (!cur || Number(r.b) < cur.sort)
+        photoByUnit.set(r.unit_id, { url: r.a, sort: Number(r.b) });
+    }
+  }
+  allUnits.sort((x, y) => x.id - y.id);
   const units = allUnits.filter((u) => u.capacity >= guests &&
     (!propertySlug || u.property_slug === propertySlug) &&
     (!unitSlug || u.slug === unitSlug));
@@ -395,7 +431,8 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
     };
     if (quote.nights < quote.minStay)
       conflicts.push(`Séjour minimum : ${quote.minStay} nuit(s)`);
-    return { unit, available: conflicts.length === 0, conflicts, quote };
+    return { unit, available: conflicts.length === 0, conflicts, quote,
+      coverPhoto: photoByUnit.get(unit.id)?.url ?? null };
   });
 }
 
