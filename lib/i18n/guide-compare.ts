@@ -28,7 +28,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
       { ul: [
         'Treize appartements, chacun avec son caractère et ses photos réelles.',
         'Idéal en couple ou à trois, pour un court séjour à Tanger.',
-        'Le grand format de Bendiban (65 m², 5 voyageurs) convient aux familles qui préfèrent ce quartier.',
+        'Bendiban compte aussi trois deux-chambres familiaux pour cinq voyageurs : Centrico 6, Centrico 13 et Centrico 17.',
       ] },
       { h: 'Ce qui ne change pas, d’une adresse à l’autre' },
       { p: 'La réservation directe fonctionne de la même façon : vous [envoyez votre demande](/reservation) ou vous écrivez sur WhatsApp, notre administration vérifie la disponibilité et confirme personnellement, et vous payez à l’arrivée — aucun prépaiement en ligne. Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Parking gratuit dans la rue à Idrissia comme à Bendiban, sans parking privé au bâtiment : écrivez-nous avant votre arrivée, nous vous guiderons. À titre indicatif, l’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km de nos adresses.' },
@@ -52,14 +52,14 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
       { ul: [
         'Four two-bedroom apartments, up to 5 guests each.',
         'Ideal for families or friends: two separate bedrooms, a generous living room.',
-        'Indicative rates shown on unit pages when confirmed; otherwise price according to dates, confirmed by our team.',
+        'Confirmed rates shown on the 17 apartment pages.',
       ] },
       { h: 'CENTRICO 2 — Bendiban, the pied-à-terre collection' },
       { p: '[CENTRICO 2](/proprietes/centrico-2), Rue Florencia Lt 74 in Bendiban, offers thirteen apartments: mostly one-bedroom pieds-à-terre for three guests — picture windows and a yellow-walled patio — and apartments in varied sizes — including [Centrico 17](/appartements/centrico-17), 65 m².' },
       { ul: [
         'Thirteen apartments, each with its own character and real photos.',
         'Ideal for couples or three guests, for a short stay in Tangier.',
-        'Bendiban’s large format (65 m², 5 guests) suits families who prefer this district.',
+        'Bendiban also has three family two-bedrooms for five guests: Centrico 6, Centrico 13 and Centrico 17.',
       ] },
       { h: 'What stays the same at both addresses' },
       { p: 'Direct booking works the same way: you [send your request](/reservation) or message us on WhatsApp, our team checks availability and confirms personally, and you pay on arrival — no online prepayment. Check-in 14:00–23:00, check-out 08:00–12:00. Free street parking in both Idrissia and Bendiban, with no private parking at the building: message us before arrival and we will guide you. Indicatively, Tangier airport is about 11 km and Tangier beach about 2.5 km from our addresses.' },
@@ -90,7 +90,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
       { ul: [
         'ثلاث عشرة شقة، لكل منها طابعها وصورها الحقيقية.',
         'مثالية للأزواج أو لثلاثة ضيوف، لإقامة قصيرة في طنجة.',
-        'الصيغة الكبيرة في بندبان (65 مترًا مربعًا، 5 ضيوف) تناسب العائلات التي تفضل هذا الحي.',
+        'تضم بندبان أيضًا ثلاث شقق عائلية بغرفتين لخمسة ضيوف: سنتريكو 6 وسنتريكو 13 وسنتريكو 17.',
       ] },
       { h: 'ما لا يتغير بين العنوانين' },
       { p: 'يعمل الحجز المباشر بالطريقة نفسها: [ترسلون طلبكم](/reservation) أو تراسلوننا عبر واتساب، تتحقق الإدارة من التوفر وتؤكد شخصيًا، وتدفعون عند الوصول — دون دفع مسبق عبر الإنترنت. الوصول بين 14:00 و23:00، والمغادرة بين 08:00 و12:00. موقف مجاني في الشارع في الإدريسية وبندبان، دون موقف خاص بالمبنى: راسلونا قبل الوصول وسنرشدكم. على سبيل الإرشاد، يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم عن عنوانينا.' },
@@ -121,7 +121,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
       { ul: [
         'Trece apartamentos, cada uno con su carácter y sus fotos reales.',
         'Ideal en pareja o para tres, para una corta estancia en Tánger.',
-        'El formato grande de Bendiban (65 m², 5 huéspedes) conviene a las familias que prefieren este barrio.',
+        'Bendiban también tiene tres apartamentos familiares de dos dormitorios para cinco huéspedes: Centrico 6, Centrico 13 y Centrico 17.',
       ] },
       { h: 'Lo que no cambia, de una dirección a otra' },
       { p: 'La reserva directa funciona igual: usted [envía su solicitud](/reservation) o escribe por WhatsApp, nuestra administración verifica la disponibilidad y confirma personalmente, y paga a la llegada — sin pago anticipado en línea. Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Aparcamiento gratuito en la calle tanto en Idrissia como en Bendiban, sin aparcamiento privado del edificio: escríbanos antes de llegar y le guiaremos. A título orientativo, el aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km de nuestras direcciones.' },

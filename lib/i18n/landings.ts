@@ -88,7 +88,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban’s large format',
-            p: 'On Rue Florencia, Centrico 17 is Bendiban’s largest apartment: 65 m², two bedrooms, five guests, and a balcony photographed at sunset facing the city. Beside it, Centrico 16 bets on light: corner picture windows open the living room onto the green, extended by the balcony and its table for two.',
+            p: 'On Rue Florencia, Centrico 17 is a large Bendiban apartment: 65 m², two bedrooms, five guests, and a balcony photographed at sunset facing the city. Beside it, Centrico 16 bets on light: corner picture windows open the living room onto the green, extended by the balcony and its table for two.',
           },
           {
             h: 'Human-scale service',
@@ -121,7 +121,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'الصيغة الكبيرة في بندبان',
-            p: 'في شارع فلورنسيا، سنتريكو 17 هي أكبر شقة في بندبان: 65 مترًا مربعًا، غرفتا نوم، خمسة ضيوف، وبالكون مصور عند الغروب يطل على المدينة. وبجانبها، تراهن سنتريكو 16 على الضوء: نوافذ واسعة في الزاوية تفتح الصالون على الخضرة، يمدها البالكون وطاولته لشخصين.',
+            p: 'في شارع فلورنسيا، سنتريكو 17 هي شقة كبيرة في بندبان: 65 مترًا مربعًا، غرفتا نوم، خمسة ضيوف، وبالكون مصور عند الغروب يطل على المدينة. وبجانبها، تراهن سنتريكو 16 على الضوء: نوافذ واسعة في الزاوية تفتح الصالون على الخضرة، يمدها البالكون وطاولته لشخصين.',
           },
           {
             h: 'خدمة على مقاس الإنسان',
@@ -154,7 +154,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'El formato grande de Bendiban',
-            p: 'En la calle Florencia, Centrico 17 es el apartamento más grande de Bendiban: 65 m², dos dormitorios, cinco huéspedes y un balcón fotografiado al atardecer frente a la ciudad. A su lado, Centrico 16 apuesta por la luz: ventanales esquineros abren el salón al verde, prolongados por el balcón y su mesa para dos.',
+            p: 'En la calle Florencia, Centrico 17 es un apartamento grande de Bendiban: 65 m², dos dormitorios, cinco huéspedes y un balcón fotografiado al atardecer frente a la ciudad. A su lado, Centrico 16 apuesta por la luz: ventanales esquineros abren el salón al verde, prolongados por el balcón y su mesa para dos.',
           },
           {
             h: 'Un servicio a escala humana',
@@ -164,7 +164,7 @@ export const LANDINGS: Landing[] = [
         unitsTitle: 'Los apartamentos firma',
         unitsLead: 'Fotos reales y capacidades indicadas, confirmadas al solicitar. Tarifas confirmadas por noche.',
         faqs: [
-          { q: '¿Cuál es el apartamento más lujoso de la colección?', a: 'Centrico 4, en Idrissia, es nuestra firma: larga terraza en la quinta planta, salón con techo de madera, dos dormitorios para cinco huéspedes. En Bendiban, Centrico 17 (65 m²) es el formato grande de la casa.' },
+          { q: '¿Cuál es el apartamento más lujoso de la colección?', a: 'Centrico 4, en Idrissia, es nuestra firma: larga terraza en la quinta planta, salón con techo de madera, dos dormitorios para cinco huéspedes. En Bendiban, Centrico 17 (65 m²) es un formato grande de la casa.' },
           { q: '¿Se pueden verificar las valoraciones mostradas?', a: 'Sí. Cada valoración procede del anuncio de Booking.com o Airbnb del apartamento correspondiente, consultado el 11–13/12/2026, con su número de opiniones. No publicamos ninguna nota de la casa ni testimonios inventados.' },
           { q: '¿Cómo reservo directamente un apartamento de lujo en Tánger?', a: 'Compruebe sus fechas en línea o escríbanos por WhatsApp: nuestra administración confirma personalmente su solicitud y paga a la llegada, sin pago anticipado en línea.' },
           { q: '¿Puedo pedir una sorpresa romántica?', a: 'Sí, bajo petición por WhatsApp, en ambas casas. El contenido y la tarifa de la sorpresa los confirma la administración antes de su llegada.' },
@@ -177,12 +177,12 @@ export const LANDINGS: Landing[] = [
     slug: 'appartements-famille-tanger',
     heroPhoto: '/media/units/centrico-1-1.jpg',
     heroAltUnit: 'Centrico 1',
-    units: ['centrico-1', 'centrico-3', 'centrico-4', 'centrico-17', 'centrico-2'],
+    units: ['centrico-1', 'centrico-3', 'centrico-4', 'centrico-17', 'centrico-2', 'centrico-6', 'centrico-13'],
     copy: {
       fr: {
         metaTitle: 'Appartements familiaux à Tanger | CENTRICO',
         metaDescription:
-          'Appartements familiaux à Tanger : huit deux-chambres pour cinq voyageurs à Idrissia et Bendiban, cuisine équipée, réservation directe, paiement à l’arrivée.',
+          'Appartements familiaux à Tanger : sept deux-chambres pour cinq voyageurs à Idrissia et Bendiban, cuisine équipée, réservation directe, paiement à l’arrivée.',
         eyebrow: 'Séjourner en famille',
         titleA: 'Appartements familiaux',
         titleB: 'à Tanger',
@@ -195,7 +195,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban, le grand format familial',
-            p: 'Pour les familles qui préfèrent Bendiban, Centrico 17 offre 65 m², deux chambres et cinq voyageurs, avec un balcon photographié au coucher du soleil et une chambre aux lits jumeaux. C’est le pendant familial des pieds-à-terre d’une chambre de la même adresse, rue Florencia.',
+            p: 'Pour les familles qui préfèrent Bendiban, trois deux-chambres accueillent cinq voyageurs : Centrico 6, Centrico 13 et Centrico 17. Centrico 17 offre 65 m², deux chambres et cinq voyageurs, avec un balcon photographié au coucher du soleil et une chambre aux lits jumeaux. C’est le pendant familial des pieds-à-terre d’une chambre de la même adresse, rue Florencia.',
           },
           {
             h: 'Le pratique, sans surprise',
@@ -203,7 +203,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Nos deux-chambres familiaux',
-        unitsLead: 'Cinq appartements, cinq voyageurs chacun. Capacités indiquées (confirmées lors de la demande), photos réelles, tarifs confirmés par nuit.',
+        unitsLead: 'Sept appartements, cinq voyageurs chacun. Capacités indiquées (confirmées lors de la demande), photos réelles, tarifs confirmés par nuit.',
         faqs: [
           { q: 'Combien de voyageurs accueillent les appartements familiaux ?', a: 'Jusqu’à cinq voyageurs chacun, avec deux chambres séparées. La capacité exacte est vérifiée par notre administration lors de la confirmation.' },
           { q: 'Y a-t-il des lits jumeaux pour les enfants ?', a: 'Centrico 1 et Centrico 17 disposent d’une chambre aux lits jumeaux, visible sur leurs photos réelles. Pour les autres appartements, demandez-nous la configuration exacte sur WhatsApp avant de réserver.' },
@@ -228,7 +228,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban, the family large format',
-            p: 'For families who prefer Bendiban, Centrico 17 offers 65 m², two bedrooms and five guests, with a balcony photographed at sunset and a twin bedroom. It is the family counterpart to the one-bedroom pieds-à-terre at the same address, Rue Florencia.',
+            p: 'For families who prefer Bendiban, three two-bedrooms host five guests: Centrico 6, Centrico 13 and Centrico 17. Centrico 17 offers 65 m², two bedrooms and five guests, with a balcony photographed at sunset and a twin bedroom. It is the family counterpart to the one-bedroom pieds-à-terre at the same address, Rue Florencia.',
           },
           {
             h: 'The practical side, no surprises',
@@ -236,7 +236,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Our family two-bedrooms',
-        unitsLead: 'Five apartments, five guests each. Stated capacities (confirmed when you enquire), real photos, confirmed rates per night.',
+        unitsLead: 'Seven apartments, five guests each. Stated capacities (confirmed when you enquire), real photos, confirmed rates per night.',
         faqs: [
           { q: 'How many guests do the family apartments host?', a: 'Up to five guests each, with two separate bedrooms. Exact capacity is checked by our team when confirming.' },
           { q: 'Are there twin beds for children?', a: 'Centrico 1 and Centrico 17 have a twin bedroom, shown in their real photos. For the other apartments, ask us for the exact layout on WhatsApp before booking.' },
@@ -261,7 +261,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'بندبان، الصيغة العائلية الكبيرة',
-            p: 'للعائلات التي تفضل بندبان، تقدم سنتريكو 17 مساحة 65 مترًا مربعًا وغرفتي نوم وخمسة ضيوف، مع بالكون مصور عند الغروب وغرفة بسريرين منفصلين. إنها النظير العائلي للشقق الصغيرة بغرفة واحدة في العنوان نفسه، بشارع فلورنسيا.',
+            p: 'للعائلات التي تفضل بندبان، ثلاث شقق بغرفتين تستقبل خمسة ضيوف: سنتريكو 6 وسنتريكو 13 وسنتريكو 17. تقدم سنتريكو 17 مساحة 65 مترًا مربعًا وغرفتي نوم وخمسة ضيوف، مع بالكون مصور عند الغروب وغرفة بسريرين منفصلين. إنها النظير العائلي للشقق الصغيرة بغرفة واحدة في العنوان نفسه، بشارع فلورنسيا.',
           },
           {
             h: 'الجانب العملي، دون مفاجآت',
@@ -269,7 +269,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'شققنا العائلية بغرفتين',
-        unitsLead: 'خمس شقق، خمسة ضيوف لكل منها. طاقة استيعابية مذكورة (تُؤكد عند الطلب)، صور حقيقية، أسعار مؤكدة لليلة.',
+        unitsLead: 'سبع شقق، خمسة ضيوف لكل منها. طاقة استيعابية مذكورة (تُؤكد عند الطلب)، صور حقيقية، أسعار مؤكدة لليلة.',
         faqs: [
           { q: 'كم عدد الضيوف الذين تستقبلهم الشقق العائلية؟', a: 'ما يصل إلى خمسة ضيوف لكل منها، مع غرفتي نوم منفصلتين. تتحقق الإدارة من الطاقة الاستيعابية الدقيقة عند التأكيد.' },
           { q: 'هل توجد أسرّة منفصلة للأطفال؟', a: 'لدى سنتريكو 1 وسنتريكو 17 غرفة بسريرين منفصلين، ظاهرة في صورهما الحقيقية. لبقية الشقق، اسألونا عن التوزيع الدقيق عبر واتساب قبل الحجز.' },
@@ -294,7 +294,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban, el formato familiar grande',
-            p: 'Para las familias que prefieren Bendiban, Centrico 17 ofrece 65 m², dos dormitorios y cinco huéspedes, con un balcón fotografiado al atardecer y un dormitorio de camas gemelas. Es la contrapartida familiar de los refugios de un dormitorio de la misma dirección, calle Florencia.',
+            p: 'Para las familias que prefieren Bendiban, tres apartamentos de dos dormitorios acogen a cinco huéspedes: Centrico 6, Centrico 13 y Centrico 17. Centrico 17 ofrece 65 m², dos dormitorios y cinco huéspedes, con un balcón fotografiado al atardecer y un dormitorio de camas gemelas. Es la contrapartida familiar de los refugios de un dormitorio de la misma dirección, calle Florencia.',
           },
           {
             h: 'Lo práctico, sin sorpresas',
@@ -302,7 +302,7 @@ export const LANDINGS: Landing[] = [
           },
         ],
         unitsTitle: 'Nuestros apartamentos familiares de dos dormitorios',
-        unitsLead: 'Cinco apartamentos, cinco huéspedes cada uno. Capacidades indicadas (confirmadas al solicitar), fotos reales, tarifas confirmadas por noche.',
+        unitsLead: 'Siete apartamentos, cinco huéspedes cada uno. Capacidades indicadas (confirmadas al solicitar), fotos reales, tarifas confirmadas por noche.',
         faqs: [
           { q: '¿Cuántos huéspedes acogen los apartamentos familiares?', a: 'Hasta cinco huéspedes cada uno, con dos dormitorios separados. La capacidad exacta la verifica nuestra administración al confirmar.' },
           { q: '¿Hay camas gemelas para los niños?', a: 'Centrico 1 y Centrico 17 disponen de un dormitorio de camas gemelas, visible en sus fotos reales. Para los demás apartamentos, pregúntenos la distribución exacta por WhatsApp antes de reservar.' },
