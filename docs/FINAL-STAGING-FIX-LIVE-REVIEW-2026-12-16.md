@@ -127,3 +127,24 @@ below after the staging redeploy.
    (Airbnb-only, no Booking listing).
 4. Production deployment of staging-ahead fixes requires explicit
    approval; this fix is staging only.
+
+### Live verification result (2026-12-16, after commit d98eaa8)
+
+Render staging redeployed; curl checks (all HTTP 200, old-string regex
+`calendrier central|central calendar|calendario central|تقويمنا المركزي|
+7 jours|7 days before|7 أيام|7 días|première nuit est due|first night
+is due|تُستحق الليلة الأولى|se deberá la primera noche|annulation
+gratuite|free cancellation|cancelación gratuita|إلغاء/الإلغاء مجاني`
+= **none** on every page):
+
+- Home FR `/`, EN `/en`, AR `/ar`, ES `/es` — manual-confirmation
+  availability note + pending-cancellation FAQ in each language;
+  Rue Florencia Lt 74, pets wording, prices present.
+- `/annulation`, `/en/annulation`, `/ar/annulation`, `/es/annulation`,
+  `/conditions` — pending wording present, no deadline/fee promise.
+- `/llms.txt` — "subject to manual confirmation … not live-synced",
+  "no cancellation deadline or fee is published", all 17 prices.
+- `/appartements/centrico-10|12|13|14|15`, `/ar/appartements/centrico-10`
+  (dir=rtl, Arabic pending wording + pets), `/en/appartements/centrico-15`
+  — pending wording, Bendiban address, pets prohibited, unit prices
+  (700/658/744/744/669) present; no old strings.
