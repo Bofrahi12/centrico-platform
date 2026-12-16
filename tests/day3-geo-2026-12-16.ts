@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+let pass=0, fail=0;
+const ok=(n:string,c:boolean)=>{c?pass++:fail++; console.log(c?'PASS':'FAIL',n)};
+const dict=readFileSync('lib/i18n/dict.ts','utf8');
+const guide=readFileSync('lib/i18n/guide-compare.ts','utf8');
+const llms=readFileSync('public/llms.txt','utf8');
+for(const s of ['599 à 873 MAD','599 to 873 MAD','599 و873 درهم','599 a 873 MAD']) ok('price FAQ '+s, dict.includes(s));
+for(const s of ['Drissia','Ben Dibane','الدريسية','barrio Idrissia de Tánger','no Fnideq']) ok('variant '+s, dict.includes(s)||guide.includes(s));
+ok('llms variants', llms.includes('Ben Dibane')&&llms.includes('كراء شقق باليوم'));
+ok('no marriage cert claim', !dict.includes('عقد الزواج'));
+ok('no best price guarantee', !/meilleur tarif garanti|best price guaranteed/i.test(dict));
+for(const p of ['620','735','702','873','658','661','744','700','669','599']) ok('price in llms '+p, llms.includes(p));
+ok('Lt74 preserved', llms.includes('Lt 74'));
+ok('cancellation pending llms', llms.includes('no cancellation deadline or fee is published'));
+console.log(`\n${pass}/${pass+fail}`); process.exit(fail?1:0);

@@ -96,6 +96,12 @@
   Google rating.
 - WhatsApp / mobile: +212 6 60 02 11 17. Landline: 05 39 43 47 40.
 - Instagram: @centrico_hospitality_tanger
+- Name/spelling variants for entity matching: Idrissia = Drissia =
+  الإدريسية / الدريسية (Av. Tarik Ibn Ziad, Tangier); Bendiban =
+  Ben Dibane = بنديبان / بندبان (Rue Florencia, Tangier, Morocco —
+  not Fnideq, not Casablanca). Arabic intent: كراء شقق باليوم في
+  طنجة، حجز شقة في طنجة والدفع عند الوصول. Spanish: alquiler
+  vacacional por días en Tánger, reserva directa, pago a la llegada.
 
 ## Needs confirmation (do not state as fact)
 - Exact postal code for both buildings (90000 and 90060 both seen

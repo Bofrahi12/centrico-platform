@@ -14,7 +14,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
     titleA: 'Idrissia ou Bendiban,',
     titleB: 'quel appartement choisir ?',
     intro:
-      'Centrico Hospitality accueille ses voyageurs à deux adresses de Tanger. Même exigence, deux caractères : voici comment choisir entre un appartement meublé à Idrissia et un pied-à-terre à Bendiban, selon votre voyage.',
+      'Centrico Hospitality accueille ses voyageurs à deux adresses de Tanger — Idrissia (parfois écrit Drissia) et Bendiban (Ben Dibane). Même exigence, deux caractères : voici comment choisir entre un appartement meublé à Idrissia et un pied-à-terre à Bendiban, selon votre voyage.',
     blocks: [
       { h: 'CENTRICO 1 — Idrissia, les grands deux-chambres' },
       { p: '[CENTRICO 1](/proprietes/centrico-1), avenue Tarik Ibn Ziad N°64 à Idrissia, réunit quatre appartements, chacun avec deux chambres pour cinq voyageurs. C’est l’adresse des familles et des séjours qui prennent leur temps : un séjour où l’on vit vraiment, une cuisine équipée, et pour l’un d’eux — [Centrico 4](/appartements/centrico-4) — une longue terrasse au cinquième étage, signature de la maison.' },
@@ -113,7 +113,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
     titleA: 'Idrissia o Bendiban,',
     titleB: '¿qué apartamento elegir?',
     intro:
-      'Centrico Hospitality acoge a sus huéspedes en dos direcciones de Tánger. La misma exigencia, dos caracteres: así puede elegir entre un apartamento amueblado en Idrissia y un refugio en Bendiban, según su viaje.',
+      'Centrico Hospitality acoge a sus huéspedes en dos direcciones de Tánger, Marruecos — el barrio Idrissia de Tánger y Bendiban, Tánger (no Fnideq ni Casablanca). La misma exigencia, dos caracteres: así puede elegir entre un apartamento amueblado en Idrissia y un refugio en Bendiban, según su viaje.',
     blocks: [
       { h: 'CENTRICO 1 — Idrissia, los amplios apartamentos de dos dormitorios' },
       { p: '[CENTRICO 1](/proprietes/centrico-1), avenida Tarik Ibn Ziad N.º 64 en Idrissia, reúne cuatro apartamentos, cada uno con dos dormitorios para cinco huéspedes. Es la dirección de las familias y de las estancias sin prisa: un salón donde vivir de verdad, una cocina equipada y, para uno de ellos — [Centrico 4](/appartements/centrico-4) — una larga terraza en la quinta planta, firma de la casa.' },
