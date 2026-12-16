@@ -163,10 +163,10 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     return {
       slug: u.slug,
       name,
-      buildingLabel: ed ? `${card.property_name} · ${ed.district[lang]}${BUILDING_TO_CONFIRM.has(u.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}` : card.property_name,
+      buildingLabel: ed ? `${card.property_name} · ${ed.district[lang]}` : card.property_name,
       // Street address verbatim from the property record (audit: 0/17
       // cards showed it) + localized city name.
-      address: prop ? `${prop.address} · ${t.common.tangier}${BUILDING_TO_CONFIRM.has(u.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}` : '',
+      address: prop ? `${prop.address} · ${t.common.tangier}` : '',
       propertySlug: card.property_slug,
       href: p(`/appartements/${u.slug}`),
       reserveHref: `${p('/reservation')}?unit=${encodeURIComponent(u.slug)}`,

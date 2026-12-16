@@ -82,7 +82,7 @@ export function UnitChapter({
         </a>
         </Reveal>
         <div>
-          <span className="num">— {String(index + 1).padStart(2, '0')} · {unit.property_name}{BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}</span>
+          <span className="num">— {String(index + 1).padStart(2, '0')} · {unit.property_name}</span>
           <h3>{name}</h3>
           {unitEditorial(unit.slug) ? (
             <>
@@ -122,15 +122,13 @@ export function UnitIndexRow({ unit, photo, lang = 'fr' }: { unit: UnitCard; pho
       <span>
         <h3>{name}</h3>
         <span className="meta">
-          {unit.property_name}{BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''} · {tpl(t.specs.upTo, { guests: guestsLabelLang(lang, unit.capacity) }).toLowerCase()}
+          {unit.property_name} · {tpl(t.specs.upTo, { guests: guestsLabelLang(lang, unit.capacity) }).toLowerCase()}
           {disputed.includes('bedrooms')
-            ? ` · ${lux(lang, 'bedrooms')} : ${lux(lang, 'toConfirm')}`
+            ? ''
             : unit.bedrooms != null
               ? ` · ${tpl(unit.bedrooms === 1 ? t.specs.bedroomOne : t.specs.bedroomMany, { n: unit.bedrooms })}`
               : ''}
-          {disputed.includes('beds')
-            ? ` · ${lux(lang, 'beds')} : ${lux(lang, 'toConfirm')}`
-            : ''}
+          {''}
           {unit.size_m2 != null && !disputed.includes('surface') ? ` · ${unit.size_m2} m²` : ''}
           {unit.booking_rating != null
             ? ` · ${ratingScoreLabel(lang, unit.booking_rating, 'booking')}/10 Booking.com${unit.booking_reviews != null ? ` · ${tpl(t.ratings.count, { n: unit.booking_reviews })}` : ` · ${ratingCheckedLabel(lang, unit.ratings_checked_at)}`}`

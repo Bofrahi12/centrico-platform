@@ -450,21 +450,14 @@ export default function Collection({
                   {u.character && <p className="v3-card-character">{u.character}</p>}
                   <ul className="v3-specs">
                     <li>{fill(t.upTo, { n: u.capacity })}</li>
-                    {u.bedroomsDisputed ? (
-                      <li className="v3-to-confirm">{t.bedroomsToConfirm}</li>
-                    ) : u.bedrooms != null ? (
+                    {u.bedroomsDisputed ? null : u.bedrooms != null ? (
                       <li>{u.bedrooms === 1 ? t.bedroomOne : fill(t.bedroomMany, { n: u.bedrooms })}</li>
                     ) : null}
-                    {u.bedsDisputed ? (
-                      <li className="v3-to-confirm">{t.bedsToConfirm}</li>
-                    ) : u.beds != null ? (
+                    {u.bedsDisputed ? null : u.beds != null ? (
                       <li>{u.beds === 1 ? t.bedOne : fill(t.bedMany, { n: u.beds })}</li>
                     ) : null}
                     {u.sizeM2 != null && <li dir="ltr">{u.sizeM2} m²</li>}
                   </ul>
-                  {(u.bedroomsDisputed || u.bedsDisputed) && (
-                    <p className="v3-card-note">{t.toConfirmNote}</p>
-                  )}
                   {hasRating && (
                     /* Static override: .v3-rating-pill is styled absolute
                        (arch-clipped over the media, see above). */

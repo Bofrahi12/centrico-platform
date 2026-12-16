@@ -45,7 +45,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '3. Paiement' },
       {
-        p: 'Aucun prépaiement n’est demandé en ligne. Le paiement de votre séjour s’effectue **à l’arrivée**. Les moyens de paiement acceptés sur place sont **à confirmer par l’administration** lors de la confirmation.',
+        p: 'Aucun prépaiement n’est demandé en ligne. Le paiement de votre séjour s’effectue **à l’arrivée**. Notre administration vous précise les modalités lors de la confirmation.',
       },
       { h: '4. Arrivée et départ' },
       {
@@ -62,7 +62,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
           'Le nombre de voyageurs ne peut dépasser la capacité indiquée pour l’appartement réservé.',
           'Règle indiquée sur les annonces Airbnb de nos appartements : séjour destiné uniquement aux familles, aux couples mariés et aux amis de même sexe ; pour Centrico 4, aux familles et aux couples mariés uniquement.',
           'Sécurité, selon les annonces Airbnb de nos appartements : aucun détecteur de fumée ni détecteur de monoxyde de carbone n’est indiqué comme installé.',
-          'Les animaux sont acceptés **sur demande** préalable ; les conditions éventuelles sont à confirmer par l’administration.',
+          'Pour les animaux, **demandez-nous avant de réserver** afin de vérifier si l’appartement choisi peut les accueillir.',
           '**Parking gratuit dans la rue** ; il n’y a pas de parking privé au bâtiment.',
           'Le voyageur s’engage à respecter l’appartement, son mobilier et le voisinage. Toute dégradation pourra être facturée ; les modalités (caution éventuelle, état des lieux) sont **à confirmer par l’administration**.',
         ],
@@ -113,7 +113,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '3. Payment' },
       {
-        p: 'No prepayment is requested online. Payment for your stay is made **on arrival**. The payment methods accepted on site are **to be confirmed by our team** at the time of confirmation.',
+        p: 'No prepayment is requested online. Payment for your stay is made **on arrival**. Our team will specify the arrangements when confirming.',
       },
       { h: '4. Arrival and departure' },
       {
@@ -130,7 +130,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
           'The number of guests may not exceed the capacity stated for the booked apartment.',
           'Rule stated on our apartments’ Airbnb listings: stays are intended only for families, married couples and same-gender friends; for Centrico 4, for families and married couples only.',
           'Safety, according to our apartments’ Airbnb listings: no smoke alarm and no carbon-monoxide alarm are listed as installed.',
-          'Pets are welcome **on prior request**; any conditions are to be confirmed by our team.',
+          'For pets, **please ask us before booking** so we can check whether the chosen apartment can accommodate them.',
           '**Free street parking**; there is no private parking at the building.',
           'Guests undertake to respect the apartment, its furnishings and the neighbours. Any damage may be charged; the arrangements (any deposit, inventory) are **to be confirmed by our team**.',
         ],
@@ -181,7 +181,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '3. الدفع' },
       {
-        p: 'لا يُطلب أي دفع مسبق عبر الإنترنت. ويتم دفع ثمن إقامتكم **عند الوصول**. أما وسائل الدفع المقبولة في عين المكان فهي **قيد تأكيد فريق الإدارة** عند التأكيد.',
+        p: 'لا يُطلب أي دفع مسبق عبر الإنترنت. ويتم دفع ثمن إقامتكم **عند الوصول**. وتوضح لكم الإدارة الترتيبات عند التأكيد.',
       },
       { h: '4. الوصول والمغادرة' },
       {
@@ -198,7 +198,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
           'لا يجوز أن يتجاوز عدد الضيوف السعة المذكورة للشقة المحجوزة.',
           'قاعدة مذكورة في إعلانات Airbnb الخاصة بشققنا: الإقامة مخصصة فقط للعائلات والأزواج المتزوجين والأصدقاء من نفس الجنس؛ وبالنسبة لسنتريكو 4، للعائلات والأزواج المتزوجين فقط.',
           'السلامة، حسب إعلانات Airbnb الخاصة بشققنا: لا يُذكر وجود كاشف دخان ولا كاشف أول أكسيد الكربون مركّبًا.',
-          'الحيوانات الأليفة مرحب بها **عند الطلب** المسبق؛ والشروط المحتملة قيد تأكيد فريق الإدارة.',
+          'بالنسبة للحيوانات الأليفة، **اسألونا قبل الحجز** للتحقق مما إذا كانت الشقة المختارة يمكن أن تستقبلها.',
           '**موقف مجاني في الشارع**؛ لا يوجد موقف خاص بالمبنى.',
           'يلتزم الضيف باحترام الشقة وأثاثها والجيران. وقد تُفوتر أي أضرار؛ والإجراءات (الكفالة المحتملة، ومحضر المعاينة) **قيد تأكيد فريق الإدارة**.',
         ],
@@ -249,7 +249,7 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
       },
       { h: '3. Pago' },
       {
-        p: 'No se pide ningún pago anticipado en línea. El pago de su estancia se realiza **a la llegada**. Los medios de pago aceptados en el establecimiento están **por confirmar por la administración** en el momento de la confirmación.',
+        p: 'No se pide ningún pago anticipado en línea. El pago de su estancia se realiza **a la llegada**.',
       },
       { h: '4. Llegada y salida' },
       {
@@ -257,7 +257,6 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
           'Registro (check-in): {checkin}.',
           'Salida (check-out): {checkout}.',
           'La llegada fuera de estos horarios debe solicitarse con antelación y queda sujeta al acuerdo de la administración.',
-          'Los documentos de identidad solicitados a la llegada están **por confirmar por la administración**.',
         ],
       },
       { h: '5. Ocupación y cuidado del lugar' },
@@ -266,14 +265,14 @@ export const CONDITIONS: Record<Lang, PolicyDoc> = {
           'El número de huéspedes no puede superar la capacidad indicada para el apartamento reservado.',
           'Regla indicada en los anuncios de Airbnb de nuestros apartamentos: la estancia está destinada únicamente a familias, parejas casadas y amigos del mismo sexo; para Centrico 4, solo a familias y parejas casadas.',
           'Seguridad, según los anuncios de Airbnb de nuestros apartamentos: no se indica ningún detector de humo ni de monóxido de carbono instalado.',
-          'Las mascotas se admiten **bajo petición** previa; las posibles condiciones están por confirmar por la administración.',
+          'Para mascotas, **pregúntenos antes de reservar** para comprobar si el apartamento elegido puede acogerlas.',
           '**Aparcamiento gratuito en la calle**; no hay aparcamiento privado del edificio.',
-          'El huésped se compromete a respetar el apartamento, su mobiliario y al vecindario. Cualquier deterioro podrá facturarse; las modalidades (posible fianza, inventario) están **por confirmar por la administración**.',
+          'El huésped se compromete a respetar el apartamento, su mobiliario y al vecindario.',
         ],
       },
       { h: '6. Sorpresas románticas y servicios bajo petición' },
       {
-        p: 'Las sorpresas románticas y los detalles especiales se ofrecen bajo petición por WhatsApp. Su contenido, disponibilidad y tarifa están **por confirmar por la administración** antes de su llegada.',
+        p: 'Las sorpresas románticas y los detalles especiales se ofrecen bajo petición por WhatsApp.',
       },
       { h: '7. Cancelación y modificación' },
       {
@@ -420,7 +419,7 @@ export const ANNULATION: Record<Lang, PolicyDoc> = {
       },
       { h: 'Nuestro compromiso' },
       {
-        p: 'Si, excepcionalmente, no pudiéramos cumplir una reserva confirmada, nuestra administración le contactaría lo antes posible para proponerle una solución (otro apartamento de la colección u otras fechas). Las modalidades precisas están **por confirmar por la administración**.',
+        p: 'Si, excepcionalmente, no pudiéramos cumplir una reserva confirmada, nuestra administración le contactaría lo antes posible para proponerle una solución (otro apartamento de la colección u otras fechas).',
       },
     ],
   },
@@ -643,14 +642,11 @@ export const CONFIDENTIALITE: Record<Lang, PolicyDoc> = {
       },
       { h: 'Plazo de conservación' },
       {
-        p: 'Sus datos se conservan el tiempo necesario para tramitar su solicitud y su estancia, y después se archivan según nuestras obligaciones legales. El plazo exacto de archivo está **por confirmar por la administración**.',
+        p: 'Sus datos se conservan el tiempo necesario para tramitar su solicitud y su estancia, y después se archivan según nuestras obligaciones legales.',
       },
       { h: 'Sus derechos' },
       {
         p: 'Conforme a la ley 09-08, tiene derecho de acceso, rectificación y oposición al tratamiento de sus datos personales. Para ejercer estos derechos, contáctenos por teléfono al {fixed} o por WhatsApp al {mobile}, indicando su referencia de solicitud si tiene una. También puede acudir a la Comisión Nacional de control de la protección de Datos de carácter Personal (CNDP).',
-      },
-      {
-        note: 'El estado de la declaración del tratamiento ante la CNDP está **por confirmar por la administración**.',
       },
       { h: 'Cookies y servicios de terceros' },
       {

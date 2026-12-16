@@ -149,6 +149,20 @@ export default function PolicyView({
           {' · '}
           <a href={localePath(lang, '/contact')}>{t.common.navContact}</a>
           {' — '}{t.common.payAtArrival}.
+          {isGuide && (
+            <>
+              {' · '}
+              <a href={localePath(lang, '/appartements/centrico-4')}>Centrico 4</a>
+              {' · '}
+              <a href={localePath(lang, '/appartements/centrico-17')}>Centrico 17</a>
+              {' · '}
+              <a href={localePath(lang, '/appartements/centrico-8')}>Centrico 8</a>
+              {' · '}
+              <a href={localePath(lang, '/appartements-luxe-tanger')}>
+                {lang === 'ar' ? 'شقق فاخرة في طنجة' : lang === 'en' ? 'Luxury apartments in Tangier' : lang === 'es' ? 'Apartamentos de lujo en Tánger' : 'Appartements de luxe à Tanger'}
+              </a>
+            </>
+          )}
         </p>
       )}
     </PolicyPage>

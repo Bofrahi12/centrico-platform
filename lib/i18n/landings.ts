@@ -55,7 +55,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Le grand format de Bendiban',
-            p: 'Rue Florencia, Centrico 17 est un grand appartement de Bendiban : 65 m², deux chambres, cinq voyageurs, et un balcon photographié au coucher du soleil face à la ville (à confirmer). À côté, Centrico 16 mise sur la lumière : des baies vitrées d’angle ouvrent le séjour sur le vert, prolongées par le balcon et sa table pour deux.',
+            p: 'Rue Florencia, Centrico 17 est un grand appartement de Bendiban : 65 m², deux chambres, cinq voyageurs, et un balcon photographié au coucher du soleil face à la ville. À côté, Centrico 16 mise sur la lumière : des baies vitrées d’angle ouvrent le séjour sur le vert, prolongées par le balcon et sa table pour deux.',
           },
           {
             h: 'Un service à taille humaine',
@@ -191,7 +191,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'Idrissia, l’adresse des familles',
-            p: 'CENTRICO 1, avenue Tarik Ibn Ziad, réunit quatre grands deux-chambres pour cinq voyageurs chacun (surface de Centrico 2 à confirmer). Centrico 1 combine chambre double et chambre aux lits jumeaux — la configuration que les familles demandent le plus. Centrico 2 ajoute un coin bureau pour les parents qui travaillent, Centrico 3 est le plus commenté de la collection sur Airbnb, et Centrico 4 ouvre sa longue terrasse au cinquième étage. Les étages élevés se rejoignent par les escaliers, sans ascenseur signalé : dites-le-nous si c’est un point important.',
+            p: 'CENTRICO 1, avenue Tarik Ibn Ziad, réunit quatre grands deux-chambres pour cinq voyageurs chacun. Centrico 1 combine chambre double et chambre aux lits jumeaux — la configuration que les familles demandent le plus. Centrico 2 ajoute un coin bureau pour les parents qui travaillent, Centrico 3 est le plus commenté de la collection sur Airbnb, et Centrico 4 ouvre sa longue terrasse au cinquième étage. Les étages élevés se rejoignent par les escaliers, sans ascenseur signalé : dites-le-nous si c’est un point important.',
           },
           {
             h: 'Bendiban, le grand format familial',
@@ -199,7 +199,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Le pratique, sans surprise',
-            p: 'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Aucun prépaiement en ligne : vous payez à l’arrivée, après confirmation personnelle de notre administration. Parking gratuit dans la rue, pas de parking privé au bâtiment — écrivez-nous avant l’arrivée, nous vous guiderons. Les animaux sont acceptés sur demande, à confirmer. L’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km, à titre indicatif.',
+            p: 'Arrivée entre 14:00 et 23:00, départ entre 08:00 et 12:00. Aucun prépaiement en ligne : vous payez à l’arrivée, après confirmation personnelle de notre administration. Parking gratuit dans la rue, pas de parking privé au bâtiment — écrivez-nous avant l’arrivée, nous vous guiderons. Pour les animaux, demandez-nous avant de réserver. L’aéroport de Tanger est à environ 11 km et la plage à environ 2,5 km, à titre indicatif.',
           },
         ],
         unitsTitle: 'Nos deux-chambres familiaux',
@@ -224,7 +224,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'Idrissia, the family address',
-            p: 'CENTRICO 1, Avenue Tarik Ibn Ziad, brings together four generous two-bedrooms for five guests each (Centrico 2 surface to be confirmed). Centrico 1 combines a double room with a twin bedroom — the layout families ask for most. Centrico 2 adds a work corner for working parents, Centrico 3 is the most reviewed of the collection on Airbnb, and Centrico 4 opens its long fifth-floor terrace. Upper floors are reached by stairs, with no lift reported: tell us if that matters to you.',
+            p: 'CENTRICO 1, Avenue Tarik Ibn Ziad, brings together four generous two-bedrooms for five guests each. Centrico 1 combines a double room with a twin bedroom — the layout families ask for most. Centrico 2 adds a work corner for working parents, Centrico 3 is the most reviewed of the collection on Airbnb, and Centrico 4 opens its long fifth-floor terrace. Upper floors are reached by stairs, with no lift reported: tell us if that matters to you.',
           },
           {
             h: 'Bendiban, the family large format',
@@ -232,7 +232,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'The practical side, no surprises',
-            p: 'Check-in 14:00–23:00, check-out 08:00–12:00. No online prepayment: you pay on arrival, after personal confirmation by our team. Free street parking (no private parking) — message us before arrival and we will guide you. Pets are welcome on request, to be confirmed. Tangier airport is about 11 km away and the beach about 2.5 km, indicatively.',
+            p: 'Check-in 14:00–23:00, check-out 08:00–12:00. No online prepayment: you pay on arrival, after personal confirmation by our team. Free street parking (no private parking) — message us before arrival and we will guide you. For pets, please ask us before booking. Tangier airport is about 11 km away and the beach about 2.5 km, indicatively.',
           },
         ],
         unitsTitle: 'Our family two-bedrooms',
@@ -257,7 +257,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'الإدريسية، عنوان العائلات',
-            p: 'تجمع سنتريكو 1، بشارع طارق بن زياد، أربع شقق واسعة بغرفتين لخمسة ضيوف لكل منها (مساحة سنتريكو 2 قيد التأكيد). تجمع سنتريكو 1 بين غرفة مزدوجة وغرفة بسريرين منفصلين — التوزيع الذي تطلبه العائلات أكثر. تضيف سنتريكو 2 ركنًا للعمل للوالدين العاملين، وسنتريكو 3 هي الأكثر تعليقًا في المجموعة على Airbnb، وسنتريكو 4 تفتح تراسها الطويل في الطابق الخامس. الطوابق العلوية تُبلغ بالسلالم، دون مصعد مُعلن: أخبرونا إذا كان ذلك مهمًا لكم.',
+            p: 'تجمع سنتريكو 1، بشارع طارق بن زياد، أربع شقق واسعة بغرفتين لخمسة ضيوف لكل منها. تجمع سنتريكو 1 بين غرفة مزدوجة وغرفة بسريرين منفصلين — التوزيع الذي تطلبه العائلات أكثر. تضيف سنتريكو 2 ركنًا للعمل للوالدين العاملين، وسنتريكو 3 هي الأكثر تعليقًا في المجموعة على Airbnb، وسنتريكو 4 تفتح تراسها الطويل في الطابق الخامس. الطوابق العلوية تُبلغ بالسلالم، دون مصعد مُعلن: أخبرونا إذا كان ذلك مهمًا لكم.',
           },
           {
             h: 'بندبان، الصيغة العائلية الكبيرة',
@@ -265,7 +265,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'الجانب العملي، دون مفاجآت',
-            p: 'الوصول بين 14:00 و23:00 والمغادرة بين 08:00 و12:00. لا دفع مسبق عبر الإنترنت: تدفعون عند الوصول، بعد تأكيد شخصي من الإدارة. موقف مجاني في الشارع، ولا موقف خاص بالمبنى — راسلونا قبل الوصول وسنرشدكم. الحيوانات الأليفة مرحب بها عند الطلب، قيد التأكيد. يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم، على سبيل الإرشاد.',
+            p: 'الوصول بين 14:00 و23:00 والمغادرة بين 08:00 و12:00. لا دفع مسبق عبر الإنترنت: تدفعون عند الوصول، بعد تأكيد شخصي من الإدارة. موقف مجاني في الشارع، ولا موقف خاص بالمبنى — راسلونا قبل الوصول وسنرشدكم. بالنسبة للحيوانات الأليفة، اسألونا قبل الحجز. يبعد مطار طنجة حوالي 11 كم والشاطئ حوالي 2.5 كم، على سبيل الإرشاد.',
           },
         ],
         unitsTitle: 'شققنا العائلية بغرفتين',
@@ -290,7 +290,7 @@ export const LANDINGS: Landing[] = [
         sections: [
           {
             h: 'Idrissia, la dirección de las familias',
-            p: 'CENTRICO 1, avenida Tarik Ibn Ziad, reúne cuatro amplios apartamentos de dos dormitorios para cinco huéspedes cada uno (superficie de Centrico 2 por confirmar). Centrico 1 combina dormitorio doble y dormitorio de camas gemelas — la distribución que más piden las familias. Centrico 2 añade un rincón de trabajo para los padres que trabajan, Centrico 3 es el más comentado de la colección en Airbnb y Centrico 4 abre su larga terraza en la quinta planta. A las plantas altas se llega por las escaleras, sin ascensor señalado: díganos si es importante para usted.',
+            p: 'CENTRICO 1, avenida Tarik Ibn Ziad, reúne cuatro amplios apartamentos de dos dormitorios para cinco huéspedes cada uno. Centrico 1 combina dormitorio doble y dormitorio de camas gemelas — la distribución que más piden las familias. Centrico 2 añade un rincón de trabajo para los padres que trabajan, Centrico 3 es el más comentado de la colección en Airbnb y Centrico 4 abre su larga terraza en la quinta planta. A las plantas altas se llega por las escaleras, sin ascensor señalado: díganos si es importante para usted.',
           },
           {
             h: 'Bendiban, el formato familiar grande',
@@ -298,7 +298,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Lo práctico, sin sorpresas',
-            p: 'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Sin pago anticipado en línea: paga a la llegada, tras la confirmación personal de nuestra administración. Aparcamiento gratuito en la calle, sin aparcamiento privado del edificio — escríbanos antes de llegar y le guiaremos. Las mascotas se admiten bajo petición, por confirmar. El aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km, a título orientativo.',
+            p: 'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Sin pago anticipado en línea: paga a la llegada, tras la confirmación personal de nuestra administración. Aparcamiento gratuito en la calle, sin aparcamiento privado del edificio — escríbanos antes de llegar y le guiaremos. Para mascotas, pregúntenos antes de reservar. El aeropuerto de Tánger está a unos 11 km y la playa a unos 2,5 km, a título orientativo.',
           },
         ],
         unitsTitle: 'Nuestros apartamentos familiares de dos dormitorios',
@@ -475,7 +475,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Rue Florencia Lt 74, treize appartements à taille humaine : surtout des pieds-à-terre d’une chambre pour trois voyageurs — balcons face au jardin, baies vitrées face au vert, patio au mur jaune — plus quatre grands deux-chambres familiaux pour cinq voyageurs (affectation de certaines unités à confirmer). L’adresse des courts séjours et des couples.',
+            p: 'Rue Florencia Lt 74, treize appartements à taille humaine : surtout des pieds-à-terre d’une chambre pour trois voyageurs — balcons face au jardin, baies vitrées face au vert, patio au mur jaune — plus quatre grands deux-chambres familiaux pour cinq voyageurs. L’adresse des courts séjours et des couples.',
           },
           {
             h: 'Ce qu’il faut savoir, en toute honnêteté',
@@ -508,7 +508,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Rue Florencia Lt 74: thirteen human-scale apartments, mostly one-bedroom pieds-à-terre for three guests — garden balconies, picture windows facing the green, a yellow-walled patio — plus four large family two-bedrooms for five guests (some units’ assignment to be confirmed). The address for short stays and couples.',
+            p: 'Rue Florencia Lt 74: thirteen human-scale apartments, mostly one-bedroom pieds-à-terre for three guests — garden balconies, picture windows facing the green, a yellow-walled patio — plus four large family two-bedrooms for five guests. The address for short stays and couples.',
           },
           {
             h: 'What to know, honestly',
@@ -541,7 +541,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'بندبان — سنتريكو 2',
-            p: 'شارع فلورنسيا رقم 74: ثلاث عشرة شقة على مقاس الإنسان، أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر — إضافة إلى أربع شقق عائلية كبيرة بغرفتين لخمسة ضيوف (انتماء بعض الوحدات قيد التأكيد). عنوان الإقامات القصيرة والأزواج.',
+            p: 'شارع فلورنسيا رقم 74: ثلاث عشرة شقة على مقاس الإنسان، أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر — إضافة إلى أربع شقق عائلية كبيرة بغرفتين لخمسة ضيوف. عنوان الإقامات القصيرة والأزواج.',
           },
           {
             h: 'ما يجب معرفته، بكل صدق',
@@ -574,7 +574,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Calle Florencia Lt 74: trece apartamentos a escala humana, sobre todo refugios de un dormitorio para tres huéspedes — balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — además de cuatro amplios apartamentos familiares de dos dormitorios para cinco huéspedes (asignación de algunas unidades por confirmar). La dirección de las cortas estancias y las parejas.',
+            p: 'Calle Florencia Lt 74: trece apartamentos a escala humana, sobre todo refugios de un dormitorio para tres huéspedes — balcones frente al jardín, ventanales frente al verde, patio de pared amarilla — además de cuatro amplios apartamentos familiares de dos dormitorios para cinco huéspedes. La dirección de las cortas estancias y las parejas.',
           },
           {
             h: 'Lo que conviene saber, con honestidad',

@@ -254,11 +254,10 @@ export default function SmartAssistant({
     const tc = A.toConfirm[lang];
     const parts = [
       `${u.capacity} ${A.guests[lang].toLowerCase()}`,
-      u.bedrooms != null && !u.disputed.includes('bedrooms')
-        ? `${u.bedrooms} ${A.bedrooms[lang].toLowerCase()}` : `${A.bedrooms[lang]} : ${tc}`,
+      ...(u.bedrooms != null && !u.disputed.includes('bedrooms')
+        ? [`${u.bedrooms} ${A.bedrooms[lang].toLowerCase()}`] : []),
       ...(u.sizeM2 != null && !u.disputed.includes('surface') ? [`${u.sizeM2} m²`] : []),
       u.building === 'idrissia' ? A.idrissia[lang] : A.bendiban[lang],
-      ...(u.buildingToConfirm ? [tc] : []),
     ];
     return parts.join(' · ');
   };
@@ -276,14 +275,14 @@ export default function SmartAssistant({
 
   const compareUnits = compare.map((s) => bySlug.get(s)).filter((u): u is AssistantUnit => !!u);
   const compareRows: { label: string; value: (u: AssistantUnit) => string }[] = [
-    { label: A.building[lang], value: (u) => `${u.building === 'idrissia' ? A.idrissia[lang] : A.bendiban[lang]}${u.buildingToConfirm ? ` (${A.toConfirm[lang]})` : ''}` },
+    { label: A.building[lang], value: (u) => u.buildingToConfirm ? '—' : (u.building === 'idrissia' ? A.idrissia[lang] : A.bendiban[lang]) },
     { label: A.capacity[lang], value: (u) => String(u.capacity) },
-    { label: A.bedrooms[lang], value: (u) => u.bedrooms != null && !u.disputed.includes('bedrooms') ? String(u.bedrooms) : A.toConfirm[lang] },
-    { label: A.beds[lang], value: (u) => u.beds != null && !u.disputed.includes('beds') ? String(u.beds) : A.toConfirm[lang] },
-    { label: A.bathrooms[lang], value: (u) => u.bathrooms != null ? String(u.bathrooms) : A.toConfirm[lang] },
-    { label: A.surface[lang], value: (u) => u.sizeM2 != null && !u.disputed.includes('surface') ? `${u.sizeM2} m²` : A.toConfirm[lang] },
-    { label: A.floor[lang], value: (u) => u.floor != null ? String(u.floor) : A.toConfirm[lang] },
-    { label: A.terrace[lang], value: (u) => u.terrace === 'yes' ? A.yes[lang] : u.terrace === 'toConfirm' ? A.toConfirm[lang] : '—' },
+    { label: A.bedrooms[lang], value: (u) => u.bedrooms != null && !u.disputed.includes('bedrooms') ? String(u.bedrooms) : '—' },
+    { label: A.beds[lang], value: (u) => u.beds != null && !u.disputed.includes('beds') ? String(u.beds) : '—' },
+    { label: A.bathrooms[lang], value: (u) => u.bathrooms != null ? String(u.bathrooms) : '—' },
+    { label: A.surface[lang], value: (u) => u.sizeM2 != null && !u.disputed.includes('surface') ? `${u.sizeM2} m²` : '—' },
+    { label: A.floor[lang], value: (u) => u.floor != null ? String(u.floor) : '—' },
+    { label: A.terrace[lang], value: (u) => u.terrace === 'yes' ? A.yes[lang] : '—' },
     { label: A.budget[lang], value: (u) => u.priceMad != null ? fill(A.priceIndicative[lang], { price: u.priceMad }) : A.priceOnDates[lang] },
     { label: A.rating[lang], value: ratingLine },
     { label: A.bestFor[lang], value: (u) => u.bestFor ?? '—' },

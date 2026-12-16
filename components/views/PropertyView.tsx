@@ -61,10 +61,10 @@ const V3 = {
     'أربع شقق واسعة، غرفتا نوم، خمسة ضيوف. الطابقان العلويان (الرابع والخامس) يُبلغان بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا لكم.',
    'Cuatro amplios apartamentos, dos dormitorios, cinco huéspedes. A las plantas altas (4.ª y 5.ª) se llega por las escaleras, sin ascensor señalado — díganos si es importante para usted.',),
   bendibanPractical: tri(
-    'Treize appartements : des pieds-à-terre pour trois voyageurs, et quatre grands deux-chambres familiaux pour cinq (affectation de certaines unités à confirmer). Balcons face au jardin, baies vitrées face au vert, patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
-    'Thirteen apartments: pieds-à-terre for three guests, and four large family two-bedrooms for five (some units’ assignment to be confirmed). Garden balconies, picture windows facing the green, a yellow-walled patio: choose by character, not only by size.',
-    'ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف، وأربع شقق عائلية كبيرة بغرفتين لخمسة (انتماء بعض الوحدات قيد التأكيد). بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
-   'Trece apartamentos: refugios para tres huéspedes y cuatro amplios apartamentos familiares de dos dormitorios para cinco (asignación de algunas unidades por confirmar). Balcones al jardín, ventanales frente al verde, patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
+    'Treize appartements : des pieds-à-terre pour trois voyageurs, et quatre grands deux-chambres familiaux pour cinq. Balcons face au jardin, baies vitrées face au vert, patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
+    'Thirteen apartments: pieds-à-terre for three guests, and four large family two-bedrooms for five. Garden balconies, picture windows facing the green, a yellow-walled patio: choose by character, not only by size.',
+    'ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف، وأربع شقق عائلية كبيرة بغرفتين لخمسة. بالكونات على الحديقة، ونوافذ واسعة على الخضرة، وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
+   'Trece apartamentos: refugios para tres huéspedes y cuatro amplios apartamentos familiares de dos dormitorios para cinco. Balcones al jardín, ventanales frente al verde, patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
   otherEyebrow: tri('L’autre adresse de la maison', 'The house’s other address', 'العنوان الآخر للبيت', 'La otra dirección de la casa'),
   otherCta: tri('Découvrir cette adresse', 'Discover this address', 'اكتشفوا هذا العنوان', 'Descubrir esta dirección'),
   featuredNoteIdrissia: tri(
@@ -172,12 +172,12 @@ export async function propertyMetadata(lang: Lang, slug: string): Promise<Metada
   const provisional = prop.slug === 'centrico-2';
   const place = provisional ? district : `${district} (${prop.address})`;
   const seoDescription = lang === 'ar'
-    ? `${units.length} شقق مفروشة في ${place} بطنجة، حتى ${maxGuests} ضيوف${provisional ? ' (انتماء بعض الوحدات قيد التأكيد)' : ''}. اطلبوا مباشرة — الدفع عند الوصول.`
+    ? `${units.length} شقق مفروشة في ${place} بطنجة، حتى ${maxGuests} ضيوف${provisional ? '' : ''}. اطلبوا مباشرة — الدفع عند الوصول.`
     : lang === 'en'
-      ? `${units.length} furnished apartments in ${place}, Tangier, up to ${maxGuests} guests${provisional ? ' (some units’ assignment to be confirmed)' : ''}. Book direct — payment on arrival.`
+      ? `${units.length} furnished apartments in ${place}, Tangier, up to ${maxGuests} guests${provisional ? '' : ''}. Book direct — payment on arrival.`
       : lang === 'es'
-        ? `${units.length} apartamentos en ${place}, Tánger, hasta ${maxGuests} huéspedes${provisional ? ' (asignación de algunas unidades por confirmar)' : ''}. Reserva directa, pago a la llegada.`
-        : `${units.length} appartements meublés à ${place}, Tanger, jusqu’à ${maxGuests} voyageurs${provisional ? ' (affectation de certaines unités à confirmer)' : ''}. Demande directe, paiement à l’arrivée.`;
+        ? `${units.length} apartamentos en ${place}, Tánger, hasta ${maxGuests} huéspedes${provisional ? '' : ''}. Reserva directa, pago a la llegada.`
+        : `${units.length} appartements meublés à ${place}, Tanger, jusqu’à ${maxGuests} voyageurs${provisional ? '' : ''}. Demande directe, paiement à l’arrivée.`;
   return pageMetadata({
     lang,
     path: `/proprietes/${prop.slug}`,

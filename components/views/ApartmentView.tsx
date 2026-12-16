@@ -349,22 +349,19 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
   ], lang);
 
   const disputed = DISPUTED_SPECS[unit.slug] ?? [];
-  const toConfirm = lux(lang, 'toConfirm');
+  // Public cleanup: disputed/unknown specs are omitted, not shown as
+  // internal «à confirmer» notes. Verified values only.
   const detailRows: { label: string; value: string }[] = [
     { label: lux(lang, 'guests'), value: String(unit.capacity) },
-    { label: lux(lang, 'bedrooms'), value: unit.bedrooms != null && !disputed.includes('bedrooms') ? String(unit.bedrooms) : toConfirm },
-    { label: lux(lang, 'beds'), value: unit.beds != null && !disputed.includes('beds') ? String(unit.beds) : toConfirm },
-    { label: lux(lang, 'bathrooms'), value: unit.bathrooms != null ? String(unit.bathrooms) : toConfirm },
-    { label: lux(lang, 'surface'), value: unit.size_m2 != null && !disputed.includes('surface') ? `${unit.size_m2} m²` : toConfirm },
-    { label: lux(lang, 'floor'), value: unit.floor != null ? String(unit.floor) : toConfirm },
-    ...(unit.has_terrace
-      ? [{ label: lux(lang, 'terrace'), value: lux(lang, 'yes') }]
-      : BALCONY_TO_CONFIRM.has(unit.slug)
-        ? [{ label: lux(lang, 'balcony'), value: toConfirm }]
-        : []),
+    ...(unit.bedrooms != null && !disputed.includes('bedrooms') ? [{ label: lux(lang, 'bedrooms'), value: String(unit.bedrooms) }] : []),
+    ...(unit.beds != null && !disputed.includes('beds') ? [{ label: lux(lang, 'beds'), value: String(unit.beds) }] : []),
+    ...(unit.bathrooms != null ? [{ label: lux(lang, 'bathrooms'), value: String(unit.bathrooms) }] : []),
+    ...(unit.size_m2 != null && !disputed.includes('surface') ? [{ label: lux(lang, 'surface'), value: `${unit.size_m2} m²` }] : []),
+    ...(unit.floor != null ? [{ label: lux(lang, 'floor'), value: String(unit.floor) }] : []),
+    ...(unit.has_terrace ? [{ label: lux(lang, 'terrace'), value: lux(lang, 'yes') }] : []),
     ...(ed ? [{ label: lux(lang, 'bestForLabel'), value: ed.bestFor[lang] }] : []),
   ];
-  const hasToConfirm = detailRows.some((row) => row.value === toConfirm);
+  const hasToConfirm = false;
 
   // Chapter numbering for the content blocks, in render order. Only
   // rendered blocks consume a number, so numbering never skips.
@@ -405,7 +402,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
             </nav>
             <p className="eyebrow light v3-accent-eyebrow">
               {unit.property_name}
-              {building ? ` · ${building.district[lang]}${BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}` : ''} · {t.common.tangier}
+              {building && !BUILDING_TO_CONFIRM.has(unit.slug) ? ` · ${building.district[lang]}` : ''} · {t.common.tangier}
             </p>
             {(() => { const kw = unitKeyword(unit.slug); const short = name.split(' — ')[0]; return <h1>{kw ? `${short} — ${kw.differentiator[lang]}` : name}</h1>; })()}
             {ed && <p className="ph-character v3-accent-rule">{ed.character[lang]}</p>}
@@ -457,7 +454,6 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                         city: localizeCity(lang, property.city),
                       })
                     : tpl(t.unit.locatedNoAddress, { property: unit.property_name || '' })}
-                  {BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}
                 </p>
                 {ed && (
                   <p className="v3-signature">
@@ -502,7 +498,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                 <dl className="details-grid v3-details-grid">
                   {detailRows.map((row) => (
                     <div
-                      className={`detail-cell mx-io${row.value === toConfirm ? ' v3-detail-confirm' : ''}`}
+                      className="detail-cell mx-io"
                       key={row.label}
                     >
                       <dt>{row.label}</dt>
@@ -606,9 +602,6 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                   {unit.property_slug === 'centrico-1' && (unit.floor ?? 0) >= 4 && (
                     <li>{V3.gkStairs[lang]}</li>
                   )}
-                  {!unit.has_terrace && BALCONY_TO_CONFIRM.has(unit.slug) && (
-                    <li>{V3.gkBalconyConfirm[lang]}</li>
-                  )}
                   {noBathroomPhoto && <li>{V3.gkNoBathroomPhoto[lang]}</li>}
                   {houseRuleCopy(unit.slug) && <li>{houseRuleCopy(unit.slug)![lang]}</li>}
                   {constructionCopy(unit.slug, todayCasablanca()) && (
@@ -650,7 +643,7 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
             <div className="wrap">
               <div className="sec-head mx-io">
                 <p className="eyebrow">{t.unit.locationEyebrow}</p>
-                <h2>{property.name}{BUILDING_TO_CONFIRM.has(unit.slug) ? ` (${lux(lang, 'toConfirm')})` : ''}, <em>{localizeCity(lang, property.city)}</em></h2>
+                <h2>{property.name}, <em>{localizeCity(lang, property.city)}</em></h2>
               </div>
               <DistanceChips lang={lang} />
               <div className="maps maps-single">
