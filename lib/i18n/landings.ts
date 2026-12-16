@@ -462,7 +462,7 @@ export const LANDINGS: Landing[] = [
       fr: {
         metaTitle: 'Appartements au centre de Tanger | CENTRICO',
         metaDescription:
-          'Appartements meublés à Tanger : deux adresses, dix-sept appartements, réservation directe, confirmation personnelle, paiement à l’arrivée.',
+          'Appartement meublé à Tanger en réservation directe : location courte durée à Idrissia et Bendiban, dix-sept appartements, confirmation personnelle, paiement à l’arrivée.',
         eyebrow: 'Deux adresses en ville',
         titleA: 'Appartements au centre',
         titleB: 'de Tanger',
@@ -495,7 +495,7 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Central Apartments in Tangier | CENTRICO',
         metaDescription:
-          'Furnished apartments in Tangier, in Idrissia and Bendiban: two addresses, seventeen apartments, direct booking, personal confirmation and payment on arrival.',
+          'Direct booking furnished apartments in Tangier: short stay rental in Idrissia and Bendiban, seventeen apartments, personal confirmation, payment on arrival.',
         eyebrow: 'Two city addresses',
         titleA: 'Central apartments',
         titleB: 'in Tangier',
@@ -528,7 +528,7 @@ export const LANDINGS: Landing[] = [
       ar: {
         metaTitle: 'شقق في وسط طنجة | CENTRICO',
         metaDescription:
-          'شقق مفروشة في طنجة، في الإدريسية وبندبان: عنوانان، سبع عشرة شقة، حجز مباشر، تأكيد شخصي ودفع عند الوصول.',
+          'شقق مفروشة للكراء اليومي في طنجة، في الإدريسية وبندبان: عنوانان، سبع عشرة شقة، حجز مباشر، تأكيد شخصي ودفع عند الوصول بلا دفع مسبق.',
         eyebrow: 'عنوانان في المدينة',
         titleA: 'شقق في وسط',
         titleB: 'طنجة',
@@ -561,7 +561,7 @@ export const LANDINGS: Landing[] = [
       es: {
         metaTitle: 'Apartamentos céntricos en Tánger | CENTRICO',
         metaDescription:
-          'Apartamentos amueblados en Tánger (Idrissia y Bendiban): 17 apartamentos, reserva directa, confirmación personal y pago a la llegada.',
+          'Reserva directa de apartamentos amueblados en Tánger: alquiler por días en Idrissia y Bendiban, 17 apartamentos, confirmación personal y pago a la llegada.',
         eyebrow: 'Dos direcciones en la ciudad',
         titleA: 'Apartamentos céntricos',
         titleB: 'en Tánger',
