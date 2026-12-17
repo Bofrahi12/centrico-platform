@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { trackFirstPartyEvent } from './format';
+import { stripEventParams, trackFirstPartyEvent } from './format';
 
 interface Props {
   href: string;
@@ -27,7 +27,10 @@ export default function TrackLink({ href, event, eventParams, className, childre
         if (!event) return;
         // dataLayer + first-party funnel count with sanitized
         // first-touch attribution (allowlisted server-side, no PII).
-        trackFirstPartyEvent(event, eventParams);
+        // stripEventParams is defence in depth (Phase 24 / B-12):
+        // a booking reference or guest PII passed by mistake in
+        // eventParams is dropped here and again in format.tsx.
+        trackFirstPartyEvent(event, stripEventParams(eventParams));
       }}
     >
       {children}

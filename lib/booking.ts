@@ -327,16 +327,34 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
   // the bottleneck). Single UNION ALL: units + conflicts + seasons +
   // cover photo, tagged by kind, all values text-cast for PG/SQLite
   // parity. Semantics identical to findConflictsDetailed/quotePrice.
+  //
+  // Phase 24 (2026-12-17) payload trim, still ONE fresh query and never
+  // cached: the guests/property/unit scope is pushed into SQL (it was
+  // JS post-filtering, so a single-unit quote refresh still returned
+  // every unit's rows), seasons are date-filtered to those overlapping
+  // the stay nights [checkIn, checkOut), and photos return only each
+  // unit's cover (min sort_order) instead of all 147 photo rows. Local
+  // isolated-DB stress (5,100 synthetic season rows): median 23.8 ms
+  // before, because every season row crossed the wire on every call;
+  // on the remote hosted DB that payload is the growth risk, not the
+  // 17-unit math. The JS filter below stays as a semantic guard.
+  const scopeSql: string[] = ['u2.capacity >= ?'];
+  const scopeParams: unknown[] = [guests];
+  if (propertySlug) { scopeSql.push('p2.slug = ?'); scopeParams.push(propertySlug); }
+  if (unitSlug) { scopeSql.push('u2.slug = ?'); scopeParams.push(unitSlug); }
   const ACTIVE = `SELECT u2.id FROM accommodation_units u2
     JOIN properties p2 ON p2.id = u2.property_id
-    WHERE u2.status='active' AND p2.status='active'`;
+    WHERE u2.status='active' AND p2.status='active'
+      AND ${scopeSql.join(' AND ')}`;
+  const unitScopeSql = scopeSql.map((s) =>
+    s.replace('u2.', 'u.').replace('p2.', 'p.')).join(' AND ');
   const rows = await db.prepare(
     `SELECT 'unit' AS kind, u.id AS unit_id, u.slug AS a, u.name AS b,
        p.name AS c, p.slug AS d, CAST(u.capacity AS TEXT) AS e,
        CAST(u.verified AS TEXT) AS f, CAST(u.min_stay AS TEXT) AS g,
        CAST(u.cleaning_fee_mad AS TEXT) AS h
      FROM accommodation_units u JOIN properties p ON p.id = u.property_id
-     WHERE u.status='active' AND p.status='active'
+     WHERE u.status='active' AND p.status='active' AND ${unitScopeSql}
      UNION ALL
      SELECT 'res', unit_id, reference, status, hold_expires_at, NULL, NULL, NULL, NULL, NULL
      FROM reservations WHERE unit_id IN (${ACTIVE})
@@ -354,10 +372,23 @@ export async function searchAvailability(checkIn: string, checkOut: string, gues
      SELECT 'season', unit_id, start_date, end_date,
        CAST(min_stay AS TEXT), NULL, NULL, NULL, NULL, NULL
      FROM seasonal_prices WHERE unit_id IN (${ACTIVE})
+       AND start_date < ? AND end_date >= ?
      UNION ALL
-     SELECT 'photo', unit_id, url, CAST(sort_order AS TEXT), NULL, NULL, NULL, NULL, NULL, NULL
-     FROM unit_photos WHERE unit_id IN (${ACTIVE})`
-  ).all(checkOut, checkIn, checkOut, checkIn, checkOut, checkIn) as any[];
+     SELECT 'photo', unit_id, url, CAST(sort_order AS TEXT),
+       NULL, NULL, NULL, NULL, NULL, NULL
+     FROM (SELECT unit_id, url, sort_order,
+             ROW_NUMBER() OVER (PARTITION BY unit_id
+                                ORDER BY sort_order, id) AS rn
+           FROM unit_photos WHERE unit_id IN (${ACTIVE})) cover
+     WHERE rn = 1`
+  ).all(
+    ...scopeParams,
+    ...scopeParams, checkOut, checkIn,
+    ...scopeParams, checkOut, checkIn,
+    ...scopeParams, checkOut, checkIn,
+    ...scopeParams, checkOut, checkIn,
+    ...scopeParams,
+  ) as any[];
   const allUnits: UnitRow[] = [];
   const resRows: any[] = [], blockRows: any[] = [], extRows: any[] = [],
     seasonRows: any[] = [], photoByUnit = new Map<number, { url: string; sort: number }>();

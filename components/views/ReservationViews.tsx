@@ -271,7 +271,11 @@ export async function ConfirmationView({ lang, sp }: { lang: Lang; sp: Confirmat
               </p>
             )}
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'confirmation', reference: ref, lang }} className="btn wa">
+              {/* Phase 24 Lane C (Phase 23 B-12): the booking reference is
+                  a bearer lookup key for this page — it must NEVER go to
+                  GA4/dataLayer. It stays in the WhatsApp message itself
+                  (guest-initiated) and on screen only. */}
+              <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'confirmation', lang }} className="btn wa">
                 <WhatsAppIcon size={18} /> {statusCopy ? statusCopy.cta : t.confirmation.confirmWhatsapp}
               </TrackLink>
               <TrackLink href={PHONE_FIXED_TEL} event="phone_click" eventParams={{ location: 'confirmation', lang }} className="btn ghost">

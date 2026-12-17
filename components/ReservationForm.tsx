@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { displayName, getAttribution, pushEvent, trackFirstPartyEvent } from './format';
+import { displayName, getAttribution, pushEvent, shortMadLabel, trackFirstPartyEvent, trackFormValidationError } from './format';
 import LuxImage from './LuxImage';
 import {
   formatDateLang, formatMadLang, guestsLabelLang, localePath,
@@ -76,6 +76,14 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
   const [consent, setConsent] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [promoCode, setPromoCode] = useState('');
+  const [promoOpen, setPromoOpen] = useState(false);
+  // Date truth (Phase 24): prefilled dates — defaults OR URL params —
+  // are SUGGESTED until the guest personally changes a date field.
+  // The form cannot tell whether URL dates were verified upstream
+  // (panel/search) or came from a stale shared link, so it labels
+  // them suggested until touched. Submit stays allowed; the summary,
+  // sticky bar and date fields carry the suggested label meanwhile.
+  const [datesTouched, setDatesTouched] = useState(false);
   // Add-on picker: catalogue is management-created (ships empty); the
   // section renders only when active services exist. Prices shown are
   // the server prices; the server re-prices at submission regardless.
@@ -120,8 +128,14 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
   }, [adults, capacity]);
 
   const quoteSeq = useRef(0);
+  const quoteAbort = useRef<AbortController | null>(null);
   const refreshQuote = useCallback(async () => {
     const seq = ++quoteSeq.current;
+    // Superseded quote fetches are aborted, not just ignored: a slow
+    // earlier response must never overwrite (or delay) the current one.
+    quoteAbort.current?.abort();
+    const controller = new AbortController();
+    quoteAbort.current = controller;
     if (!unitSlug || !isDate(checkIn) || !isDate(checkOut) || checkOut <= checkIn) {
       setQuote({ status: 'idle', nights: null, totalMad: null });
       return;
@@ -131,6 +145,7 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
       const res = await fetch('/api/availability', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({ checkIn, checkOut, guests: Math.max(1, guests), lang, track: false, unitSlug }),
       });
       const data = await res.json().catch(() => null);
@@ -172,7 +187,9 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
             ? tpl(t.reservation.minStay, { nights: nightsLabelLang(lang, mine.quote.minStay) })
             : t.reservation.unavailableDates,
       });
-    } catch {
+    } catch (err) {
+      // An aborted (superseded) fetch is not an error state.
+      if ((err as { name?: string })?.name === 'AbortError') return;
       if (seq === quoteSeq.current)
         setQuote({ status: 'unknown', nights: null, totalMad: null });
     }
@@ -186,18 +203,18 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    if (!unitSlug) { setError(t.reservation.errApartment); return; }
+    if (!unitSlug) { trackFormValidationError('missing_unit', { lang }); setError(t.reservation.errApartment); return; }
     if (!isDate(checkIn) || !isDate(checkOut) || checkOut <= checkIn || checkIn < today ||
         (Date.parse(checkOut) - Date.parse(checkIn)) / 86400000 > 90) {
-      setError(t.reservation.errDates); return;
+      trackFormValidationError('invalid_dates', { unit: unitSlug, lang }); setError(t.reservation.errDates); return;
     }
-    if (fullName.trim().length < 2) { setError(t.reservation.errName); return; }
+    if (fullName.trim().length < 2) { trackFormValidationError('missing_name', { unit: unitSlug, lang }); setError(t.reservation.errName); return; }
     const phoneDigits = phone.replace(/\D/g, '');
-    if (phoneDigits.length < 9 || phoneDigits.length > 15) { setError(t.reservation.errPhone); return; }
+    if (phoneDigits.length < 9 || phoneDigits.length > 15) { trackFormValidationError('invalid_phone', { unit: unitSlug, lang }); setError(t.reservation.errPhone); return; }
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError(t.reservation.errEmail); return;
+      trackFormValidationError('invalid_email', { unit: unitSlug, lang }); setError(t.reservation.errEmail); return;
     }
-    if (!consent) { setError(t.reservation.errConsent); return; }
+    if (!consent) { trackFormValidationError('missing_consent', { unit: unitSlug, lang }); setError(t.reservation.errConsent); return; }
 
     setSubmitting(true);
     try {
@@ -252,8 +269,18 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
       } else {
         setError(t.reservation.errSend);
       }
+      trackFormValidationError(
+        res.status === 429 ? 'rate_limited'
+        : data?.code === 'CAPACITY' ? 'capacity'
+        : data?.code === 'MIN_STAY' ? 'min_stay'
+        : data?.code === 'UNAVAILABLE' ? 'unavailable'
+        : typeof data?.code === 'string' && data.code.startsWith('PROMO') ? 'promo'
+        : data?.code === 'ADDON_INVALID' ? 'addon'
+        : res.status === 400 ? 'invalid_dates' : 'server_error',
+        { unit: unitSlug, lang });
       refreshQuote();
     } catch {
+      trackFormValidationError('network_error', { unit: unitSlug, lang });
       setError(t.reservation.errConn);
     } finally {
       setSubmitting(false);
@@ -297,10 +324,17 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
               ))}
             </select>
           </div>
+          {!datesTouched && (
+            <div className="field full suggested-dates" data-dates-state="suggested">
+              <span className="suggested-badge">{t.common.suggestedDates}</span>
+              <span className="small">{t.common.suggestedDatesNote}</span>
+            </div>
+          )}
           <div className="field">
             <label htmlFor="r-in">{t.reservation.checkIn}</label>
             <input id="r-in" type="date" required min={today} value={checkIn} lang={lang}
               onChange={(e) => {
+                setDatesTouched(true);
                 setCheckIn(e.target.value);
                 if (e.target.value && (!checkOut || checkOut <= e.target.value)) {
                   setCheckOut(addDays(e.target.value, 2));
@@ -310,7 +344,7 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
           </div>
           <div className="field">
             <label htmlFor="r-out">{t.reservation.checkOut}</label>
-            <input id="r-out" type="date" required min={checkIn ? addDays(checkIn, 1) : today} value={checkOut} lang={lang} onChange={(e) => setCheckOut(e.target.value)} />
+            <input id="r-out" type="date" required min={checkIn ? addDays(checkIn, 1) : today} value={checkOut} lang={lang} onChange={(e) => { setDatesTouched(true); setCheckOut(e.target.value); }} />
             {checkOut && <span className="date-readback">{formatDateLang(lang, checkOut)}</span>}
           </div>
           <div className="field">
@@ -347,10 +381,15 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
               value={specialRequests} onChange={(e) => setSpecialRequests(e.target.value)} />
           </div>
           <div className="field full">
-            <label htmlFor="r-promo">{t.reservation.promoCode}</label>
-            <input id="r-promo" type="text" maxLength={40} autoComplete="off"
-              value={promoCode} onChange={(e) => setPromoCode(e.target.value)} />
-            <span className="small">{t.reservation.promoHint}</span>
+            <details className="promo-disclosure" data-promo-disclosure
+              open={promoOpen}
+              onToggle={(e) => setPromoOpen((e.currentTarget as HTMLDetailsElement).open)}>
+              <summary>{t.reservation.promoToggle}</summary>
+              <label htmlFor="r-promo">{t.reservation.promoCode}</label>
+              <input id="r-promo" type="text" maxLength={40} autoComplete="off"
+                value={promoCode} onChange={(e) => setPromoCode(e.target.value)} />
+              <span className="small">{t.reservation.promoHint}</span>
+            </details>
           </div>
           {addons.length > 0 && (
             <div className="field full">
@@ -397,7 +436,15 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
           <div className="form-error" role="alert">{quote.message} {t.reservation.modifyDates}</div>
         )}
 
-        <button type="submit" className="btn"
+        {/* Cancellation truth next to the submit button: the exact
+            PENDING wording (common.freeCancellation, unchanged) plus
+            the localized /annulation page. No deadline/fee is stated
+            until management approves one. */}
+        <p className="small cancel-note" data-cancellation-note>
+          {t.common.freeCancellation}.{' '}
+          <a href={p('/annulation')} target="_blank" rel="noopener">{t.common.footerCancellation}</a>
+        </p>
+        <button type="submit" id="resa-submit" className="btn"
           disabled={submitting || quote.status === 'unavailable'} style={{ width: '100%' }}>
           {submitting ? t.reservation.submitting : t.reservation.submit}
         </button>
@@ -417,6 +464,11 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
             </p>
           )}
         </div>
+        {!datesTouched && (
+          <div className="sum-row" data-dates-state="suggested">
+            <span>{t.common.suggestedDates}</span><strong>{t.common.datesToConfirm}</strong>
+          </div>
+        )}
         <div className="sum-row"><span>{t.reservation.sumCheckIn}</span><strong>{checkIn ? formatDateLang(lang, checkIn) : '—'}</strong></div>
         <div className="sum-row"><span>{t.reservation.sumCheckOut}</span><strong>{checkOut ? formatDateLang(lang, checkOut) : '—'}</strong></div>
         <div className="sum-row"><span>{t.reservation.sumGuests}</span><strong>{guestsLabelLang(lang, guests)}</strong></div>
@@ -437,8 +489,12 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
           <div className="sum-row"><span>{t.reservation.sumAddons}</span>
             <strong>{formatMadLang(lang, addonsTotalMad)}</strong></div>
         )}
-        <div className="sum-total">
-          <span>{t.reservation.sumTotal}</span>
+        <div className={`sum-total${quote.status === 'loading' && quote.totalMad != null ? ' is-updating' : ''}`}
+          aria-busy={quote.status === 'loading'} data-quote-state={quote.status}>
+          <span>{t.reservation.sumTotal}
+            {quote.status === 'loading' && quote.totalMad != null
+              ? <> · <span className="updating-label">{t.common.updatingQuote}</span></> : null}
+          </span>
           <b aria-live="polite">{quote.totalMad != null
             ? formatMadLang(lang, quote.totalMad + addonsTotalMad)
             : quote.status === 'loading'
@@ -451,6 +507,34 @@ export default function ReservationForm({ strings, units, initial, lang = 'fr' }
             : t.reservation.sumNoteOnDates}
         </p>
       </aside>
+
+      {/* Mobile sticky total bar (Phase 24): total + nights stay
+          visible while scrolling the long form; the CTA scrolls to
+          the real submit/consent section — it never submits past
+          the consent checkboxes. A stale total is dimmed and
+          labelled updating while a new quote loads. */}
+      <div className="resa-sticky" data-resa-sticky data-quote-state={quote.status}
+        data-dates-state={datesTouched ? 'selected' : 'suggested'}>
+        <div className="sb-price">
+          <b className={quote.status === 'loading' && quote.totalMad != null ? 'is-updating' : undefined}
+            aria-live="polite">
+            {/* Short currency form («1 240 MAD»): full wording
+                truncated at 390px; summary card keeps full text. */}
+            {quote.totalMad != null
+              ? shortMadLabel(formatMadLang(lang, quote.totalMad + addonsTotalMad))
+              : quote.status === 'loading' ? t.reservation.availChecking : '—'}
+          </b>
+          <small>
+            {quote.nights != null ? `${nightsLabelLang(lang, quote.nights)} · ` : ''}
+            {quote.status === 'loading' && quote.totalMad != null
+              ? t.common.updatingQuote
+              : !datesTouched ? t.common.suggestedDates : t.reservation.sumTotal}
+          </small>
+        </div>
+        <a className="btn small-btn" href="#resa-submit" data-cta="reservation_form" data-cta-unit={unitSlug}>
+          {t.reservation.stickyCta}
+        </a>
+      </div>
     </div>
   );
 }

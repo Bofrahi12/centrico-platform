@@ -22,7 +22,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import LuxImage from './LuxImage';
 import Tilt from './Tilt';
-import { trackFirstPartyEvent } from './format';
+import { trackCollectionCardClick, trackFirstPartyEvent } from './format';
 import { airbnbRatingCheckedAt } from '@/lib/disclosures';
 
 export type CollectionLang = 'fr' | 'ar' | 'en' | 'es';
@@ -411,7 +411,8 @@ export default function Collection({
             return (
               <article key={u.slug} className={`v3-card v3-span-${span} mx-io`} style={style}>
                 <Tilt className="r26-card-tilt">
-                <a className="v3-card-media" href={u.href} aria-label={`${t.discover} — ${u.name}`}>
+                <a className="v3-card-media" href={u.href} aria-label={`${t.discover} — ${u.name}`}
+                  onClick={() => trackCollectionCardClick('collection_media', { unit: u.slug, lang })}>
                   {u.cover && (
                     <LuxImage
                       src={u.cover}
@@ -437,7 +438,8 @@ export default function Collection({
                   >
                     {u.buildingLabel}
                   </span>
-                  <h3><a href={u.href}>{u.name}</a></h3>
+                  <h3><a href={u.href}
+                    onClick={() => trackCollectionCardClick('collection_title', { unit: u.slug, lang })}>{u.name}</a></h3>
                   {u.address && (
                     <p
                       className="v3-card-address"
@@ -491,7 +493,8 @@ export default function Collection({
                         {u.priceMad != null ? t.priceNote : ''}
                       </span>
                     </p>
-                    <a className="btn small-btn v3-request" href={u.reserveHref}>{t.request}</a>
+                    <a className="btn small-btn v3-request" href={u.reserveHref}
+                      onClick={() => trackCollectionCardClick('collection_request', { unit: u.slug, lang })}>{t.request}</a>
                   </div>
                 </div>
               </article>

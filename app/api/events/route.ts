@@ -17,6 +17,12 @@ const Body = z.object({
   unitSlug: z.string().max(80).optional().default(''),
   lang: z.enum(['fr', 'ar', 'en', 'es']).optional().default('fr'),
   location: z.string().max(60).optional().default(''),
+  // Phase 24 Lane C: coarse outcome category for availability_result /
+  // form_validation_error / cta_click / collection_card_click. Stored
+  // in the location column after closed-enum validation in lib/stats
+  // (sanitizeEventLocation); unknown categories are dropped, never
+  // stored as free text. No PII field exists in this schema by design.
+  category: z.string().max(60).optional(),
   attribution: Attribution.optional(),
 }).strict();
 
@@ -31,7 +37,9 @@ export async function POST(req: Request) {
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: 'Formulaire invalide' }, { status: 400 });
   const recorded = await recordEvent(p.data.event, p.data.unitSlug, p.data.lang, undefined, {
-    location: p.data.location,
+    // Category wins over location when both are sent (helpers send
+    // both, equal); lib/stats enum-validates category events.
+    location: p.data.category || p.data.location,
     attribution: p.data.attribution,
   });
   return NextResponse.json({ ok: recorded });

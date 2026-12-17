@@ -2386,3 +2386,58 @@ html.mx-on .r26-rail-card.mx-io{transition-delay:calc(var(--v3-i,0)*60ms)}
     animation:none!important;opacity:1;transform:none}
 }
 
+
+/* ===== Phase 24 Lane B (2026-12-17): mobile UX + date truth + copy truth =====
+   Suggested-date badge, promo disclosure, demoted panel request link,
+   reservation sticky total bar, stale-quote dimming, and consent-bar
+   offset so it never covers a booking CTA. Local only, not deployed. */
+.suggested-dates{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.suggested-badge{display:inline-flex;align-items:center;border:1px solid var(--champagne,#c8a97e);
+  color:var(--bronze-dark,#8a6d3b);border-radius:999px;padding:3px 10px;
+  font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+html[lang^="ar"] .suggested-badge{letter-spacing:0;text-transform:none;font-size:12px}
+.summary-card .suggested-badge{color:var(--champagne,#c8a97e)}
+.promo-disclosure summary{cursor:pointer;font-size:14px;font-weight:700;
+  text-decoration:underline;text-underline-offset:3px;padding:6px 0;min-height:44px;
+  display:flex;align-items:center}
+.promo-disclosure[open] summary{margin-bottom:8px}
+.promo-disclosure label{display:block;margin-bottom:6px}
+.promo-disclosure input{width:100%}
+.cancel-note{text-align:center}
+.cancel-note a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.panel-request-demoted{margin:0;text-align:center}
+.panel-request-link{text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:14px}
+.booking-panel{scroll-margin-top:96px}
+#resa-submit{scroll-margin-bottom:120px}
+.sum-total.is-updating b,.resa-sticky .is-updating{opacity:.45}
+.updating-label{font-style:italic}
+/* Reservation mobile sticky total bar: mirrors .sticky-bar geometry. */
+.resa-sticky{display:none}
+@media(max-width:960px){
+  .resa-sticky{position:fixed;inset-inline:0;bottom:0;z-index:57;display:flex;
+    align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:rgba(251,248,241,.99);border-top:1px solid var(--line);
+    box-shadow:0 -12px 34px rgba(33,29,24,.14)}
+  .resa-sticky .sb-price{flex:1;min-width:0;display:grid;line-height:1.25}
+  .resa-sticky .sb-price b{font-family:var(--serif);font-size:21px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .resa-sticky .sb-price small{font-size:11px;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .resa-sticky .btn{flex:none}
+  body:has(.resa-sticky) .wa-float{display:none}
+  body:has(.resa-sticky) .site-footer{padding-bottom:96px}
+  /* Consent banner (.consent-bar, Analytics.tsx, z-index:120) must not
+     cover any booking CTA: when a bottom sticky bar is on the page,
+     the consent card sits ABOVE it instead of over it. */
+  body:has(.sticky-bar) .consent-bar,
+  body:has(.resa-sticky) .consent-bar,
+  body:has(.smart-cta) .consent-bar{
+    bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media(max-width:430px){
+  .resa-sticky{gap:10px;padding-inline:14px}
+  .resa-sticky .btn{padding-inline:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .resa-sticky{animation:none}
+}

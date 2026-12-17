@@ -22,7 +22,66 @@ export const EVENT_ALLOWLIST = [
   'gallery_open', 'faq_open', 'language_switch',
   'reservation_view', 'confirmation_view', 'payment_start',
   'assistant_open', 'assistant_query', 'assistant_availability',
+  // Phase 24 Lane C funnel gaps. All four are client-observed intent /
+  // outcome signals (like whatsapp_click): aggregate counts only, the
+  // category/location code is enum-validated below, no PII ever. They
+  // are deliberately NOT server-only — the browser is where the click /
+  // validation failure / search outcome is observed — so treat them as
+  // forgeable intent signals, never as bookings. booking_request and
+  // availability_search stay server-only and unforgeable (below).
+  'availability_result', 'form_validation_error',
+  'cta_click', 'collection_card_click',
 ] as const;
+
+/** Phase 24 Lane C: closed category/location enums for the new funnel
+ *  events. The category is stored in the existing `location` column
+ *  (analytics_events has no category column; no schema change needed).
+ *  Anything outside the enum is dropped to '' by sanitizeEventLocation
+ *  instead of storing attacker/free-text labels. The client mirrors of
+ *  these lists live in components/format.tsx (it cannot import this
+ *  module — that would pull the DB into the client bundle); the
+ *  phase24 test asserts both copies stay identical. */
+export const AVAILABILITY_RESULT_CATEGORIES = [
+  'available', 'unavailable', 'empty',
+  'invalid_dates', 'rate_limited', 'error',
+] as const;
+export const FORM_VALIDATION_ERROR_CATEGORIES = [
+  'missing_unit', 'invalid_dates', 'missing_name', 'invalid_phone',
+  'invalid_email', 'missing_consent', 'capacity', 'min_stay',
+  'unavailable', 'rate_limited', 'promo', 'addon',
+  'server_error', 'network_error', 'other',
+] as const;
+export const CTA_CLICK_LOCATIONS = [
+  'booking_panel', 'sticky_bar', 'unit_panel', 'unit_hero',
+  'unit_bottom', 'hero', 'header', 'footer', 'floating_button',
+  'reservation_form', 'availability_search', 'search_result',
+  'confirmation', 'contact', 'assistant', 'smart_cta', 'landing',
+  'property_card', 'map', 'other',
+] as const;
+export const COLLECTION_CARD_CLICK_LOCATIONS = [
+  'collection_media', 'collection_title', 'collection_request',
+  'collection_other',
+] as const;
+
+export const EVENT_CATEGORY_ALLOWLIST: Readonly<
+  Record<string, readonly string[]>
+> = {
+  availability_result: AVAILABILITY_RESULT_CATEGORIES,
+  form_validation_error: FORM_VALIDATION_ERROR_CATEGORIES,
+  cta_click: CTA_CLICK_LOCATIONS,
+  collection_card_click: COLLECTION_CARD_CLICK_LOCATIONS,
+};
+
+/** Location/category sanitisation for recordEvent. Category events
+ *  (Phase 24) accept only their closed enum; every pre-existing event
+ *  keeps the historical shape check so other lanes' location codes
+ *  (assistant_card, landing_<slug>, …) keep working unchanged. */
+export function sanitizeEventLocation(event: string, raw: unknown): string {
+  const value = String(raw ?? '');
+  const categories = EVENT_CATEGORY_ALLOWLIST[event];
+  if (categories) return categories.includes(value) ? value : '';
+  return /^[a-z0-9_-]{1,60}$/i.test(value) ? value : '';
+}
 
 /** Events only the server may record, after the real action happened
  *  (booking row created / availability actually searched). The public
@@ -49,8 +108,7 @@ export async function recordEvent(event: string, unitSlug = '', lang = '',
   // Location/unit are grouping keys: accept only the shapes real call
   // sites emit, drop anything else instead of storing attacker-chosen
   // labels that fragment/pollute funnel breakdowns.
-  const rawLocation = String(options.location ?? '');
-  const location = /^[a-z0-9_-]{1,60}$/i.test(rawLocation) ? rawLocation : '';
+  const location = sanitizeEventLocation(event, options.location);
   const slug = /^centrico-\d{1,2}$/.test(String(unitSlug)) ? String(unitSlug) : '';
   await db.prepare(
     `INSERT INTO analytics_events

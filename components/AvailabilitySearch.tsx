@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { displayName, getAttribution, trackFirstPartyEvent } from './format';
+import { displayName, getAttribution, trackAvailabilityResult, trackFirstPartyEvent } from './format';
 import {
   formatDateLang, formatMadLang, guestsLabelLang, localePath,
   localizeUnitName, nightsLabelLang, tpl, type Lang,
@@ -43,6 +43,10 @@ export default function AvailabilitySearch({
   const [error, setError] = useState('');
   const [results, setResults] = useState<Result[] | null>(null);
   const [searched, setSearched] = useState<{ checkIn: string; checkOut: string; guests: number } | null>(null);
+  // Date truth (Phase 24): the +7/+9 defaults are SUGGESTED until the
+  // guest changes a date field or presses Verify (searching with the
+  // shown dates is an intentional selection of those dates).
+  const [datesTouched, setDatesTouched] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,6 +63,7 @@ export default function AvailabilitySearch({
     e.preventDefault();
     setError('');
     if (!checkIn || !checkOut || checkOut <= checkIn) {
+      trackAvailabilityResult('invalid_dates', { lang });
       setError(t.search.dateError);
       return;
     }
@@ -73,6 +78,7 @@ export default function AvailabilitySearch({
       if (!res.ok || !data?.results) {
         // Date-validation errors come back localized (lang sent above);
         // anything else shows the localized generic.
+        trackAvailabilityResult(res.status === 429 ? 'rate_limited' : res.status === 400 ? 'invalid_dates' : 'error', { lang });
         setError(res.status === 400 && data?.error ? data.error : t.search.searchFailed);
         setResults(null);
         return;
@@ -80,6 +86,7 @@ export default function AvailabilitySearch({
       const sorted = [...(data.results as Result[])].sort(
         (a, b) => Number(b.available) - Number(a.available),
       );
+      trackAvailabilityResult(sorted.length === 0 ? 'empty' : sorted.some((r) => r.available) ? 'available' : 'unavailable', { lang });
       setResults(sorted);
       setSearched({ checkIn, checkOut, guests });
       // Bring the results to the guest instead of leaving them below
@@ -89,6 +96,7 @@ export default function AvailabilitySearch({
         resultsRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       });
     } catch {
+      trackAvailabilityResult('error', { lang });
       setError(t.search.connFailed);
       setResults(null);
     } finally {
@@ -101,13 +109,23 @@ export default function AvailabilitySearch({
     ? Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000)
     : 0;
   const onCheckIn = (v: string) => {
+    setDatesTouched(true);
     setCheckIn(v);
     if (v && (!checkOut || checkOut <= v)) setCheckOut(addDays(v, 2));
   };
 
+  const searchedCurrent = !!searched && searched.checkIn === checkIn && searched.checkOut === checkOut;
+  const datesSuggested = !datesTouched && !searchedCurrent;
+
   return (
     <div className="search-card" id="disponibilites">
       <form onSubmit={onSubmit} aria-label={t.search.aria}>
+        {datesSuggested && checkIn && (
+          <p className="suggested-dates" data-dates-state="suggested">
+            <span className="suggested-badge">{t.common.suggestedDates}</span>
+            <span className="small">{t.common.suggestedDatesNote}</span>
+          </p>
+        )}
         <div className="search-grid">
           <div className="field">
             <label htmlFor="s-in">{t.search.checkIn}</label>
@@ -118,7 +136,7 @@ export default function AvailabilitySearch({
           <div className="field">
             <label htmlFor="s-out">{t.search.checkOut}</label>
             <input id="s-out" type="date" required min={checkIn ? addDays(checkIn, 1) : today} value={checkOut} lang={lang}
-              onChange={(e) => setCheckOut(e.target.value)} />
+              onChange={(e) => { setDatesTouched(true); setCheckOut(e.target.value); }} />
             <span className="date-readback v3-date-readback" aria-hidden={!checkOut}>
               {checkOut ? `${formatDateLang(lang, checkOut)}${nights > 0 ? ` · ${nightsLabelLang(lang, nights)}` : ''}` : '\u00a0'}
             </span>

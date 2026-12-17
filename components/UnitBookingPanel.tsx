@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { getAttribution, trackFirstPartyEvent } from './format';
+import { getAttribution, shortMadLabel, trackAvailabilityResult, trackFirstPartyEvent } from './format';
 import { WhatsAppIcon } from './Chrome';
 import {
   bookingWhatsappMessage, formatDateLang, formatMadLang, guestsLabelLang,
@@ -55,6 +55,12 @@ export default function UnitBookingPanel({
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [guests, setGuests] = useState(Math.min(2, Math.max(1, capacity)));
   const [check, setCheck] = useState<Check>({ state: 'idle' });
+  // Date truth (Phase 24): server/client +7/+9 defaults are SUGGESTED
+  // until the guest changes a date field or a Verify succeeds.
+  // Untouched suggested dates are never sent to WhatsApp and never
+  // prefilled into /reservation as if they were chosen.
+  const [datesTouched, setDatesTouched] = useState(false);
+  const datesIntentional = datesTouched || check.state === 'available';
 
   useEffect(() => {
     if (checkIn && checkOut) return;
@@ -71,20 +77,25 @@ export default function UnitBookingPanel({
     ? Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000)
     : 0;
   const onCheckIn = (v: string) => {
+    setDatesTouched(true);
     setCheckIn(v);
     if (v && (!checkOut || checkOut <= v)) setCheckOut(addDays(v, 2));
     setCheck({ state: 'idle' });
   };
   const reserveHref = `${localePath(lang, '/reservation')}?unit=${encodeURIComponent(unitSlug)}`
-    + (checkIn && checkOut ? `&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}` : '');
+    + (datesIntentional && checkIn && checkOut ? `&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}` : `&guests=${guests}`);
   // WhatsApp carries the chosen dates/guests (audit 2026-12-12): rebuild
   // the message client-side from the number in the server-built href.
   const waNumber = whatsappHref.match(/wa\.me\/(\d+)/)?.[1];
   const waHref = waNumber
     ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
         bookingWhatsappMessage(lang, t.whatsapp, {
-          unitName, checkIn: checkIn || undefined,
-          checkOut: checkOut || undefined, guests,
+          unitName,
+          // Suggested defaults omitted: WhatsApp must not present
+          // untouched example dates as the guest's chosen dates.
+          checkIn: datesIntentional && checkIn ? checkIn : undefined,
+          checkOut: datesIntentional && checkOut ? checkOut : undefined,
+          guests,
         }))}`
     : whatsappHref;
   const maxGuests = Math.max(1, Math.min(capacity, 10));
@@ -92,6 +103,7 @@ export default function UnitBookingPanel({
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!checkIn || !checkOut || checkOut <= checkIn) {
+      trackAvailabilityResult('invalid_dates', { unit: unitSlug, lang });
       setCheck({ state: 'error', message: t.unit.panelDateError });
       return;
     }
@@ -106,6 +118,7 @@ export default function UnitBookingPanel({
       if (!res.ok || !data?.results) {
         // Stay-date rejections come back localized (lang sent above):
         // show the real reason (past / >90 nights), not a generic failure.
+        trackAvailabilityResult(res.status === 429 ? 'rate_limited' : res.status === 400 ? 'invalid_dates' : 'error', { unit: unitSlug, lang });
         setCheck({ state: 'error',
           message: res.status === 400 && data?.error ? data.error : t.unit.panelCheckFailed });
         return;
@@ -113,12 +126,14 @@ export default function UnitBookingPanel({
       const mine = (data.results as { unit: { slug: string }; available: boolean; quote: { nights: number; totalMad: number | null; minStay: number } }[])
         .find((r) => r.unit.slug === unitSlug);
       if (!mine) {
+        trackAvailabilityResult('unavailable', { unit: unitSlug, lang });
         setCheck({
           state: 'unavailable',
           message: tpl(t.unit.panelCapacity, { guests: guestsLabelLang(lang, capacity) }),
         });
         return;
       }
+      trackAvailabilityResult(mine.available ? 'available' : 'unavailable', { unit: unitSlug, lang });
       if (mine.available) {
         setCheck({ state: 'available', nights: mine.quote.nights, totalMad: mine.quote.totalMad });
       } else {
@@ -130,19 +145,26 @@ export default function UnitBookingPanel({
         });
       }
     } catch {
+      trackAvailabilityResult('error', { unit: unitSlug, lang });
       setCheck({ state: 'error', message: t.unit.panelConnFailed });
     }
   }
 
   return (
     <>
-    <aside className="booking-panel" aria-label={tpl(t.unit.panelAria, { name: unitName })}>
+    <aside className="booking-panel" id="booking-panel" aria-label={tpl(t.unit.panelAria, { name: unitName })}>
       <div>
         <div className="bp-price">{priceText}</div>
         <p className="small" style={{ marginTop: 6 }}>{priceNote} · {t.unit.panelPriceNoteSuffix}</p>
       </div>
       <div className="divider" />
       <form className="panel-form" onSubmit={onSubmit}>
+        {!datesIntentional && checkIn && (
+          <p className="suggested-dates" data-dates-state="suggested">
+            <span className="suggested-badge">{t.common.suggestedDates}</span>
+            <span className="small">{t.common.suggestedDatesNote}</span>
+          </p>
+        )}
         {/* bp-dates: globals.css stacks this row to 1 column ≤480px —
             without the class the two native date inputs (intrinsic
             min-content ~160px each) overlapped at 390px. */}
@@ -158,7 +180,7 @@ export default function UnitBookingPanel({
             <label htmlFor="u-out">{t.unit.panelCheckOut}</label>
             <input id="u-out" type="date" required min={checkIn ? addDays(checkIn, 1) : today} value={checkOut} lang={lang}
               style={{ minWidth: 0 }}
-              onChange={(e) => { setCheckOut(e.target.value); setCheck({ state: 'idle' }); }} />
+              onChange={(e) => { setDatesTouched(true); setCheckOut(e.target.value); setCheck({ state: 'idle' }); }} />
             {checkOut && (
               <span className="date-readback">
                 {formatDateLang(lang, checkOut)}
@@ -175,14 +197,20 @@ export default function UnitBookingPanel({
             ))}
           </select>
         </div>
-        <button type="submit" className="btn" disabled={check.state === 'loading'}>
+        {/* One primary action: Verify. Request is demoted to a text
+            link until availability is verified (then the primary
+            Request button appears in the available box below). */}
+        <button type="submit" id="u-verify" className="btn" disabled={check.state === 'loading'}>
           {check.state === 'loading' ? t.unit.panelVerifying : t.unit.panelVerify}
         </button>
-        {/* Direct reservation link always visible (desktop too), not
-            only after a successful availability check. */}
-        <a className="btn ghost" style={{ width: '100%', textAlign: 'center' }} href={reserveHref}>
-          {t.unit.panelRequestThis}
-        </a>
+        {check.state !== 'available' && (
+          <p className="panel-request-demoted">
+            <span className="small">{t.unit.panelRequestHint} </span>
+            <a className="panel-request-link" href={reserveHref} data-cta="booking_panel" data-cta-unit={unitSlug}>
+              {t.unit.panelRequestThis}
+            </a>
+          </p>
+        )}
       </form>
 
       {check.state === 'available' && (
@@ -221,12 +249,22 @@ export default function UnitBookingPanel({
         the unit's sourced rating — never a dead-end CTA. */}
     <div className="sticky-bar">
       <div className="sb-price">
-        <b>{priceText}</b>
+        {/* Short currency form («735 MAD / nuit»): full wording
+            truncated at 390px; panel above keeps the full text. */}
+        <b>{shortMadLabel(priceText)}</b>
         <small>{ratingText ? `${ratingText} · ` : ''}{priceNote}</small>
       </div>
-      {/* «Demander/Request», not «Réserver/Book»: a request is only
+      {/* Until verified, the sticky CTA scrolls to the booking panel
+          (the Verify section) instead of jumping straight to the
+          reservation form with suggested dates. Once verified it
+          becomes the Request link carrying the verified dates.
+          «Demander/Request», not «Réserver/Book»: a request is only
           final once the team confirms (dict reservation copy). */}
-      <a className="btn small-btn" href={reserveHref}>{t.common.request}</a>
+      {check.state === 'available' ? (
+        <a className="btn small-btn" href={reserveHref} data-cta="sticky_bar" data-cta-unit={unitSlug}>{t.common.request}</a>
+      ) : (
+        <a className="btn small-btn" href="#booking-panel" data-cta="sticky_bar" data-cta-unit={unitSlug}>{t.unit.panelVerifyShort}</a>
+      )}
       <a href={waHref} className="btn wa small-btn" target="_blank" rel="noopener noreferrer"
         aria-label="WhatsApp"
         onClick={() => trackFirstPartyEvent('whatsapp_click', { location: 'sticky_bar', unit: unitSlug, lang })}>

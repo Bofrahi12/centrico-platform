@@ -31,6 +31,19 @@ export function formatMad(amount: number): string {
   return `${amount.toLocaleString('fr-FR').replace(/ | /g, ' ')} Dirham marocain (MAD)`;
 }
 
+/** Sticky-bar short form: «735 MAD / nuit», «1 240 MAD». The full
+ *  «Dirham marocain (MAD)» wording truncates with an ellipsis in the
+ *  mobile sticky bars at 390px (Phase 24 visual QA, screenshots
+ *  02/03) — this short form is for sticky bars ONLY; every other
+ *  surface keeps the full wording. AR («درهم مغربي») already fits
+ *  and passes through unchanged. */
+export function shortMadLabel(text: string): string {
+  return text
+    .replace('Dirham marocain (MAD)', 'MAD')
+    .replace('Moroccan Dirham (MAD)', 'MAD')
+    .replace('Dírham marroquí (MAD)', 'MAD');
+}
+
 /** «2026-12-20» → «dim. 20 déc. 2026» (FR, Africa/Casablanca-safe: date-only). */
 export function formatDateFr(iso: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
@@ -111,17 +124,152 @@ export function getAttribution(): Attribution {
   return captureAttribution();
 }
 
+/** Phase 24 Lane C privacy guard (Phase 23 B-12). Keys that must NEVER
+ *  reach dataLayer/GA4 or the first-party beacon, however a call site
+ *  passes them: the booking reference is a bearer lookup key for the
+ *  public confirmation page, and name/phone/email are guest PII.
+ *  Matching is on the normalized key (lowercase, [_-] removed) so
+ *  booking_reference / bookingReference / full-name are all caught.
+ *  Values are scanned too: any string carrying a CTR-<hex> reference
+ *  or an email address is dropped whatever its key is called. */
+const FORBIDDEN_EVENT_KEYS = new Set([
+  'reference', 'ref', 'bookingreference', 'reservationreference',
+  'name', 'fullname', 'guestname', 'firstname', 'lastname',
+  'phone', 'phonenumber', 'telephone', 'mobile', 'whatsappnumber',
+  'email', 'emailaddress',
+]);
+const REFERENCE_VALUE_RE = /\bCTR-[0-9A-F]{8,}\b/i;
+const EMAIL_VALUE_RE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+
+/** Defensive strip applied to every analytics payload (pushEvent and
+ *  trackFirstPartyEvent both run it, TrackLink runs it again). Pure
+ *  and exported so tests — and future call sites — can verify a
+ *  payload before sending. Nested objects are stripped recursively. */
+export function stripEventParams(
+  params: Record<string, unknown> = {},
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (FORBIDDEN_EVENT_KEYS.has(key.toLowerCase().replace(/[_-]/g, ''))) continue;
+    if (typeof value === 'string' &&
+        (REFERENCE_VALUE_RE.test(value) || EMAIL_VALUE_RE.test(value))) continue;
+    out[key] = value && typeof value === 'object' && !Array.isArray(value)
+      ? stripEventParams(value as Record<string, unknown>)
+      : value;
+  }
+  return out;
+}
+
+/** Phase 24 Lane C funnel categories. Client mirrors of the server
+ *  enums in lib/stats.ts (this module cannot import lib/stats — that
+ *  would pull the DB into the client bundle). The phase24 test
+ *  asserts both copies stay identical; the server re-validates every
+ *  category against its own enum, so a stale client can only lose the
+ *  category label, never store a free-text one. Categories are coarse
+ *  outcome codes only — never field values, never PII. */
+export const AVAILABILITY_RESULT_CATEGORIES = [
+  'available', 'unavailable', 'empty',
+  'invalid_dates', 'rate_limited', 'error',
+] as const;
+export type AvailabilityResultCategory =
+  (typeof AVAILABILITY_RESULT_CATEGORIES)[number];
+export const FORM_VALIDATION_ERROR_CATEGORIES = [
+  'missing_unit', 'invalid_dates', 'missing_name', 'invalid_phone',
+  'invalid_email', 'missing_consent', 'capacity', 'min_stay',
+  'unavailable', 'rate_limited', 'promo', 'addon',
+  'server_error', 'network_error', 'other',
+] as const;
+export type FormValidationErrorCategory =
+  (typeof FORM_VALIDATION_ERROR_CATEGORIES)[number];
+export const CTA_CLICK_LOCATIONS = [
+  'booking_panel', 'sticky_bar', 'unit_panel', 'unit_hero',
+  'unit_bottom', 'hero', 'header', 'footer', 'floating_button',
+  'reservation_form', 'availability_search', 'search_result',
+  'confirmation', 'contact', 'assistant', 'smart_cta', 'landing',
+  'property_card', 'map', 'other',
+] as const;
+export type CtaClickLocation = (typeof CTA_CLICK_LOCATIONS)[number];
+export const COLLECTION_CARD_CLICK_LOCATIONS = [
+  'collection_media', 'collection_title', 'collection_request',
+  'collection_other',
+] as const;
+export type CollectionCardClickLocation =
+  (typeof COLLECTION_CARD_CLICK_LOCATIONS)[number];
+
+const coerceCategory = <T extends string>(
+  value: string, allowed: readonly T[], fallback: T,
+): T => ((allowed as readonly string[]).includes(value) ? (value as T) : fallback);
+
+/** Availability search outcome (success AND failure), for Lane B's
+ *  AvailabilitySearch / quote refresh call sites. `category` is the
+ *  coarse outcome only; unknown codes coerce to 'error' so a new
+ *  failure mode still counts instead of vanishing. Do NOT call this
+ *  for silent debounced quote refreshes that the guest did not ask
+ *  for, or the funnel inflates (same rule as availability_search). */
+export function trackAvailabilityResult(
+  category: AvailabilityResultCategory | string,
+  opts: { unit?: string; lang?: string } = {},
+): void {
+  const safe = coerceCategory(category, AVAILABILITY_RESULT_CATEGORIES, 'error');
+  trackFirstPartyEvent('availability_result', {
+    category: safe, location: safe, unit: opts.unit, lang: opts.lang,
+  });
+}
+
+/** Booking/contact form validation failure, category only — never the
+ *  typed value. For Lane B's ReservationForm error branches, e.g.
+ *  trackFormValidationError('invalid_phone', { unit: unitSlug, lang }). */
+export function trackFormValidationError(
+  category: FormValidationErrorCategory | string,
+  opts: { unit?: string; lang?: string } = {},
+): void {
+  const safe = coerceCategory(category, FORM_VALIDATION_ERROR_CATEGORIES, 'other');
+  trackFirstPartyEvent('form_validation_error', {
+    category: safe, location: safe, unit: opts.unit, lang: opts.lang,
+  });
+}
+
+/** Generic CTA click with a safe location code. Used directly by call
+ *  sites that own their handler, and by the [data-cta] delegation
+ *  listener in components/Analytics for markup-only hooks (Lane B
+ *  booking panel / sticky bar). Unknown locations coerce to 'other'. */
+export function trackCtaClick(
+  location: CtaClickLocation | string,
+  opts: { unit?: string; lang?: string } = {},
+): void {
+  const safe = coerceCategory(location, CTA_CLICK_LOCATIONS, 'other');
+  trackFirstPartyEvent('cta_click', {
+    category: safe, location: safe, unit: opts.unit, lang: opts.lang,
+  });
+}
+
+/** Collection card click; media / title / request are distinct
+ *  locations so card CTR can be split by entry point. */
+export function trackCollectionCardClick(
+  location: CollectionCardClickLocation | string,
+  opts: { unit?: string; lang?: string } = {},
+): void {
+  const safe = coerceCategory(
+    location, COLLECTION_CARD_CLICK_LOCATIONS, 'collection_other');
+  trackFirstPartyEvent('collection_card_click', {
+    category: safe, location: safe, unit: opts.unit, lang: opts.lang,
+  });
+}
+
 /** Ads/analytics events. Every event carries the sanitized first-touch
  *  attribution so a future real GA4 property can segment organic /
  *  paid / social without any personal data. No gtag is loaded until a
- *  real measurement ID is configured (see components/Analytics). */
+ *  real measurement ID is configured (see components/Analytics).
+ *  Params pass stripEventParams first (Phase 24): no booking
+ *  reference / name / phone / email can reach GA4 from any call site. */
 export function pushEvent(event: string, params: Record<string, unknown> = {}): void {
   if (typeof window === 'undefined') return;
   const w = window as unknown as {
     dataLayer?: Record<string, unknown>[];
     gtag?: (...args: unknown[]) => void;
   };
-  const payload = { ...attributionParams(captureAttribution()), ...params };
+  const payload = stripEventParams(
+    { ...attributionParams(captureAttribution()), ...params });
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ event, ...payload });
   // gtag.js does NOT process plain {event: …} dataLayer objects (that is
@@ -138,6 +286,9 @@ export function trackFirstPartyEvent(
   params: Record<string, unknown> = {},
 ): void {
   if (typeof window === 'undefined') return;
+  // Phase 24 privacy guard: strip reference/PII before anything else,
+  // so neither the GA4 payload nor the first-party beacon can carry it.
+  params = stripEventParams(params);
   // Language discipline: call sites that omit `lang` inherit the page
   // language from <html lang> (fr-MA/ar-MA/en/es-ES → fr/ar/en/es), so
   // language-segmented funnel reporting is never silently blank.
@@ -154,6 +305,11 @@ export function trackFirstPartyEvent(
     unitSlug: typeof params.unit === 'string' ? params.unit : undefined,
     lang: typeof params.lang === 'string' ? params.lang : undefined,
     location: typeof params.location === 'string' ? params.location : undefined,
+    // Phase 24 category code (availability_result / validation / CTA).
+    // The server enum-validates it and stores it in `location`; the
+    // helpers above already set location = category, this is the
+    // explicit semantic field for direct /api/events callers.
+    category: typeof params.category === 'string' ? params.category : undefined,
     attribution,
   });
   try {

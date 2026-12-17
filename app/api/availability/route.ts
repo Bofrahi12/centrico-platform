@@ -50,6 +50,13 @@ function errorLang(payload: unknown, req: Request): Lang {
 }
 
 export async function POST(req: Request) {
+  // Phase 24: Server-Timing proves where guest-perceived latency sits
+  // (app+DB `search` vs everything before/after it) from any browser's
+  // network tab, without caching availability or logging PII. The
+  // 11-12 s figures measured from the operator VM are a known egress
+  // artifact (Phase 9: example.com POSTs took 9-11 s from that VM);
+  // this header is how a real guest-path number gets collected.
+  const t0 = performance.now();
   const payload: unknown = await req.json().catch(() => null);
   const lang = errorLang(payload, req);
   if (!rateLimit('avail:' + clientIp(req), 60, 60_000))
@@ -62,15 +69,24 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: stayDateMessage(dateError, lang), code: dateError }, { status: 400 });
   const { checkIn, checkOut, guests, propertySlug } = parsed.data;
+  // Phase 8: single-query search (cover photo included); unitSlug
+  // narrows quote refreshes. Availability itself is never cached.
+  const tSearch = performance.now();
+  const found = await searchAvailability(
+    checkIn, checkOut, guests, propertySlug, parsed.data.unitSlug);
+  const searchMs = performance.now() - tSearch;
+  // Phase 24: record the funnel event AFTER the search, still
+  // fire-and-forget. It used to start before the search, so its INSERT
+  // competed with the availability query for a pool client (Postgres
+  // max 5) / the serialized queue (SQLite) on the guest's critical
+  // path. Recording only on success also matches the stats contract
+  // ("availability actually searched"); a failed search no longer
+  // inflates the funnel.
   if (parsed.data.track !== false) {
     void import('@/lib/stats').then((m) => m.recordEvent(
       'availability_search', parsed.data.unitSlug ?? '', lang, undefined,
       { attribution: parsed.data.attribution, trusted: true })).catch(() => {});
   }
-  // Phase 8: single-query search (cover photo included); unitSlug
-  // narrows quote refreshes. Availability itself is never cached.
-  const found = await searchAvailability(
-    checkIn, checkOut, guests, propertySlug, parsed.data.unitSlug);
   const results = found.map((r) => ({
     unit: { slug: r.unit.slug, name: r.unit.name.replace(/ \(à vérifier\)$/, ''),
       propertyName: r.unit.property_name, propertySlug: r.unit.property_slug,
@@ -82,5 +98,18 @@ export async function POST(req: Request) {
     quote: { nights: r.quote.nights, totalMad: r.quote.totalMad,
       priceVerified: r.quote.priceVerified, minStay: r.quote.minStay, breakdown: r.quote.breakdown },
   }));
-  return NextResponse.json({ checkIn, checkOut, guests, results });
+  const totalMs = performance.now() - t0;
+  if (totalMs > 1000) {
+    // Slow-path evidence in server logs: durations + result count only,
+    // no dates/guests/IP/PII. If this fires while guests report slowness,
+    // the app/DB is at fault; if it never fires, latency is in the
+    // network/proxy path in front of the app.
+    console.warn(JSON.stringify({ event: 'availability_slow',
+      searchMs: Math.round(searchMs), totalMs: Math.round(totalMs),
+      results: results.length }));
+  }
+  return NextResponse.json({ checkIn, checkOut, guests, results }, {
+    headers: { 'Server-Timing':
+      `search;dur=${searchMs.toFixed(1)}, total;dur=${totalMs.toFixed(1)}` },
+  });
 }
