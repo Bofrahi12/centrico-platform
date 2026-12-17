@@ -1,0 +1,25 @@
+id,keyword,language,date,method,sample_position,ranking_url,competitors_above_or_dominating,result_type,status
+A1,appartement réservation directe Tanger,fr,2026-12-17,browser.search sample,1,https://centrico.ma/,"none above; below Bab Diki / Location du Nord / Restinia / EdenStay / Houzii",organic,WIN
+A2,appartement meublé réservation directe Tanger,fr,2026-12-17,browser.search sample,not in sample,,"Avito / Location du Nord / Airbnb / Restinia",organic,GAP
+A3,location appartement sans commission Tanger,fr,2026-12-17,browser.search sample,not in sample,,"Facebook / ImmoZen / Flatio / Avito / saqf / Mubawab",organic,GAP
+A4,appartement Bendiban réservation directe,fr,2026-12-17,browser.search sample,1,https://centrico.ma/,"none above; below Airbnb / Avito / mirrors",organic,WIN
+A5,appartement Idrissia réservation directe,fr,2026-12-17,browser.search sample,1,https://centrico.ma/,"none above; below Planet of Hotels mirrors / Veluxa Airbnb",organic,WIN
+B1,appartement meublé Bendiban Tanger,fr,2026-12-17,browser.search sample,1,https://centrico.ma/,"none above; below FeenWay / Mubawab / Airbnb",organic,WIN
+B2,location appartement Bendiban,fr,2026-12-17,browser.search sample,1,https://centrico.ma/,"none above; below FeenWay / Avito / Airbnb",organic,WIN
+B3,appartement Idrissia Tanger,fr,2026-12-17,browser.search sample,1,https://centrico.ma/,"none above; below Facebook / mirrors / Veluxa Airbnb",organic,WIN
+B4,location courte durée Tanger,fr,2026-12-17,browser.search sample,not in sample,,"ImmoDirect / Avito / Taieb Immobilier / Masaken",organic,GAP
+B5,location appartement Tanger centre,fr,2026-12-17,browser.search sample,not in sample,,Mubawab,organic,GAP
+C1,appartement luxe Tanger,fr,2026-12-17,browser.search sample,not in sample,,"Mubawab sale / LuxuryEstate / Airbnb (owner phone variant appartement tanger luxe = #2)",organic,GAP-sample
+C2,appartement haut standing Tanger,fr,2026-12-17,browser.search sample,not in sample,,"LuxuryEstate / Avito / Mubawab sale / Airbnb",organic,GAP
+C3,location appartement romantique Tanger,fr,2026-12-17,browser.search sample,not in sample,,"Airbnb / Marriott Homes",organic,GAP
+C4,appartement romantique Tanger surprise,fr,2026-12-17,browser.search sample,1,https://centrico.ma/,"none above; below Bab Diki IG / Airbnb",organic,WIN
+D1,furnished apartment Tangier,en,2026-12-17,browser.search sample,not in sample,,"Airbnb / Flatio / saqf / Hotels.com / City Housing",organic,GAP
+D2,direct booking apartment Tangier,en,2026-12-17,browser.search sample,not in sample,,"7th Floors / City Housing / Restinia / EdenStay / StayTanger",organic,GAP
+D3,luxury apartment Tangier,en,2026-12-17,browser.search sample,not in sample,,"LuxuryEstate sale / Airbnb / saqf / Expedia",organic,GAP
+D4,appartement meublé Tanger réservation,fr,2026-12-17,browser.search sample,not in sample,,Airbnb listings,organic,GAP
+D5,apartamento turístico Tánger,es,2026-12-17,browser.search sample,not in sample,,Airbnb.es listings,organic,GAP
+E1,شقق مفروشة طنجة,ar,2026-12-17,browser.search sample,not in sample,,Airbnb ar listings,organic,GAP
+E2,شقق للكراء اليومي طنجة,ar,2026-12-17,browser.search sample,not in sample,,"saqf.ma / Mubawab / Avito",organic,GAP
+E3,حجز شقة مباشرة طنجة,ar,2026-12-17,browser.search sample,not in sample,,"StayTanger / Houzii / Restinia / As Home Tanger / Airbnb",organic,GAP
+E4,شقق مفروشة بندبان طنجة,ar,2026-12-17,browser.search sample,not in sample,,"Facebook / Airbnb listings",organic,GAP
+E5,شقق مفروشة الإدريسية طنجة,ar,2026-12-17,browser.search sample,not in sample,,"Veluxa Airbnb / Facebook / Mubawab / aqar-online",organic,GAP
