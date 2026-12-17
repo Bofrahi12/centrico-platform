@@ -677,7 +677,11 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                   {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : lang === 'es' ? '¿Idrissia o Bendiban? Qué apartamento elegir' : 'Idrissia ou Bendiban ? Choisir son appartement'}
                 </a>
                 {' · '}
-                <a href={p(`/proprietes/${property.slug}`)}>{property.name}</a>
+                <a href={p(`/proprietes/${property.slug}`)}>
+                  {lang === 'ar'
+                    ? (property.slug === 'centrico-1' ? 'شقق مفروشة في الإدريسية، طنجة' : 'شقق مفروشة في بندبان، طنجة')
+                    : property.name}
+                </a>
               </p>
             </div>
           </section>
