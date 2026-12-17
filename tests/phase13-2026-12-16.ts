@@ -1,0 +1,59 @@
+// Phase 13 (2026-12-16): honest "ask us" cue under apartment details
+// where a disputed/building spec is omitted (Phase 10 backlog P5).
+// Source-level, no DB. Prices and Phase 11 H1 must stay exact.
+import { readFileSync } from 'node:fs';
+import { BUILDING_TO_CONFIRM, DISPUTED_SPECS } from '../lib/editorial';
+
+let pass = 0, fail = 0;
+const ok = (name: string, cond: boolean, detail = '') => {
+  if (cond) { pass++; console.log(`PASS  ${name}`); }
+  else { fail++; console.error(`FAIL  ${name} ${detail}`); }
+};
+
+const view = readFileSync('components/views/ApartmentView.tsx', 'utf8');
+ok('ask-us copy present x4 languages',
+  view.includes('Un détail précis compte pour votre séjour')
+  && view.includes('Does one specific detail matter for your stay')
+  && view.includes('هل يهمكم تفصيل محدد لإقامتكم')
+  && view.includes('¿Un detalle concreto es importante para su estancia'));
+ok('ask-us copy asserts no new apartment fact (verified-only wording)',
+  view.includes('nous ne confirmerons que ce qui est vérifié')
+  && view.includes('only confirm what is verified')
+  && view.includes('لن نؤكد إلا ما هو موثق')
+  && view.includes('solo confirmaremos lo verificado'));
+ok('cue gated on disputed specs or building-to-confirm only',
+  view.includes('const hasToConfirm = disputed.length > 0')
+  && view.includes('|| BUILDING_TO_CONFIRM.has(unit.slug);')
+  && !view.includes('const hasToConfirm = false'));
+ok('cue links tracked WhatsApp with unit context location',
+  view.includes("location: 'unit_details_ask'") && view.includes('event="whatsapp_click"'));
+
+// Affected units are exactly the omitted-spec set: C2 surface,
+// C10 bedrooms+building, C11 building, C12-C15 beds.
+const affected = new Set([
+  ...Object.keys(DISPUTED_SPECS), ...BUILDING_TO_CONFIRM,
+]);
+ok('affected units exactly C2,C10,C11,C12,C13,C14,C15',
+  JSON.stringify([...affected].sort()) === JSON.stringify(
+    ['centrico-10', 'centrico-11', 'centrico-12', 'centrico-13',
+     'centrico-14', 'centrico-15', 'centrico-2']),
+  [...affected].join(','));
+
+// Prices exact (seed snapshot, no DB import).
+const seed = readFileSync('lib/seed.ts', 'utf8');
+const snap = seed.match(/BOOKING_PRICE_SNAPSHOT[^=]*= \{([^}]*)\}/)![1];
+const prices = [...snap.matchAll(/'centrico-(\d+)': (\d+)/g)]
+  .sort((a, b) => Number(a[1]) - Number(b[1])).map((m) => Number(m[2]));
+ok('17 prices exact',
+  JSON.stringify(prices) === JSON.stringify(
+    [620, 735, 735, 735, 702, 873, 658, 661, 744, 700, 744, 658, 744, 744, 669, 669, 599]),
+  prices.join(','));
+
+// Phase 11 H1 x4 preserved.
+const dict = readFileSync('lib/i18n/dict.ts', 'utf8');
+for (const s of ["heroTitleA: 'Appartements meublés'", "heroTitleA: 'Furnished apartments'",
+  "heroTitleA: 'شقق مفروشة'", "heroTitleA: 'Apartamentos amueblados'"])
+  ok(`H1 preserved ${s}`, dict.includes(s));
+
+console.log(`phase13: ${pass} passed, ${fail} failed`);
+if (fail) process.exit(1);
