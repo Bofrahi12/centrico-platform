@@ -62,10 +62,10 @@ const V3 = {
     'أربع شقق واسعة، غرفتا نوم، خمسة ضيوف. الطابقان العلويان (الرابع والخامس) يُبلغان بالسلالم، دون مصعد مُعلن — أخبرونا إذا كان ذلك مهمًا لكم.',
    'Cuatro amplios apartamentos, dos dormitorios, cinco huéspedes. A las plantas altas (4.ª y 5.ª) se llega por las escaleras, sin ascensor señalado — díganos si es importante para usted.',),
   bendibanPractical: tri(
-    'Treize appartements : des pieds-à-terre pour trois voyageurs, et des appartements de tailles variées. Baies vitrées et patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
-    'Thirteen apartments: pieds-à-terre for three guests, and apartments in varied sizes. Picture windows and a yellow-walled patio: choose by character, not only by size.',
-    'ثلاث عشرة شقة: شقق صغيرة لثلاثة ضيوف، وشقق بأحجام متنوعة. نوافذ واسعة وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
-   'Trece apartamentos: refugios para tres huéspedes y apartamentos de tamaños variados. Ventanales y patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
+    'Des appartements : des pieds-à-terre pour trois voyageurs, et des appartements de tailles variées. Baies vitrées et patio au mur jaune : choisissez selon le caractère, pas seulement selon la taille.',
+    'Furnished apartments: pieds-à-terre for three guests, and apartments in varied sizes. Picture windows and a yellow-walled patio: choose by character, not only by size.',
+    'شقق مفروشة: شقق صغيرة لثلاثة ضيوف، وشقق بأحجام متنوعة. نوافذ واسعة وفناء بجدار أصفر: اختاروا حسب الطابع، لا الحجم فقط.',
+   'Apartamentos amueblados: refugios para tres huéspedes y apartamentos de tamaños variados. Ventanales y patio de pared amarilla: elija por el carácter, no solo por el tamaño.',),
   otherEyebrow: tri('L’autre adresse de la maison', 'The house’s other address', 'العنوان الآخر للبيت', 'La otra dirección de la casa'),
   otherCta: tri('Découvrir cette adresse', 'Discover this address', 'اكتشفوا هذا العنوان', 'Descubrir esta dirección'),
   featuredNoteIdrissia: tri(
@@ -164,7 +164,7 @@ export async function propertyMetadata(lang: Lang, slug: string): Promise<Metada
   const seoTitle = lang === 'ar'
     ? `${prop.name} — شقق مفروشة في ${district} طنجة | CENTRICO`
     : lang === 'en'
-      ? `${prop.name} — Furnished apartments ${district} Tangier | CENTRICO`
+      ? `${prop.name} — Furnished Apartments in ${district}, Tangier | CENTRICO`
       : lang === 'es'
         ? `${prop.name} — Apartamentos amueblados en ${district}, Tánger | CENTRICO`
         : `${prop.name} — Appartement meublé ${district} Tanger | CENTRICO`;
@@ -173,12 +173,20 @@ export async function propertyMetadata(lang: Lang, slug: string): Promise<Metada
   const provisional = prop.slug === 'centrico-2';
   const place = provisional ? district : `${district} (${prop.address})`;
   const seoDescription = lang === 'ar'
-    ? `${units.length} شقق مفروشة في ${place} بطنجة، حتى ${maxGuests} ضيوف${provisional ? '' : ''}. حجز مباشر بلا دفع مسبق — الدفع عند الوصول.`
+    ? provisional
+      ? 'شقق مفروشة في بندبان بطنجة، حتى 5 ضيوف، بصور حقيقية وأسعار مؤكدة لليلة. حجز مباشر، تأكيد من الإدارة، والدفع عند الوصول بلا دفع مسبق.'
+      : `${units.length} شقق مفروشة في ${place} بطنجة، حتى ${maxGuests} ضيوف. حجز مباشر بلا دفع مسبق — الدفع عند الوصول.`
     : lang === 'en'
-      ? `${units.length} furnished apartments in ${place}, Tangier, up to ${maxGuests} guests${provisional ? '' : ''}. Book direct, pay on arrival, no prepayment.`
+      ? provisional
+        ? 'Furnished apartments in Bendiban, Tangier, up to 5 guests, with real photos and confirmed nightly rates. Book direct, team confirmation, pay on arrival — no prepayment.'
+        : `${units.length} furnished apartments in ${place}, Tangier, up to ${maxGuests} guests. Book direct, pay on arrival, no prepayment.`
       : lang === 'es'
-        ? `${units.length} apartamentos en ${place}, Tánger, hasta ${maxGuests} huéspedes${provisional ? '' : ''}. Reserva directa, pago a la llegada, sin pago anticipado.`
-        : `${units.length} appartements meublés à ${place}, Tanger, jusqu’à ${maxGuests} voyageurs${provisional ? '' : ''}. Réservation directe sans prépaiement, paiement à l’arrivée.`;
+        ? provisional
+          ? 'Apartamentos amueblados en Bendiban, Tánger, hasta 5 huéspedes, fotos reales y tarifas confirmadas por noche. Reserva directa, pago a la llegada, sin pago anticipado.'
+          : `${units.length} apartamentos en ${place}, Tánger, hasta ${maxGuests} huéspedes. Reserva directa, pago a la llegada, sin pago anticipado.`
+        : provisional
+          ? 'Appartements meublés à Bendiban, Tanger, jusqu’à 5 voyageurs, photos réelles et tarifs confirmés par nuit. Réservation directe sans prépaiement, paiement à l’arrivée.'
+          : `${units.length} appartements meublés à ${place}, Tanger, jusqu’à ${maxGuests} voyageurs. Réservation directe sans prépaiement, paiement à l’arrivée.`;
   return pageMetadata({
     lang,
     path: `/proprietes/${prop.slug}`,
@@ -339,7 +347,8 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
             {ed && <p className="ph-character v3-accent-rule">{ed.character[lang]}</p>}
             <p className="ph-sub">{ed ? ed.intro[lang] : description}</p>
             <p className="ph-meta v3-hero-meta">
-              <span className="v3-hero-meta-chip">{tpl(lux(lang, 'apartmentsCount'), { n: units.length })}</span>
+              {/* Bendiban exact count is unproven (C10/C11 building) — no count chip there. */}
+              {slug !== 'centrico-2' && <span className="v3-hero-meta-chip">{tpl(lux(lang, 'apartmentsCount'), { n: units.length })}</span>}
               {maxGuests > 0 && <span className="v3-hero-meta-chip">{tpl(lux(lang, 'upToGuests'), { n: maxGuests })}</span>}
               <span className="v3-hero-meta-chip">{lux(lang, 'realPhotos')}</span>
             </p>
@@ -455,9 +464,11 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
               <p className="eyebrow"><span className="v3-section-num" aria-hidden="true">04</span>{t.property.apartmentsEyebrow}</p>
               <h2>{t.property.stayAtA} <em>{property.name}</em></h2>
               <p className="lead">
-                {units.length === 1
-                  ? t.property.countOne
-                  : tpl(t.property.countMany, { n: units.length })}
+                {slug === 'centrico-2'
+                  ? tri('Appartements à cette adresse. Tarifs confirmés par nuit.', 'Apartments at this address. Confirmed rates per night.', 'شقق في هذا العنوان. أسعار مؤكدة لليلة.', 'Apartamentos en esta dirección. Tarifas confirmadas por noche.')[lang]
+                  : units.length === 1
+                    ? t.property.countOne
+                    : tpl(t.property.countMany, { n: units.length })}
               </p>
               {order && (
                 <p className="v3-featured-note">
@@ -540,7 +551,7 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
                     {otherEd && <span className="v3-other-character">{otherEd.character[lang]}</span>}
                     <span className="v3-other-meta">
                       {other.address}, {localizeCity(lang, other.city)}
-                      {otherUnits.length > 0 && <> · {tpl(lux(lang, 'apartmentsCount'), { n: otherUnits.length })}</>}
+                      {other.slug !== 'centrico-2' && otherUnits.length > 0 && <> · {tpl(lux(lang, 'apartmentsCount'), { n: otherUnits.length })}</>}
                     </span>
                     <span className="btn light v3-other-cta">
                       {V3.otherCta[lang]} <span className="arrow-char" aria-hidden="true">→</span>

@@ -22,6 +22,7 @@ export interface LandingCopy {
   unitsLead: string;
   faqs: { q: string; a: string }[];
   navLabel: string;
+  anchorLabel?: string;
 }
 
 export interface Landing {
@@ -104,9 +105,10 @@ export const LANDINGS: Landing[] = [
           { q: 'Can I request a romantic surprise?', a: 'Yes, on request via WhatsApp, in both houses. The content and price of the surprise are confirmed by our team before you arrive.' },
         ],
         navLabel: 'Luxury apartments',
+        anchorLabel: 'Luxury apartments in Tangier',
       },
       ar: {
-        metaTitle: 'شقق فاخرة في طنجة | CENTRICO',
+        metaTitle: 'شقق مفروشة فاخرة في طنجة | CENTRICO',
         metaDescription:
           'شقق مفروشة فاخرة في طنجة: تراس بصمة في الإدريسية، صيغة كبيرة في بندبان، صور حقيقية، تقييمات Booking.com وAirbnb موثقة المصدر، حجز مباشر ودفع عند الوصول.',
         eyebrow: 'مجموعة البصمة',
@@ -182,12 +184,12 @@ export const LANDINGS: Landing[] = [
       fr: {
         metaTitle: 'Appartements familiaux à Tanger | CENTRICO',
         metaDescription:
-          'Appartements familiaux à Tanger : sept deux-chambres pour cinq voyageurs à Idrissia et Bendiban, cuisine équipée, réservation directe, paiement à l’arrivée.',
+          'Appartements familiaux à Tanger en location par nuit : sept deux-chambres pour cinq voyageurs à Idrissia et Bendiban, 599 à 873 MAD la nuit, réservation directe, paiement à l’arrivée.',
         eyebrow: 'Séjourner en famille',
         titleA: 'Appartements familiaux',
         titleB: 'à Tanger',
         intro:
-          'En famille, on ne cherche pas une chambre : on cherche un lieu de vie. Nos sept appartements de deux chambres confirmés accueillent jusqu’à cinq voyageurs, avec un séjour où l’on se retrouve, une cuisine équipée et deux vraies chambres séparées — à Idrissia comme à Bendiban.',
+          'En famille, en location par nuit à Tanger, on ne cherche pas une chambre : on cherche un lieu de vie. Nos sept appartements de deux chambres confirmés accueillent jusqu’à cinq voyageurs, avec un séjour où l’on se retrouve, une cuisine équipée et deux vraies chambres séparées — à Idrissia comme à Bendiban.',
         sections: [
           {
             h: 'Idrissia, l’adresse des familles',
@@ -220,7 +222,7 @@ export const LANDINGS: Landing[] = [
         titleA: 'Family apartments',
         titleB: 'in Tangier',
         intro:
-          'As a family, you are not looking for a room: you are looking for a place to live. Our seven confirmed two-bedroom apartments host up to five guests, with a living room to gather in, an equipped kitchen and two real separate bedrooms — in Idrissia and Bendiban alike.',
+          'As a family on a short stay in Tangier, you are not looking for a room: you are looking for a place to live. Our seven confirmed two-bedroom apartments host up to five guests, with a living room to gather in, an equipped kitchen and two real separate bedrooms — in Idrissia and Bendiban alike.',
         sections: [
           {
             h: 'Idrissia, the family address',
@@ -244,6 +246,7 @@ export const LANDINGS: Landing[] = [
           { q: 'Do I pay in advance for a family booking?', a: 'No. No online prepayment: your request is confirmed personally by our team and you pay on arrival.' },
         ],
         navLabel: 'Family apartments',
+        anchorLabel: 'Family apartments in Tangier',
       },
       ar: {
         metaTitle: 'شقق عائلية للكراء اليومي في طنجة | CENTRICO',
@@ -277,11 +280,12 @@ export const LANDINGS: Landing[] = [
           { q: 'هل يجب الدفع مسبقًا لحجز عائلي؟', a: 'لا. لا دفع مسبق عبر الإنترنت: تؤكد الإدارة طلبكم شخصيًا وتدفعون عند الوصول.' },
         ],
         navLabel: 'شقق عائلية',
+        anchorLabel: 'شقق عائلية للكراء اليومي في طنجة',
       },
       es: {
         metaTitle: 'Apartamentos familiares en Tánger | CENTRICO',
         metaDescription:
-          'Apartamentos familiares en Tánger: siete de dos dormitorios para cinco huéspedes, cocina equipada, reserva directa, pago a la llegada.',
+          'Apartamentos familiares en Tánger en alquiler por días: siete de dos dormitorios para cinco huéspedes, 599 a 873 MAD por noche, cocina equipada, reserva directa, pago a la llegada.',
         eyebrow: 'Alojarse en familia',
         titleA: 'Apartamentos familiares',
         titleB: 'en Tánger',
@@ -384,6 +388,7 @@ export const LANDINGS: Landing[] = [
           { q: 'Can we arrive late for a special occasion?', a: 'Check-in is 14:00–23:00. For arrival outside these hours, message us in advance: it remains subject to our team’s agreement.' },
         ],
         navLabel: 'Romantic stay',
+        anchorLabel: 'Romantic stay in Tangier',
       },
       ar: {
         metaTitle: 'إقامة رومانسية في طنجة | CENTRICO',
@@ -475,7 +480,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Rue Florencia Lt 74, treize appartements à taille humaine : surtout des pieds-à-terre d’une chambre pour trois voyageurs — Baies vitrées et patio au mur jaune — et des appartements de tailles variées. L’adresse des courts séjours et des couples.',
+            p: 'Rue Florencia Lt 74, des appartements à taille humaine : surtout des pieds-à-terre d’une chambre pour trois voyageurs — Baies vitrées et patio au mur jaune — et des appartements de tailles variées. L’adresse des courts séjours et des couples.',
           },
           {
             h: 'Ce qu’il faut savoir, en toute honnêteté',
@@ -495,7 +500,7 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Central Apartments in Tangier | CENTRICO',
         metaDescription:
-          'Tangier apartment pay on arrival, no prepayment: furnished apartments in Idrissia and Bendiban, direct booking, personal confirmation by our team.',
+          'Furnished apartments in central Tangier — Idrissia and Bendiban. Direct booking, personal confirmation by our team, payment on arrival and no prepayment.',
         eyebrow: 'Two city addresses',
         titleA: 'Central apartments',
         titleB: 'in Tangier',
@@ -508,7 +513,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Rue Florencia Lt 74: thirteen human-scale apartments, mostly one-bedroom pieds-à-terre for three guests — Picture windows and a yellow-walled patio — and apartments in varied sizes. The address for short stays and couples.',
+            p: 'Rue Florencia Lt 74: human-scale apartments, mostly one-bedroom pieds-à-terre for three guests — Picture windows and a yellow-walled patio — and apartments in varied sizes. The address for short stays and couples.',
           },
           {
             h: 'What to know, honestly',
@@ -524,9 +529,10 @@ export const LANDINGS: Landing[] = [
           { q: 'How far are the airport and the beach?', a: 'Indicatively, Tangier airport is about 11 km and Tangier beach about 2.5 km from our addresses. Journey times vary with traffic.' },
         ],
         navLabel: 'Central apartments',
+        anchorLabel: 'Central apartments in Tangier',
       },
       ar: {
-        metaTitle: 'شقق في وسط طنجة | CENTRICO',
+        metaTitle: 'شقق مفروشة في وسط طنجة للكراء اليومي | CENTRICO',
         metaDescription:
           'حجز شقة في طنجة بلا دفع مسبق: شقق مفروشة في الإدريسية وبندبان للكراء اليومي، سبع عشرة شقة، تأكيد شخصي من الإدارة ودفع عند الوصول.',
         eyebrow: 'عنوانان في المدينة',
@@ -541,7 +547,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'بندبان — سنتريكو 2',
-            p: 'شارع فلورنسيا رقم 74: ثلاث عشرة شقة على مقاس الإنسان، أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — نوافذ واسعة وفناء بجدار أصفر — وشقق بأحجام متنوعة. عنوان الإقامات القصيرة والأزواج.',
+            p: 'شارع فلورنسيا رقم 74: شقق على مقاس الإنسان، أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — نوافذ واسعة وفناء بجدار أصفر — وشقق بأحجام متنوعة. عنوان الإقامات القصيرة والأزواج.',
           },
           {
             h: 'ما يجب معرفته، بكل صدق',
@@ -574,7 +580,7 @@ export const LANDINGS: Landing[] = [
           },
           {
             h: 'Bendiban — CENTRICO 2',
-            p: 'Calle Florencia Lt 74: trece apartamentos a escala humana, sobre todo refugios de un dormitorio para tres huéspedes — ventanales y patio de pared amarilla — y apartamentos de tamaños variados. La dirección de las cortas estancias y las parejas.',
+            p: 'Calle Florencia Lt 74: apartamentos a escala humana, sobre todo refugios de un dormitorio para tres huéspedes — ventanales y patio de pared amarilla — y apartamentos de tamaños variados. La dirección de las cortas estancias y las parejas.',
           },
           {
             h: 'Lo que conviene saber, con honestidad',

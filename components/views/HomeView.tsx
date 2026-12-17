@@ -403,8 +403,8 @@ export default async function HomeView({ lang }: { lang: Lang }) {
                       {ed && <p className="prop-character">{ed.character[lang]}</p>}
                       <p>{localizePropertyDescription(lang, prop.slug, prop.description)}</p>
                       <p className="prop-meta">
-                        {tpl(lux(lang, 'apartmentsCount'), { n: propUnits.length })}
-                        {maxGuests > 0 && <> · {tpl(lux(lang, 'upToGuests'), { n: maxGuests })}</>}
+                        {prop.slug !== 'centrico-2' && <>{tpl(lux(lang, 'apartmentsCount'), { n: propUnits.length })} · </>}
+                        {maxGuests > 0 && <>{tpl(lux(lang, 'upToGuests'), { n: maxGuests })}</>}
                         {' · '}{lux(lang, 'realPhotos')}
                       </p>
                       <div className="row">
@@ -658,7 +658,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
             <span className="guide-landings-label">{HOME_SECTIONS[lang].landingsLabel}</span>
             {LANDINGS.map((l) => (
               <a key={l.slug} className="guide-landing-link" href={p(`/${l.slug}`)}>
-                {l.copy[lang].navLabel}
+                {l.copy[lang].anchorLabel ?? l.copy[lang].navLabel}
               </a>
             ))}
           </nav>

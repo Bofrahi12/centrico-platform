@@ -175,7 +175,7 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
           <nav className="landing-others" aria-label={t.common.footerInfo}>
             {others.map((l) => (
               <a key={l.slug} className="landing-other" href={p(`/${l.slug}`)}>
-                <span>{l.copy[lang].navLabel}</span>
+                <span>{l.copy[lang].anchorLabel ?? l.copy[lang].navLabel}</span>
                 <span aria-hidden="true">→</span>
               </a>
             ))}
@@ -184,10 +184,10 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
               <span aria-hidden="true">→</span>
             </a>
             <a className="landing-other" href={p('/proprietes/centrico-1')}>
-              <span>CENTRICO 1 · Idrissia</span><span aria-hidden="true">→</span>
+              <span>{lang === 'ar' ? 'شقق مفروشة في الإدريسية، طنجة' : lang === 'en' ? 'Furnished apartments in Idrissia, Tangier' : 'CENTRICO 1 · Idrissia'}</span><span aria-hidden="true">→</span>
             </a>
             <a className="landing-other" href={p('/proprietes/centrico-2')}>
-              <span>CENTRICO 2 · Bendiban</span><span aria-hidden="true">→</span>
+              <span>{lang === 'ar' ? 'شقق مفروشة في بندبان، طنجة' : lang === 'en' ? 'Furnished apartments in Bendiban, Tangier' : 'CENTRICO 2 · Bendiban'}</span><span aria-hidden="true">→</span>
             </a>
             <a className="landing-other" href={p('/reservation')}>
               <span>{t.common.reserve}</span><span aria-hidden="true">→</span>

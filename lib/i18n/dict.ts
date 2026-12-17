@@ -148,7 +148,7 @@ const fr = {
     introTitleA: 'Un appart-hôtel pensé comme',
     introTitleB: 'une adresse privée',
     introLead:
-      'À Tanger, Centrico Hospitality réunit le confort d’un appartement — cuisine équipée, espace pour vivre et recevoir — et le service d’un hôtel : accueil, confirmation personnelle et attentions sur demande, dont nos surprises romantiques. Location à la nuit ou séjour de quelques jours, à Idrissia comme à Bendiban, avec les photos réelles de chaque appartement.',
+      'À Tanger, Centrico Hospitality réunit le confort d’un appartement — cuisine équipée, espace pour vivre et recevoir — et le service d’un hôtel : accueil, confirmation personnelle et attentions sur demande, dont nos surprises romantiques. Location à la nuit ou séjour de quelques jours, à Idrissia comme à Bendiban, avec les photos réelles de chaque appartement. Chaque appartement meublé à Tanger se réserve en réservation directe auprès de la maison, sans intermédiaire.',
     statAddresses: 'Adresses à Tanger',
     statApartments: 'Appartements',
     statBooking: 'Booking.com · 43 avis',
@@ -218,7 +218,7 @@ const fr = {
       { q: 'Quelle est la politique d’annulation ?', a: 'Les conditions d’annulation sont confirmées par l’administration lors de la réservation. Le paiement s’effectue à l’arrivée, sans prépaiement en ligne. Consultez aussi notre page Politique d’annulation.' },
       { q: 'Puis-je demander une surprise romantique ?', a: 'Oui. Anniversaire, demande ou occasion spéciale : notre équipe prépare une surprise romantique dans votre appartement, sur demande via WhatsApp.' },
       { q: 'Idrissia ou Bendiban : quel appartement choisir à Tanger ?', a: 'Idrissia réunit quatre grands deux-chambres pour cinq voyageurs. Bendiban propose surtout des une-chambre pour trois voyageurs, et des appartements de tailles variées. Comparez les photos réelles et les capacités, puis demandez vos dates : notre administration confirme personnellement.' },
-      { q: 'Peut-on louer un appartement meublé à Tanger à la nuit ?', a: 'Oui, en location courte durée : nos 17 appartements meublés à Idrissia et Bendiban se réservent à la nuit, tarifs confirmés. Envoyez vos dates en ligne ou sur WhatsApp : notre administration confirme personnellement, et vous payez à l’arrivée, sans prépaiement en ligne.' },
+      { q: 'Peut-on louer un appartement meublé à Tanger à la nuit ?', a: 'Oui : un appartement meublé à Tanger en location courte durée, en réservation directe : nos 17 appartements meublés à Idrissia et Bendiban se réservent à la nuit, tarifs confirmés. Envoyez vos dates en ligne ou sur WhatsApp : notre administration confirme personnellement, et vous payez à l’arrivée, sans prépaiement en ligne.' },
       { q: 'À quelle distance sont l’aéroport et la plage de Tanger ?', a: 'À titre indicatif, l’aéroport de Tanger est à environ 11 km et la plage de Tanger à environ 2,5 km de nos deux adresses. Écrivez-nous sur WhatsApp avant l’arrivée pour être guidé.' },
       { q: 'Combien coûte une location d’appartement à Tanger à la nuitée ?', a: 'Nos 17 appartements meublés confirmés vont de 599 à 873 MAD la nuit selon l’appartement, tarif affiché sur chaque fiche. Location à la nuitée ou courte durée à Idrissia (Drissia) et Bendiban (Ben Dibane) : réservation directe, confirmation personnelle par l’administration, paiement à l’arrivée, aucun prépaiement en ligne.' },
     ],
@@ -680,7 +680,7 @@ const en: Dict = {
   home: {
     metaTitle: 'Furnished Apartments in Tangier | CENTRICO',
     metaDescription:
-      'Short stay furnished apartments in Tangier, Morocco: 17 CENTRICO apartments in Idrissia and Bendiban, confirmed nightly rates, real photos. Direct booking, pay on arrival.',
+      'Furnished short-stay apartments in Tangier, Morocco: 17 apartments in Idrissia and Bendiban, confirmed nightly rates and real photos. Direct booking, pay on arrival.',
     ogTitle: 'Furnished Apartments in Tangier | CENTRICO',
     ogDescription: 'Seventeen furnished apartments in Idrissia and Bendiban, Tangier. Direct booking, team confirmation, payment on arrival.',
     keywords: ['furnished apartments Tangier', 'short stay apartment Tangier', 'direct booking apartment Tangier', 'family apartment Tangier', 'apartment rental Tangier Morocco'],
@@ -1225,7 +1225,7 @@ const ar: Dict = {
     introTitleA: 'شقق فندقية صُممت كأنها',
     introTitleB: 'عنوان خاص',
     introLead:
-      'في طنجة، تجمع سنتريكو للضيافة بين راحة الشقة — مطبخ مجهز ومساحة للعيش واستقبال الأحبة — وخدمة الفندق: استقبال وتأكيد شخصي ولمسات مدروسة عند الطلب، ومنها مفاجآتنا الرومانسية. شقق مفروشة في إدريسية طنجة وبندبان، بصور حقيقية خاصة بكل شقة وتقييمات موثقة بمصدرها الأصلي.',
+      'في طنجة، تجمع سنتريكو للضيافة بين راحة الشقة — مطبخ مجهز ومساحة للعيش واستقبال الأحبة — وخدمة الفندق: استقبال وتأكيد شخصي ولمسات مدروسة عند الطلب، ومنها مفاجآتنا الرومانسية. شقق مفروشة في إدريسية طنجة وبندبان، بصور حقيقية خاصة بكل شقة وتقييمات موثقة بمصدرها الأصلي. شقق للإقامة القصيرة والكراء باليوم في طنجة، بحجز مباشر وتأكيد شخصي من الإدارة والدفع عند الوصول.',
     statAddresses: 'عنوانان في طنجة',
     statApartments: 'شقة',
     statBooking: 'Booking.com · 43 تقييمًا',
@@ -1743,7 +1743,7 @@ const es: Dict = {
   home: {
     metaTitle: 'Apartamentos amueblados en Tánger | CENTRICO',
     metaDescription:
-      'Alquiler de apartamentos amueblados por días en Tánger: 17 apartamentos CENTRICO en Idrissia y Bendiban, tarifas confirmadas por noche y fotos reales. Reserva directa, pago a la llegada.',
+      'Apartamentos turísticos amueblados en Tánger en alquiler por días: 17 apartamentos CENTRICO en Idrissia y Bendiban, tarifas confirmadas por noche y fotos reales. Reserva directa, pago a la llegada.',
     ogTitle: 'Apartamentos amueblados en Tánger | CENTRICO',
     ogDescription: 'Diecisiete apartamentos amueblados en Idrissia y Bendiban, Tánger. Reserva directa, confirmación de la administración, pago a la llegada.',
     keywords: ['apartamentos amueblados Tánger', 'alquiler apartamento por días Tánger', 'reserva directa apartamento Tánger', 'Centrico Hospitality'],
@@ -1758,7 +1758,7 @@ const es: Dict = {
     introTitleA: 'Un apartahotel pensado como',
     introTitleB: 'una dirección privada',
     introLead:
-      'En Tánger, Centrico Hospitality reúne el confort de un apartamento — cocina equipada, espacio para vivir y recibir — y el servicio de un hotel: acogida, confirmación personal y detalles bajo petición, entre ellos nuestras sorpresas románticas. Alquiler por días en Idrissia y Bendiban, con fotos reales de cada apartamento.',
+      'En Tánger, Centrico Hospitality reúne el confort de un apartamento — cocina equipada, espacio para vivir y recibir — y el servicio de un hotel: acogida, confirmación personal y detalles bajo petición, entre ellos nuestras sorpresas románticas. Alquiler por días en Idrissia y Bendiban, con fotos reales de cada apartamento. Si busca reservar un apartamento en Tánger sin intermediarios, aquí habla directamente con la casa: confirmación personal y pago a la llegada.',
     statAddresses: 'Direcciones en Tánger',
     statApartments: 'Apartamentos',
     statBooking: 'Booking.com · 43 opiniones',
@@ -1820,6 +1820,7 @@ const es: Dict = {
     faqTitleB: 'saber',
     faqLead: 'Las respuestas a las preguntas que más nos hacen nuestros huéspedes. ¿Otra pregunta? Escríbanos por WhatsApp.',
     faqs: [
+      { q: '¿Es un hotel o apartamentos turísticos?', a: 'Somos un apartahotel: 17 apartamentos turísticos amueblados en Idrissia y Bendiban, con cocina equipada y salón, reserva directa confirmada por la administración y pago a la llegada, sin pago anticipado en línea.' },
       { q: '¿Cuáles son los horarios de llegada y salida?', a: 'Llegada entre las 14:00 y las 23:00, salida entre las 08:00 y las 12:00. Para llegar fuera de estos horarios, escríbanos por WhatsApp antes de su estancia.' },
       { q: '¿Cómo se realiza el pago?', a: 'Sin pago anticipado en línea: paga su estancia a la llegada. Nuestra administración le precisará las modalidades al confirmar.' },
       { q: '¿Mi reserva se confirma de inmediato?', a: 'No — y es deliberado. Cada solicitud se verifica y la confirma personalmente nuestra administración, para evitar cualquier error de fechas o disponibilidad.' },

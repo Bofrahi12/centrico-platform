@@ -9,7 +9,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   fr: {
     metaTitle: 'Idrissia ou Bendiban ? Appartement à Tanger | CENTRICO',
     metaDescription:
-      'Idrissia (4 deux-chambres) ou Bendiban (13 appartements) ? Adresses, capacités, réservation directe à Tanger, paiement à l’arrivée.',
+      'Idrissia (4 deux-chambres) ou Bendiban ? Adresses, capacités, réservation directe à Tanger, paiement à l’arrivée.',
     eyebrow: 'Guide local',
     titleA: 'Idrissia ou Bendiban,',
     titleB: 'quel appartement choisir ?',
@@ -24,9 +24,9 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
         'Tarifs confirmés affichés sur les fiches des 17 appartements.',
       ] },
       { h: 'CENTRICO 2 — Bendiban, la collection pied-à-terre' },
-      { p: '[CENTRICO 2](/proprietes/centrico-2), rue Florencia Lt 74 à Bendiban, décline treize appartements : surtout des pieds-à-terre d’une chambre pour trois voyageurs — Baies vitrées et patio au mur jaune — et des appartements de tailles variées — dont [Centrico 17](/appartements/centrico-17), 65 m².' },
+      { p: '[CENTRICO 2](/proprietes/centrico-2), rue Florencia Lt 74 à Bendiban, propose des appartements : surtout des pieds-à-terre d’une chambre pour trois voyageurs — Baies vitrées et patio au mur jaune — et des appartements de tailles variées — dont [Centrico 17](/appartements/centrico-17), 65 m².' },
       { ul: [
-        'Treize appartements, chacun avec son caractère et ses photos réelles.',
+        'Des appartements, chacun avec son caractère et ses photos réelles.',
         'Idéal en couple ou à trois, pour un court séjour à Tanger.',
         'Bendiban compte aussi trois deux-chambres familiaux pour cinq voyageurs : Centrico 6, Centrico 13 et Centrico 17.',
       ] },
@@ -42,7 +42,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   en: {
     metaTitle: 'Idrissia or Bendiban? Tangier Apartment | CENTRICO',
     metaDescription:
-      'Idrissia (4 two-bedrooms) or Bendiban (13 apartments)? Addresses, capacities, direct booking in Tangier, payment on arrival.',
+      'Idrissia (4 two-bedrooms) or Bendiban? Addresses, capacities, direct booking in Tangier, payment on arrival.',
     eyebrow: 'Local guide',
     titleA: 'Idrissia or Bendiban,',
     titleB: 'which apartment to choose?',
@@ -57,9 +57,9 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
         'Confirmed rates shown on the 17 apartment pages.',
       ] },
       { h: 'CENTRICO 2 — Bendiban, the pied-à-terre collection' },
-      { p: '[CENTRICO 2](/proprietes/centrico-2), Rue Florencia Lt 74 in Bendiban, offers thirteen apartments: mostly one-bedroom pieds-à-terre for three guests — picture windows and a yellow-walled patio — and apartments in varied sizes — including [Centrico 17](/appartements/centrico-17), 65 m².' },
+      { p: '[CENTRICO 2](/proprietes/centrico-2), Rue Florencia Lt 74 in Bendiban, offers furnished apartments: mostly one-bedroom pieds-à-terre for three guests — picture windows and a yellow-walled patio — and apartments in varied sizes — including [Centrico 17](/appartements/centrico-17), 65 m².' },
       { ul: [
-        'Thirteen apartments, each with its own character and real photos.',
+        'Furnished apartments, each with its own character and real photos.',
         'Ideal for couples or three guests, for a short stay in Tangier.',
         'Bendiban also has three family two-bedrooms for five guests: Centrico 6, Centrico 13 and Centrico 17.',
       ] },
@@ -75,7 +75,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   ar: {
     metaTitle: 'الإدريسية أم بندبان؟ شقة في طنجة | CENTRICO',
     metaDescription:
-      'الإدريسية (4 شقق بغرفتين) أم بندبان (13 شقة)؟ العناوين والطاقة الاستيعابية والحجز المباشر في طنجة، والدفع عند الوصول.',
+      'الإدريسية (4 شقق بغرفتين) أم بندبان؟ العناوين والطاقة الاستيعابية والحجز المباشر في طنجة، والدفع عند الوصول.',
     eyebrow: 'دليل محلي',
     titleA: 'الإدريسية أم بندبان،',
     titleB: 'أي شقة تختارون؟',
@@ -90,9 +90,9 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
         'أسعار مؤكدة في صفحات الشقق الـ17.',
       ] },
       { h: 'سنتريكو 2 — بندبان، مجموعة الشقق الصغيرة' },
-      { p: 'تقدم [CENTRICO 2](/proprietes/centrico-2)، بشارع فلورنسيا رقم 74 في بندبان، ثلاث عشرة شقة: أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — نوافذ واسعة وفناء بجدار أصفر — وشقق بأحجام متنوعة — منها [سنتريكو 17](/appartements/centrico-17) بمساحة 65 مترًا مربعًا.' },
+      { p: 'تقدم [CENTRICO 2](/proprietes/centrico-2)، بشارع فلورنسيا رقم 74 في بندبان، شققًا مفروشة: أغلبها شقق صغيرة بغرفة واحدة لثلاثة ضيوف — نوافذ واسعة وفناء بجدار أصفر — وشقق بأحجام متنوعة — منها [سنتريكو 17](/appartements/centrico-17) بمساحة 65 مترًا مربعًا.' },
       { ul: [
-        'ثلاث عشرة شقة، لكل منها طابعها وصورها الحقيقية.',
+        'شقق، لكل منها طابعها وصورها الحقيقية.',
         'مثالية للأزواج أو لثلاثة ضيوف، لإقامة قصيرة في طنجة.',
         'تضم بندبان أيضًا ثلاث شقق عائلية بغرفتين لخمسة ضيوف: سنتريكو 6 وسنتريكو 13 وسنتريكو 17.',
       ] },
@@ -108,7 +108,7 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
   es: {
     metaTitle: '¿Idrissia o Bendiban? Apartamento en Tánger | CENTRICO',
     metaDescription:
-      '¿Idrissia (4 de dos dormitorios) o Bendiban (13 apartamentos)? Direcciones, capacidades, reserva directa en Tánger, pago a la llegada.',
+      '¿Idrissia (4 de dos dormitorios) o Bendiban? Direcciones, capacidades, reserva directa en Tánger, pago a la llegada.',
     eyebrow: 'Guía local',
     titleA: 'Idrissia o Bendiban,',
     titleB: '¿qué apartamento elegir?',
@@ -123,9 +123,9 @@ export const GUIDE_COMPARE: Record<Lang, PolicyDoc> = {
         'Tarifas confirmadas mostradas en las fichas de los 17 apartamentos.',
       ] },
       { h: 'CENTRICO 2 — Bendiban, la colección refugio' },
-      { p: '[CENTRICO 2](/proprietes/centrico-2), calle Florencia Lt 74 en Bendiban, ofrece trece apartamentos: sobre todo refugios de un dormitorio para tres huéspedes — ventanales y patio de pared amarilla — y apartamentos de tamaños variados — entre ellos [Centrico 17](/appartements/centrico-17), de 65 m².' },
+      { p: '[CENTRICO 2](/proprietes/centrico-2), calle Florencia Lt 74 en Bendiban, ofrece apartamentos amueblados: sobre todo refugios de un dormitorio para tres huéspedes — ventanales y patio de pared amarilla — y apartamentos de tamaños variados — entre ellos [Centrico 17](/appartements/centrico-17), de 65 m².' },
       { ul: [
-        'Trece apartamentos, cada uno con su carácter y sus fotos reales.',
+        'Apartamentos amueblados, cada uno con su carácter y sus fotos reales.',
         'Ideal en pareja o para tres, para una corta estancia en Tánger.',
         'Bendiban también tiene tres apartamentos familiares de dos dormitorios para cinco huéspedes: Centrico 6, Centrico 13 y Centrico 17.',
       ] },
