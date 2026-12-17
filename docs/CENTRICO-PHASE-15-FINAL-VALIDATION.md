@@ -26,10 +26,13 @@ no DNS/spending/limit raise.
 ## Render staging
 - Service `centrico-staging` (srv-dcg0f7vf3r2c73aamemg), branch
   `centrico-final-staging`, autoDeploy on commit, free plan.
-- Known blocker context: Render build-pipeline $0 limit reached 2026-12-17,
-  builds blocked until limit raised or reset 2027-01-01 (owner email).
-  Deploy result recorded in final report; if build fails on limit, staging keeps
-  serving previous commit and change stays validated locally only.
+- RESULT: pushed commit `333ed55594ffe137e0c22a2f353876e10d062fb7`;
+  Render auto-deploy `dep-dchkd6gae00c73a5o2v0` **build_failed** in <1s
+  (2026-12-17T02:19:07Z), consistent with build-pipeline $0 limit reached
+  (owner email; reset 2027-01-01 unless limit raised — not raised, no spend).
+  Previous Phase 14 commit deploy also build_failed; last live staging deploy
+  is c6057bf (Phase 13). Staging still serves 200 with anchor absent (0);
+  change is committed + validated locally, NOT live on remote staging.
 
 ## Validation (local build of exact staging code + live read-only)
 - `npx tsc --noEmit` PASS.
