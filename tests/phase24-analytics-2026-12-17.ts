@@ -101,12 +101,13 @@ async function main() {
     assert.match(src('components/TrackLink.tsx'),
       /trackFirstPartyEvent\(event, stripEventParams\(eventParams\)\)/);
   });
-  await check('consent gate preserved (gtag only forwarded if loaded)', () => {
+  await check('consent mode gate (denied default, grant only on accept)', () => {
     const fmt = src('components/format.tsx');
     assert.match(fmt, /if \(typeof w\.gtag === 'function'\) w\.gtag\('event'/);
     const ana = src('components/Analytics.tsx');
     assert.match(ana, /centrico-consent=\(granted\|denied\)/);
-    assert.match(ana, /if \(v === 'granted'\) loadGtag\(gaId\)/);
+    assert.match(ana, /'consent', 'default'/);
+    assert.match(ana, /updateConsent\(v\)/);
   });
 
   // ---- (2) allowlist + server-only ----
