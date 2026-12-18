@@ -49,4 +49,8 @@ check('banner copy still promises no measurement cookie pre-consent', () => {
   assert.match(ana, /Aucun cookie de mesure sans votre accord/);
   assert.match(ana, /لا ملفات قياس دون موافقتكم/);
 });
-console.log(`\n${pass}/8 passed`);
+check('gtag shim pushes arguments object, not a plain array', () => {
+  assert.match(ana, /dataLayer!\.push\(arguments\)/);
+  assert.doesNotMatch(ana, /dataLayer!\.push\(args\)/);
+});
+console.log(`\n${pass}/9 passed`);

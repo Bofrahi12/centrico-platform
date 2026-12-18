@@ -81,7 +81,11 @@ function gtagWindow(): GtagWindow {
   const w = window as unknown as GtagWindow;
   w.dataLayer = w.dataLayer || [];
   if (!w.gtag) {
-    w.gtag = (...args: unknown[]) => { w.dataLayer!.push(args); };
+    // MUST push the `arguments` object exactly like Google's snippet:
+    // gtag.js silently ignores plain arrays pushed to dataLayer, which
+    // was the deeper root cause of «no data received» — config/consent
+    // commands never executed even after a visitor accepted.
+    w.gtag = function gtag() { w.dataLayer!.push(arguments); } as (...a: unknown[]) => void;
   }
   return w;
 }
