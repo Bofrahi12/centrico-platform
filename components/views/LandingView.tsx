@@ -184,10 +184,10 @@ export default async function LandingView({ lang, slug }: { lang: Lang; slug: st
               <span aria-hidden="true">→</span>
             </a>
             <a className="landing-other" href={p('/proprietes/centrico-1')}>
-              <span>{lang === 'ar' ? 'شقق مفروشة في الإدريسية، طنجة' : lang === 'en' ? 'Furnished apartments in Idrissia, Tangier' : 'CENTRICO 1 · Idrissia'}</span><span aria-hidden="true">→</span>
+              <span>{lang === 'ar' ? 'شقق مفروشة في الإدريسية، طنجة' : lang === 'en' ? 'Furnished apartments in Idrissia, Tangier' : lang === 'es' ? 'Apartamentos amueblados en Idrissia, Tánger' : 'CENTRICO 1 · Idrissia'}</span><span aria-hidden="true">→</span>
             </a>
             <a className="landing-other" href={p('/proprietes/centrico-2')}>
-              <span>{lang === 'ar' ? 'شقق مفروشة في بندبان، طنجة' : lang === 'en' ? 'Furnished apartments in Bendiban, Tangier' : 'CENTRICO 2 · Bendiban'}</span><span aria-hidden="true">→</span>
+              <span>{lang === 'ar' ? 'شقق مفروشة في بندبان، طنجة' : lang === 'en' ? 'Furnished apartments in Bendiban, Tangier' : lang === 'es' ? 'Apartamentos amueblados en Bendiban, Tánger' : 'CENTRICO 2 · Bendiban'}</span><span aria-hidden="true">→</span>
             </a>
             <a className="landing-other" href={p('/reservation')}>
               <span>{t.common.reserve}</span><span aria-hidden="true">→</span>

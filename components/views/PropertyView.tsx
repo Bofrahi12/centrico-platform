@@ -513,6 +513,21 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
                 {lang === 'ar' ? 'الإدريسية أم بندبان؟ أي شقة تختارون؟' : lang === 'en' ? 'Idrissia or Bendiban? Which apartment to choose' : lang === 'es' ? '¿Idrissia o Bendiban? Qué apartamento elegir' : 'Idrissia ou Bendiban ? Choisir son appartement'}
               </a>
             </p>
+            {lang !== 'fr' && (
+              <p className="small" style={{ marginTop: 10 }}>
+                <a href={p('/appartements-famille-tanger')}>
+                  {lang === 'ar' ? 'شقق عائلية للكراء اليومي في طنجة' : lang === 'en' ? 'Family apartments in Tangier' : 'Apartamentos familiares en Tánger'}
+                </a>
+                {' · '}
+                <a href={p('/appartements-centre-tanger')}>
+                  {lang === 'ar' ? 'شقق مفروشة في وسط طنجة للكراء اليومي' : lang === 'en' ? 'Central apartments in Tangier' : 'Apartamentos amueblados céntricos en Tánger'}
+                </a>
+                {' · '}
+                <a href={p('/guide-tanger')}>
+                  {lang === 'ar' ? 'دليل طنجة' : lang === 'en' ? 'Tangier guide' : 'Guía de Tánger'}
+                </a>
+              </p>
+            )}
           </div>
         </section>
 

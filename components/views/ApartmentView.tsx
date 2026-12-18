@@ -121,12 +121,6 @@ const V3 = {
     'Hello CENTRICO HOSPITALITY, I have a question about {name}.\n• Possible arrival: \n• Possible departure: \n• Guests: ',
     'مرحبًا CENTRICO HOSPITALITY، لدي سؤال حول {name}.\n• الوصول المحتمل: \n• المغادرة المحتملة: \n• الضيوف: ',
    'Hola CENTRICO HOSPITALITY, tengo una pregunta sobre {name}.\n• Llegada prevista: \n• Salida prevista: \n• Huéspedes: ',),
-  disputedNote: tri(
-    'Un détail précis compte pour votre séjour ? Écrivez-nous sur WhatsApp : nous ne confirmerons que ce qui est vérifié pour cet appartement.',
-    'Does one specific detail matter for your stay? Message us on WhatsApp: we will only confirm what is verified for this apartment.',
-    'هل يهمكم تفصيل محدد لإقامتكم؟ راسلونا عبر واتساب: لن نؤكد إلا ما هو موثق لهذه الشقة.',
-   '¿Un detalle concreto es importante para su estancia? Escríbanos por WhatsApp: solo confirmaremos lo verificado para este apartamento.',),
-  disputedNoteCta: tri('Demander ce détail', 'Ask about this detail', 'اسألوا عن هذا التفصيل', 'Preguntar por este detalle'),
   facilitiesQualifier: tri(
     'Services de l’établissement {property} — ils ne sont pas nécessairement tous dans cet appartement. Détails confirmés par l’administration selon l’appartement choisi.',
     'Services of the {property} property — they are not necessarily all inside this apartment. Details confirmed by our team for the chosen apartment.',
@@ -369,12 +363,6 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
     ...(unit.has_terrace ? [{ label: lux(lang, 'terrace'), value: lux(lang, 'yes') }] : []),
     ...(ed ? [{ label: lux(lang, 'bestForLabel'), value: ed.bestFor[lang] }] : []),
   ];
-  // Phase 13 (backlog P5): where a verified spec is omitted, give the
-  // guest an honest WhatsApp next step instead of a silent gap. This
-  // asserts no new fact about the apartment.
-  const hasToConfirm = disputed.length > 0
-    || BUILDING_TO_CONFIRM.has(unit.slug);
-
   // Chapter numbering for the content blocks, in render order. Only
   // rendered blocks consume a number, so numbering never skips.
   let blockNo = 0;
@@ -520,14 +508,6 @@ export default async function ApartmentView({ lang, slug }: { lang: Lang; slug: 
                     </div>
                   ))}
                 </dl>
-                {hasToConfirm && (
-                  <p className="small v3-disputed-note">
-                    {V3.disputedNote[lang]}{' '}
-                    <TrackLink href={wa} event="whatsapp_click" eventParams={{ location: 'unit_details_ask', unit: slug, lang }}>
-                      {V3.disputedNoteCta[lang]}
-                    </TrackLink>
-                  </p>
-                )}
               </div>
 
               {/* honest next step for «selon les dates» units and C2 */}

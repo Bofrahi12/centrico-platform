@@ -139,6 +139,7 @@ export const LANDINGS: Landing[] = [
           { q: 'هل يمكن طلب مفاجأة رومانسية؟', a: 'نعم، عند الطلب عبر واتساب، في البيتين. محتوى المفاجأة وسعرها تؤكدهما الإدارة قبل وصولكم.' },
         ],
         navLabel: 'شقق فاخرة',
+        anchorLabel: 'شقق مفروشة فاخرة في طنجة',
       },
       es: {
         metaTitle: 'Apartamentos de lujo en Tánger | CENTRICO',
@@ -172,6 +173,7 @@ export const LANDINGS: Landing[] = [
           { q: '¿Puedo pedir una sorpresa romántica?', a: 'Sí, bajo petición por WhatsApp, en ambas casas. El contenido y la tarifa de la sorpresa los confirma la administración antes de su llegada.' },
         ],
         navLabel: 'Apartamentos de lujo',
+        anchorLabel: 'Apartamentos turísticos de lujo en Tánger',
       },
     },
   },
@@ -217,7 +219,7 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Family Apartments in Tangier | CENTRICO',
         metaDescription:
-          'Family apartments in Tangier: seven confirmed two-bedrooms for five guests in Idrissia and Bendiban, equipped kitchen, direct booking, payment on arrival.',
+          'Family apartments in Tangier: seven confirmed two-bedrooms for five guests in Idrissia and Bendiban, 599 to 873 MAD per night, equipped kitchen, direct booking, payment on arrival.',
         eyebrow: 'Staying as a family',
         titleA: 'Family apartments',
         titleB: 'in Tangier',
@@ -251,7 +253,7 @@ export const LANDINGS: Landing[] = [
       ar: {
         metaTitle: 'شقق عائلية للكراء اليومي في طنجة | CENTRICO',
         metaDescription:
-          'شقق عائلية للكراء اليومي في طنجة، دفع عند الوصول وبلا دفع مسبق: سبع شقق بغرفتين لخمسة ضيوف في الإدريسية وبندبان، مطبخ مجهز وحجز مباشر.',
+          'شقق عائلية للكراء اليومي في طنجة من 599 إلى 873 درهمًا لليلة، دفع عند الوصول وبلا دفع مسبق: سبع شقق بغرفتين لخمسة ضيوف في الإدريسية وبندبان، مطبخ مجهز وحجز مباشر.',
         eyebrow: 'الإقامة مع العائلة',
         titleA: 'شقق عائلية',
         titleB: 'في طنجة',
@@ -314,6 +316,7 @@ export const LANDINGS: Landing[] = [
           { q: '¿Hay que pagar por adelantado una reserva familiar?', a: 'No. Sin pago anticipado en línea: su solicitud la confirma personalmente la administración y paga a la llegada.' },
         ],
         navLabel: 'Apartamentos familiares',
+        anchorLabel: 'Apartamentos familiares en Tánger',
       },
     },
   },
@@ -422,6 +425,7 @@ export const LANDINGS: Landing[] = [
           { q: 'هل يمكن الوصول متأخرًا لمناسبة خاصة؟', a: 'الوصول بين 14:00 و23:00. للوصول خارج هذه الأوقات، راسلونا مسبقًا: يبقى خاضعًا لموافقة الإدارة.' },
         ],
         navLabel: 'إقامة رومانسية',
+        anchorLabel: 'إقامة رومانسية في طنجة',
       },
       es: {
         metaTitle: 'Estancia romántica en Tánger | CENTRICO',
@@ -455,6 +459,7 @@ export const LANDINGS: Landing[] = [
           { q: '¿Se puede llegar tarde para una ocasión especial?', a: 'La llegada es entre las 14:00 y las 23:00. Para llegar fuera de estos horarios, escríbanos con antelación: queda sujeto al acuerdo de la administración.' },
         ],
         navLabel: 'Estancia romántica',
+        anchorLabel: 'Estancia romántica en Tánger',
       },
     },
   },
@@ -500,7 +505,7 @@ export const LANDINGS: Landing[] = [
       en: {
         metaTitle: 'Central Apartments in Tangier | CENTRICO',
         metaDescription:
-          'Furnished apartments in central Tangier — Idrissia and Bendiban. Direct booking, personal confirmation by our team, payment on arrival and no prepayment.',
+          'Short-stay furnished apartments in central Tangier — Idrissia and Bendiban. Direct booking, personal confirmation by our team, payment on arrival and no prepayment.',
         eyebrow: 'Two city addresses',
         titleA: 'Central apartments',
         titleB: 'in Tangier',
@@ -563,6 +568,7 @@ export const LANDINGS: Landing[] = [
           { q: 'ما مسافة المطار والشاطئ؟', a: 'على سبيل الإرشاد، يبعد مطار طنجة حوالي 11 كم وشاطئ طنجة حوالي 2.5 كم عن عنوانينا. تختلف أوقات التنقل حسب حركة المرور.' },
         ],
         navLabel: 'شقق في الوسط',
+        anchorLabel: 'شقق مفروشة في وسط طنجة للكراء اليومي',
       },
       es: {
         metaTitle: 'Apartamentos céntricos en Tánger | CENTRICO',
@@ -596,6 +602,7 @@ export const LANDINGS: Landing[] = [
           { q: '¿A qué distancia están el aeropuerto y la playa?', a: 'A título orientativo, el aeropuerto de Tánger está a unos 11 km y la playa de Tánger a unos 2,5 km de nuestras direcciones. Los tiempos de trayecto varían según el tráfico.' },
         ],
         navLabel: 'Apartamentos céntricos',
+        anchorLabel: 'Apartamentos amueblados céntricos en Tánger',
       },
     },
   },
