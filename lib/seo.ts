@@ -12,6 +12,8 @@ export const SITE = 'https://centrico.ma';
 export const ORG_ID = `${SITE}/#organization`;
 export const WEBSITE_ID = `${SITE}/#website`;
 export const PHONE_E164 = WHATSAPP_E164;
+/** Confirmed flat nightly range across all 17 units (visible on site). */
+export const PRICE_RANGE = '599-873 MAD';
 export { FIXED_E164 };
 
 /** Serialize JSON-LD safely for inline <script>: escape <, >, & so
@@ -47,6 +49,7 @@ export function organizationLd(lang: Lang) {
     '@type': 'Organization',
     '@id': ORG_ID,
     name: 'Centrico Hospitality',
+    alternateName: ['CENTRICO', 'Centrico Tanger', 'سنتريكو للضيافة'],
     slogan: 'Luxury fit into your stay',
     url: localeUrl(lang, '/'),
     logo: `${SITE}/apple-icon.png`,

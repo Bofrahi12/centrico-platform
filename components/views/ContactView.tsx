@@ -80,7 +80,7 @@ export default async function ContactView({ lang }: { lang: Lang }) {
 
   return (
     <Chrome common={t.common} whatsappHref={wa} variant="solid" lang={lang} currentPath="/contact">
-      <PageView event="landing_view" lang={lang} />
+      <PageView event="contact_view" lang={lang} location="contact" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationLd(lang)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript({
         '@context': 'https://schema.org', '@type': 'ContactPage',

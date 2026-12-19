@@ -177,6 +177,22 @@ export default async function PolicyView({
               <a href={localePath(lang, '/appartements-luxe-tanger')}>
                 {lang === 'ar' ? 'شقق فاخرة في طنجة' : lang === 'en' ? 'Luxury apartments in Tangier' : lang === 'es' ? 'Apartamentos de lujo en Tánger' : 'Appartements de luxe à Tanger'}
               </a>
+              {' · '}
+              <a href={localePath(lang, '/appartements-famille-tanger')}>
+                {lang === 'ar' ? 'شقق عائلية بغرفتين في طنجة' : lang === 'en' ? 'Two-bedroom family apartments in Tangier' : lang === 'es' ? 'Apartamentos familiares de dos dormitorios en Tánger' : 'Appartements familiaux deux-chambres à Tanger'}
+              </a>
+              {' · '}
+              <a href={localePath(lang, '/sejour-romantique-tanger')}>
+                {lang === 'ar' ? 'إقامة رومانسية في طنجة' : lang === 'en' ? 'Romantic stay in Tangier' : lang === 'es' ? 'Estancia romántica en Tánger' : 'Séjour romantique à Tanger'}
+              </a>
+              {' · '}
+              <a href={localePath(lang, '/proprietes/centrico-1')}>
+                {lang === 'ar' ? 'سنتريكو 1 — الإدريسية' : lang === 'en' ? 'CENTRICO 1 — Idrissia' : lang === 'es' ? 'CENTRICO 1 — Idrissia' : 'CENTRICO 1 — Idrissia'}
+              </a>
+              {' · '}
+              <a href={localePath(lang, '/proprietes/centrico-2')}>
+                {lang === 'ar' ? 'سنتريكو 2 — بندبان' : lang === 'en' ? 'CENTRICO 2 — Bendiban' : lang === 'es' ? 'CENTRICO 2 — Bendiban' : 'CENTRICO 2 — Bendiban'}
+              </a>
             </>
           )}
         </p>

@@ -11,7 +11,7 @@ export const EVENT_ALLOWLIST = [
   'availability_search', 'booking_request', 'whatsapp_click',
   'phone_click', 'unit_view', 'guide_view',
   // Organic Growth V1.0 funnel: landing/building views + form start.
-  'landing_view', 'building_view', 'booking_form_start',
+  'landing_view', 'building_view', 'booking_form_start', 'contact_view',
   // SEO addendum: About/entity page view.
   'about_view',
   // Ultimate frontend/SEO: funnel gaps (filter/sort, search-result

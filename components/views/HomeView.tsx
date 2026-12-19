@@ -225,6 +225,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     checkinTime: '14:00',
     checkoutTime: '12:00',
     currenciesAccepted: 'MAD',
+    priceRange: '599-873 MAD',
     petsAllowed: false,
     department: properties.map((prop) => ({
       '@type': 'LodgingBusiness',

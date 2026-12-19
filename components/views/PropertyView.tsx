@@ -290,6 +290,9 @@ export default async function PropertyView({ lang, slug }: { lang: Lang; slug: s
     checkinTime: '14:00',
     checkoutTime: '12:00',
     currenciesAccepted: 'MAD',
+    ...(units.some((u) => u.base_price_mad != null)
+      ? { priceRange: `${Math.min(...units.filter((u) => u.base_price_mad != null).map((u) => u.base_price_mad as number))}-${Math.max(...units.filter((u) => u.base_price_mad != null).map((u) => u.base_price_mad as number))} MAD` }
+      : {}),
     petsAllowed: false,
     ...mapsProfileLd(property.slug),
     description,
